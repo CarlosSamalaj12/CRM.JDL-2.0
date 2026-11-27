@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { loadState } from '../../services/stateService';
 import ReportInfo from './components/ReportInfo';
+import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
 
 function getLocalDateStr(d) {
   const y = d.getFullYear();
@@ -468,7 +469,7 @@ export default function ReportsOcupacionBarras({ onClose }) {
         flexWrap: 'wrap'
       }}>
         <div className="reports-brand-header" style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{
+          <div className="reports-brand-badge" style={{
             width: '44px',
             height: '44px',
             borderRadius: '12px',
@@ -482,12 +483,12 @@ export default function ReportsOcupacionBarras({ onClose }) {
             <img src="/Oficial_JDL_acua.png" alt="Logo" style={{ width: '30px', height: '30px', objectFit: 'contain' }} />
           </div>
           <div>
-            <div style={{ fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#3b82f6', marginBottom: '2px' }}>
+            <div className="reports-eyebrow" style={{ fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#3b82f6', marginBottom: '2px' }}>
               EMS Reservas · Jardines del Lago
             </div>
-            <div style={{ fontSize: '20px', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div className="reports-title" style={{ fontSize: '20px', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: '8px' }}>
               Porcentaje de Ocupación de Eventos
-              <span style={{
+              <span className="reports-mobile-hide" style={{
                 fontSize: '10px',
                 fontWeight: 800,
                 padding: '3px 8px',
@@ -500,7 +501,7 @@ export default function ReportsOcupacionBarras({ onClose }) {
                 Meta: 11% Salones
               </span>
             </div>
-            <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+            <div className="reports-subtitle" style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
               Cumplimiento mensual de asistencia PAX vs capacidad de salones configurados como determinantes
             </div>
           </div>
@@ -533,7 +534,12 @@ export default function ReportsOcupacionBarras({ onClose }) {
 
       <div className="reports-page-body" style={{ padding: '24px 28px', maxWidth: '1600px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
-        {/* ── Toolbar de Filtros y Presets Rápidos ── */}
+        {/* ── Toolbar de Filtros y Presets Rápidos (Colapsable en móvil) ── */}
+        <MobileCollapsibleFilters
+          title="Filtros"
+          summary={`${fromDate} → ${toDate}`}
+          activeCount={activePreset !== 'currentMonth' ? 1 : 0}
+        >
         <section className="occ-card" style={{ padding: '16px 20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
             {/* Fechas */}
@@ -621,9 +627,10 @@ export default function ReportsOcupacionBarras({ onClose }) {
             </div>
           </div>
         </section>
+        </MobileCollapsibleFilters>
 
         {/* ── 5 Tarjetas KPI Ejecutivas ── */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '14px' }}>
+        <div className="reports-mobile-kpi-2x2" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '14px' }}>
           {/* Card 1: Meses */}
           <div className="occ-card" style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>

@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { formatMoney } from '../../utils/numberToWords';
 import ReportInfo from './components/ReportInfo';
+import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
 import { getQuoteTotalGtq } from './components/eventSeriesUtils';
 
 // ── Minimalist Vector Icons ──
@@ -276,7 +277,12 @@ export default function ReportsIngresosCategorias({ onClose }) {
       </div>
 
       <div className="reports-page-body" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        {/* ── Filters Toolbar ── */}
+        {/* ── Filters Toolbar (Colapsable en móvil) ── */}
+        <MobileCollapsibleFilters
+          title="Filtros"
+          summary={`${fromDate} → ${toDate}`}
+          activeCount={activePreset !== 'thisMonth' ? 1 : 0}
+        >
         <section className="reports-hero-panel">
           <div className="reports-toolbar" style={{ gap: '12px', padding: '12px 20px', flexWrap: 'wrap', alignItems: 'center' }}>
             <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -322,9 +328,10 @@ export default function ReportsIngresosCategorias({ onClose }) {
             </label>
           </div>
         </section>
+        </MobileCollapsibleFilters>
 
         {/* ── KPI Grid ── */}
-        <div style={{
+        <div className="reports-mobile-kpi-2x2" style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
           gap: '16px',
@@ -525,6 +532,7 @@ export default function ReportsIngresosCategorias({ onClose }) {
               <span className="reports-eyebrow">Desglose mensual</span>
               <h3 className="reports-section-title">Detalle por mes × categoría</h3>
             </div>
+            <span className="reports-swipe-hint">Desliza ↔</span>
           </div>
 
           <div className="reports-table-wrap" style={{ maxHeight: '500px', overflowY: 'auto' }}>

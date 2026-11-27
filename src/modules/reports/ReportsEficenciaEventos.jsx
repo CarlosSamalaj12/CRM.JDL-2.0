@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import ReportInfo from './components/ReportInfo';
 import MultiSelect from './components/MultiSelect';
+import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
 
 // ── Minimalist Vector Icons ──
 function IconCalendar({ size = 16, color = 'currentColor' }) {
@@ -332,7 +333,7 @@ export default function ReportsEficenciaEventos({ onClose }) {
       <div className="reports-page-body">
         {/* ── 4 Tarjetas KPI Ejecutivas ── */}
         <section className="reports-hero-panel" style={{ gap: '16px', ...sectionStyle(50) }}>
-          <div style={{
+          <div className="reports-mobile-kpi-2x2" style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
             gap: '14px',
@@ -447,7 +448,12 @@ export default function ReportsEficenciaEventos({ onClose }) {
             </div>
           </div>
 
-          {/* ── Toolbar ── */}
+          {/* ── Toolbar (Colapsable en móvil) ── */}
+          <MobileCollapsibleFilters
+            title="Filtros"
+            summary={`${fromDate} → ${toDate}`}
+            activeCount={activePreset !== 'thisMonth' ? 1 : 0}
+          >
           <div className="reports-toolbar" style={{ gap: '12px', padding: '12px 20px', flexWrap: 'wrap', alignItems: 'center' }}>
             <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
               <button
@@ -491,6 +497,7 @@ export default function ReportsEficenciaEventos({ onClose }) {
               <input type="date" value={toDate} onChange={e => setToDate(e.target.value)} />
             </label>
           </div>
+          </MobileCollapsibleFilters>
         </section>
 
         {/* ── Storytelling ── */}
@@ -524,7 +531,8 @@ export default function ReportsEficenciaEventos({ onClose }) {
               <p className="reports-section-text">Pasa el mouse sobre cada segmento para ver el estado, cantidad y porcentaje</p>
             </div>
             {/* Status dropdown */}
-            <div className="field" style={{ minWidth: 220 }}>
+            <div className="field" style={{ minWidth: 220, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <span className="reports-swipe-hint" style={{ alignSelf: 'flex-start' }}>Desliza ↔</span>
               <MultiSelect
                 selected={enabledStatuses}
                 onChange={setEnabledStatuses}
@@ -733,6 +741,7 @@ export default function ReportsEficenciaEventos({ onClose }) {
               <span className="reports-eyebrow">Tabla mensual detallada</span>
               <h3 className="reports-section-title">Desglose por estado × mes</h3>
             </div>
+            <span className="reports-swipe-hint">Desliza ↔</span>
           </div>
 
           <div className="reports-table-wrap" style={{ maxHeight: '500px', overflowY: 'auto', overflowX: 'auto' }}>

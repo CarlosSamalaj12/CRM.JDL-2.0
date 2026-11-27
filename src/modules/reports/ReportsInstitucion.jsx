@@ -22,6 +22,7 @@ import { loadState as loadCrmState } from '../../services/stateService';
 import { STATUS_META } from '../calendar/constants';
 import { getEventSeriesFinancialMeta, getQuoteFinancialAmounts } from './components/eventSeriesUtils';
 import ReportInfo from './components/ReportInfo';
+import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
 
 const API = '';
 
@@ -1001,7 +1002,12 @@ export default function ReportsInstitucion({ onClose }) {
           </button>
         </div>
 
-        {/* ── Toolbar de Filtros Globales ── */}
+        {/* ── Toolbar de Filtros Globales (Colapsable en móvil) ── */}
+        <MobileCollapsibleFilters
+          title="Filtros"
+          summary={`${fromDate || 'Inicio'} → ${toDate || 'Hoy'} · ${statusScope === 'confirmed' ? 'Confirmados' : statusScope === 'pipeline' ? 'Pipeline' : 'Todos'}`}
+          activeCount={(timePreset !== 'year' ? 1 : 0) + (statusScope !== 'confirmed' ? 1 : 0)}
+        >
         <section className="reports-hero-panel" style={{ padding: '16px 20px', marginBottom: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
             {/* Período Rápido */}
@@ -1078,6 +1084,7 @@ export default function ReportsInstitucion({ onClose }) {
             </div>
           </div>
         </section>
+        </MobileCollapsibleFilters>
 
         {/* ══════════════════════════════════════════════════════════════════
             PESTAÑA 1: RANKING DE EMPRESAS
@@ -1219,7 +1226,7 @@ export default function ReportsInstitucion({ onClose }) {
               </div>
 
               {/* Tabla con ordenamiento */}
-              <div className="reports-table-wrap" style={{ maxHeight: '520px', overflowY: 'auto' }}>
+              <div className="reports-table-wrap reports-desktop-table-wrap" style={{ maxHeight: '520px', overflowY: 'auto' }}>
                 <table className="reports-table" style={{ minWidth: '940px' }}>
                   <thead>
                     <tr>
@@ -1340,6 +1347,52 @@ export default function ReportsInstitucion({ onClose }) {
                     )}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Vista Tarjetas Ejecutivas en Móvil */}
+              <div className="reports-mobile-cards reports-mobile-cards--flush">
+                {filteredRanking.length ? filteredRanking.map((row) => (
+                  <div
+                    key={`mob-${row.companyToken}`}
+                    className="reports-mobile-card"
+                    onClick={() => openCompanyProfile(row.companyToken)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <div className="reports-mobile-card__top">
+                      <div className="reports-mobile-card__badges">
+                        <span className={`reports-mobile-card__pill ${row.rank <= 3 ? 'is-amber' : ''}`}>
+                          #{row.rank}
+                        </span>
+                        <span className="reports-mobile-card__pill is-blue">
+                          {row.eventsCount} eventos ({row.confirmedCount} conf.)
+                        </span>
+                      </div>
+                      <span className="reports-mobile-card__amount">{money(row.totalAmount)}</span>
+                    </div>
+
+                    <div>
+                      <div className="reports-mobile-card__title">{row.companyName}</div>
+                      <div className="reports-mobile-card__sub">
+                        {row.contact ? `Contacto: ${row.contact}` : row.nit ? `NIT: ${row.nit}` : 'Sin contacto registrado'}
+                      </div>
+                    </div>
+
+                    <div className="reports-mobile-card__meta-grid">
+                      <div className="reports-mobile-card__meta-item">
+                        <span className="reports-mobile-card__meta-label">Ticket Promedio</span>
+                        <span className="reports-mobile-card__meta-val">{money(row.avgTicket)}</span>
+                      </div>
+                      <div className="reports-mobile-card__meta-item">
+                        <span className="reports-mobile-card__meta-label">Total PAX · Última visita</span>
+                        <span className="reports-mobile-card__meta-val">{row.totalPax.toLocaleString()} · {row.lastVisit || '-'}</span>
+                      </div>
+                    </div>
+                  </div>
+                )) : (
+                  <div style={{ textAlign: 'center', padding: '24px', color: '#94a3b8', fontSize: '13px' }}>
+                    No se encontraron empresas con los filtros aplicados.
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -1613,6 +1666,52 @@ export default function ReportsInstitucion({ onClose }) {
                     )}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Vista Tarjetas Ejecutivas en Móvil */}
+              <div className="reports-mobile-cards reports-mobile-cards--flush">
+                {filteredRanking.length ? filteredRanking.map((row) => (
+                  <div
+                    key={`mob-${row.companyToken}`}
+                    className="reports-mobile-card"
+                    onClick={() => openCompanyProfile(row.companyToken)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <div className="reports-mobile-card__top">
+                      <div className="reports-mobile-card__badges">
+                        <span className={`reports-mobile-card__pill ${row.rank <= 3 ? 'is-amber' : ''}`}>
+                          #{row.rank}
+                        </span>
+                        <span className="reports-mobile-card__pill is-blue">
+                          {row.eventsCount} eventos ({row.confirmedCount} conf.)
+                        </span>
+                      </div>
+                      <span className="reports-mobile-card__amount">{money(row.totalAmount)}</span>
+                    </div>
+
+                    <div>
+                      <div className="reports-mobile-card__title">{row.companyName}</div>
+                      <div className="reports-mobile-card__sub">
+                        {row.contact ? `Contacto: ${row.contact}` : row.nit ? `NIT: ${row.nit}` : 'Sin contacto registrado'}
+                      </div>
+                    </div>
+
+                    <div className="reports-mobile-card__meta-grid">
+                      <div className="reports-mobile-card__meta-item">
+                        <span className="reports-mobile-card__meta-label">Ticket Promedio</span>
+                        <span className="reports-mobile-card__meta-val">{money(row.avgTicket)}</span>
+                      </div>
+                      <div className="reports-mobile-card__meta-item">
+                        <span className="reports-mobile-card__meta-label">Total PAX · Última visita</span>
+                        <span className="reports-mobile-card__meta-val">{row.totalPax.toLocaleString()} · {row.lastVisit || '-'}</span>
+                      </div>
+                    </div>
+                  </div>
+                )) : (
+                  <div style={{ textAlign: 'center', padding: '24px', color: '#94a3b8', fontSize: '13px' }}>
+                    No se encontraron empresas con los filtros aplicados.
+                  </div>
+                )}
               </div>
             </div>
           </div>

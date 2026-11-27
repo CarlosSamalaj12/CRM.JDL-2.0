@@ -3,6 +3,7 @@ import { useState, useMemo, useRef, useLayoutEffect, useEffect } from 'react';
 import { STATUS_META } from '../calendar/constants';
 import ReportInfo from './components/ReportInfo';
 import MultiSelect from './components/MultiSelect';
+import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
 import { getQuoteTotalGtq } from './components/eventSeriesUtils';
 
 // ── Minimalist Vector Icons ──
@@ -99,7 +100,7 @@ function formatMoneyGT(v) {
 export default function ReportsOcupacion({ onClose }) {
   const { events, users } = useOutletContext();
   const navigate = useNavigate();
-  
+
   const [currentWeekStart, setCurrentWeekStart] = useState(() => {
     const today = new Date();
     const day = today.getDay();
@@ -148,13 +149,13 @@ export default function ReportsOcupacion({ onClose }) {
       .map(ev => {
         const user = users?.find(u => String(u.id) === String(ev.userId));
         return {
-          eventId: String(ev.id||''), status: String(ev.status||''),
-          statusColor: STATUS_META[ev.status]?.color||'#2563eb',
-          eventDate: String(ev.date||''), startTime: String(ev.startTime||''),
-          endTime: String(ev.endTime||''), eventName: String(ev.name||''),
-          salon: String(ev.salon||''), company: ev.quote?.companyName||'',
-          seller: String(user?.fullName||user?.name||''),
-          pax: Number(ev.pax||ev.quote?.people||0), total: Math.max(0, getQuoteTotalGtq(ev.quote)),
+          eventId: String(ev.id || ''), status: String(ev.status || ''),
+          statusColor: STATUS_META[ev.status]?.color || '#2563eb',
+          eventDate: String(ev.date || ''), startTime: String(ev.startTime || ''),
+          endTime: String(ev.endTime || ''), eventName: String(ev.name || ''),
+          salon: String(ev.salon || ''), company: ev.quote?.companyName || '',
+          seller: String(user?.fullName || user?.name || ''),
+          pax: Number(ev.pax || ev.quote?.people || 0), total: Math.max(0, getQuoteTotalGtq(ev.quote)),
           rawEvent: ev
         };
       })
@@ -219,7 +220,7 @@ export default function ReportsOcupacion({ onClose }) {
       const dateObj = new Date(d + 'T00:00:00');
       return {
         date: d,
-        dayName: ['DOMINGO','LUNES','MARTES','MIÉRCOLES','JUEVES','VIERNES','SÁBADO'][dateObj.getDay()],
+        dayName: ['DOMINGO', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO'][dateObj.getDay()],
         dayNumber: dateObj.getDate(), monthLabel: dateObj.toLocaleDateString('es-GT', { month: 'short' }).toUpperCase(),
         count: dayRows.length, confirmedCount: dayRows.filter(r => r.status === STATUS.CONFIRMADO).length,
         preCount: dayRows.filter(r => r.status === STATUS.PRERESERVA).length,
@@ -285,50 +286,56 @@ export default function ReportsOcupacion({ onClose }) {
       </div>
 
       <div className="reports-page-body" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        {/* ── Toolbar ── */}
-        <section className="reports-hero-panel">
-          <div className="reports-toolbar" style={{ gap: '12px', padding: '12px 20px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <label className="field" style={{ flex: '0 0 160px' }}>
-              <span>Semana (lunes)</span>
-              <input type="date" value={currentWeekStart} onChange={e => setCurrentWeekStart(getMonday(e.target.value))} />
-            </label>
-            <div className="field" style={{ minWidth: 220 }}>
-              <MultiSelect
-                selected={statusFilter}
-                onChange={setStatusFilter}
-                options={ALL_STATUSES.map(s => ({ value: s, label: s, color: STATUS_META[s]?.color || '#64748b' }))}
-                placeholder="Estado"
-                emptyLabel="Todos los estados"
-              />
+        {/* ── Toolbar (Colapsable en móvil) ── */}
+        <MobileCollapsibleFilters
+          title="Filtros"
+          summary={`Semana ${currentWeekStart}`}
+          activeCount={statusFilter.size}
+        >
+          <section className="reports-hero-panel">
+            <div className="reports-toolbar" style={{ gap: '12px', padding: '12px 20px', flexWrap: 'wrap', alignItems: 'center' }}>
+              <label className="field" style={{ flex: '0 0 160px' }}>
+                <span>Semana (lunes)</span>
+                <input type="date" value={currentWeekStart} onChange={e => setCurrentWeekStart(getMonday(e.target.value))} />
+              </label>
+              <div className="field" style={{ minWidth: 220 }}>
+                <MultiSelect
+                  selected={statusFilter}
+                  onChange={setStatusFilter}
+                  options={ALL_STATUSES.map(s => ({ value: s, label: s, color: STATUS_META[s]?.color || '#64748b' }))}
+                  placeholder="Estado"
+                  emptyLabel="Todos los estados"
+                />
+              </div>
+              <div style={{ marginLeft: 'auto', display: 'flex', gap: '6px', alignItems: 'center' }}>
+                <button
+                  type="button"
+                  className="reports-preset-btn"
+                  onClick={handlePrevWeek}
+                >
+                  <IconChevronLeft size={14} /> <span>Anterior</span>
+                </button>
+                <button
+                  type="button"
+                  className="reports-preset-btn"
+                  onClick={handleGoToday}
+                >
+                  <span>Hoy</span>
+                </button>
+                <button
+                  type="button"
+                  className="reports-preset-btn"
+                  onClick={handleNextWeek}
+                >
+                  <span>Siguiente</span> <IconChevronRight size={14} />
+                </button>
+              </div>
             </div>
-            <div style={{ marginLeft: 'auto', display: 'flex', gap: '6px', alignItems: 'center' }}>
-              <button
-                type="button"
-                className="reports-preset-btn"
-                onClick={handlePrevWeek}
-              >
-                <IconChevronLeft size={14} /> <span>Anterior</span>
-              </button>
-              <button
-                type="button"
-                className="reports-preset-btn"
-                onClick={handleGoToday}
-              >
-                <span>Hoy</span>
-              </button>
-              <button
-                type="button"
-                className="reports-preset-btn"
-                onClick={handleNextWeek}
-              >
-                <span>Siguiente</span> <IconChevronRight size={14} />
-              </button>
-            </div>
-          </div>
-        </section>
+          </section>
+        </MobileCollapsibleFilters>
 
         {/* ── KPI Grid Ejecutivo ── */}
-        <div style={{
+        <div className="reports-mobile-kpi-2x2" style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
           gap: '16px',

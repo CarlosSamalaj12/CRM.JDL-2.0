@@ -8099,6 +8099,76 @@ app.get("/api/reportes/menu-items", async (req, res) => {
   }
 });
 
+// Endpoint ligero dedicado para Índice de Satisfacción (evita descargar todo /api/state ~17MB)
+app.get("/api/reportes/satisfaccion-data", authenticateJWT, async (req, res) => {
+  res.setHeader("Cache-Control", "no-cache");
+  let conn;
+  try {
+    conn = await pool.getConnection();
+    const [chRows, kvRows] = await Promise.all([
+      conn.query("SELECT id_evento, checklist_json FROM checklists_evento"),
+      conn.query("SELECT clave, valor_json FROM app_state_kv WHERE clave IN ('checklistTemplates', 'eventChecklists')"),
+    ]);
+
+    let checklistTemplates = [];
+    const tplRow = kvRows.find((r) => str(r.clave) === "checklistTemplates");
+    if (tplRow?.valor_json) {
+      try {
+        const parsed = JSON.parse(str(tplRow.valor_json));
+        checklistTemplates = Array.isArray(parsed) ? parsed : [];
+      } catch (_) {}
+    }
+
+    const compactTab = (tabObj) => {
+      if (!tabObj || typeof tabObj !== "object") return undefined;
+      return {
+        templateId: tabObj.templateId,
+        templateIds: Array.isArray(tabObj.templateIds) ? tabObj.templateIds : undefined,
+        items: Array.isArray(tabObj.items) ? tabObj.items : [],
+      };
+    };
+
+    const eventChecklists = {};
+    if (Array.isArray(chRows) && chRows.length > 0) {
+      for (const r of chRows) {
+        try {
+          const raw = typeof r.checklist_json === "string" ? JSON.parse(r.checklist_json) : r.checklist_json;
+          if (!raw || typeof raw !== "object") continue;
+          const compact = {};
+          if (raw.evaluacion) compact.evaluacion = compactTab(raw.evaluacion);
+          if (raw.operativa) compact.operativa = compactTab(raw.operativa);
+          if (Array.isArray(raw.items)) compact.items = raw.items;
+          eventChecklists[r.id_evento] = compact;
+        } catch (_) {}
+      }
+    } else {
+      const ecRow = kvRows.find((r) => str(r.clave) === "eventChecklists");
+      if (ecRow?.valor_json) {
+        try {
+          const parsed = JSON.parse(str(ecRow.valor_json));
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            for (const [evtId, raw] of Object.entries(parsed)) {
+              if (!raw || typeof raw !== "object") continue;
+              const compact = {};
+              if (raw.evaluacion) compact.evaluacion = compactTab(raw.evaluacion);
+              if (raw.operativa) compact.operativa = compactTab(raw.operativa);
+              if (Array.isArray(raw.items)) compact.items = raw.items;
+              eventChecklists[evtId] = compact;
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    return res.json({ eventChecklists, checklistTemplates });
+  } catch (error) {
+    console.error("Error en /api/reportes/satisfaccion-data:", error.message);
+    return res.status(500).json({ message: error.message });
+  } finally {
+    if (conn) conn.release();
+  }
+});
+
 app.put("/api/state", authenticateJWT, async (req, res) => {
   console.log(`[${new Date().toLocaleTimeString()}] 💾 PUT /api/state - Solicitud de guardado recibida. Sincronizando con MariaDB...`);
   const nextState = req.body && req.body.state;

@@ -91,6 +91,10 @@ const HubIcon = ({ name, size = 20, stroke = 'currentColor', fill = 'none' }) =>
       return <svg {...props}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>;
     case 'bed':
       return <svg {...props}><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9" /></svg>;
+    case 'menu':
+      return <svg {...props}><line x1="4" y1="6" x2="20" y2="6" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="18" x2="20" y2="18" /></svg>;
+    case 'close':
+      return <svg {...props}><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>;
     default:
       return null;
   }
@@ -222,7 +226,36 @@ const FILTER_CHIPS = [
 export default function ReportsModule() {
   const [selectedReport, setSelectedReport] = useState(null);
   const [activeChip, setActiveChip] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showMobileSearch, setShowMobileSearch] = useState(false);
   const chipsRef = useRef(null);
+  const searchInputRef = useRef(null);
+
+  // Ocultar el FAB flotante inferior de Sidebar en todo el módulo de Reportes en móvil
+  useEffect(() => {
+    document.body.classList.add('reports-module-active');
+    return () => {
+      document.body.classList.remove('reports-module-active');
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedReport) {
+      document.body.classList.add('reports-hub-mobile-open');
+    } else {
+      document.body.classList.remove('reports-hub-mobile-open');
+    }
+    return () => {
+      document.body.classList.remove('reports-hub-mobile-open');
+    };
+  }, [selectedReport]);
+
+  // Autofoco al abrir el buscador colapsable
+  useEffect(() => {
+    if (showMobileSearch && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [showMobileSearch]);
 
   // Conteo reactivo de reportes por categoría
   const categoryCounts = useMemo(() => {
@@ -269,14 +302,30 @@ export default function ReportsModule() {
     };
   }, []);
 
-  // Filtrado por chip
+  // Filtrado por chip y búsqueda rápida
   const filteredCards = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return BENTO_CARDS.filter((card) => {
-      return activeChip === 'all' || card.category === activeChip;
+      const matchChip = activeChip === 'all' || card.category === activeChip;
+      if (!matchChip) return false;
+      if (!q) return true;
+      return (
+        card.title.toLowerCase().includes(q) ||
+        card.desc.toLowerCase().includes(q) ||
+        card.badge.toLowerCase().includes(q) ||
+        card.category.toLowerCase().includes(q)
+      );
     });
-  }, [activeChip]);
+  }, [activeChip, searchQuery]);
 
   const handleClose = () => setSelectedReport(null);
+
+  const handleToggleMobileSearch = () => {
+    setShowMobileSearch((prev) => {
+      if (prev) setSearchQuery('');
+      return !prev;
+    });
+  };
 
   // ────────────── VISTA SUB-REPORTE ──────────────
   if (selectedReport && reports[selectedReport]) {
@@ -286,16 +335,75 @@ export default function ReportsModule() {
   // ────────────── VISTA HUB DE REPORTES ──────────────
   return (
     <div className="reports-hub-container">
-      {/* Encabezado sin buscador */}
+      {/* Encabezado ejecutivo compacto (Sticky glassmorphism en móvil, sin tapar tarjetas) */}
       <div className="reports-hub-header">
-        <div className="reports-hub-title-area">
-          <h1 className="reports-hub-title">Reportes Generales</h1>
-          <p className="reports-hub-subtitle">
-            Visualiza y analiza las métricas clave del sistema operativo. Utiliza los filtros para encontrar el dashboard específico que necesitas.
-          </p>
+        <div className="reports-hub-top-row">
+          <div className="reports-hub-top-left">
+            <button
+              type="button"
+              className="reports-hub-mobile-menu-btn"
+              onClick={() => window.dispatchEvent(new CustomEvent('open-mobile-drawer'))}
+              aria-label="Abrir menú de navegación"
+              title="Menú principal"
+            >
+              <HubIcon name="menu" size={18} stroke="currentColor" />
+            </button>
+
+            <div className="reports-hub-title-area">
+              <div className="reports-hub-title-inline">
+                <h1 className="reports-hub-title">Reportes Generales</h1>
+                <span className="reports-hub-total-pill">{BENTO_CARDS.length}</span>
+              </div>
+              <p className="reports-hub-subtitle">
+                Visualiza y analiza las métricas clave del sistema operativo. Utiliza los filtros para encontrar el dashboard específico que necesitas.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className={`reports-hub-mobile-search-btn ${showMobileSearch ? 'is-active' : ''}`}
+            onClick={handleToggleMobileSearch}
+            aria-label={showMobileSearch ? 'Cerrar búsqueda' : 'Buscar reporte'}
+            aria-expanded={showMobileSearch}
+          >
+            <HubIcon name={showMobileSearch ? 'close' : 'search'} size={17} stroke="currentColor" />
+          </button>
         </div>
 
-        {/* Chips de filtro */}
+        {/* Buscador rápido colapsable en móvil */}
+        {showMobileSearch && (
+          <div className="reports-hub-search-drawer">
+            <div className="reports-hub-search-wrap">
+              <span className="reports-hub-search-icon">
+                <HubIcon name="search" size={15} stroke="currentColor" />
+              </span>
+              <input
+                ref={searchInputRef}
+                type="text"
+                className="reports-hub-search-input search-input-naked"
+                placeholder="Buscar reporte, métrica o etiqueta..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="reports-hub-search-clear"
+                  onClick={() => {
+                    setSearchQuery('');
+                    searchInputRef.current?.focus();
+                  }}
+                  aria-label="Limpiar búsqueda"
+                >
+                  <HubIcon name="close" size={13} stroke="currentColor" />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Chips de filtro (1 fila horizontal deslizable en móvil) */}
         <div className="reports-hub-chips-bar" ref={chipsRef}>
           {FILTER_CHIPS.map((chip) => {
             const isActive = activeChip === chip.id;
@@ -316,7 +424,7 @@ export default function ReportsModule() {
                 >
                   <HubIcon
                     name={chip.iconName}
-                    size={15}
+                    size={14}
                     stroke={isActive && chip.id === 'all' ? '#38bdf8' : chip.iconColor}
                     fill={chip.iconFill || 'none'}
                   />
@@ -336,11 +444,18 @@ export default function ReportsModule() {
             <HubIcon name="search" size={40} stroke="#94a3b8" />
           </div>
           <div className="reports-empty__title">Sin resultados</div>
-          <div className="reports-empty__text">No hay reportes en esta categoría.</div>
+          <div className="reports-empty__text">
+            {searchQuery.trim()
+              ? `No hay reportes que coincidan con "${searchQuery.trim()}".`
+              : 'No hay reportes en esta categoría.'}
+          </div>
           <button
             type="button"
             className="reports-empty__btn"
-            onClick={() => setActiveChip('all')}
+            onClick={() => {
+              setActiveChip('all');
+              setSearchQuery('');
+            }}
           >
             Limpiar filtros
           </button>

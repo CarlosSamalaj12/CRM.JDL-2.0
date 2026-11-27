@@ -1769,10 +1769,10 @@ export default function ReportsContabilidad({ onClose }) {
   }, [reportData]);
 
   return (
-    <div className="reports-page-wrapper" style={{ padding: '20px 28px', background: '#f8fafc', minHeight: '100vh' }}>
+    <div className="reports-page-wrapper reports-page-container" style={{ padding: '20px 28px', background: '#f8fafc', minHeight: '100vh' }}>
       
       {/* ── TOP HEADER (Barra Institucional) ── */}
-      <div style={{
+      <div className="reports-page-header" style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         flexWrap: 'wrap', gap: '14px', marginBottom: '16px'
       }}>
@@ -1787,10 +1787,10 @@ export default function ReportsContabilidad({ onClose }) {
             JL
           </div>
           <div>
-            <div style={{ fontSize: '10px', fontWeight: 800, color: '#64748b', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            <div className="reports-mobile-hide" style={{ fontSize: '10px', fontWeight: 800, color: '#64748b', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
               EMS RESERVAS • Jardines del Lago
             </div>
-            <h1 style={{ fontSize: '20px', fontWeight: 900, color: '#0f172a', margin: '2px 0 0', letterSpacing: '-0.02em' }}>
+            <h1 className="reports-title" style={{ fontSize: '20px', fontWeight: 900, color: '#0f172a', margin: '2px 0 0', letterSpacing: '-0.02em' }}>
               Estado de Cuenta Contable
             </h1>
           </div>
@@ -1798,7 +1798,7 @@ export default function ReportsContabilidad({ onClose }) {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           {/* Badge sincronizado */}
-          <div style={{
+          <div className="reports-mobile-hide" style={{
             display: 'inline-flex', alignItems: 'center', gap: '7px',
             background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '20px',
             padding: '5px 12px', fontSize: '11.5px', color: '#475569', fontWeight: 600,
@@ -1845,7 +1845,7 @@ export default function ReportsContabilidad({ onClose }) {
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '220px' }}>
+        <div className="reports-section-intro" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', minWidth: 0 }}>
           <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b', whiteSpace: 'nowrap' }}>Filtrar vista ejecutiva:</span>
           <BentoSelect
             value={sellerFilter}
@@ -4152,7 +4152,7 @@ export default function ReportsContabilidad({ onClose }) {
                       </div>
 
                       {/* Campos del Formulario */}
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '12px' }}>
+                      <div className="reports-mobile-filter-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '12px' }}>
                         {/* Monto */}
                         <div>
                           <label style={{ display: 'block', fontSize: '10.5px', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>
@@ -4232,7 +4232,7 @@ export default function ReportsContabilidad({ onClose }) {
                       </div>
 
                       {/* Fila Secundaria: Concepto, Usuario/Vendedor, Comprobante y Botón Guardar */}
-                      <div style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.4fr 1.4fr 1fr', gap: '12px', alignItems: 'flex-end' }}>
+                      <div className="reports-mobile-filter-grid" style={{ display: 'grid', gridTemplateColumns: '1.8fr 1.4fr 1.4fr 1fr', gap: '12px', alignItems: 'flex-end' }}>
                         {/* Concepto */}
                         <div>
                           <label style={{ display: 'block', fontSize: '10.5px', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>

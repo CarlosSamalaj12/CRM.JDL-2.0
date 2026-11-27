@@ -2015,7 +2015,7 @@ button.report-info-btn svg {
    la bottom nav fixed puede chocar con el sidebar. La mantenemos
    fixed igual, ya que es el patrón YouTube estándar. */
 
-/* Fix header at top on mobile and desktop */
+/* Fix header at top cleanly (Sticky on both mobile and desktop — zero fixed overlap) */
 .reports-hub-container {
   width: 100%;
   max-width: 1320px;
@@ -2025,27 +2025,261 @@ button.report-info-btn svg {
   position: relative;
 }
 
+.reports-hub-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.reports-hub-top-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.reports-hub-title-area {
+  min-width: 0;
+  flex: 1;
+}
+
+.reports-hub-title-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.reports-hub-total-pill {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.reports-hub-mobile-menu-btn,
+.reports-hub-mobile-search-btn {
+  display: none;
+}
+
+.reports-hub-search-drawer {
+  padding-top: 8px;
+  animation: reportsSlideDown 0.18s ease;
+}
+
+.reports-hub-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.reports-hub-search-icon {
+  position: absolute;
+  left: 11px;
+  color: #64748b;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+}
+
+html body:not(.informes-theme) input.reports-hub-search-input,
+body:not(.informes-theme) input.reports-hub-search-input,
+input.reports-hub-search-input.search-input-naked {
+  width: 100% !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  padding: 0 36px 0 34px !important;
+  background: #f8fafc !important;
+  background-color: #f8fafc !important;
+  background-image: none !important;
+  border: 1.5px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #0f172a !important;
+  outline: none !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  transition: all 0.15s ease !important;
+}
+
+html body:not(.informes-theme) input.reports-hub-search-input:focus,
+body:not(.informes-theme) input.reports-hub-search-input:focus,
+input.reports-hub-search-input.search-input-naked:focus {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border-color: #007A64 !important;
+  box-shadow: 0 0 0 3px rgba(0, 122, 100, 0.12) !important;
+}
+
+html body:not(.informes-theme) button.reports-hub-search-clear,
+button.reports-hub-search-clear {
+  position: absolute !important;
+  right: 8px !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  border: none !important;
+  background: #e2e8f0 !important;
+  color: #475569 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+}
+
 @media (max-width: 1024px) {
-  .reports-hub-header {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    z-index: 9999 !important;
-    background: #fcf8fa !important;
-    padding: 10px 14px 8px !important;
-    margin: 0 !important;
-    border-bottom: 2px solid #cbd5e1 !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08) !important;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  .reports-hub-container {
+    padding: 0 0 28px !important;
+    background: #f8fafc !important;
+    min-height: 100%;
   }
 
-  .reports-hub-container {
-    padding-top: 128px !important;
-    padding-left: 12px !important;
-    padding-right: 12px !important;
+  .reports-hub-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 40 !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 4px !important;
+    margin: 0 !important;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.9) !important;
+    box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.06) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+  }
+
+  .reports-hub-total-pill {
+    display: inline-flex !important;
+  }
+
+  .reports-hub-subtitle {
+    display: none !important;
+  }
+
+  html body:not(.informes-theme) button.reports-hub-mobile-search-btn,
+  button.reports-hub-mobile-search-btn {
+    width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    padding: 0 !important;
+    border-radius: 11px !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    box-shadow: none !important;
+    transition: all 0.15s ease !important;
+  }
+
+  html body:not(.informes-theme) button.reports-hub-mobile-search-btn.is-active,
+  button.reports-hub-mobile-search-btn.is-active {
+    background: #0f172a !important;
+    border-color: #0f172a !important;
+    color: #ffffff !important;
+  }
+
+  .reports-hub-grid {
+    padding: 12px 14px 20px !important;
+    gap: 12px !important;
+  }
+
+  /* Minimalist Executive White Cards on Mobile (Stitch MCP) */
+  .reports-hub-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    padding: 15px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.03) !important;
+  }
+
+  .reports-hub-card:hover {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  .reports-hub-card-title {
+    font-size: 15px !important;
+    line-height: 1.3 !important;
+    margin-bottom: 4px !important;
+  }
+
+  .reports-hub-card-desc {
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+    margin-bottom: 10px !important;
+  }
+
+  .reports-hub-card-star {
+    top: 14px !important;
+    right: 14px !important;
+    background: #fffbeb !important;
+    border: 1px solid #fde68a !important;
+    color: #b45309 !important;
+    padding: 2px 7px !important;
+    border-radius: 6px !important;
+    gap: 4px !important;
+  }
+
+  .reports-hub-card-foot {
+    padding-top: 10px !important;
+  }
+
+  .reports-hub-card-arrow {
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    background: #f1f5f9;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  html body:not(.informes-theme) button.reports-hub-mobile-menu-btn,
+  button.reports-hub-mobile-menu-btn {
+    width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    padding: 0 !important;
+    border-radius: 11px !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* Ocultar el FAB flotante inferior cuando el menú integrado está activo en el Hub */
+  body.reports-hub-mobile-open .mobile-hamburger-btn {
+    display: none !important;
   }
 }
 
@@ -2304,6 +2538,73 @@ button.reports-hub-chip.reports-hub-chip--active .reports-hub-chip-badge {
   background-color: #1e293b !important;
   color: #ffffff !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Mobile Executive Minimalist 3-Column Grid (3 filas de 3 botones — Stitch MCP) */
+@media (max-width: 1024px) {
+  .reports-hub-chips-bar {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    padding: 8px 0 10px !important;
+    margin: 0 !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+
+  body:not(.informes-theme) button.reports-hub-chip,
+  button.reports-hub-chip {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    border-radius: 10px !important;
+    padding: 0 7px 0 5px !important;
+    font-size: 11.5px !important;
+    gap: 5px !important;
+    justify-content: space-between !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  }
+
+  body:not(.informes-theme) button.reports-hub-chip:not(.reports-hub-chip--active),
+  button.reports-hub-chip:not(.reports-hub-chip--active) {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #334155 !important;
+  }
+
+  .reports-hub-chip-icon-box {
+    width: 20px !important;
+    height: 20px !important;
+    border-radius: 6px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .reports-hub-chip-label {
+    flex: 1 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    text-align: left !important;
+    font-size: 11px !important;
+  }
+
+  .reports-hub-chip-badge {
+    font-size: 10px !important;
+    padding: 1px 5px !important;
+    min-width: 16px !important;
+    flex-shrink: 0 !important;
+  }
+
+  body:not(.informes-theme) button.reports-hub-chip:not(.reports-hub-chip--active) .reports-hub-chip-badge,
+  button.reports-hub-chip:not(.reports-hub-chip--active) .reports-hub-chip-badge {
+    background: #f1f5f9 !important;
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+  }
 }
 
 
@@ -7784,4 +8085,687 @@ body:not(.informes-theme) .comisiones-filter-colaborador .multiselect-wrapper > 
   min-height: 36px !important;
   max-height: 36px !important;
   box-sizing: border-box !important;
+}
+
+/* ==========================================================================
+   MOBILE SUB-REPORTS UNIFIED EXECUTIVE DESIGN SYSTEM (STITCH MCP)
+   - Sticky glassmorphism header (~56px) across all 15 sub-reports
+   - Collapsible filter summary strip
+   - 2x2 KPI grids & 1-col responsive charts with "Desliza ↔" hint
+   - Stacked mobile record cards replacing wide 10-column tables
+   ========================================================================== */
+
+/* Desktop defaults: keep mobile cards & swipe hint hidden */
+.reports-mobile-cards {
+  display: none;
+}
+
+.reports-swipe-hint {
+  display: none;
+}
+
+.reports-mobile-only-inline {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .reports-mobile-only-inline {
+    display: inline !important;
+  }
+  /* Ocultar el FAB flotante inferior de Sidebar en todo /reports móvil para nunca tapar KPIs o tablas */
+  body.reports-module-active .mobile-hamburger-btn,
+  body.reports-hub-mobile-open .mobile-hamburger-btn {
+    display: none !important;
+  }
+
+  /* 1. Viewport Overflow Shield (overflow-x: clip preserves position: sticky) */
+  .reports-page-container,
+  .reports-page-wrapper,
+  .rhab-container {
+    max-width: 100vw !important;
+    width: 100% !important;
+    overflow-x: clip !important;
+    padding: 0 0 calc(28px + env(safe-area-inset-bottom, 0px)) 0 !important;
+    background: #f8fafc !important;
+    box-sizing: border-box !important;
+    gap: 12px !important;
+  }
+
+  .reports-page-body {
+    max-width: 100vw !important;
+    width: 100% !important;
+    padding: 12px !important;
+    gap: 12px !important;
+    overflow-x: clip !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 2. Unified Sticky Minimalist Glassmorphism Header (Estrictamente 1 fila ~52px — Stitch MCP) */
+  .reports-page-header,
+  .rhab-header-card,
+  .reports-mobile-sticky-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 45 !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: none !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    border-radius: 0 !important;
+    min-height: 52px !important;
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px !important;
+    margin: 0 !important;
+    box-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.07) !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .reports-page-header > *:first-child,
+  .reports-brand-header,
+  .rhab-header-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    flex: 1 1 0 !important;
+    flex-wrap: nowrap !important;
+    overflow: hidden !important;
+  }
+
+  .reports-page-header > *:first-child > div:last-child,
+  .reports-brand-header > div:last-child,
+  .rhab-header-left > div:last-child {
+    min-width: 0 !important;
+    flex: 1 !important;
+    overflow: hidden !important;
+  }
+
+  .reports-brand-badge,
+  .reports-brand-logo,
+  .rhab-header-icon-box {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    border-radius: 8px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .reports-brand-badge img,
+  .reports-brand-logo img {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .reports-brand-logo svg,
+  .rhab-header-icon-box svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .reports-page-header .reports-title,
+  .reports-page-header h1,
+  .reports-page-header h2,
+  .rhab-header-title,
+  .reports-brand-title {
+    font-size: 14.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: block !important;
+  }
+
+  .reports-page-header .reports-eyebrow,
+  .reports-page-header .reports-subtitle,
+  .reports-page-header .reports-brand-subtitle,
+  .rhab-header-subtitle,
+  .rhab-badge-live,
+  .reports-mobile-hide {
+    display: none !important;
+  }
+
+  .reports-page-header > *:last-child,
+  .rhab-header-actions,
+  .reports-header-actions {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 5px !important;
+    flex-wrap: nowrap !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+  }
+
+  /* Compact 32x32 Icon-Only Header Action Buttons (Strictly 1 row) */
+  body:not(.informes-theme) .reports-page-header button.reports-btn-back,
+  body:not(.informes-theme) .reports-page-header button.reports-back-btn,
+  body:not(.informes-theme) button.rhab-btn-back,
+  body:not(.informes-theme) .reports-page-header button.btn-exit,
+  .reports-page-header button.reports-btn-back,
+  button.rhab-btn-back,
+  .reports-page-header button.btn-exit,
+  body:not(.informes-theme) .reports-page-header button.reports-btn-excel,
+  body:not(.informes-theme) button.rhab-btn-excel,
+  body:not(.informes-theme) .reports-page-header button.reports-btn-pdf,
+  body:not(.informes-theme) .reports-page-header button.reports-btn-kanban,
+  body:not(.informes-theme) .reports-page-header button.reports-btn-alertas,
+  .reports-page-header button.reports-btn-excel,
+  button.rhab-btn-excel,
+  .reports-page-header button.reports-btn-pdf,
+  .reports-page-header button.reports-btn-kanban,
+  .reports-page-header button.reports-btn-alertas,
+  .reports-page-header button.report-info-btn {
+    width: 32px !important;
+    min-width: 32px !important;
+    max-width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    padding: 0 !important;
+    font-size: 0 !important;
+    border-radius: 9px !important;
+    gap: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+
+  .reports-page-header button svg,
+  .rhab-header-actions button svg {
+    width: 15px !important;
+    height: 15px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Dashboard Filters Grid: Mes base full-width, Desde/Hasta side-by-side */
+  .rd-filters-wrap {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    align-items: end !important;
+  }
+
+  .rd-filters-wrap > *:first-child {
+    grid-column: span 2 !important;
+  }
+
+  .rd-filters-wrap > button {
+    grid-column: span 2 !important;
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  .rd-filters-wrap label {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  /* 3. Collapsible Filter Shell (Stitch MCP) */
+  .reports-mobile-filter-shell {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    overflow: hidden !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .reports-mobile-filter-shell.is-open {
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  body:not(.informes-theme) button.reports-mobile-filter-trigger,
+  button.reports-mobile-filter-trigger {
+    width: 100% !important;
+    min-height: 44px !important;
+    padding: 8px 12px !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border: none !important;
+    border-radius: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+  }
+
+  .reports-mobile-filter-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .reports-mobile-filter-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: #ecfdf5;
+    color: #007A64;
+    border: 1px solid #a7f3d0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .reports-mobile-filter-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .reports-mobile-filter-badge {
+    font-size: 10px;
+    font-weight: 800;
+    background: #007A64;
+    color: #ffffff;
+    padding: 1px 6px;
+    border-radius: 9999px;
+    line-height: 1.3;
+  }
+
+  .reports-mobile-filter-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .reports-mobile-filter-summary {
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    padding: 3px 8px;
+    border-radius: 9999px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 190px;
+  }
+
+  .reports-mobile-filter-chevron {
+    color: #64748b;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
+  .reports-mobile-filter-chevron.is-rotated {
+    transform: rotate(180deg);
+    color: #007A64;
+  }
+
+  .reports-mobile-filter-content {
+    padding: 10px 12px 12px !important;
+    border-top: 1px solid #f1f5f9 !important;
+    background: #ffffff !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  /* Inside collapsible shell, remove duplicate outer card borders */
+  .reports-mobile-filter-content .reports-hero-panel,
+  .reports-mobile-filter-content .rhab-filters-card {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+  }
+
+  /* 4. Universal Mobile Responsive Grids & KPI 2x2 */
+  .rhab-kpi-grid,
+  .reports-mobile-kpi-2x2 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .reports-mobile-kpi-2x2 > div,
+  .bento-grid > .bento-tile {
+    padding: 12px 11px !important;
+    border-radius: 14px !important;
+    gap: 6px !important;
+    min-width: 0 !important;
+  }
+
+  .reports-mobile-kpi-2x2 [style*="font-size: 2"],
+  .reports-mobile-kpi-2x2 [style*="font-size: 3"],
+  .reports-mobile-kpi-2x2 [style*="font-size: 1.5"],
+  .reports-mobile-kpi-2x2 [style*="font-size: 1.6"],
+  .reports-mobile-kpi-2x2 [style*="font-size: 1.7"],
+  .bento-grid [style*="font-size: 2"],
+  .bento-grid [style*="font-size: 3"] {
+    font-size: 16px !important;
+    line-height: 1.2 !important;
+    word-break: break-word !important;
+  }
+
+  .rhab-kpi-card {
+    padding: 12px !important;
+    border-radius: 14px !important;
+  }
+
+  .rhab-kpi-value {
+    font-size: 16.5px !important;
+    margin: 6px 0 4px !important;
+  }
+
+  .rhab-kpi-label {
+    font-size: 10px !important;
+  }
+
+  .rhab-kpi-icon-wrap {
+    width: 30px !important;
+    height: 30px !important;
+  }
+
+  .rhab-kpi-icon-wrap svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .rhab-kpi-sub {
+    font-size: 10.5px !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
+
+  /* Stack Split Panels & Wide Inline Grids */
+  .reports-mobile-stack,
+  .rhab-split-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  .reports-mobile-filter-grid,
+  .rhab-filters-card {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .reports-mobile-dates-2col {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  /* Safety-net override for inline rigid grids inside reports */
+  .reports-page-body [style*="minmax(340px"],
+  .reports-page-body [style*="minmax(360px"],
+  .reports-page-body [style*="minmax(420px"],
+  .reports-page-body [style*="minmax(240px, 2fr)"],
+  .reports-page-body [style*="grid-template-columns: repeat(5"],
+  .reports-page-body [style*="grid-template-columns: repeat(4"],
+  .reports-page-body [style*="grid-template-columns: 1.8fr"],
+  .reports-page-body [style*="grid-template-columns: 1fr 1fr"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .reports-page-body .bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .reports-hero-panel,
+  .reports-chart-card,
+  .rhab-card,
+  .rhab-table-card {
+    padding: 14px !important;
+    border-radius: 16px !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .reports-hero-panel [style*="min-width: 4"],
+  .reports-hero-panel [style*="min-width: 5"],
+  .reports-hero-panel [style*="min-width: 6"] {
+    max-width: 100%;
+  }
+
+  /* 5. Swipe Hint Pill for Wide Charts & Matrix Tables */
+  .reports-swipe-hint {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    color: #007A64 !important;
+    background: #ecfdf5 !important;
+    border: 1px solid #a7f3d0 !important;
+    padding: 2px 8px !important;
+    border-radius: 9999px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  .reports-chart-scroll-wrap,
+  .reports-table-wrap {
+    border-radius: 10px !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* 6. Stacked Mobile Record Cards (Replaces Wide Tables cleanly) */
+  .reports-desktop-table-wrap {
+    display: none !important;
+  }
+
+  .reports-mobile-cards {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    width: 100% !important;
+    padding: 10px 12px 14px !important;
+    box-sizing: border-box !important;
+  }
+
+  .reports-mobile-cards--flush {
+    padding: 4px 0 8px !important;
+  }
+
+  .reports-mobile-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    padding: 12px 13px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+  }
+
+  .reports-mobile-card__top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+
+  .reports-mobile-card__badges {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-wrap: wrap !important;
+    min-width: 0 !important;
+  }
+
+  .reports-mobile-card__amount {
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    color: #007A64 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  .reports-mobile-card__title {
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    line-height: 1.3 !important;
+    margin: 0 !important;
+  }
+
+  .reports-mobile-card__sub {
+    font-size: 11.5px !important;
+    color: #64748b !important;
+    line-height: 1.35 !important;
+  }
+
+  .reports-mobile-card__meta-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px 10px !important;
+    padding-top: 8px !important;
+    border-top: 1px solid #f1f5f9 !important;
+  }
+
+  .reports-mobile-card__meta-item {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1px !important;
+    min-width: 0 !important;
+  }
+
+  .reports-mobile-card__meta-label {
+    font-size: 9.5px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+    color: #94a3b8 !important;
+  }
+
+  .reports-mobile-card__meta-val {
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .reports-mobile-card__pill {
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    padding: 2px 7px !important;
+    border-radius: 6px !important;
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    border: 1px solid #e2e8f0 !important;
+    white-space: nowrap !important;
+  }
+
+  .reports-mobile-card__pill.is-emerald {
+    background: #ecfdf5 !important;
+    color: #065f46 !important;
+    border-color: #a7f3d0 !important;
+  }
+
+  .reports-mobile-card__pill.is-blue {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border-color: #bfdbfe !important;
+  }
+
+  .reports-mobile-card__pill.is-amber {
+    background: #fffbeb !important;
+    color: #b45309 !important;
+    border-color: #fde68a !important;
+  }
+
+  .reports-mobile-card__pill.is-rose {
+    background: #fff1f2 !important;
+    color: #be123c !important;
+    border-color: #fecdd3 !important;
+  }
+
+  /* 7. Balanced Odd-Count Grids & Stacked Section Intros (Stitch MCP) */
+  .reports-mobile-kpi-2x2 > *:last-child:nth-child(odd),
+  .reports-pax-buckets-grid > *:last-child:nth-child(odd),
+  .rhab-kpi-grid > *:last-child:nth-child(odd),
+  .reports-page-body .bento-grid > *:last-child:nth-child(odd) {
+    grid-column: span 2 !important;
+  }
+
+  .reports-pax-buckets-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .reports-section-intro {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .reports-section-intro > *,
+  .reports-section-intro > div:last-child {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex-wrap: wrap !important;
+    box-sizing: border-box !important;
+  }
+
+  .reports-section-search {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .reports-toolbar > *,
+  .reports-toolbar .field {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .reports-ea-vendor-label {
+    width: 108px !important;
+    font-size: 11px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .inst-company-banner > div:first-child {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .inst-select-input {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
 }

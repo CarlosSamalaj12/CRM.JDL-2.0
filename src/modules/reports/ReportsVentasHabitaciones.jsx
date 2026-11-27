@@ -19,6 +19,7 @@ import { getHabitacionesApi, getCatalogosHabitacionesApi } from '../../services/
 import { loadState } from '../../services/stateService';
 import { toast } from '../../utils/toast';
 import BentoSelect from '../../components/BentoSelect';
+import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
 import './reports.css';
 
 export default function ReportsVentasHabitaciones({ onClose }) {
@@ -640,7 +641,12 @@ export default function ReportsVentasHabitaciones({ onClose }) {
         </div>
       </div>
 
-      {/* 3. Barra de Filtros Bento (5 Columnas) */}
+      {/* 3. Barra de Filtros Bento (5 Columnas, colapsable en móvil) */}
+      <MobileCollapsibleFilters
+        title="Filtros"
+        summary={`${fechaInicio || '—'} → ${fechaFin || '—'}`}
+        activeCount={(vendedorFilter ? 1 : 0) + (tipoHabFilter ? 1 : 0) + (search.trim() ? 1 : 0)}
+      >
       <div className="rhab-filters-card">
         {/* Columna 1: Fecha Inicial */}
         <div className="rhab-filter-group">
@@ -754,6 +760,7 @@ export default function ReportsVentasHabitaciones({ onClose }) {
           </div>
         </div>
       </div>
+      </MobileCollapsibleFilters>
 
       {/* 4. Grilla de 2 Paneles de Desglose Analítico */}
       <div className="rhab-split-grid">
@@ -886,7 +893,7 @@ export default function ReportsVentasHabitaciones({ onClose }) {
           </span>
         </div>
 
-        <div className="rhab-table-wrap">
+        <div className="rhab-table-wrap reports-desktop-table-wrap">
           <table className="rhab-table">
             <thead>
               <tr>
@@ -1007,6 +1014,70 @@ export default function ReportsVentasHabitaciones({ onClose }) {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Vista Tarjetas Ejecutivas en Móvil */}
+        <div className="reports-mobile-cards">
+          {loading ? (
+            <div style={{ padding: 28, textAlign: 'center', color: '#64748b', fontSize: 13 }}>
+              Cargando transacciones de hospedaje...
+            </div>
+          ) : paginatedReservas.length === 0 ? (
+            <div style={{ padding: 28, textAlign: 'center', color: '#94a3b8', fontSize: 13 }}>
+              No hay transacciones registradas en este período.
+            </div>
+          ) : (
+            paginatedReservas.map((r) => {
+              const isConfirmed = !r.estado || r.estado.toLowerCase() === 'confirmada' || r.estado.toLowerCase() === 'confirmado';
+              return (
+                <div key={`mob-${r.id}`} className="reports-mobile-card">
+                  <div className="reports-mobile-card__top">
+                    <div className="reports-mobile-card__badges">
+                      <span className="reports-mobile-card__pill is-blue">
+                        #{r.no_folio || 'S/N'}
+                      </span>
+                      <span className={`reports-mobile-card__pill ${isConfirmed ? 'is-emerald' : 'is-amber'}`}>
+                        {r.estado || 'Confirmada'}
+                      </span>
+                    </div>
+                    <span className="reports-mobile-card__amount">
+                      Q {Number(r.monto_total || 0).toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </span>
+                  </div>
+
+                  <div>
+                    <div className="reports-mobile-card__title">
+                      {r.nombre_huesped || 'Huésped'}
+                    </div>
+                    <div className="reports-mobile-card__sub">
+                      {r.empresa_nombre || 'Particular'} · {r.telefono || r.correo || 'Sin contacto'}
+                    </div>
+                  </div>
+
+                  <div className="reports-mobile-card__meta-grid">
+                    <div className="reports-mobile-card__meta-item">
+                      <span className="reports-mobile-card__meta-label">Estancia</span>
+                      <span className="reports-mobile-card__meta-val">
+                        {r.fecha_check_in} → {r.fecha_check_out} ({r.noches}n)
+                      </span>
+                    </div>
+                    <div className="reports-mobile-card__meta-item">
+                      <span className="reports-mobile-card__meta-label">Habitación</span>
+                      <span className="reports-mobile-card__meta-val">
+                        {r.cantidad_habitaciones}x {r.tipo_habitacion_nombre || 'Habitación'}
+                      </span>
+                    </div>
+                    <div className="reports-mobile-card__meta-item">
+                      <span className="reports-mobile-card__meta-label">Vendedor</span>
+                      <span className="reports-mobile-card__meta-val">
+                        {r.vendedor_nombre || 'Sin asignar'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
 
         {/* Pie de Tabla y Paginador */}

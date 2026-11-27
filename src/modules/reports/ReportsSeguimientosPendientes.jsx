@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback } from 'react';
 import { useOutletContext, useNavigate } from 'react-router-dom';
 import ReportInfo from './components/ReportInfo';
 import BentoSelect from '../../components/BentoSelect';
+import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
 import { getQuoteTotalGtq } from './components/eventSeriesUtils';
 
 // ── Minimalist Vector Icons ──
@@ -264,7 +265,7 @@ export default function ReportsSeguimientosPendientes({ onClose }) {
       <div className="reports-page-body">
         {/* ── 4 Tarjetas KPI Ejecutivas ── */}
         <section className="reports-hero-panel" style={{ gap: '16px', ...sectionStyle }}>
-          <div style={{
+          <div className="reports-mobile-kpi-2x2" style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
             gap: '14px',
@@ -379,7 +380,12 @@ export default function ReportsSeguimientosPendientes({ onClose }) {
             </div>
           </div>
 
-          {/* ── Toolbar con Presets ── */}
+          {/* ── Toolbar con Presets (Colapsable en móvil) ── */}
+          <MobileCollapsibleFilters
+            title="Filtros"
+            summary={`${monthKey}${userIdFilter ? ' · Vendedor filtrado' : ''}`}
+            activeCount={(userIdFilter ? 1 : 0) + (monthKey !== defaultMonth ? 1 : 0)}
+          >
           <div className="reports-toolbar" style={{ gap: '12px', padding: '12px 20px', flexWrap: 'wrap', alignItems: 'center' }}>
             <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
               <button
@@ -435,6 +441,7 @@ export default function ReportsSeguimientosPendientes({ onClose }) {
               />
             </div>
           </div>
+          </MobileCollapsibleFilters>
         </section>
 
         {/* ── Legend / Status filter pills ── */}

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useOutletContext, useNavigate, useSearchParams } from 'react-router-dom';
 import ReportInfo from './components/ReportInfo';
 import MultiSelect from './components/MultiSelect';
+import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
 import api from '../../services/api';
 import {
   Handshake, Search, Link2, BarChart3, TrendingUp,
@@ -1148,6 +1149,11 @@ export default function ReportsEventosAsignados({ onClose }) {
             </div>
           </div>
 
+          <MobileCollapsibleFilters
+            title="Filtros"
+            summary={`${fromDate || '—'} → ${toDate || '—'}`}
+            activeCount={vendorSel.size + estadoSel.size}
+          >
           <div className="reports-toolbar" style={{ gap: '16px', padding: '16px 20px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
             <label className="field" style={{ flex: '0 0 148px', marginBottom: 0 }}>
               <span>Desde</span>
@@ -1207,10 +1213,11 @@ export default function ReportsEventosAsignados({ onClose }) {
               </button>
             </div>
           </div>
+          </MobileCollapsibleFilters>
         </section>
 
         {/* ── KPI strip ─────────────────────────────────────────────── */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px' }}>
+        <div className="reports-mobile-kpi-2x2" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px' }}>
           <KpiCard icon={BarChart3}    label="Total asignados"   value={kpis.total}                                                          sub={`${kpis.conVendedor} con vendedor · ${kpis.sinVendedor} sin asignar`}     color="#0d9488" desc={KPI_META.total.desc}       calc={KPI_META.total.calc} />
           <KpiCard icon={CheckCircle}  label="Tasa de cierre"    value={kpis.cerrados ? `${Math.round(kpis.tasaCierre * 100)}%` : '—'}        sub={`${kpis.ganadas || 0} ganadas de ${kpis.cerrados || 0} cerradas`}          color="#10b981" desc={KPI_META.tasaCierre.desc}  calc={KPI_META.tasaCierre.calc} />
           <KpiCard icon={Clock}        label="Respuesta prom."   value={kpis.promedioRespuestaMs !== null ? formatDuration(kpis.promedioRespuestaMs) : '—'} sub={kpis.medianaRespuestaMs !== null ? `mediana ${formatDuration(kpis.medianaRespuestaMs)}` : 'sin datos'} color="#3b82f6" desc={KPI_META.respuestaProm.desc} calc={KPI_META.respuestaProm.calc} />
@@ -1276,7 +1283,7 @@ export default function ReportsEventosAsignados({ onClose }) {
                 Barras: cantidad de eventos asignados por bucket. Línea punteada: tiempo de respuesta promedio del bucket.
               </p>
             </div>
-            <div style={{ display: 'flex', gap: '6px' }}>
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
               {[
                 { k: 'day',   l: 'Día' },
                 { k: 'week',  l: 'Semana' },
@@ -1290,6 +1297,7 @@ export default function ReportsEventosAsignados({ onClose }) {
                   color: granularity === g.k ? '#ffffff' : '#475569',
                 }}>{g.l}</button>
               ))}
+              {timeSeries.buckets.length > 0 && <span className="reports-swipe-hint">Desliza ↔</span>}
             </div>
           </div>
 
@@ -1324,8 +1332,9 @@ export default function ReportsEventosAsignados({ onClose }) {
               <h3 className="reports-section-title">Mapa de calor: día × hora de asignación</h3>
               <p className="reports-section-text">Detecta los momentos de mayor actividad de asignaciones. Pasa el mouse sobre cada celda para ver el detalle.</p>
             </div>
-            <div style={{ fontSize: '10px', color: '#94a3b8', fontWeight: 700 }}>
-              Máximo: <strong style={{ color: '#0f172a' }}>{heatmap.max}</strong>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '10px', color: '#94a3b8', fontWeight: 700 }}>
+              <span>Máximo: <strong style={{ color: '#0f172a' }}>{heatmap.max}</strong></span>
+              <span className="reports-swipe-hint">Desliza ↔</span>
             </div>
           </div>
           <HeatmapChart matrix={heatmap.matrix} max={heatmap.max} hovered={hoveredHeat} setHovered={setHoveredHeat} />
@@ -1340,7 +1349,7 @@ export default function ReportsEventosAsignados({ onClose }) {
               <p className="reports-section-text">Distribución de la demanda del flujo comercial en el rango seleccionado.</p>
             </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
+          <div className="reports-mobile-stack" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
             <TopList title="Salones"    items={topN.salones}    total={filtered.length} Icon={Filter} />
             <TopList title="Servicios"  items={topN.servicios}  total={filtered.length} Icon={ListFilter} />
             <TopList
@@ -1373,8 +1382,9 @@ export default function ReportsEventosAsignados({ onClose }) {
                 <h3 className="reports-section-title">Posibles ventas sin seguimiento · ≥ {staleDays} días</h3>
                 <p className="reports-section-text">Posibles ventas activas con seguimiento vencido. Click en una fila para abrir el detalle.</p>
               </div>
-              <div style={{ fontSize: '10px', color: '#94a3b8', fontWeight: 700 }}>
-                Mostrando <strong style={{ color: '#0f172a' }}>{staleLeads.length}</strong> de <strong>{kpis.staleCount}</strong>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '10px', color: '#94a3b8', fontWeight: 700 }}>
+                <span>Mostrando <strong style={{ color: '#0f172a' }}>{staleLeads.length}</strong> de <strong>{kpis.staleCount}</strong></span>
+                <span className="reports-swipe-hint">Desliza ↔</span>
               </div>
             </div>
             <StaleList leads={staleLeads} onClick={(id) => navigate(`/posibles-ventas?focus=${id}`)} />
@@ -1399,14 +1409,16 @@ export default function ReportsEventosAsignados({ onClose }) {
                   Quitar filtro estado ({tableStatus.size})
                 </button>
               )}
-              <div style={{
-                display: 'flex', alignItems: 'center', gap: '6px',
-                padding: '5px 10px',
-                border: '1.5px solid #e2e8f0', borderRadius: '20px',
-                background: '#ffffff',
-                boxShadow: '0 1px 3px #00000008',
-                minWidth: '280px', transition: 'border-color 0.15s, box-shadow 0.15s',
-              }}
+              <div
+                className="reports-section-search"
+                style={{
+                  display: 'flex', alignItems: 'center', gap: '6px',
+                  padding: '6px 12px',
+                  border: '1.5px solid #e2e8f0', borderRadius: '20px',
+                  background: '#ffffff',
+                  boxShadow: '0 1px 3px #00000008',
+                  minWidth: '280px', transition: 'border-color 0.15s, box-shadow 0.15s',
+                }}
                 onFocus={(e) => { e.currentTarget.style.borderColor = '#0d9488'; e.currentTarget.style.boxShadow = '0 0 0 2px #0d948830'; }}
                 onBlur={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = '0 1px 3px #00000008'; }}
               >
@@ -1432,7 +1444,7 @@ export default function ReportsEventosAsignados({ onClose }) {
             </div>
           </div>
 
-          <div className="reports-table-wrap" style={{ maxHeight: '520px', overflow: 'auto' }}>
+          <div className="reports-table-wrap reports-desktop-table-wrap" style={{ maxHeight: '520px', overflow: 'auto' }}>
             <table className="reports-table" style={{ minWidth: '1100px' }}>
               <thead>
                 <tr>
@@ -1509,6 +1521,69 @@ export default function ReportsEventosAsignados({ onClose }) {
                 })}
               </tbody>
             </table>
+          </div>
+
+          {/* Vista Tarjetas Ejecutivas en Móvil */}
+          <div className="reports-mobile-cards reports-mobile-cards--flush">
+            {tableFiltered.length === 0 ? (
+              <div style={{
+                textAlign: 'center', color: '#64748b', padding: '18px 14px', fontSize: '12.5px', fontWeight: 700,
+                background: '#f8fafc', border: '1.5px dashed #cbd5e1', borderRadius: '12px',
+              }}>
+                {filtered.length === 0 ? 'Sin datos en el rango' : 'Sin coincidencias para la búsqueda'}
+              </div>
+            ) : tableFiltered.slice(0, 100).map((l) => {
+              const { date: asignado } = getAssignmentDate(l);
+              const resp = getResponseMs(l);
+              const bucket = bucketOf(resp);
+              const ev = parseDateSafe(l.fechaEvento);
+              const diasEv = ev && asignado ? Math.round((ev.getTime() - asignado.getTime()) / DAYS_MS) : null;
+              const isRec = recurrentSet.has(String(l.id));
+              return (
+                <div
+                  key={`mob-${l.id}`}
+                  className="reports-mobile-card"
+                  onClick={() => navigate(`/posibles-ventas?focus=${l.id}`)}
+                  style={{ cursor: 'pointer' }}
+                >
+                  <div className="reports-mobile-card__top">
+                    <div className="reports-mobile-card__badges">
+                      <EstadoPill estado={l.estado} />
+                      <span style={{
+                        fontSize: '10px', fontWeight: 800, padding: '2px 7px', borderRadius: '999px',
+                        background: `${bucket.color}18`, border: `1px solid ${bucket.color}40`, color: bucket.color,
+                      }}>
+                        {bucket.label}
+                      </span>
+                      {isRec && <span className="reports-mobile-card__pill is-emerald">Recurrente</span>}
+                    </div>
+                    <span style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', flexShrink: 0 }}>
+                      {l.pax ? `${l.pax} PAX` : '—'}
+                    </span>
+                  </div>
+
+                  <div>
+                    <div className="reports-mobile-card__title">{l.nombreCliente || '—'}</div>
+                    <div className="reports-mobile-card__sub">
+                      Vendedor: {l.vendedorNombre || 'Sin asignar'}
+                    </div>
+                  </div>
+
+                  <div className="reports-mobile-card__meta-grid">
+                    <div className="reports-mobile-card__meta-item">
+                      <span className="reports-mobile-card__meta-label">Asignado</span>
+                      <span className="reports-mobile-card__meta-val">{asignado ? formatDate(asignado) : '—'}</span>
+                    </div>
+                    <div className="reports-mobile-card__meta-item">
+                      <span className="reports-mobile-card__meta-label">Días → Evento</span>
+                      <span className="reports-mobile-card__meta-val" style={{ color: diasEv !== null && diasEv < 7 ? '#ef4444' : '#334155' }}>
+                        {diasEv !== null ? `${diasEv} d` : '—'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
           {tableFiltered.length > 200 && (
             <div style={{ fontSize: '10.5px', color: '#94a3b8', fontWeight: 700, textAlign: 'center', padding: '8px' }}>
@@ -1720,7 +1795,7 @@ function VendorBars({ rows, onSegmentClick, activeEstados }) {
             display: 'flex', alignItems: 'center', gap: '10px',
             padding: '6px 0',
           }}>
-            <div style={{ width: '160px', fontSize: '12px', fontWeight: 700, color: isNoVendor ? '#d97706' : '#0f172a', flexShrink: 0 }}>
+            <div className="reports-ea-vendor-label" style={{ width: '160px', fontSize: '12px', fontWeight: 700, color: isNoVendor ? '#d97706' : '#0f172a', flexShrink: 0 }}>
               {r.name}
               {isNoVendor && <span style={{ fontSize: '9.5px', color: '#d97706', marginLeft: '4px' }}>(pendiente)</span>}
             </div>
@@ -1992,7 +2067,7 @@ function PaxBucketsChart({ leads }) {
   }));
   const max = Math.max(1, ...counts.map(c => c.count));
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '8px' }}>
+    <div className="reports-pax-buckets-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '8px' }}>
       {counts.map(b => {
         const w = (b.count / max) * 100;
         return (

@@ -106,3 +106,19 @@ test('ReportsModule y reports.css implementan chips de categorías con colores p
   assert.ok(cssContent.includes('.reports-hub-chip--pipeline'), 'reports.css debe definir estilos de Pipeline (#ecfeff)');
   assert.ok(cssContent.includes('.reports-hub-chip--active'), 'reports.css debe definir estilo activo dark slate (#0f172a)');
 });
+
+test('ReportsModule y reports.css implementan cabecera móvil sticky compacta sin solapamiento (Stitch MCP)', () => {
+  const modulePath = path.join(ROOT_DIR, 'src/modules/reports/ReportsModule.jsx');
+  const moduleContent = fs.readFileSync(modulePath, 'utf8');
+
+  const cssPath = path.join(ROOT_DIR, 'src/modules/reports/reports.css');
+  const cssContent = fs.readFileSync(cssPath, 'utf8');
+
+  assert.ok(moduleContent.includes('reports-hub-mobile-menu-btn'), 'Debe incluir botón integrado de menú móvil');
+  assert.ok(moduleContent.includes("new CustomEvent('open-mobile-drawer')"), 'El botón de menú debe abrir el drawer global');
+  assert.ok(moduleContent.includes('reports-hub-mobile-search-btn'), 'Debe incluir botón de búsqueda colapsable');
+  assert.ok(moduleContent.includes('reports-hub-mobile-open'), 'Debe controlar la clase reports-hub-mobile-open en body');
+  assert.ok(cssContent.includes('position: sticky !important;'), 'La cabecera móvil debe usar position: sticky para no tapar tarjetas');
+  assert.ok(cssContent.includes('grid-template-columns: repeat(3, minmax(0, 1fr)) !important;'), 'Los chips móviles deben distribuirse en cuadrícula uniforme de 3 columnas');
+  assert.ok(cssContent.includes('body.reports-hub-mobile-open .mobile-hamburger-btn'), 'Debe ocultar el FAB flotante en el Hub móvil');
+});

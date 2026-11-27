@@ -5,6 +5,7 @@ import { getEquipos } from '../../services/api.js';
 import { getHabitacionesApi } from '../../services/habitacionesService';
 import ReportInfo from './components/ReportInfo';
 import MultiSelect from './components/MultiSelect';
+import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
 import { getEventSeriesFinancialMeta, getQuoteTotalGtq } from './components/eventSeriesUtils';
 
 // ── Minimalist Vector Icons ──
@@ -627,12 +628,12 @@ th.right{text-align:right}</style></head><body>
             <img src="/Oficial_JDL_acua.png" alt="Logo" style={{ width: '30px', height: '30px', objectFit: 'contain' }} />
           </div>
           <div>
-            <div style={{ fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#7c3aed', marginBottom: '2px' }}>
+            <div className="reports-mobile-hide" style={{ fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#7c3aed', marginBottom: '2px' }}>
               EMS Reservas · Jardines del Lago
             </div>
-            <div style={{ fontSize: '20px', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div className="reports-title" style={{ fontSize: '20px', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: '8px' }}>
               Reporte de Comisiones
-              <span style={{
+              <span className="reports-mobile-hide" style={{
                 fontSize: '10px',
                 fontWeight: 800,
                 padding: '3px 8px',
@@ -645,7 +646,7 @@ th.right{text-align:right}</style></head><body>
                 Metas & Comisiones
               </span>
             </div>
-            <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+            <div className="reports-mobile-hide" style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
               Ventas vs niveles de meta · Cálculo de comisiones por vendedor · Progreso hacia siguiente nivel
             </div>
           </div>
@@ -687,7 +688,12 @@ th.right{text-align:right}</style></head><body>
 
       <div className="reports-page-body" style={{ padding: '24px 28px', maxWidth: '1600px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
         
-        {/* ── Toolbar de Filtros Estandarizado ── */}
+        {/* ── Toolbar de Filtros Estandarizado (Colapsable en móvil) ── */}
+        <MobileCollapsibleFilters
+          title="Filtros"
+          summary={`${monthKey}${groupTab !== 'todos' ? ` · ${groupTab}` : ''}`}
+          activeCount={userFilter.size + (groupTab !== 'todos' ? 1 : 0) + (monthKey !== initialMonthKey ? 1 : 0)}
+        >
         <section className="comm-card" style={{ padding: '16px 20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -833,9 +839,10 @@ th.right{text-align:right}</style></head><body>
             </div>
           </div>
         </section>
+        </MobileCollapsibleFilters>
 
         {/* ── 4 Tarjetas KPI Ejecutivas ── */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
+        <div className="reports-mobile-kpi-2x2" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
           {/* KPI 1: Ventas Totales */}
           <div className="comm-card" style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -950,6 +957,7 @@ th.right{text-align:right}</style></head><body>
             </div>
             {/* Legend */}
             <div style={{ display: 'flex', gap: '14px', fontSize: '10px', fontWeight: 700, color: '#64748b', alignItems: 'center', flexWrap: 'wrap' }}>
+              <span className="reports-swipe-hint">Desliza ↔</span>
               <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <span style={{ width: '10px', height: '10px', borderRadius: '3px', background: '#10b981', display: 'inline-block' }} /> Ventas
               </span>
@@ -1214,7 +1222,7 @@ th.right{text-align:right}</style></head><body>
             </div>
           </div>
 
-          <div className="reports-table-wrap" style={{ maxHeight: '500px', overflowY: 'auto', overflowX: 'auto' }}>
+          <div className="reports-table-wrap reports-desktop-table-wrap" style={{ maxHeight: '500px', overflowY: 'auto', overflowX: 'auto' }}>
             <table className="reports-table" style={{ minWidth: '800px' }}>
               <thead>
                 <tr>
@@ -1309,6 +1317,67 @@ th.right{text-align:right}</style></head><body>
                 </tr>
               </tfoot>
             </table>
+          </div>
+
+          {/* Vista Tarjetas Ejecutivas en Móvil */}
+          <div className="reports-mobile-cards reports-mobile-cards--flush">
+            {userRows.map((r) => (
+              <div key={`mob-${r.userId}`} className="reports-mobile-card">
+                <div className="reports-mobile-card__top">
+                  <div className="reports-mobile-card__badges">
+                    <span className={`reports-mobile-card__pill ${r.reachedTier ? 'is-amber' : ''}`}>
+                      {r.hasTiers ? (r.reachedTier ? r.reachedTier.name : 'Sin alcanzar') : 'Sin metas'}
+                    </span>
+                    <span className="reports-mobile-card__pill is-blue">
+                      {r.reachedTier ? `${r.reachedTier.percentage}%` : (r.hasTiers ? '0%' : '—')}
+                    </span>
+                  </div>
+                  <span className="reports-mobile-card__amount">
+                    {r.commissionAmount > 0 ? formatMoney(r.commissionAmount) : 'Q 0.00'}
+                  </span>
+                </div>
+
+                <div>
+                  <div className="reports-mobile-card__title">{r.name}</div>
+                  {r.roomSalesAmount > 0 && (
+                    <div className="reports-mobile-card__sub">
+                      Eventos: {formatMoney(r.eventSalesAmount)} · Hab: {formatMoney(r.roomSalesAmount)}
+                    </div>
+                  )}
+                </div>
+
+                <div className="reports-mobile-card__meta-grid">
+                  <div className="reports-mobile-card__meta-item">
+                    <span className="reports-mobile-card__meta-label">Ventas Totales</span>
+                    <span className="reports-mobile-card__meta-val" style={{ color: '#059669' }}>
+                      {r.salesAmount > 0 ? formatMoney(r.salesAmount) : '—'}
+                    </span>
+                  </div>
+                  <div className="reports-mobile-card__meta-item">
+                    <span className="reports-mobile-card__meta-label">Siguiente Meta</span>
+                    <span className="reports-mobile-card__meta-val">
+                      {r.nextTier ? `${r.nextTier.name} (Q ${r.nextTier.amount.toLocaleString()})` : '—'}
+                    </span>
+                  </div>
+                </div>
+
+                {r.hasTiers && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
+                    <div style={{ flex: 1, height: 6, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden' }}>
+                      <div style={{
+                        width: `${Math.round(r.progressToNext)}%`,
+                        height: '100%',
+                        borderRadius: 999,
+                        background: r.progressToNext >= 100 ? '#10b981' : '#3b82f6'
+                      }} />
+                    </div>
+                    <span style={{ fontSize: 10.5, fontWeight: 700, color: r.progressToNext >= 100 ? '#059669' : '#64748b' }}>
+                      {Math.round(r.progressToNext)}%
+                    </span>
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
         </section>
       </div>

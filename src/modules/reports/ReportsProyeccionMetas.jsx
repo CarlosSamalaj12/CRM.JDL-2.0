@@ -5,6 +5,7 @@ import { getEquipos } from '../../services/api.js';
 import { getHabitacionesApi, getMetasHabitacionesApi } from '../../services/habitacionesService';
 import ReportInfo from './components/ReportInfo';
 import MultiSelect from './components/MultiSelect';
+import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
 import { getEventSeriesFinancialMeta, getQuoteTotalGtq } from './components/eventSeriesUtils';
 
 // ── Minimalist Vector Icons ──
@@ -1260,7 +1261,7 @@ th.right{text-align:right}</style></head><body>
       <div className="reports-page-body">
         {/* ── 5 Tarjetas KPI Ejecutivas ── */}
         <section className="reports-hero-panel" style={{ gap: '16px' }}>
-          <div style={{
+          <div className="reports-mobile-kpi-2x2" style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
             gap: '14px',
@@ -1403,6 +1404,11 @@ th.right{text-align:right}</style></head><body>
           </div>
 
           {/* Toolbar de 2 filas con diseño ejecutivo y soporte responsivo móvil */}
+          <MobileCollapsibleFilters
+            title="Filtros"
+            summary={`${fromDate || '—'} → ${toDate || '—'} · ${projectionMode}`}
+            activeCount={userFilter.size + statusFilter.size + (projectionMode !== 'consolidado' ? 1 : 0)}
+          >
           <div className="reports-toolbar reports-toolbar--proyeccion">
             {/* Fila 1: Presets rápidos (izquierda) + Conmutador de Modo Segmentado y Fechas inline (derecha) */}
             <div className="proyeccion-row-1">
@@ -1557,6 +1563,7 @@ th.right{text-align:right}</style></head><body>
               </div>
             </div>
           </div>
+          </MobileCollapsibleFilters>
         </section>
 
         {/* --- Charts por equipo --- */}
@@ -1588,6 +1595,7 @@ th.right{text-align:right}</style></head><body>
             </div>
             {/* Legend */}
             <div style={{ display: 'flex', gap: '14px', fontSize: '10px', fontWeight: 700, color: '#64748b', alignItems: 'center', flexWrap: 'wrap' }}>
+              <span className="reports-swipe-hint">Desliza ↔</span>
               <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <span style={{ width: '10px', height: '10px', borderRadius: '3px', background: '#10b981', display: 'inline-block' }} /> Venta confirmada
               </span>
@@ -1830,7 +1838,7 @@ th.right{text-align:right}</style></head><body>
             </div>
           </div>
 
-          <div className="reports-table-wrap" style={{ maxHeight: '600px', overflowY: 'auto', overflowX: 'auto' }}>
+          <div className="reports-table-wrap reports-desktop-table-wrap" style={{ maxHeight: '600px', overflowY: 'auto', overflowX: 'auto' }}>
             <table className="reports-table" style={{ minWidth: '1100px' }}>
               <thead>
                 <tr>
@@ -1952,6 +1960,61 @@ th.right{text-align:right}</style></head><body>
                 </tfoot>
               )}
             </table>
+          </div>
+
+          {/* Vista Tarjetas Ejecutivas en Móvil */}
+          <div className="reports-mobile-cards reports-mobile-cards--flush">
+            {userRows.filter(r => r.hasTiers).length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '24px', color: '#94a3b8', fontSize: '13px' }}>
+                No hay vendedores con niveles de meta configurados.
+              </div>
+            ) : (
+              userRows.filter(r => r.hasTiers).map((r) => {
+                const gapColor = getGapColor(r.gapStatus);
+                const gapLabel = getGapLabel(r.gapStatus);
+                const hasGap = r.neededForNext > 0;
+                return (
+                  <div key={`mob-${r.userId}`} className="reports-mobile-card">
+                    <div className="reports-mobile-card__top">
+                      <div className="reports-mobile-card__badges">
+                        <span className={`reports-mobile-card__pill ${r.reachedTier ? 'is-amber' : ''}`}>
+                          {r.reachedTier ? r.reachedTier.name : 'Sin meta'}
+                        </span>
+                        <span className="reports-mobile-card__pill" style={{ color: gapColor, borderColor: gapColor }}>
+                          {gapLabel}
+                        </span>
+                      </div>
+                      <span className="reports-mobile-card__amount">{formatMoney(r.currentSales)}</span>
+                    </div>
+
+                    <div className="reports-mobile-card__title">{r.name}</div>
+
+                    <div className="reports-mobile-card__meta-grid">
+                      <div className="reports-mobile-card__meta-item">
+                        <span className="reports-mobile-card__meta-label">Proyectado</span>
+                        <span className="reports-mobile-card__meta-val" style={{ color: '#2563eb' }}>{formatMoney(r.projectedTotal)}</span>
+                      </div>
+                      <div className="reports-mobile-card__meta-item">
+                        <span className="reports-mobile-card__meta-label">Siguiente Meta</span>
+                        <span className="reports-mobile-card__meta-val">
+                          {r.nextTier ? `${r.nextTier.name} (Q ${r.nextTier.amount.toLocaleString()})` : 'Máxima alcanzada'}
+                        </span>
+                      </div>
+                      <div className="reports-mobile-card__meta-item">
+                        <span className="reports-mobile-card__meta-label">Necesita Vender</span>
+                        <span className="reports-mobile-card__meta-val" style={{ color: hasGap ? '#d97706' : '#059669' }}>
+                          {hasGap ? formatMoney(r.neededForNext) : 'Completado'}
+                        </span>
+                      </div>
+                      <div className="reports-mobile-card__meta-item">
+                        <span className="reports-mobile-card__meta-label">Diario Necesario</span>
+                        <span className="reports-mobile-card__meta-val">{r.dailyNeeded > 0 ? formatMoney(r.dailyNeeded) : '—'}</span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
 
           {/* Users without tiers section */}

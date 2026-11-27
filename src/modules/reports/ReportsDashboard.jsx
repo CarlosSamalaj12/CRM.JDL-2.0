@@ -3,6 +3,7 @@ import { useOutletContext, useNavigate } from 'react-router-dom';
 import { loadState } from '../../services/stateService';
 import { getHabitacionesApi } from '../../services/habitacionesService';
 import ReportInfo from './components/ReportInfo';
+import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
 import { getEventSeriesFinancialMeta, getQuoteTotalGtq } from './components/eventSeriesUtils';
 
 const STATUS = { CONFIRMADO: 'Confirmado', PRERESERVA: 'Pre reserva' };
@@ -762,7 +763,7 @@ export default function ReportsDashboard({ onClose }) {
       `}</style>
 
       {/* ── HEADER SUPERIOR ── */}
-      <div style={{
+      <div className="reports-page-header" style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         padding: '16px 28px', background: '#ffffff', borderBottom: '1px solid #e2e8f0',
         flexWrap: 'wrap', gap: '14px',
@@ -776,10 +777,10 @@ export default function ReportsDashboard({ onClose }) {
             <IconBuilding size={22} color="#ffffff" />
           </div>
           <div>
-            <div style={{ fontSize: '10.5px', fontWeight: 800, color: '#0d7a64', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+            <div className="reports-mobile-hide" style={{ fontSize: '10.5px', fontWeight: 800, color: '#0d7a64', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
               EMS RESERVAS — JARDINES DEL LAGO
             </div>
-            <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#0f172a', margin: 0, lineHeight: 1.2 }}>
+            <h1 className="reports-title" style={{ fontSize: '20px', fontWeight: 800, color: '#0f172a', margin: 0, lineHeight: 1.2 }}>
               Dashboard
             </h1>
           </div>
@@ -817,7 +818,12 @@ export default function ReportsDashboard({ onClose }) {
 
       <div className="reports-page-body" style={{ maxWidth: '1440px', margin: '0 auto', padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
 
-        {/* ── 1. CONTROL GERENCIAL (FILTROS) ── */}
+        {/* ── 1. CONTROL GERENCIAL (FILTROS, colapsable en móvil) ── */}
+        <MobileCollapsibleFilters
+          title="Filtros"
+          summary={`${monthKey} · ${role === USER_ROLES.SELLER ? 'Vendedores' : 'Recepción'}`}
+          activeCount={(fromDate ? 1 : 0) + (toDate ? 1 : 0) + (selectedSellerId ? 1 : 0)}
+        >
         <section className="rd-card" style={{ padding: '20px 24px' }}>
           <div style={{ marginBottom: '14px' }}>
             <span style={{ fontSize: '10.5px', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
@@ -831,7 +837,7 @@ export default function ReportsDashboard({ onClose }) {
             </p>
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'flex-end' }}>
+          <div className="rd-filters-wrap" style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', alignItems: 'flex-end' }}>
             <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: '1 1 150px', minWidth: '140px' }}>
               <span style={{ fontSize: '11px', fontWeight: 700, color: '#64748b' }}>Mes base</span>
               <input
@@ -942,10 +948,11 @@ export default function ReportsDashboard({ onClose }) {
             </button>
           </div>
         </section>
+        </MobileCollapsibleFilters>
 
         {/* ── 2. RENDIMIENTO DEL PERIODO & EFICIENCIA ── */}
         <section style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <span style={{ fontSize: '10.5px', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 RENDIMIENTO DEL PERIODO
@@ -1027,7 +1034,7 @@ export default function ReportsDashboard({ onClose }) {
           {/* Left Column (Meta Global) */}
           <div className="rd-card" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
             {/* Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#2563eb', display: 'inline-block' }} />
                 <span style={{ fontSize: '11px', fontWeight: 800, color: '#1e293b', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
@@ -1357,7 +1364,8 @@ export default function ReportsDashboard({ onClose }) {
                     <strong style={{ color: '#0f172a' }}>{paxDayChartData.totalPax.toLocaleString()}</strong> PAX totales registrados durante el período de {getMonthName(parseInt(monthKey.split('-')[1])).toLowerCase()}
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '11px', color: '#64748b', fontWeight: 600 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '11px', color: '#64748b', fontWeight: 600, flexWrap: 'wrap' }}>
+                  <span className="reports-swipe-hint">Desliza ↔</span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                     <span style={{ width: '10px', height: '10px', background: '#2563eb', borderRadius: '2px', display: 'inline-block' }} />
                     Días cerrados

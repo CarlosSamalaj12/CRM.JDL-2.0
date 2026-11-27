@@ -3,6 +3,7 @@ import { useOutletContext, useNavigate } from 'react-router-dom';
 import { STATUS_META } from '../calendar/constants';
 import ReportInfo from './components/ReportInfo';
 import MultiSelect from './components/MultiSelect';
+import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
 import { getEventSeries, getEventSeriesFinancialMeta, getQuoteFinancialAmounts } from './components/eventSeriesUtils';
 
 // PAX correcto de una reserva, respetando paxCompartido y Salón Principal:
@@ -1416,7 +1417,7 @@ export default function ReportsVentas({ onClose }) {
       `}</style>
 
       {/* ── BARRA SUPERIOR INSTITUCIONAL ── */}
-      <header style={{
+      <header className="reports-page-header" style={{
         background: '#ffffff',
         borderBottom: '1px solid #e2e8f0',
         padding: '12px 28px',
@@ -1431,7 +1432,7 @@ export default function ReportsVentas({ onClose }) {
       }}>
         {/* Lado Izquierdo: Marca + Indicador de Sincronización */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div className="reports-brand-header" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
               width: '38px',
               height: '38px',
@@ -1450,19 +1451,20 @@ export default function ReportsVentas({ onClose }) {
               </svg>
             </div>
             <div>
-              <div style={{ fontSize: '10px', fontWeight: 800, color: '#64748b', letterSpacing: '0.6px', textTransform: 'uppercase' }}>
+              <div className="reports-mobile-hide" style={{ fontSize: '10px', fontWeight: 800, color: '#64748b', letterSpacing: '0.6px', textTransform: 'uppercase' }}>
                 EMS RESERVAS
               </div>
-              <div style={{ fontSize: '14px', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.01em' }}>
-                Jardines del Lago
+              <div className="reports-title" style={{ fontSize: '14px', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.01em' }}>
+                <span className="reports-mobile-hide">Jardines del Lago</span>
+                <span className="reports-mobile-only-inline">Reporte de Ventas</span>
               </div>
             </div>
           </div>
 
-          <div style={{ height: '24px', width: '1px', background: '#e2e8f0' }} />
+          <div className="reports-mobile-hide" style={{ height: '24px', width: '1px', background: '#e2e8f0' }} />
 
           {/* Cápsula de Sincronización en Tiempo Real */}
-          <div style={{
+          <div className="reports-mobile-hide" style={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
@@ -1500,11 +1502,11 @@ export default function ReportsVentas({ onClose }) {
       </header>
 
       {/* ── CONTENIDO PRINCIPAL ── */}
-      <main style={{ maxWidth: '1360px', margin: '0 auto', padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+      <main className="reports-page-body" style={{ maxWidth: '1360px', margin: '0 auto', padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
         
         {/* ── ENCABEZADO DE REPORTE Y TARJETAS DE RESUMEN ── */}
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
-          <div>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+          <div className="reports-mobile-hide">
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <h1 style={{ fontSize: '1.65rem', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', margin: 0 }}>
                 Reporte de Ventas
@@ -1527,7 +1529,7 @@ export default function ReportsVentas({ onClose }) {
           </div>
 
           {/* Resumen Superior de Estados Clave */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div className="reports-mobile-kpi-2x2" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
               background: '#ecfdf5',
               border: '1px solid #a7f3d0',
@@ -1567,7 +1569,7 @@ export default function ReportsVentas({ onClose }) {
         </div>
 
         {/* ── CUADRÍCULA DE 6 BENTO KPI CARDS ── */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '14px' }}>
+        <div className="reports-mobile-kpi-2x2" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '14px' }}>
           
           {/* KPI 1: Eventos Cartera */}
           <div style={{
@@ -1842,7 +1844,12 @@ export default function ReportsVentas({ onClose }) {
 
         </div>
 
-        {/* ── PANEL DE FILTROS INTEGRADO ── */}
+        {/* ── PANEL DE FILTROS INTEGRADO (Colapsable en móvil) ── */}
+        <MobileCollapsibleFilters
+          title="Filtros"
+          summary={`${dateFrom || '—'} → ${dateTo || '—'}`}
+          activeCount={(search.trim() ? 1 : 0) + statusFilter.size + userFilter.size + salonFilter.size}
+        >
         <div style={{
           background: '#ffffff',
           borderRadius: '14px',
@@ -1854,7 +1861,7 @@ export default function ReportsVentas({ onClose }) {
           gap: '16px',
         }}>
           {/* Fila 1: Búsqueda Rápida + Fechas + Vendedor + Salón */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(240px, 2fr) minmax(130px, 1fr) minmax(130px, 1fr) minmax(170px, 1.2fr) minmax(170px, 1.2fr)', gap: '12px', alignItems: 'flex-end' }}>
+          <div className="reports-mobile-filter-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(240px, 2fr) minmax(130px, 1fr) minmax(130px, 1fr) minmax(170px, 1.2fr) minmax(170px, 1.2fr)', gap: '12px', alignItems: 'flex-end' }}>
             {/* Buscador */}
             <div>
               <label style={{ fontSize: '11px', fontWeight: 700, color: '#475569', display: 'block', marginBottom: '4px' }}>
@@ -2286,6 +2293,7 @@ export default function ReportsVentas({ onClose }) {
             </div>
           </div>
         </div>
+        </MobileCollapsibleFilters>
 
         {/* ── TABLA DE DETALLE DE OPERACIONES Y RESERVAS ── */}
         <div style={{
@@ -2296,8 +2304,8 @@ export default function ReportsVentas({ onClose }) {
           boxShadow: '0 1px 3px rgba(15,23,42,0.04)',
         }}>
           {/* Header de la Tabla */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px' }}>
+          <div className="reports-section-intro" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '8px' }}>
               <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
                 Detalle de Operaciones y Reservas
               </h3>
@@ -2436,7 +2444,7 @@ export default function ReportsVentas({ onClose }) {
           </div>
 
           {/* Tabla de Registros */}
-          <div style={{ overflowX: 'auto' }}>
+          <div className="reports-desktop-table-wrap" style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
               <thead>
                 <tr style={{ borderBottom: '1.5px solid #e2e8f0', background: '#f8fafc' }}>
@@ -2621,6 +2629,89 @@ export default function ReportsVentas({ onClose }) {
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* Vista Tarjetas Ejecutivas en Móvil */}
+          <div className="reports-mobile-cards reports-mobile-cards--flush">
+            {paginatedRows.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '28px', color: '#94a3b8', fontSize: '13px' }}>
+                Sin eventos registrados para los filtros seleccionados.
+              </div>
+            ) : (
+              paginatedRows.map((r) => {
+                const conf = STATUS_COLORS[r.status] || { color: '#475569', bg: '#f1f5f9', border: '#cbd5e1' };
+                return (
+                  <div
+                    key={`mob-${r.id}`}
+                    className="reports-mobile-card"
+                    onClick={() => navigate(`/reserva/${r.id}`)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <div className="reports-mobile-card__top">
+                      <div className="reports-mobile-card__badges">
+                        <span style={{
+                          background: conf.bg,
+                          border: `1px solid ${conf.border}`,
+                          color: conf.color,
+                          padding: '2px 8px',
+                          borderRadius: '9999px',
+                          fontSize: '10px',
+                          fontWeight: 800,
+                          textTransform: 'uppercase',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                        }}>
+                          {r.status || 'Confirmado'}
+                        </span>
+                        {r.refId && (
+                          <span className="reports-mobile-card__pill is-blue">{r.refId}</span>
+                        )}
+                      </div>
+                      <span className="reports-mobile-card__amount">
+                        {formatMoney(r.total)}
+                      </span>
+                    </div>
+
+                    <div>
+                      <div className="reports-mobile-card__title" style={{ textTransform: 'uppercase' }}>
+                        {r.institucion || r.clientName || r.name}
+                      </div>
+                      <div className="reports-mobile-card__sub">
+                        {r.eventType || r.name || 'Servicio de Banquetes y Eventos'}
+                      </div>
+                    </div>
+
+                    <div className="reports-mobile-card__meta-grid">
+                      <div className="reports-mobile-card__meta-item">
+                        <span className="reports-mobile-card__meta-label">Fechas</span>
+                        <span className="reports-mobile-card__meta-val">
+                          {formatDateShort(r.eventDate)} → {formatDateShort(r.endDate || r.eventDate)}
+                        </span>
+                      </div>
+                      <div className="reports-mobile-card__meta-item">
+                        <span className="reports-mobile-card__meta-label">Salón · PAX</span>
+                        <span className="reports-mobile-card__meta-val">
+                          {r.salon} · {r.pax} pax
+                        </span>
+                      </div>
+                      <div className="reports-mobile-card__meta-item">
+                        <span className="reports-mobile-card__meta-label">Vendedor</span>
+                        <span className="reports-mobile-card__meta-val">
+                          {r.userName}
+                        </span>
+                      </div>
+                      {r.folio && (
+                        <div className="reports-mobile-card__meta-item">
+                          <span className="reports-mobile-card__meta-label">Folio / NOG</span>
+                          <span className="reports-mobile-card__meta-val">{r.folio}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
 
           {/* Fila de Subtotal de Página */}

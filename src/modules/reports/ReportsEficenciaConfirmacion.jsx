@@ -4,6 +4,7 @@ import { formatMoney } from '../../utils/numberToWords';
 import { getEquipos } from '../../services/api.js';
 import ReportInfo from './components/ReportInfo';
 import MultiSelect from './components/MultiSelect';
+import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
 import { getQuoteTotalGtq } from './components/eventSeriesUtils';
 
 // ── Minimalist Vector Icons ──
@@ -396,7 +397,7 @@ export default function ReportsEficenciaConfirmacion({ onClose }) {
       <div className="reports-page-body">
         {/* ── 4 Tarjetas KPI Ejecutivas ── */}
         <section className="reports-hero-panel" style={{ gap: '16px', ...sectionStyle(50) }}>
-          <div style={{
+          <div className="reports-mobile-kpi-2x2" style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
             gap: '14px',
@@ -511,7 +512,12 @@ export default function ReportsEficenciaConfirmacion({ onClose }) {
             </div>
           </div>
 
-          {/* Toolbar */}
+          {/* Toolbar (Colapsable en móvil) */}
+          <MobileCollapsibleFilters
+            title="Filtros"
+            summary={`${fromDate} → ${toDate}`}
+            activeCount={userFilter.size + (activePreset !== 'thisMonth' ? 1 : 0)}
+          >
           <div className="reports-toolbar" style={{ gap: '12px', padding: '12px 20px', flexWrap: 'wrap', alignItems: 'center' }}>
             <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
               <button
@@ -575,6 +581,7 @@ export default function ReportsEficenciaConfirmacion({ onClose }) {
               />
             </div>
           </div>
+          </MobileCollapsibleFilters>
         </section>
 
         {/* ── Secciones por Equipo ── */}

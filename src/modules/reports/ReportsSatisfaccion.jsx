@@ -1,7 +1,12 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import api from '../../services/api';
 import { loadState } from '../../services/stateService';
 import ReportInfo from './components/ReportInfo';
+import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
+
+// Cache ligero en memoria para reapertura instantánea (stale-while-revalidate)
+let satisfaccionCache = null;
 
 // ─── Rating Levels Configuration ───
 const RATING_LEVELS = [
@@ -12,6 +17,8 @@ const RATING_LEVELS = [
   { value: 'muy_malo', label: 'Muy malo', score: 1, color: '#b91c1c', dot: '#b91c1c', bg: '#fef2f2', text: '#991b1b' },
   { value: 'no_aplica', label: 'N/A', score: 0, color: '#94a3b8', dot: '#94a3b8', bg: '#f8fafc', text: '#64748b' },
 ];
+
+const RATING_SCORE_MAP = Object.fromEntries(RATING_LEVELS.map(r => [r.value, r.score]));
 
 const OPERATIVA_STATUS = {
   cumplido: { label: 'Cumplido', color: '#10b981', dot: '#10b981', bg: '#ecfdf5', text: '#059669' },
@@ -266,24 +273,53 @@ export default function ReportsSatisfaccion({ onClose }) {
     }
   });
 
-  // Datos del backend
-  const [checklists, setChecklists] = useState({});
-  const [templates, setTemplates] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // Datos del backend (endpoint ligero dedicado + caché instantánea en memoria)
+  const [checklists, setChecklists] = useState(() => satisfaccionCache?.checklists || {});
+  const [templates, setTemplates] = useState(() => satisfaccionCache?.templates || []);
+  const [loading, setLoading] = useState(() => !satisfaccionCache);
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       try {
-        const state = await loadState({ cacheBust: true });
-        setChecklists((state.eventChecklists && typeof state.eventChecklists === 'object') ? state.eventChecklists : {});
-        setTemplates(Array.isArray(state.checklistTemplates) ? state.checklistTemplates : []);
+        let nextChecklists = {};
+        let nextTemplates = [];
+        try {
+          const data = await api.get('/api/reportes/satisfaccion-data');
+          nextChecklists = (data?.eventChecklists && typeof data.eventChecklists === 'object') ? data.eventChecklists : {};
+          nextTemplates = Array.isArray(data?.checklistTemplates) ? data.checklistTemplates : [];
+        } catch (_endpointErr) {
+          const state = await loadState({ cacheBust: false });
+          nextChecklists = (state?.eventChecklists && typeof state.eventChecklists === 'object') ? state.eventChecklists : {};
+          nextTemplates = Array.isArray(state?.checklistTemplates) ? state.checklistTemplates : [];
+        }
+        if (cancelled) return;
+        satisfaccionCache = { checklists: nextChecklists, templates: nextTemplates, updatedAt: Date.now() };
+        setChecklists(nextChecklists);
+        setTemplates(nextTemplates);
       } catch (err) {
-        console.error('Error cargando estado:', err);
+        console.error('Error cargando checklists de satisfacción:', err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     })();
+    return () => { cancelled = true; };
   }, []);
+
+  // Índices O(1) para evitar escaneos cuadráticos O(C * E) sobre todos los eventos/plantillas
+  const eventsById = useMemo(() => {
+    const map = new Map();
+    if (Array.isArray(events)) {
+      for (const e of events) map.set(String(e.id), e);
+    }
+    return map;
+  }, [events]);
+
+  const templatesById = useMemo(() => {
+    const map = new Map();
+    for (const t of (templates || [])) map.set(String(t.id), t);
+    return map;
+  }, [templates]);
 
   // ── Cálculo de Satisfacción (Tab: Satisfacción) ──
   const rawSatisfactionData = useMemo(() => {
@@ -291,7 +327,7 @@ export default function ReportsSatisfaccion({ onClose }) {
 
     const results = [];
     for (const [evtId, chk] of Object.entries(checklists)) {
-      const ev = Array.isArray(events) ? events.find(e => String(e.id) === evtId) : null;
+      const ev = eventsById.get(evtId);
       if (!ev) continue;
       const date = ev.date || ev.eventDate || '';
       if (date < fromDate || date > toDate) continue;
@@ -306,30 +342,38 @@ export default function ReportsSatisfaccion({ onClose }) {
         ? chk.evaluacion.items
         : (Array.isArray(chk?.items) ? chk.items.filter(i => i.sectionType === 'evaluacion') : []);
 
-      const ratedItems = items.filter(i => i.rating !== null && i.rating !== undefined && i.rating !== 'no_aplica');
-      const notApplicableCount = items.filter(i => i.rating === 'no_aplica').length;
-      const unratedCount = items.filter(i => i.rating === null || i.rating === undefined).length;
-      if (ratedItems.length === 0) continue;
-
-      const totalScore = ratedItems.reduce((sum, i) => sum + (RATING_LEVELS.find(r => r.value === i.rating)?.score || 0), 0);
-      const avg = totalScore / ratedItems.length;
-
+      let notApplicableCount = 0;
+      let unratedCount = 0;
+      let totalScore = 0;
       const dist = { muy_malo: 0, malo: 0, regular: 0, bueno: 0, excelente: 0 };
-      ratedItems.forEach(i => { if (dist[i.rating] !== undefined) dist[i.rating]++; });
+      const commentsList = [];
+      const mappedItems = [];
 
-      const evTplNames = evTplIds.map(id => {
-        const t = (templates || []).find(t => String(t.id) === id);
-        return t ? t.name : `Plantilla #${id}`;
-      });
+      for (const i of items) {
+        const rating = i.rating;
+        if (rating === 'no_aplica') {
+          notApplicableCount++;
+          continue;
+        }
+        if (rating === null || rating === undefined) {
+          unratedCount++;
+          continue;
+        }
+        const score = RATING_SCORE_MAP[rating] || 0;
+        totalScore += score;
+        if (dist[rating] !== undefined) dist[rating]++;
+        const sectionName = i.sectionName || 'General';
+        const comment = (i.comment || i.comentario || '').trim();
+        if (comment.length > 0) {
+          commentsList.push({ text: comment, rating, section: sectionName, itemText: i.text });
+        }
+        mappedItems.push({ text: i.text, sectionName, rating, score, comment });
+      }
 
-      const commentsList = ratedItems
-        .filter(i => (i.comment || i.comentario || '').trim().length > 0)
-        .map(i => ({
-          text: (i.comment || i.comentario).trim(),
-          rating: i.rating,
-          section: i.sectionName || 'General',
-          itemText: i.text,
-        }));
+      if (mappedItems.length === 0) continue;
+
+      const avg = totalScore / mappedItems.length;
+      const evTplNames = evTplIds.map(id => templatesById.get(id)?.name || `Plantilla #${id}`);
 
       results.push({
         eventId: evtId,
@@ -339,25 +383,19 @@ export default function ReportsSatisfaccion({ onClose }) {
         salon: ev.salon || 'Salón Principal',
         status: ev.status || 'Confirmado',
         avg,
-        total: ratedItems.length,
+        total: mappedItems.length,
         notApplicableCount,
         unratedCount,
         distribution: dist,
         templateIds: evTplIds,
         templateNames: evTplNames,
         comments: commentsList,
-        items: ratedItems.map(i => ({
-          text: i.text,
-          sectionName: i.sectionName || 'General',
-          rating: i.rating,
-          score: RATING_LEVELS.find(r => r.value === i.rating)?.score || 0,
-          comment: (i.comment || i.comentario || '').trim(),
-        })),
+        items: mappedItems,
       });
     }
 
     return results.sort((a, b) => b.date.localeCompare(a.date));
-  }, [checklists, events, templates, fromDate, toDate, loading, selectedTplId]);
+  }, [checklists, events, eventsById, templatesById, fromDate, toDate, loading, selectedTplId]);
 
   // Filtrado reactivo en vivo por texto de búsqueda
   const satisfactionData = useMemo(() => {
@@ -382,7 +420,7 @@ export default function ReportsSatisfaccion({ onClose }) {
     if (loading || !events) return [];
     const results = [];
     for (const [evtId, chk] of Object.entries(checklists)) {
-      const ev = Array.isArray(events) ? events.find(e => String(e.id) === evtId) : null;
+      const ev = eventsById.get(evtId);
       if (!ev) continue;
       const date = ev.date || ev.eventDate || '';
       if (date < fromDate || date > toDate) continue;
@@ -397,23 +435,21 @@ export default function ReportsSatisfaccion({ onClose }) {
       if (items.length === 0) continue;
 
       const dist = { pendiente: 0, en_proceso: 0, cumplido: 0, no_aplica: 0 };
-      items.forEach(i => { if (dist[i.status] !== undefined) dist[i.status]++; });
+      const commentsList = [];
+      const mappedItems = [];
+      for (const i of items) {
+        const st = i.status || 'pendiente';
+        if (dist[i.status] !== undefined) dist[i.status]++;
+        const sectionName = i.sectionName || 'General';
+        const comment = (i.comment || i.comentario || '').trim();
+        if (comment.length > 0) {
+          commentsList.push({ text: comment, status: i.status, section: i.sectionName || 'Operativa', itemText: i.text });
+        }
+        mappedItems.push({ text: i.text, sectionName, status: st, comment });
+      }
       const completed = dist.cumplido + dist.no_aplica;
       const completionPct = items.length > 0 ? (completed / items.length) * 100 : 0;
-
-      const opTplNames = opTplIds.map(id => {
-        const t = (templates || []).find(t => String(t.id) === id);
-        return t ? t.name : `Plantilla #${id}`;
-      });
-
-      const commentsList = items
-        .filter(i => (i.comment || i.comentario || '').trim().length > 0)
-        .map(i => ({
-          text: (i.comment || i.comentario).trim(),
-          status: i.status,
-          section: i.sectionName || 'Operativa',
-          itemText: i.text,
-        }));
+      const opTplNames = opTplIds.map(id => templatesById.get(id)?.name || `Plantilla #${id}`);
 
       results.push({
         eventId: evtId,
@@ -429,17 +465,12 @@ export default function ReportsSatisfaccion({ onClose }) {
         templateIds: opTplIds,
         templateNames: opTplNames,
         comments: commentsList,
-        items: items.map(i => ({
-          text: i.text,
-          sectionName: i.sectionName || 'General',
-          status: i.status || 'pendiente',
-          comment: (i.comment || i.comentario || '').trim(),
-        })),
+        items: mappedItems,
       });
     }
 
     return results.sort((a, b) => b.date.localeCompare(a.date));
-  }, [checklists, events, templates, fromDate, toDate, loading, selectedTplId]);
+  }, [checklists, events, eventsById, templatesById, fromDate, toDate, loading, selectedTplId]);
 
   const operativaData = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -852,7 +883,7 @@ export default function ReportsSatisfaccion({ onClose }) {
   return (
     <div className="reports-page-container" style={{ background: '#f8fafc', minHeight: '100vh', paddingBottom: '60px' }}>
       {/* ── BARRA SUPERIOR INSTITUCIONAL ── */}
-      <header style={{
+      <header className="reports-page-header" style={{
         background: '#ffffff',
         borderBottom: '1px solid #e2e8f0',
         padding: '14px 28px',
@@ -886,10 +917,10 @@ export default function ReportsSatisfaccion({ onClose }) {
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.01em' }}>
+              <span className="reports-title" style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.01em' }}>
                 Auditoría & Calidad de Servicio
               </span>
-              <span style={{
+              <span className="reports-mobile-hide" style={{
                 background: '#ecfdf5',
                 border: '1px solid #a7f3d0',
                 color: '#059669',
@@ -902,7 +933,7 @@ export default function ReportsSatisfaccion({ onClose }) {
                 Producción
               </span>
             </div>
-            <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '1px' }}>
+            <div className="reports-mobile-hide" style={{ fontSize: '11.5px', color: '#64748b', marginTop: '1px' }}>
               Métricas consolidadas de servicio en sitio y percepción de clientes
             </div>
           </div>
@@ -967,11 +998,11 @@ export default function ReportsSatisfaccion({ onClose }) {
       </header>
 
       {/* ── CUERPO PRINCIPAL DEL DASHBOARD ── */}
-      <main style={{ maxWidth: '1260px', margin: '0 auto', padding: '24px 24px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+      <main className="reports-page-body" style={{ maxWidth: '1260px', margin: '0 auto', padding: '24px 24px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
 
         {/* ── TÍTULO Y SELECTOR SEGMENTADO ── */}
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
-          <div>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+          <div className="reports-mobile-hide">
             <h1 style={{ fontSize: '1.55rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em', margin: 0 }}>
               Reporte Ejecutivo de Auditoría y Satisfacción
             </h1>
@@ -1053,7 +1084,12 @@ export default function ReportsSatisfaccion({ onClose }) {
           </div>
         </div>
 
-        {/* ── TARJETA UNIFICADA: BÚSQUEDA RÁPIDA EN VIVO + FILTROS ── */}
+        {/* ── TARJETA UNIFICADA: BÚSQUEDA RÁPIDA EN VIVO + FILTROS (Colapsable en móvil) ── */}
+        <MobileCollapsibleFilters
+          title="Filtros y Búsqueda"
+          summary={`${fromDate || '—'} → ${toDate || '—'}`}
+          activeCount={(searchQuery.trim() ? 1 : 0) + (selectedTplId ? 1 : 0)}
+        >
         <div style={{
           background: '#ffffff',
           borderRadius: '14px',
@@ -1254,6 +1290,7 @@ export default function ReportsSatisfaccion({ onClose }) {
             </div>
           </div>
         </div>
+        </MobileCollapsibleFilters>
 
         {/* ── CONTENIDO SEGÚN LA PESTAÑA ACTIVA ── */}
         {viewTab === 'satisfaccion' ? (
@@ -1269,7 +1306,7 @@ export default function ReportsSatisfaccion({ onClose }) {
                 </span>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
+              <div className="reports-mobile-kpi-2x2" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
                 {/* KPI 1: Calificación Global */}
                 <div style={{
                   background: '#ffffff',
@@ -1989,7 +2026,7 @@ function OperativaView({ operativaData, operativaMetrics, operativaBySection, on
         <div style={{ fontSize: '11px', fontWeight: 800, color: '#64748b', letterSpacing: '0.6px', textTransform: 'uppercase', marginBottom: '10px' }}>
           RESUMEN GENERAL & KPIS OPERATIVOS
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
+        <div className="reports-mobile-kpi-2x2" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
           <div style={{ background: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '18px 20px', borderTop: '3px solid #2563eb' }}>
             <span style={{ fontSize: '10.5px', fontWeight: 800, color: '#64748b', textTransform: 'uppercase' }}>ÍTEMS TOTALES AUDITADOS</span>
             <div style={{ fontSize: '36px', fontWeight: 900, color: '#0f172a', marginTop: '10px' }}>{operativaMetrics.totalItems}</div>
