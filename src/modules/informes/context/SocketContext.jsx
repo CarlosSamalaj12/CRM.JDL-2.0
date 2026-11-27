@@ -196,6 +196,7 @@ export function SocketProvider({ children }) {
 
     socket.on('notificacion:created', (data) => {
       showBrowserNotif(data.titulo || 'Nueva notificación', data.mensaje || 'Tienes una nueva notificación');
+      window.dispatchEvent(new CustomEvent('notificacion:created', { detail: data }));
     });
 
     socket.on('entity:changed', (data) => {

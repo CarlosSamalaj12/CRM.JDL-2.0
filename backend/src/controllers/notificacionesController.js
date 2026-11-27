@@ -105,9 +105,15 @@ export async function getNotificaciones(req, res, next) {
     const whereLeido = solo_no_leidas === 'true' ? 'AND n.leido = 0' : '';
 
     const query = `
-      SELECT n.* ${POSIBLE_VENTA_ENRICH_COLUMNS}
+      SELECT n.*
+        , DATE_FORMAT(ts.fecha_tarea, '%Y-%m-%d') AS tarea_fecha
+        , ts.prioridad AS tarea_prioridad
+        ${POSIBLE_VENTA_ENRICH_COLUMNS}
         FROM notificaciones n
         ${POSIBLE_VENTA_ENRICH}
+        LEFT JOIN tareas_semanales ts
+          ON ts.id = n.comentario_id
+         AND n.tipo IN ('tarea_asignada', 'tarea_completada')
        WHERE (n.usuario_id = ? OR n.usuario_id IS NULL)
          ${whereLeido}
          AND ${seguimientoExcludeClause()}

@@ -241,3 +241,95 @@ export function toastDiscountResolution({ isApproved, eventName, clientName, amo
     { duration: 10000, id: `discount-response-${Date.now()}` }
   );
 }
+
+export function toastTaskNotification({
+  id,
+  tareaId,
+  titulo,
+  mensaje,
+  fechaTarea,
+  prioridad = 'normal',
+  isCompleted = false,
+  onAction,
+}) {
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
+  const dedupId = `notif-task-${id || tareaId || Date.now()}`;
+  const isUrgent = prioridad === 'urgente';
+  const isImportant = prioridad === 'importante';
+  const accentColor = isCompleted ? '#10b981' : isUrgent ? '#f43f5e' : '#4f46e5';
+  const accentBg = isCompleted ? '#ecfdf5' : isUrgent ? '#fff1f2' : '#eef2ff';
+
+  toastLib(
+    (t) => (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', minWidth: '280px', maxWidth: '350px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: '700', fontSize: '13px', color: '#0f172a' }}>
+            <span style={{
+              width: '26px', height: '26px', borderRadius: '8px', background: accentBg, color: accentColor,
+              display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+            }}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                <rect x="9" y="3" width="6" height="4" rx="1" />
+                <polyline points="9 14 11 16 15 12" />
+              </svg>
+            </span>
+            <span>{titulo || (isCompleted ? 'Tarea completada' : 'Nueva tarea asignada')}</span>
+          </div>
+          {!isCompleted && (isUrgent || isImportant) && (
+            <span style={{
+              fontSize: '10px', fontWeight: '800', padding: '2px 8px', borderRadius: '999px',
+              background: isUrgent ? '#ffe4e6' : '#fef3c7',
+              color: isUrgent ? '#be123c' : '#b45309',
+              textTransform: 'uppercase', letterSpacing: '0.04em', flexShrink: 0,
+            }}>
+              {isUrgent ? 'Urgente' : 'Importante'}
+            </span>
+          )}
+        </div>
+
+        <div style={{ fontSize: '12.5px', color: '#334155', lineHeight: '1.45' }}>
+          {mensaje}
+          {fechaTarea && (
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: '#4f46e5', fontWeight: '600', marginTop: '5px', background: '#eef2ff', padding: '2px 8px', borderRadius: '6px' }}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <span>Fecha: {String(fechaTarea).slice(0, 10)}</span>
+            </div>
+          )}
+        </div>
+
+        <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '2px' }}>
+          <button
+            type="button"
+            onClick={() => toastLib.dismiss(t.id)}
+            style={{ padding: '5px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#ffffff', cursor: 'pointer', fontSize: '11.5px', fontWeight: '600', color: '#64748b' }}
+          >
+            Cerrar
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              toastLib.dismiss(t.id);
+              if (typeof onAction === 'function') onAction();
+            }}
+            style={{ padding: '5px 12px', borderRadius: '8px', border: 'none', background: accentColor, color: '#ffffff', cursor: 'pointer', fontSize: '11.5px', fontWeight: '700', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+          >
+            <span>Ver tarea</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    ),
+    { duration: 9000, id: dedupId }
+  );
+}

@@ -45,6 +45,18 @@ export async function createTarea(req, res, next) {
       const contenidoCorto = contenido.trim().slice(0, 120);
       const mensajeNotif = `${assignerName} te asignó: "${contenidoCorto}"`;
 
+      // Resolver fecha del evento para que la notificación lleve al día exacto
+      let targetFecha = '';
+      try {
+        const [evRows] = await pool.query(
+          'SELECT FechaEvento FROM tbl_seguimientocotizaciones WHERE Idocupacion = ? LIMIT 1',
+          [id_ocupacion]
+        );
+        if (evRows.length > 0 && evRows[0].FechaEvento) {
+          targetFecha = String(evRows[0].FechaEvento).slice(0, 10);
+        }
+      } catch { /* no-op */ }
+
       const [notifResult] = await pool.query(
         'INSERT INTO notificaciones (usuario_id, tipo, titulo, mensaje, idocupacion, comentario_id) VALUES (?, ?, ?, ?, ?, ?)',
         [usuario_id, 'tarea_asignada', 'Nueva tarea asignada', mensajeNotif, id_ocupacion, result.insertId]
@@ -59,6 +71,8 @@ export async function createTarea(req, res, next) {
         informe_id: null,
         idocupacion: id_ocupacion,
         comentario_id: result.insertId,
+        fecha_tarea: targetFecha || null,
+        source: 'evento',
         leido: 0,
         fecha_creacion: new Date()
       });
@@ -68,7 +82,7 @@ export async function createTarea(req, res, next) {
         'Nueva tarea asignada',
         mensajeNotif,
         {
-          url: `/kanban?viewMode=tareas&highlightEvento=${id_ocupacion}`,
+          url: `/kanban?viewMode=tareas${targetFecha ? `&fecha=${targetFecha}` : ''}&highlightEvento=${id_ocupacion}`,
           autorId: creadorId
         }
       ).catch(err => console.error('[WebPush] Error enviando push asignacion tarea:', err));

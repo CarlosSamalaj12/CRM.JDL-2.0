@@ -2,11 +2,13 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import socketService from '../services/socketService';
 import authService from '../services/authService';
-import { toastDiscountRequest, toastDiscountResolution } from '../utils/toast';
+import { toastDiscountRequest, toastDiscountResolution, toastTaskNotification } from '../utils/toast';
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 
 /**
  * Componente global que escucha eventos Socket.IO críticos para todo el CRM
- * (solicitudes y respuestas de descuento, cambios de conteo, etc.)
+ * (solicitudes y respuestas de descuento, asignaciones de tareas, conteos, etc.)
  * Se monta en App.jsx dentro de Router y ToastProvider para estar activo
  * en cualquier ruta del sistema (Calendar, Clientes, Habitaciones, Informes, Kanban, etc.)
  */
@@ -15,6 +17,46 @@ export default function GlobalSocketHandler() {
 
   useEffect(() => {
     socketService.connect();
+
+    const handleTaskNotification = (data) => {
+      if (!data || (data.tipo !== 'tarea_asignada' && data.tipo !== 'tarea_completada')) return;
+      const curUser = authService.getCurrentUser();
+      if (!curUser) return;
+      if (data.usuario_id && String(data.usuario_id) !== String(curUser.id)) return;
+
+      const fechaTarea = String(data.fecha_tarea || data.tarea_fecha || '').slice(0, 10);
+      const tareaId = data.comentario_id;
+      const q = new URLSearchParams({ viewMode: 'tareas' });
+      if (fechaTarea) q.set('fecha', fechaTarea);
+      if (data.idocupacion) q.set('highlightEvento', String(data.idocupacion));
+      if (tareaId) q.set('highlightTarea', String(tareaId));
+
+      toastTaskNotification({
+        id: data.id,
+        tareaId,
+        titulo: data.titulo,
+        mensaje: data.mensaje,
+        fechaTarea,
+        prioridad: data.prioridad || 'normal',
+        isCompleted: data.tipo === 'tarea_completada',
+        onAction: () => {
+          if (data.id) {
+            const token = localStorage.getItem('token');
+            fetch(`${API_BASE_URL}/api/notificaciones/${data.id}/leer`, {
+              method: 'PATCH',
+              headers: token ? { Authorization: `Bearer ${token}` } : {},
+            })
+              .then(() => window.dispatchEvent(new CustomEvent('notificacion:updated')))
+              .catch(() => {});
+          }
+          navigate(`/kanban?${q.toString()}`);
+        },
+      });
+    };
+
+    const unsubTaskNotifSocket = socketService.on('notificacion:created', handleTaskNotification);
+    const onWindowNotif = (e) => handleTaskNotification(e.detail);
+    window.addEventListener('notificacion:created', onWindowNotif);
 
     // 1. Escuchar solicitudes entrantes de descuento (para usuarios autorizadores)
     const unsubDiscountAuth = socketService.on('discount-auth-request', (data) => {
@@ -87,6 +129,8 @@ export default function GlobalSocketHandler() {
     });
 
     return () => {
+      unsubTaskNotifSocket();
+      window.removeEventListener('notificacion:created', onWindowNotif);
       unsubDiscountAuth();
       unsubDiscountResponse();
       unsubDiscountCount();

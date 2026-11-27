@@ -45,9 +45,27 @@ async function ensureTables() {
     if (colEquipo.length === 0) {
       await pool.query('ALTER TABLE tareas_semanales ADD COLUMN equipo_id INT NULL AFTER id_ocupacion, ADD KEY idx_tareas_semanales_equipo (equipo_id)');
     }
+    const [colPrioridad] = await pool.query("SHOW COLUMNS FROM tareas_semanales WHERE Field = 'prioridad'");
+    if (colPrioridad.length === 0) {
+      await pool.query("ALTER TABLE tareas_semanales ADD COLUMN prioridad VARCHAR(20) NOT NULL DEFAULT 'normal' AFTER contenido");
+    }
   } catch (e) {
     // Column may already exist or table just created
   }
+}
+
+async function resolveUserTeamFilters(req) {
+  const uid = req.query.usuario_id || req.user?.id || null;
+  let teamId = req.query.equipo_id ? Number(req.query.equipo_id) : null;
+  if (!teamId && uid) {
+    try {
+      const [rows] = await pool.query('SELECT equipo_id FROM usuarios WHERE id = ? LIMIT 1', [uid]);
+      if (rows.length > 0 && rows[0].equipo_id) {
+        teamId = Number(rows[0].equipo_id);
+      }
+    } catch { /* non-critical */ }
+  }
+  return { uid, teamId };
 }
 
 async function logHistory(tarea_id, accion, contenido_previo, contenido_nuevo, usuario_id, usuario_nombre) {
@@ -61,16 +79,16 @@ export async function getTareasSemana(req, res, next) {
   try {
     await ensureTables();
     const { semana_lunes } = req.params;
-    const { usuario_id, equipo_id } = req.query;
+    const { uid, teamId } = await resolveUserTeamFilters(req);
     let sql = `SELECT t.*, e.nombre AS evento_institucion, e.nombre_salon AS evento_salon
        FROM tareas_semanales t
        LEFT JOIN eventos e ON t.id_ocupacion = e.id
        WHERE t.semana_lunes = ?`;
     const params = [semana_lunes];
-    if (usuario_id || equipo_id) {
+    if (uid || teamId) {
       const filters = [];
-      if (usuario_id) { filters.push('t.usuario_id = ?'); params.push(usuario_id); }
-      if (equipo_id) { filters.push('t.equipo_id = ?'); params.push(Number(equipo_id)); }
+      if (uid) { filters.push('t.usuario_id = ?'); params.push(uid); }
+      if (teamId) { filters.push('t.equipo_id = ?'); params.push(teamId); }
       if (filters.length > 0) sql += ` AND (${filters.join(' OR ')})`;
     }
     sql += ` ORDER BY t.fecha_tarea ASC, t.id ASC`;
@@ -83,16 +101,16 @@ export async function getTareasByOcupacion(req, res, next) {
   try {
     await ensureTables();
     const { id_ocupacion } = req.params;
-    const { usuario_id, equipo_id } = req.query;
+    const { uid, teamId } = await resolveUserTeamFilters(req);
     let sql = `SELECT t.*, e.nombre AS evento_institucion, e.nombre_salon AS evento_salon
        FROM tareas_semanales t
        LEFT JOIN eventos e ON t.id_ocupacion = e.id
        WHERE t.id_ocupacion = ?`;
     const params = [id_ocupacion];
-    if (usuario_id || equipo_id) {
+    if (uid || teamId) {
       const filters = [];
-      if (usuario_id) { filters.push('t.usuario_id = ?'); params.push(usuario_id); }
-      if (equipo_id) { filters.push('t.equipo_id = ?'); params.push(Number(equipo_id)); }
+      if (uid) { filters.push('t.usuario_id = ?'); params.push(uid); }
+      if (teamId) { filters.push('t.equipo_id = ?'); params.push(teamId); }
       if (filters.length > 0) sql += ` AND (${filters.join(' OR ')})`;
     }
     sql += ` ORDER BY t.fecha_tarea ASC, t.id ASC`;
@@ -104,26 +122,31 @@ export async function getTareasByOcupacion(req, res, next) {
 export async function createTarea(req, res, next) {
   try {
     await ensureTables();
-    let { semana_lunes, fecha_tarea, contenido, id_ocupacion, usuario_id, usuario_nombre, equipo_id } = req.body;
+    let { semana_lunes, fecha_tarea, contenido, id_ocupacion, usuario_id, usuario_nombre, equipo_id, prioridad, solo_personal } = req.body;
     if (!usuario_id || !contenido?.trim()) {
       return res.status(400).json({ message: 'usuario_id y contenido son requeridos' });
     }
-    if (!equipo_id) {
+    const normPrioridad = ['normal', 'importante', 'urgente'].includes(String(prioridad || '').toLowerCase())
+      ? String(prioridad).toLowerCase()
+      : 'normal';
+
+    if (solo_personal) {
+      equipo_id = null;
+    } else if (!equipo_id) {
       const [userRows] = await pool.query('SELECT equipo_id FROM usuarios WHERE id = ?', [usuario_id]);
       if (userRows.length > 0 && userRows[0].equipo_id) {
         equipo_id = userRows[0].equipo_id;
       }
     }
     const [result] = await pool.query(
-      'INSERT INTO tareas_semanales (semana_lunes, fecha_tarea, contenido, id_ocupacion, equipo_id, usuario_id, usuario_nombre) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [semana_lunes, fecha_tarea, contenido.trim(), id_ocupacion || null, equipo_id || null, usuario_id, usuario_nombre || null]
+      'INSERT INTO tareas_semanales (semana_lunes, fecha_tarea, contenido, prioridad, id_ocupacion, equipo_id, usuario_id, usuario_nombre) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [semana_lunes, fecha_tarea, contenido.trim(), normPrioridad, id_ocupacion || null, equipo_id || null, usuario_id, usuario_nombre || null]
     );
     const [newTarea] = await pool.query('SELECT * FROM tareas_semanales WHERE id = ?', [result.insertId]);
     await logHistory(result.insertId, 'created', null, contenido.trim(), usuario_id, usuario_nombre);
-    emitChange(req, 'tarea_semanal', 'created', { id: result.insertId, semana_lunes, fecha_tarea, id_ocupacion, equipo_id, usuario_id });
+    emitChange(req, 'tarea_semanal', 'created', { id: result.insertId, semana_lunes, fecha_tarea, id_ocupacion, equipo_id, prioridad: normPrioridad, usuario_id });
 
     // ── Notificaciones: A quién avisar ──
-    // Determinar el nombre real del asignador (usuario_nombre del body es el más confiable)
     const creadorId = req.user?.id;
     const assignerName = usuario_nombre || req.user?.nombre || 'Un administrador';
 
@@ -162,6 +185,10 @@ export async function createTarea(req, res, next) {
           informe_id: null,
           idocupacion: id_ocupacion || null,
           comentario_id: result.insertId,
+          fecha_tarea: targetFechaStr || null,
+          prioridad: normPrioridad,
+          equipo_id: equipo_id || null,
+          equipo_nombre: equipoNombre || null,
           leido: 0,
           fecha_creacion: new Date()
         });
@@ -203,13 +230,23 @@ export async function updateTarea(req, res, next) {
   try {
     await ensureTables();
     const { id } = req.params;
-    const { contenido, completada, no_realizado, id_ocupacion, usuario_id, usuario_nombre } = req.body;
+    const { contenido, completada, no_realizado, id_ocupacion, prioridad, fecha_tarea, semana_lunes, equipo_id, solo_personal, usuario_id, usuario_nombre } = req.body;
     const [existing] = await pool.query('SELECT * FROM tareas_semanales WHERE id = ?', [id]);
     if (existing.length === 0) return res.status(404).json({ message: 'Tarea no encontrada' });
     const prev = existing[0];
 
     // Blindaje de idempotencia: si ya está en el estado deseado sin otros cambios, responder de inmediato
-    if (completada !== undefined && Number(prev.completada) === (completada ? 1 : 0) && contenido === undefined && no_realizado === undefined && id_ocupacion === undefined) {
+    if (
+      completada !== undefined &&
+      Number(prev.completada) === (completada ? 1 : 0) &&
+      contenido === undefined &&
+      no_realizado === undefined &&
+      id_ocupacion === undefined &&
+      prioridad === undefined &&
+      fecha_tarea === undefined &&
+      equipo_id === undefined &&
+      solo_personal === undefined
+    ) {
       return res.json(prev);
     }
     const fields = [];
@@ -218,9 +255,25 @@ export async function updateTarea(req, res, next) {
       if (!contenido.trim()) return res.status(400).json({ message: 'contenido no puede estar vacío' });
       fields.push('contenido = ?'); params.push(contenido.trim());
     }
+    if (prioridad !== undefined) {
+      const normP = ['normal', 'importante', 'urgente'].includes(String(prioridad || '').toLowerCase())
+        ? String(prioridad).toLowerCase()
+        : 'normal';
+      fields.push('prioridad = ?'); params.push(normP);
+    }
+    if (fecha_tarea !== undefined && fecha_tarea) {
+      fields.push('fecha_tarea = ?'); params.push(String(fecha_tarea).slice(0, 10));
+      if (semana_lunes) {
+        fields.push('semana_lunes = ?'); params.push(String(semana_lunes).slice(0, 10));
+      }
+    }
+    if (solo_personal !== undefined || equipo_id !== undefined) {
+      const nextEq = solo_personal ? null : (equipo_id ? Number(equipo_id) : null);
+      fields.push('equipo_id = ?'); params.push(nextEq);
+    }
     if (completada !== undefined) {
       fields.push('completada = ?'); params.push(completada ? 1 : 0);
-      fields.push('no_realizado = ?'); params.push(completada ? 0 : 0);
+      fields.push('no_realizado = ?'); params.push(0);
       if (completada) {
         fields.push('completada_en = NOW()');
       } else {
@@ -245,6 +298,7 @@ export async function updateTarea(req, res, next) {
     if (no_realizado !== undefined) accion = 'no_realizado';
     if (contenido !== undefined && contenido.trim() !== prev.contenido) accion = 'edited';
     if (id_ocupacion !== undefined && String(id_ocupacion || '') !== String(prev.id_ocupacion || '')) accion = 'edited';
+    if (prioridad !== undefined && String(prioridad) !== String(prev.prioridad || 'normal')) accion = 'edited';
     await logHistory(id, accion, prev.contenido, updated[0].contenido, usuario_id, usuario_nombre);
 
     // Notify task creator when someone from another team completes it
@@ -255,9 +309,10 @@ export async function updateTarea(req, res, next) {
         const titulo = 'Tarea completada';
         const mensaje = `El equipo "${teamName}" completó: ${prev.contenido}`;
         const notifIdOcupacion = String(prev.id_ocupacion || '');
+        const fechaTareaStr = String(prev.fecha_tarea || '').slice(0, 10);
         const [notifResult] = await pool.query(
           'INSERT INTO notificaciones (usuario_id, tipo, titulo, mensaje, idocupacion, comentario_id) VALUES (?, ?, ?, ?, ?, ?)',
-          [prev.usuario_id, 'tarea_completada', titulo, mensaje, notifIdOcupacion, Number(id)]
+          [prev.usuario_id, 'tarea_completada', titulo, mensaje, notifIdOcupacion || null, Number(id)]
         );
         if (req.io) {
           req.io.to(`usuario:${prev.usuario_id}`).emit('notificacion:created', {
@@ -267,8 +322,10 @@ export async function updateTarea(req, res, next) {
             titulo,
             mensaje,
             informe_id: null,
-            idocupacion: notifIdOcupacion,
+            idocupacion: notifIdOcupacion || null,
             comentario_id: Number(id),
+            fecha_tarea: fechaTareaStr || null,
+            equipo_nombre: teamName,
             leido: 0,
             fecha_creacion: new Date(),
           });
@@ -279,7 +336,7 @@ export async function updateTarea(req, res, next) {
           titulo,
           mensaje,
           {
-            url: prev.id_ocupacion ? `/kanban?viewMode=tareas&highlightEvento=${prev.id_ocupacion}` : '/kanban?viewMode=tareas',
+            url: `/kanban?viewMode=tareas${fechaTareaStr ? `&fecha=${fechaTareaStr}` : ''}&highlightTarea=${id}${prev.id_ocupacion ? `&highlightEvento=${prev.id_ocupacion}` : ''}`,
             autorId: req.user?.id || usuario_id
           }
         ).catch(err => console.error('[WebPush] Error enviando push completada tarea:', err));
@@ -325,24 +382,24 @@ export async function getTareasMerged(req, res, next) {
   try {
     await ensureTables();
     const { semana_lunes } = req.params;
-    const { usuario_id, equipo_id } = req.query;
+    const { uid, teamId } = await resolveUserTeamFilters(req);
 
     let sql = `SELECT t.*, e.nombre AS evento_institucion, e.nombre_salon AS evento_salon
        FROM tareas_semanales t
        LEFT JOIN eventos e ON t.id_ocupacion = e.id
        WHERE t.semana_lunes = ?`;
     const params = [semana_lunes];
-    if (usuario_id || equipo_id) {
+    if (uid || teamId) {
       const filters = [];
-      if (usuario_id) { filters.push('t.usuario_id = ?'); params.push(usuario_id); }
-      if (equipo_id) { filters.push('t.equipo_id = ?'); params.push(Number(equipo_id)); }
+      if (uid) { filters.push('t.usuario_id = ?'); params.push(uid); }
+      if (teamId) { filters.push('t.equipo_id = ?'); params.push(teamId); }
       if (filters.length > 0) sql += ` AND (${filters.join(' OR ')})`;
     }
     sql += ` ORDER BY t.fecha_tarea ASC, t.id ASC`;
     const [tareasSemanales] = await pool.query(sql, params);
 
     const [tareasEvento] = await pool.query(
-      `SELECT te.id, te.id_ocupacion, te.contenido, te.completada,
+      `SELECT te.id, te.id_ocupacion, te.contenido, 'normal' AS prioridad, te.completada,
               0 AS no_realizado, NULL AS completada_en,
               te.usuario_id, te.usuario_nombre, te.fecha_creacion AS creado_en,
               te.fecha_creacion AS actualizado_en,
@@ -353,9 +410,9 @@ export async function getTareasMerged(req, res, next) {
        JOIN tbl_seguimientocotizaciones ev ON te.id_ocupacion = ev.Idocupacion
        LEFT JOIN eventos e ON te.id_ocupacion = e.id
        WHERE YEARWEEK(ev.FechaEvento, 1) = YEARWEEK(?, 1)
-         ${usuario_id ? 'AND te.usuario_id = ?' : ''}
+         ${uid ? 'AND te.usuario_id = ?' : ''}
        ORDER BY ev.FechaEvento ASC, te.id ASC`,
-      usuario_id ? [semana_lunes, usuario_id] : [semana_lunes]
+      uid ? [semana_lunes, uid] : [semana_lunes]
     );
 
     const marked = new Set();

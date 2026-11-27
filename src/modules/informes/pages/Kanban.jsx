@@ -41,6 +41,12 @@ function formatDateShort(iso) {
   const d = new Date(iso + 'T12:00:00');
   return d.toLocaleDateString('es-ES', { day:'numeric', month:'short' });
 }
+const toLocalIsoDate = (d) => {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+};
 const fmtTime = (t) => (t || '').slice(0, 5) || '??:??';
 
 const getDayLabelFull = (isoDate) => {
@@ -352,7 +358,7 @@ export default function Kanban() {
   const [filterExiting, setFilterExiting] = useState(false);
   const [eventoResaltado, setEventoResaltado] = useState(null);
   const [mobileDayIndex, setMobileDayIndex] = useState(getInitialMobileDayIndex());
-  const [isMobileView, setIsMobileView] = useState(false);
+  const [isMobileView, setIsMobileView] = useState(() => (typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false));
   const [pdfLoading, setPdfLoading] = useState(false);
   const [expandedRows, setExpandedRows] = useState(new Set());
   const [weeklyServices, setWeeklyServices] = useState([]);
@@ -374,19 +380,19 @@ export default function Kanban() {
     const day = d.getDay();
     const diff = d.getDate() - day + (day === 0 ? -6 : 1);
     d.setDate(diff);
-    return d.toISOString().slice(0, 10);
+    return toLocalIsoDate(d);
   };
 
   const handlePrevWeek = () => {
     const d = new Date(selectedDate + 'T12:00:00');
     d.setDate(d.getDate() - 7);
-    setSelectedDate(getMonday(d.toISOString().slice(0, 10)));
+    setSelectedDate(getMonday(toLocalIsoDate(d)));
   };
 
   const handleNextWeek = () => {
     const d = new Date(selectedDate + 'T12:00:00');
     d.setDate(d.getDate() + 7);
-    setSelectedDate(getMonday(d.toISOString().slice(0, 10)));
+    setSelectedDate(getMonday(toLocalIsoDate(d)));
   };
 
   const handlePrevDay = () => {
@@ -417,8 +423,13 @@ export default function Kanban() {
     localStorage.setItem('kanban_mobileDayIndex', String(mobileDayIndex));
   }, [mobileDayIndex]);
 
-  // Efecto para resaltar evento o tarea desde notificación
+  // Efecto para resaltar evento o tarea desde notificación y sincronizar pestaña viewMode
   useEffect(() => {
+    const vmParam = searchParams.get('viewMode');
+    if (vmParam && ['kanban', 'tabla', 'tareas'].includes(vmParam)) {
+      setViewMode(vmParam);
+    }
+
     const highlightEventoId = searchParams.get('highlightEvento');
     const paramHighlightTarea = searchParams.get('highlightTarea');
     const fechaParam = searchParams.get('fecha');
@@ -437,7 +448,7 @@ export default function Kanban() {
           if (t?.fecha_tarea) {
             targetDate = String(t.fecha_tarea).slice(0, 10);
           }
-        } catch {}
+        } catch { /* ignore */ }
       }
 
       if (paramHighlightTarea) {
@@ -454,7 +465,7 @@ export default function Kanban() {
             if (eventData && (eventData.FechaEvento || eventData.fecha)) {
               targetDate = String(eventData.FechaEvento || eventData.fecha || '').slice(0, 10);
             }
-          } catch {}
+          } catch { /* ignore */ }
         }
         setEventoResaltado(highlightEventoId);
       }
@@ -482,7 +493,7 @@ export default function Kanban() {
         }
       }
       
-      // Quitar el resaltado después de 5 segundos y limpiar parámetros
+      // Quitar el resaltado y limpiar parámetros después de 8 segundos (dando margen a cargas en red móvil)
       clearTimer = setTimeout(() => {
         setEventoResaltado(null);
         const newParams = new URLSearchParams(searchParams);
@@ -491,8 +502,8 @@ export default function Kanban() {
         newParams.delete('fecha');
         newParams.delete('comentarioId');
         newParams.delete('notaId');
-        setSearchParams(newParams);
-      }, 5000);
+        setSearchParams(newParams, { replace: true });
+      }, 8000);
     };
     
     handleHighlight();
@@ -1517,7 +1528,7 @@ export default function Kanban() {
   }, [kanbanActionsEl, setInformeActions, isMobileView]);
 
   return (
-    <section className="kanban-shell">
+    <section className="kanban-shell" style={{ minWidth: 0, maxWidth: '100%' }}>
       {/* ─── VISTA MÓVIL: ENCABEZADO Y CONTROLES DE ALTA FIDELIDAD ─── */}
       {isMobileView && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', boxSizing: 'border-box', marginBottom: '8px' }}>
@@ -1939,7 +1950,7 @@ export default function Kanban() {
                     minWidth: '15px',
                     textAlign: 'center',
                   }}>
-                    {isSelected ? `${count} ev` : count}
+                    {isSelected ? `${count} ${viewMode === 'tareas' ? 'tar' : 'ev'}` : count}
                   </span>
                 </button>
               );

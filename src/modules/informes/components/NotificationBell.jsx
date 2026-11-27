@@ -48,6 +48,9 @@ export default function NotificationBell() {
 
   useEffect(() => {
     load();
+    const handleLocalRefresh = () => load();
+    window.addEventListener('notificacion:updated', handleLocalRefresh);
+    return () => window.removeEventListener('notificacion:updated', handleLocalRefresh);
   }, [load]);
 
   // Escuchar eventos de socket para actualizar notificaciones en tiempo real
@@ -205,9 +208,11 @@ export default function NotificationBell() {
         navigate(`/kanban?highlightEvento=${n.idocupacion}`);
       }
     } else if (n.tipo === 'tarea_asignada' || n.tipo === 'tarea_completada') {
-      // Notificaciones de tareas → ir a tareas semanales con el evento y la tarea resaltados
+      // Notificaciones de tareas → ir a tareas semanales con fecha exacta, evento y tarea resaltados
       const tareaId = n.comentario_id;
+      const tareaFecha = String(n.tarea_fecha || n.fecha_tarea || '').slice(0, 10);
       const q = new URLSearchParams({ viewMode: 'tareas' });
+      if (tareaFecha) q.set('fecha', tareaFecha);
       if (n.idocupacion) q.set('highlightEvento', String(n.idocupacion));
       if (tareaId) q.set('highlightTarea', String(tareaId));
       navigate(`/kanban?${q.toString()}`);

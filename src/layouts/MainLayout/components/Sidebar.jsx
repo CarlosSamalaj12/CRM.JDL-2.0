@@ -9,6 +9,65 @@ import VersionFooter from '../../../components/VersionFooter';
 
 const NOTIF_API = import.meta.env.VITE_API_URL || '';
 
+function renderNotifTypeIcon(tipo) {
+  const common = {
+    width: 15,
+    height: 15,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    strokeWidth: 2.1,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    style: { flexShrink: 0, marginTop: '2px' },
+  };
+  if (tipo === 'tarea_asignada') {
+    return (
+      <svg {...common} stroke="#d97706">
+        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+        <rect x="9" y="3" width="6" height="4" rx="1" />
+        <polyline points="9 14 11 16 15 12" />
+      </svg>
+    );
+  }
+  if (tipo === 'tarea_completada') {
+    return (
+      <svg {...common} stroke="#16a34a">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+        <polyline points="22 4 12 14.01 9 11.01" />
+      </svg>
+    );
+  }
+  if (tipo === 'mencion') {
+    return (
+      <svg {...common} stroke="#8b5cf6">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" />
+      </svg>
+    );
+  }
+  if (tipo === 'respuesta') {
+    return (
+      <svg {...common} stroke="#06b6d4">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </svg>
+    );
+  }
+  if (tipo === 'posible_venta') {
+    return (
+      <svg {...common} stroke="#14b8a6">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common} stroke="#64748b">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+    </svg>
+  );
+}
+
 export default function Sidebar({ events: propsEvents, reminders: propsRemindersProp }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -185,20 +244,22 @@ export default function Sidebar({ events: propsEvents, reminders: propsReminders
   }, [fetchNotifCount]);
 
   useEffect(() => {
-    if (!socketConnected) return;
+    const handleNotifUpdated = () => {
+      fetchNotifCount();
+      if (isNotifOpen) fetchNotifs();
+    };
+    window.addEventListener('notificacion:updated', handleNotifUpdated);
+    if (!socketConnected) {
+      return () => window.removeEventListener('notificacion:updated', handleNotifUpdated);
+    }
     const unsubscribeNotif = onEvent('notificacion:created', () => {
       fetchNotifCount();
       if (isNotifOpen) fetchNotifs();
     });
-    const unsubscribeNotifUpdated = onEvent('notificacion:updated', () => {
-      fetchNotifCount();
-      if (isNotifOpen) fetchNotifs();
-    });
-    const unsubscribeStatus = onEvent('entity:changed', () => {
-      fetchNotifCount();
-      if (isNotifOpen) fetchNotifs();
-    });
+    const unsubscribeNotifUpdated = onEvent('notificacion:updated', handleNotifUpdated);
+    const unsubscribeStatus = onEvent('entity:changed', handleNotifUpdated);
     return () => {
+      window.removeEventListener('notificacion:updated', handleNotifUpdated);
       if (unsubscribeNotif) unsubscribeNotif();
       if (unsubscribeNotifUpdated) unsubscribeNotifUpdated();
       if (unsubscribeStatus) unsubscribeStatus();
@@ -253,9 +314,14 @@ export default function Sidebar({ events: propsEvents, reminders: propsReminders
       } catch {
         navigate(`/kanban?highlightEvento=${n.idocupacion}`);
       }
-    } else if (n.tipo === 'tarea_completada') {
-      const dateParam = n.idocupacion ? `&date=${n.idocupacion}` : '';
-      navigate(`/kanban?viewMode=tareas${dateParam}`);
+    } else if (n.tipo === 'tarea_asignada' || n.tipo === 'tarea_completada') {
+      const tareaId = n.comentario_id;
+      const tareaFecha = String(n.tarea_fecha || n.fecha_tarea || '').slice(0, 10);
+      const q = new URLSearchParams({ viewMode: 'tareas' });
+      if (tareaFecha) q.set('fecha', tareaFecha);
+      if (n.idocupacion) q.set('highlightEvento', String(n.idocupacion));
+      if (tareaId) q.set('highlightTarea', String(tareaId));
+      navigate(`/kanban?${q.toString()}`);
     } else if (n.tipo === 'posible_venta') {
       // Si la reserva ligada ya existe, ir directo; si no, al listado
       // de Posibles Ventas con la card resaltada.
@@ -524,7 +590,7 @@ export default function Sidebar({ events: propsEvents, reminders: propsReminders
                         <div key={n.id || i} className="drawer-reminder-card" onClick={() => { setIsMobileOpen(false); handleNotifClick(n); }}>
                           <div className="reminder-card-main">
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <span style={{ fontSize: '16px' }}>{n.tipo === 'mencion' ? '@' : n.tipo === 'respuesta' ? '💬' : n.tipo === 'tarea_completada' ? '✅' : n.tipo === 'posible_venta' ? '🤝' : '📌'}</span>
+                              {renderNotifTypeIcon(n.tipo)}
                               <strong className="reminder-card-title">{n.titulo || 'Notificación'}</strong>
                             </div>
                           </div>
@@ -1616,9 +1682,7 @@ export default function Sidebar({ events: propsEvents, reminders: propsReminders
                     notifs.map((n, i) => (
                       <div key={n.id || i} className="reminder-item" onClick={() => handleNotifClick(n)}>
                         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                          <span style={{ fontSize: '16px', flexShrink: 0 }}>
-                            {n.tipo === 'mencion' ? '@' : n.tipo === 'respuesta' ? '💬' : n.tipo === 'tarea_completada' ? '✅' : n.tipo === 'posible_venta' ? '🤝' : '📌'}
-                          </span>
+                          {renderNotifTypeIcon(n.tipo)}
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <strong style={{ fontSize: '13px', color: '#0f172a', display: 'block' }}>{n.titulo || 'Notificación'}</strong>
                             {n.mensaje && <span style={{ fontSize: '11px', color: '#64748b', display: 'block', marginTop: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.mensaje}</span>}

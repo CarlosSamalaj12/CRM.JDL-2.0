@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import {
-  getTareasSemana,
+  getTareasSemanaMerged,
   createTareaSemanal,
   updateTareaSemanal,
   updateTarea,
@@ -12,7 +13,7 @@ import {
   logHistorialEntry,
   getEquiposTrabajo,
 } from '../services/api.js';
-
+import './weeklyTasks.css';
 
 const ACCION_LABELS = {
   created: 'creó',
@@ -25,13 +26,38 @@ const ACCION_LABELS = {
 
 const DAY_LABELS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
+const PRIORITY_OPTIONS = [
+  { key: 'normal', label: 'Normal' },
+  { key: 'importante', label: 'Importante' },
+  { key: 'urgente', label: 'Urgente' },
+];
+
+function toLocalIso(d) {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
 function getMonday(isoDate) {
   const d = new Date(isoDate + 'T12:00:00');
   const day = d.getDay();
   const diff = d.getDate() - day + (day === 0 ? -6 : 1);
   const m = new Date(d);
   m.setDate(diff);
-  return m.toISOString().slice(0, 10);
+  return toLocalIso(m);
+}
+
+function addDaysToIso(isoDate, days) {
+  const d = new Date(isoDate + 'T12:00:00');
+  d.setDate(d.getDate() + days);
+  return toLocalIso(d);
+}
+
+function isoToMobileDayIndex(isoDate) {
+  if (!isoDate) return 0;
+  const d = new Date(String(isoDate).slice(0, 10) + 'T12:00:00');
+  return (d.getDay() + 6) % 7;
 }
 
 function formatHora(iso) {
@@ -43,7 +69,14 @@ function formatHora(iso) {
 function formatFechaCorta(iso) {
   if (!iso) return '';
   const d = new Date(iso + 'T12:00:00');
-  return d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+  return d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+function getInitials(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '--';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
 function getCurrentUser() {
@@ -58,8 +91,122 @@ function getCurrentUser() {
     else if (r === 'vendedor' || r === 'sales') rol = 'Vendedor';
     else if (r === 'coordinador') rol = 'Coordinador';
     else if (r === 'eventos') rol = 'Eventos';
-    return { ...u, rol };
-  } catch { return null; }
+    return { ...u, rol, teamId: u.teamId || u.equipo_id || null };
+  } catch {
+    return null;
+  }
+}
+
+/* ── Minimalist SVG Icons (1.8px stroke) ── */
+function SvgCheck({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  );
+}
+
+function SvgPlus({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="12" y1="5" x2="12" y2="19" />
+      <line x1="5" y1="12" x2="19" y2="12" />
+    </svg>
+  );
+}
+
+function SvgCalendar({ size = 13 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+      <line x1="16" y1="2" x2="16" y2="6" />
+      <line x1="8" y1="2" x2="8" y2="6" />
+      <line x1="3" y1="10" x2="21" y2="10" />
+    </svg>
+  );
+}
+
+function SvgClipboard({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+      <rect x="9" y="3" width="6" height="4" rx="1" />
+      <line x1="9" y1="12" x2="15" y2="12" />
+      <line x1="9" y1="16" x2="13" y2="16" />
+    </svg>
+  );
+}
+
+function SvgCheckCircle({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+      <polyline points="22 4 12 14.01 9 11.01" />
+    </svg>
+  );
+}
+
+function SvgClock({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+    </svg>
+  );
+}
+
+function SvgAlert({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="8" x2="12" y2="12" />
+      <line x1="12" y1="16" x2="12.01" y2="16" />
+    </svg>
+  );
+}
+
+function SvgSearch({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="11" cy="11" r="8" />
+      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+    </svg>
+  );
+}
+
+function SvgEdit({ size = 13 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+    </svg>
+  );
+}
+
+function SvgTrash({ size = 13 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="3 6 5 6 21 6" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+    </svg>
+  );
+}
+
+function SvgX({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  );
+}
+
+function SvgChevronRight({ size = 13 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="9 18 15 12 9 6" />
+    </svg>
+  );
 }
 
 export default function WeeklyTasks({
@@ -80,38 +227,45 @@ export default function WeeklyTasks({
 
   const [tareas, setTareas] = useState(() => Array.isArray(initialTareas) ? initialTareas : []);
   const [loading, setLoading] = useState(!Array.isArray(initialTareas));
-  const [togglingIds, setTogglingIds] = useState(new Set());
+  const [togglingIds, setTogglingIds] = useState(() => new Set());
   const [showHistorial, setShowHistorial] = useState(false);
   const showHistorialRef = useRef(false);
   const [historial, setHistorial] = useState([]);
   const [histLoading, setHistLoading] = useState(false);
   const localHistoryRef = useRef([]);
 
-  const [newContenido, setNewContenido] = useState('');
-  const [newFecha, setNewFecha] = useState(selectedDate);
-  const [newIdOcupacion, setNewIdOcupacion] = useState('');
-  const [newSelectedDays, setNewSelectedDays] = useState([]);
-  const [adding, setAdding] = useState(false);
   const [equipos, setEquipos] = useState([]);
-  const [newEquipoId, setNewEquipoId] = useState('');
-
-  // Sincronizar newFecha cuando selectedDate cambie desde el componente padre
-  useEffect(() => {
-    if (selectedDate) {
-      setNewFecha(selectedDate);
-    }
-  }, [selectedDate]);
-
-  const [editingId, setEditingId] = useState(null);
-  const [editText, setEditText] = useState('');
-  const [editIdOcupacion, setEditIdOcupacion] = useState('');
-
   const [filterStatus, setFilterStatus] = useState('todas');
   const [collapseNoPending, setCollapseNoPending] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [equipoFilter, setEquipoFilter] = useState('all');
+
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false));
+  const [showFloatingFab, setShowFloatingFab] = useState(false);
+  const [mobileShowAllDays, setMobileShowAllDays] = useState(false);
   const [localMobileDayIndex, setLocalMobileDayIndex] = useState(() => ((new Date().getDay() + 6) % 7));
   const mobileDayIndex = parentMobileDayIndex !== undefined ? parentMobileDayIndex : localMobileDayIndex;
   const setMobileDayIndex = parentSetMobileDayIndex !== undefined ? parentSetMobileDayIndex : setLocalMobileDayIndex;
+
+  // Fecha ISO exacta correspondiente al día seleccionado en el carrusel móvil (LUN=0 .. DOM=6)
+  const selectedMobileIso = useMemo(() => {
+    const safeIdx = Math.min(Math.max(Number(mobileDayIndex) || 0, 0), 6);
+    return addDaysToIso(semana_lunes, safeIdx);
+  }, [semana_lunes, mobileDayIndex]);
+
+  // Modal / Bottom Sheet unificado (Crear & Editar)
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState(null);
+  const [savingSheet, setSavingSheet] = useState(false);
+  const [form, setForm] = useState(() => ({
+    contenido: '',
+    fecha: isMobile ? selectedMobileIso : selectedDate,
+    idOcupacion: '',
+    selectedDays: [],
+    equipoValue: 'personal',
+    prioridad: 'normal',
+  }));
+  const titleInputRef = useRef(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
@@ -122,58 +276,35 @@ export default function WeeklyTasks({
   }, []);
 
   useEffect(() => {
-    if (isMobile) {
-      const idx = ((new Date().getDay() + 6) % 7);
-      setMobileDayIndex(idx);
+    if (!isMobile) {
+      setShowFloatingFab(false);
+      return;
     }
-  }, [semana_lunes, isMobile]);
+    const onScroll = () => {
+      setShowFloatingFab((window.scrollY || window.pageYOffset || 0) > 180);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [isMobile]);
 
-  const handlePrevWeek = () => {
-    if (!onDateChange) return;
-    const d = new Date(selectedDate + 'T12:00:00');
-    d.setDate(d.getDate() - 7);
-    onDateChange(d.toISOString().slice(0, 10));
-  };
-  const handleNextWeek = () => {
-    if (!onDateChange) return;
-    const d = new Date(selectedDate + 'T12:00:00');
-    d.setDate(d.getDate() + 7);
-    onDateChange(d.toISOString().slice(0, 10));
-  };
-
-  const diasEvento = useMemo(() => {
-    if (!newIdOcupacion) return [];
-    const sel = events.find(e => String(e.Idocupacion) === String(newIdOcupacion));
-    if (!sel) return [];
-    return events
-      .filter(e => e.Institucion === sel.Institucion && e.Salon === sel.Salon)
-      .map(e => e.displayDate)
-      .filter((d, i, arr) => arr.indexOf(d) === i)
-      .sort();
-  }, [newIdOcupacion, events]);
-
-  const uniqueEvents = useMemo(() => {
-    // Filtrar eventos que ocurren en newFecha (incluyendo eventos de varios días)
-    const seen = new Set();
-    return events.filter(e => {
-      const evInicio = String(e.FechaEvento || e.displayDate || '').slice(0, 10);
-      const evFin = e.FechaSalida ? String(e.FechaSalida).slice(0, 10) : evInicio;
-      const matchesDate = e.displayDate === newFecha || evInicio === newFecha || (newFecha >= evInicio && newFecha <= evFin);
-      if (!matchesDate) return false;
-      const key = `${e.Institucion || ''}|${e.Salon || ''}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  }, [events, newFecha]);
+  // Al cambiar de día en la barra superior mientras se veía "Toda la semana", volver a enfocar ese día
+  const prevMobileDayRef = useRef(mobileDayIndex);
+  useEffect(() => {
+    if (prevMobileDayRef.current !== mobileDayIndex) {
+      prevMobileDayRef.current = mobileDayIndex;
+      if (mobileShowAllDays) {
+        setMobileShowAllDays(false);
+      }
+    }
+  }, [mobileDayIndex, mobileShowAllDays]);
 
   useEffect(() => {
-    getEquiposTrabajo().then(data => setEquipos(data)).catch(() => {});
+    getEquiposTrabajo().then(data => setEquipos(Array.isArray(data) ? data : [])).catch(() => {});
   }, []);
 
   const loadTareas = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
-    // autoMarcarNoRealizado se ejecuta aparte para que no bloquee la carga si falla
     autoMarcarNoRealizado().catch(err => {
       console.warn('autoMarcarNoRealizado falló (no crítico):', err);
     });
@@ -182,9 +313,8 @@ export default function WeeklyTasks({
       const uid = String(user?.id || user?._id || '');
       if (uid) params.usuario_id = uid;
       if (user?.teamId) params.equipo_id = user.teamId;
-      const semanales = await getTareasSemana(semana_lunes, params);
+      const semanales = await getTareasSemanaMerged(semana_lunes, params);
       if (!Array.isArray(semanales)) {
-        console.warn('getTareasSemana returned non-array:', semanales);
         setTareas([]);
       } else {
         semanales.sort((a, b) => {
@@ -197,27 +327,28 @@ export default function WeeklyTasks({
       }
     } catch (err) {
       console.error('Error loading weekly tasks:', err);
-      toast('Error al cargar tareas. Verifica tu conexión.');
+      toast.error('Error al cargar tareas. Verifica tu conexión.');
     } finally {
       if (showLoading) setLoading(false);
     }
   }, [semana_lunes, user?.teamId, user?.id, user?._id]);
 
-  // Si no se pre-cargaron las tareas desde el padre, cargarlas al montar.
-  // Si sí se pre-cargaron (initialTareas), solo refrescar sin spinner para mantener sincronía.
+  const loadedWeekRef = useRef(Array.isArray(initialTareas) ? semana_lunes : null);
+
   useEffect(() => {
-    if (Array.isArray(initialTareas)) {
-      // Ya tenemos datos: refrescar silenciosamente en background
+    if (loadedWeekRef.current === semana_lunes) {
       loadTareas(false);
     } else {
+      loadedWeekRef.current = semana_lunes;
       loadTareas(true);
     }
-  }, [loadTareas]);
+  }, [loadTareas, semana_lunes]);
 
-  // Escuchar cambios en tiempo real via socket (entity:changed → tarea_semanal)
+  // Escuchar cambios en tiempo real vía socket
   useEffect(() => {
     const handler = (e) => {
-      if (e.detail?.entity === 'tarea_semanal') {
+      const entity = e.detail?.entity;
+      if (entity === 'tarea_semanal' || entity === 'tarea_evento') {
         loadTareas(false);
       }
     };
@@ -251,40 +382,165 @@ export default function WeeklyTasks({
     if (next) loadHistorial();
   };
 
-  const handleAdd = async (e) => {
+  // Días disponibles para eventos de varios días dentro del modal
+  const diasEvento = useMemo(() => {
+    if (!form.idOcupacion) return [];
+    const sel = events.find(e => String(e.Idocupacion) === String(form.idOcupacion));
+    if (!sel) return [];
+    return events
+      .filter(e => e.Institucion === sel.Institucion && e.Salon === sel.Salon)
+      .map(e => e.displayDate)
+      .filter((d, i, arr) => d && arr.indexOf(d) === i)
+      .sort();
+  }, [form.idOcupacion, events]);
+
+  // Eventos únicos que ocurren en form.fecha (incluyendo rango FechaEvento..FechaSalida)
+  const uniqueEvents = useMemo(() => {
+    const targetFecha = form.fecha || '';
+    if (!targetFecha) return [];
+    const seen = new Set();
+    return events.filter(e => {
+      const evInicio = String(e.FechaEvento || e.displayDate || '').slice(0, 10);
+      const evFin = e.FechaSalida ? String(e.FechaSalida).slice(0, 10) : evInicio;
+      const matchesDate = e.displayDate === targetFecha || evInicio === targetFecha || (targetFecha >= evInicio && targetFecha <= evFin);
+      if (!matchesDate) return false;
+      const key = `${e.Institucion || ''}|${e.Salon || ''}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [events, form.fecha]);
+
+  const openCreateSheet = () => {
+    const defaultFecha = isMobile && !mobileShowAllDays ? selectedMobileIso : selectedDate;
+    setEditingTask(null);
+    setForm({
+      contenido: '',
+      fecha: defaultFecha ?? '',
+      idOcupacion: '',
+      selectedDays: [],
+      equipoValue: 'personal',
+      prioridad: 'normal',
+    });
+    setSheetOpen(true);
+    setTimeout(() => titleInputRef.current?.focus(), 140);
+  };
+
+  const openEditSheet = (tarea) => {
+    const taskFecha = String(tarea.fecha_tarea || '').slice(0, 10);
+    setEditingTask(tarea);
+    setForm({
+      contenido: tarea.contenido ?? '',
+      fecha: taskFecha || (isMobile ? selectedMobileIso : selectedDate),
+      idOcupacion: tarea.id_ocupacion ? String(tarea.id_ocupacion) : '',
+      selectedDays: [],
+      equipoValue: tarea.equipo_id ? String(tarea.equipo_id) : 'personal',
+      prioridad: ['normal', 'importante', 'urgente'].includes(String(tarea.prioridad || '').toLowerCase())
+        ? String(tarea.prioridad).toLowerCase()
+        : 'normal',
+    });
+    setSheetOpen(true);
+    setTimeout(() => titleInputRef.current?.focus(), 140);
+  };
+
+  const closeSheet = () => {
+    if (savingSheet) return;
+    setSheetOpen(false);
+    setEditingTask(null);
+  };
+
+  const handleSubmitSheet = async (e) => {
     e.preventDefault();
-    if (!newContenido.trim() || !user || adding) return;
-    setAdding(true);
-    const targetDate = newFecha || selectedDate;
-    const daysToCreate = newSelectedDays.length > 0 ? newSelectedDays : [targetDate];
+    const cleanText = String(form.contenido || '').trim();
+    if (!cleanText || !user || savingSheet) return;
+
+    setSavingSheet(true);
+    const chosenFecha = form.fecha || (isMobile ? selectedMobileIso : selectedDate);
+    const isPersonal = !form.equipoValue || form.equipoValue === 'personal';
+    const equipoIdPayload = isPersonal ? null : Number(form.equipoValue);
+    const uid = user.id || user._id || '';
+    const uname = user.name || user.nombre || user.username || '';
+
     try {
-      for (const day of daysToCreate) {
-        await createTareaSemanal({
-          semana_lunes: getMonday(day),
-          fecha_tarea: day,
-          contenido: newContenido.trim(),
-          id_ocupacion: newIdOcupacion || null,
-          equipo_id: Number(newEquipoId) || null,
-          usuario_id: user.id || user._id || '',
-          usuario_nombre: user.name || user.nombre || user.username || '',
+      if (editingTask) {
+        if (editingTask._source === 'evento') {
+          await updateTarea(editingTask.id, { contenido: cleanText });
+          logHistorialEntry({
+            tarea_id: editingTask.id,
+            accion: 'edited',
+            contenido_previo: editingTask.contenido,
+            contenido_nuevo: cleanText,
+            usuario_id: uid,
+            usuario_nombre: uname,
+          }).catch(() => {});
+        } else {
+          await updateTareaSemanal(editingTask.id, {
+            contenido: cleanText,
+            prioridad: form.prioridad,
+            fecha_tarea: chosenFecha,
+            semana_lunes: getMonday(chosenFecha),
+            id_ocupacion: form.idOcupacion || null,
+            equipo_id: equipoIdPayload,
+            solo_personal: isPersonal,
+            usuario_id: uid,
+            usuario_nombre: uname,
+          });
+        }
+        toast.success('Tarea actualizada');
+        addLocalHistory({
+          accion: 'edited',
+          contenido_previo: editingTask.contenido,
+          contenido_nuevo: cleanText,
+          usuario_nombre: uname,
+          creado_en: new Date().toISOString(),
         });
+        if (getMonday(chosenFecha) !== semana_lunes) {
+          onDateChange?.(chosenFecha);
+        }
+        if (isMobile && !mobileShowAllDays) {
+          setMobileDayIndex(isoToMobileDayIndex(chosenFecha));
+        }
+      } else {
+        const daysToCreate = form.selectedDays.length > 0 ? form.selectedDays : [chosenFecha];
+        const firstIso = String(daysToCreate[0] || chosenFecha).slice(0, 10);
+        for (const day of daysToCreate) {
+          await createTareaSemanal({
+            semana_lunes: getMonday(day),
+            fecha_tarea: day,
+            contenido: cleanText,
+            prioridad: form.prioridad,
+            id_ocupacion: form.idOcupacion || null,
+            equipo_id: equipoIdPayload,
+            solo_personal: isPersonal,
+            usuario_id: uid,
+            usuario_nombre: uname,
+          });
+        }
+        toast.success(`Tarea${daysToCreate.length > 1 ? 's' : ''} guardada${daysToCreate.length > 1 ? 's' : ''}`);
+        addLocalHistory({
+          accion: 'created',
+          contenido_previo: null,
+          contenido_nuevo: cleanText,
+          usuario_nombre: uname,
+          creado_en: new Date().toISOString(),
+        });
+        if (getMonday(firstIso) !== semana_lunes) {
+          onDateChange?.(firstIso);
+        }
+        if (isMobile && !mobileShowAllDays) {
+          setMobileDayIndex(isoToMobileDayIndex(firstIso));
+        }
       }
-      setNewContenido('');
-      setNewIdOcupacion('');
-      setNewSelectedDays([]);
-      toast(`Tarea${daysToCreate.length > 1 ? 's' : ''} agregada${daysToCreate.length > 1 ? 's' : ''} ✓`);
-      addLocalHistory({
-        accion: 'created', contenido_previo: null, contenido_nuevo: newContenido.trim(),
-        usuario_nombre: user.name || user.nombre || user.username || '',
-        creado_en: new Date().toISOString(),
-      });
+
+      setSheetOpen(false);
+      setEditingTask(null);
       await loadTareas(false);
       if (showHistorialRef.current) loadHistorial();
     } catch (err) {
-      toast('Error al crear tarea');
-      console.error('Error creating task:', err);
+      toast.error(editingTask ? 'Error al actualizar tarea' : 'Error al crear tarea');
+      console.error('Error saving task:', err);
     } finally {
-      setAdding(false);
+      setSavingSheet(false);
     }
   };
 
@@ -292,43 +548,46 @@ export default function WeeklyTasks({
     if (!user || togglingIds.has(tarea.id)) return;
     const nextCompletada = !tarea.completada;
 
-    // 1. Bloqueo inmediato para evitar múltiples clics
     setTogglingIds(prev => new Set(prev).add(tarea.id));
-
-    // 2. Actualización optimista inmediata en la UI (0ms de latencia percibida)
     setTareas(prev => prev.map(t => t.id === tarea.id ? {
       ...t,
       completada: nextCompletada ? 1 : 0,
       no_realizado: 0,
-      completada_en: nextCompletada ? new Date().toISOString() : null
+      completada_en: nextCompletada ? new Date().toISOString() : null,
     } : t));
+
+    const uid = user.id || user._id || '';
+    const uname = user.name || user.nombre || user.username || '';
 
     try {
       if (tarea._source === 'evento') {
         await updateTarea(tarea.id, { completada: nextCompletada });
         logHistorialEntry({
-          tarea_id: tarea.id, accion: nextCompletada ? 'completed' : 'uncompleted',
-          contenido_previo: tarea.contenido, contenido_nuevo: tarea.contenido,
-          usuario_id: user.id || user._id || '', usuario_nombre: user.name || user.nombre || user.username || '',
+          tarea_id: tarea.id,
+          accion: nextCompletada ? 'completed' : 'uncompleted',
+          contenido_previo: tarea.contenido,
+          contenido_nuevo: tarea.contenido,
+          usuario_id: uid,
+          usuario_nombre: uname,
         }).catch(() => {});
       } else {
         await updateTareaSemanal(tarea.id, {
           completada: nextCompletada,
-          usuario_id: user.id || user._id || '',
-          usuario_nombre: user.name || user.nombre || user.username || '',
+          usuario_id: uid,
+          usuario_nombre: uname,
         });
       }
       addLocalHistory({
         accion: nextCompletada ? 'completed' : 'uncompleted',
-        contenido_previo: tarea.contenido, contenido_nuevo: tarea.contenido,
-        usuario_nombre: user.name || user.nombre || user.username || '',
+        contenido_previo: tarea.contenido,
+        contenido_nuevo: tarea.contenido,
+        usuario_nombre: uname,
         creado_en: new Date().toISOString(),
       });
       if (showHistorialRef.current) loadHistorial();
     } catch (err) {
-      // Revertir estado optimista si hubo error de conexión
       setTareas(prev => prev.map(t => t.id === tarea.id ? tarea : t));
-      toast('Error al cambiar estado');
+      toast.error('Error al cambiar estado');
       console.error('Error toggling task:', err);
     } finally {
       setTogglingIds(prev => {
@@ -339,67 +598,39 @@ export default function WeeklyTasks({
     }
   };
 
-  const handleSaveEdit = async (tarea) => {
-    if (!editText.trim() || !user) return;
-    try {
-      if (tarea._source === 'evento') {
-        await updateTarea(tarea.id, { contenido: editText.trim() });
-        logHistorialEntry({
-          tarea_id: tarea.id, accion: 'edited',
-          contenido_previo: tarea.contenido, contenido_nuevo: editText.trim(),
-          usuario_id: user.id || user._id || '', usuario_nombre: user.name || user.nombre || user.username || '',
-        }).catch(() => {});
-      } else {
-        await updateTareaSemanal(tarea.id, {
-          contenido: editText.trim(),
-          id_ocupacion: editIdOcupacion || null,
-          usuario_id: user.id || user._id || '',
-          usuario_nombre: user.name || user.nombre || user.username || '',
-        });
-      }
-      setEditingId(null);
-      toast('Tarea actualizada ✓');
-      addLocalHistory({
-        accion: 'edited',
-        contenido_previo: tarea.contenido, contenido_nuevo: editText.trim(),
-        usuario_nombre: user.name || user.nombre || user.username || '',
-        creado_en: new Date().toISOString(),
-      });
-      await loadTareas(false);
-      if (showHistorialRef.current) loadHistorial();
-    } catch (err) {
-      toast('Error al actualizar tarea');
-      console.error('Error editing task:', err);
-    }
-  };
-
   const handleDelete = async (tarea) => {
     if (!user) return;
+    const uid = user.id || user._id || '';
+    const uname = user.name || user.nombre || user.username || '';
     try {
       if (tarea._source === 'evento') {
         await deleteTarea(tarea.id);
         logHistorialEntry({
-          tarea_id: tarea.id, accion: 'deleted',
-          contenido_previo: tarea.contenido, contenido_nuevo: null,
-          usuario_id: user.id || user._id || '', usuario_nombre: user.name || user.nombre || user.username || '',
+          tarea_id: tarea.id,
+          accion: 'deleted',
+          contenido_previo: tarea.contenido,
+          contenido_nuevo: null,
+          usuario_id: uid,
+          usuario_nombre: uname,
         }).catch(() => {});
       } else {
         await deleteTareaSemanal(tarea.id, {
-          usuario_id: user.id || user._id || '',
-          usuario_nombre: user.name || user.nombre || user.username || '',
+          usuario_id: uid,
+          usuario_nombre: uname,
         });
       }
-      toast('Tarea eliminada');
+      toast.success('Tarea eliminada');
       addLocalHistory({
         accion: 'deleted',
-        contenido_previo: tarea.contenido, contenido_nuevo: null,
-        usuario_nombre: user.name || user.nombre || user.username || '',
+        contenido_previo: tarea.contenido,
+        contenido_nuevo: null,
+        usuario_nombre: uname,
         creado_en: new Date().toISOString(),
       });
       await loadTareas(false);
       if (showHistorialRef.current) loadHistorial();
     } catch (err) {
-      toast('Error al eliminar tarea');
+      toast.error('Error al eliminar tarea');
       console.error('Error deleting task:', err);
     }
   };
@@ -408,34 +639,58 @@ export default function WeeklyTasks({
     if (!user) return false;
     const uid = String(user.id || user._id || '');
     const isCreator = uid && String(tarea.usuario_id) === uid;
-
     if (tarea.equipo_id) {
       if (user?.teamId) {
         return Number(user.teamId) === Number(tarea.equipo_id);
       }
       return isCreator;
     }
-
     return isCreator;
   };
 
-  const filteredTareas = tareas.filter(t => {
-    if (filterStatus === 'todas') return true;
-    if (filterStatus === 'pendientes') return !t.completada && !t.no_realizado;
-    if (filterStatus === 'completadas') return t.completada;
-    if (filterStatus === 'no_realizado') return t.no_realizado;
-    return true;
-  });
+  // Búsqueda y filtro por equipo (sobre el universo semanal antes de dividir por estado)
+  const baseScopedTareas = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return tareas.filter(t => {
+      if (equipoFilter === 'personal' && t.equipo_id) return false;
+      if (equipoFilter !== 'all' && equipoFilter !== 'personal' && Number(t.equipo_id) !== Number(equipoFilter)) return false;
+      if (q) {
+        const hay = `${t.contenido || ''} ${t.evento_institucion || ''} ${t.evento_salon || ''} ${t.usuario_nombre || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [tareas, equipoFilter, searchQuery]);
+
+  // Métricas globales siempre coherentes respecto a la semana/equipo/búsqueda
+  const totalCount = baseScopedTareas.length;
+  const completedCount = useMemo(() => baseScopedTareas.filter(t => t.completada).length, [baseScopedTareas]);
+  const noRealizadoCount = useMemo(() => baseScopedTareas.filter(t => !t.completada && t.no_realizado).length, [baseScopedTareas]);
+  const pendingCount = useMemo(() => baseScopedTareas.filter(t => !t.completada && !t.no_realizado).length, [baseScopedTareas]);
+  const urgentPendingCount = useMemo(
+    () => baseScopedTareas.filter(t => !t.completada && !t.no_realizado && t.prioridad === 'urgente').length,
+    [baseScopedTareas]
+  );
+  const progressPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+  const filteredTareas = useMemo(() => {
+    return baseScopedTareas.filter(t => {
+      if (filterStatus === 'pendientes') return !t.completada && !t.no_realizado;
+      if (filterStatus === 'completadas') return Boolean(t.completada);
+      if (filterStatus === 'no_realizado') return !t.completada && Boolean(t.no_realizado);
+      return true;
+    });
+  }, [baseScopedTareas, filterStatus]);
 
   const weekDays = useMemo(() => {
     const days = Array.from({ length: 7 }, (_, i) => {
       const d = new Date(semana_lunes + 'T12:00:00');
       d.setDate(d.getDate() + i);
-      const iso = d.toISOString().slice(0, 10);
+      const iso = toLocalIso(d);
       const tareasDia = filteredTareas.filter(t => String(t.fecha_tarea || '').slice(0, 10) === iso);
       return { iso, label: `${DAY_LABELS[d.getDay()]} ${d.getDate()}`, tareas: tareasDia };
     });
-    // Ordenar: días con tareas pendientes primero, luego orden cronológico
+    // Días con pendientes primero, luego orden cronológico
     return days.sort((a, b) => {
       const aHasPending = a.tareas.some(t => !t.completada && !t.no_realizado);
       const bHasPending = b.tareas.some(t => !t.completada && !t.no_realizado);
@@ -445,48 +700,69 @@ export default function WeeklyTasks({
     });
   }, [semana_lunes, filteredTareas]);
 
-  // Navegar al primer día con tareas pendientes del evento seleccionado
+  // Navegar al primer día cronológico con tareas pendientes del evento
   useEffect(() => {
     if (!targetEventId || !tareas.length) return;
-
-    // Buscar el primer día que tenga tareas PENDIENTES (no completadas) de ese evento
-    for (let i = 0; i < weekDays.length; i++) {
-      const day = weekDays[i];
+    const sortedChrono = [...weekDays].sort((a, b) => (a.iso < b.iso ? -1 : 1));
+    for (const day of sortedChrono) {
       const hasPending = day.tareas.some(t =>
         String(t.id_ocupacion) === String(targetEventId) && !t.completada && !t.no_realizado
       );
       if (hasPending) {
-        setMobileDayIndex(i);
+        setMobileShowAllDays(false);
+        setMobileDayIndex(isoToMobileDayIndex(day.iso));
         break;
       }
     }
-
-    // Limpiar el target después de procesarlo
-    if (onTargetEventProcessed) {
-      onTargetEventProcessed();
-    }
+    onTargetEventProcessed?.();
   }, [targetEventId, tareas, weekDays, setMobileDayIndex, onTargetEventProcessed]);
 
-  // Navegar y resaltar tarea específica cuando viene de una notificación
+  // Enfocar automáticamente día y filtros cuando se abre desde una notificación (móvil & PC)
+  const scrolledHighlightRef = useRef(null);
   useEffect(() => {
-    if (!highlightTareaId || !tareas.length) return;
-    const targetTask = tareas.find(t => String(t.id) === String(highlightTareaId));
-    if (targetTask && targetTask.fecha_tarea) {
-      const taskDate = String(targetTask.fecha_tarea).slice(0, 10);
-      const d = new Date(taskDate + 'T12:00:00');
-      const dayIdx = (d.getDay() + 6) % 7;
-      setMobileDayIndex(dayIdx);
-      setTimeout(() => {
-        const el = document.getElementById(`tarea-row-${highlightTareaId}`);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      }, 400);
-      if (onHighlightTareaProcessed) {
-        setTimeout(onHighlightTareaProcessed, 5000);
-      }
+    if (!highlightTareaId) {
+      scrolledHighlightRef.current = null;
+      return;
     }
-  }, [highlightTareaId, tareas, setMobileDayIndex, onHighlightTareaProcessed]);
+    if (!tareas.length) return;
+    const targetTask = tareas.find(t => String(t.id) === String(highlightTareaId));
+    if (!targetTask) return;
+
+    const taskDate = String(targetTask.fecha_tarea || '').slice(0, 10);
+    if (taskDate) {
+      setMobileShowAllDays(false);
+      setMobileDayIndex(isoToMobileDayIndex(taskDate));
+    }
+    // Asegurar que ningún filtro oculte la tarea resaltada
+    setFilterStatus('todas');
+    setSearchQuery('');
+    setEquipoFilter('all');
+  }, [highlightTareaId, tareas, setMobileDayIndex]);
+
+  const todayIso = toLocalIso(new Date());
+  const visibleDays = useMemo(() => {
+    return weekDays
+      .filter(day => !isMobile || mobileShowAllDays || day.iso === selectedMobileIso)
+      .filter(day => (isMobile && !mobileShowAllDays) || !collapseNoPending || day.tareas.some(t => !t.completada && !t.no_realizado));
+  }, [weekDays, isMobile, mobileShowAllDays, selectedMobileIso, collapseNoPending]);
+
+  // Hacer scroll infalible una vez el elemento resaltado esté montado en el DOM
+  useEffect(() => {
+    if (!highlightTareaId || loading) return;
+    if (scrolledHighlightRef.current === String(highlightTareaId)) return;
+
+    let rafId = requestAnimationFrame(() => {
+      const el = document.getElementById(`tarea-row-${highlightTareaId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        scrolledHighlightRef.current = String(highlightTareaId);
+        if (onHighlightTareaProcessed) {
+          setTimeout(onHighlightTareaProcessed, 7000);
+        }
+      }
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [highlightTareaId, visibleDays, loading, onHighlightTareaProcessed]);
 
   useEffect(() => {
     if (setTaskCounts) {
@@ -501,134 +777,208 @@ export default function WeeklyTasks({
     }
   }, [weekDays, setTaskCounts]);
 
-  const totalCount = filteredTareas.length;
-  const completedCount = filteredTareas.filter(t => t.completada).length;
-  const noRealizadoCount = filteredTareas.filter(t => t.no_realizado).length;
-  const pendingCount = filteredTareas.filter(t => !t.completada && !t.no_realizado).length;
+  const filterChips = [
+    { key: 'todas', label: 'Todas', count: totalCount },
+    { key: 'pendientes', label: 'Pendientes', count: pendingCount },
+    { key: 'completadas', label: 'Completadas', count: completedCount },
+    { key: 'no_realizado', label: 'No realizadas', count: noRealizadoCount },
+  ];
+
+  const activeDayLabel = formatFechaCorta(isMobile && !mobileShowAllDays ? selectedMobileIso : selectedDate);
 
   return (
-    <div style={{ padding: isMobile ? '24px 12px 12px 12px' : '16px 20px' }}>
-      {/* Mobile date selector removed to prevent duplication, managed by parent header */}
+    <div className="wt-root">
+      {/* ── 1. Resumen Semanal KPI + Barra de Progreso ── */}
+      <section className="wt-summary-card">
+        <div className="wt-summary-head">
+          <div className="wt-summary-title">
+            <span className="wt-summary-title-badge">
+              <SvgCheckCircle size={15} />
+            </span>
+            <span>Resumen semanal de tareas</span>
+          </div>
+          <button type="button" className="wt-btn-history" onClick={handleToggleHistorial}>
+            <span>{showHistorial ? 'Ocultar historial' : 'Historial'}</span>
+            <SvgChevronRight size={12} />
+          </button>
+        </div>
 
+        <div className={`wt-kpi-grid ${isMobile && noRealizadoCount > 0 ? 'has-overdue' : (!isMobile ? '' : 'cols-3')}`}>
+          <div className="wt-kpi-box">
+            <div>
+              <span className="wt-kpi-label">Total</span>
+              <div className="wt-kpi-value">{totalCount}</div>
+            </div>
+            <span className="wt-kpi-icon"><SvgClipboard size={15} /></span>
+          </div>
 
+          <div className="wt-kpi-box is-completed">
+            <div>
+              <span className="wt-kpi-label">Completadas</span>
+              <div className="wt-kpi-value">{completedCount}</div>
+            </div>
+            <span className="wt-kpi-icon" style={{ color: '#10b981' }}><SvgCheckCircle size={15} /></span>
+          </div>
 
-      {/* Stats bar */}
-      <div style={{
-        display: 'flex', alignItems: 'center', gap: isMobile ? '10px' : '16px', flexWrap: 'wrap',
-        marginBottom: '16px', padding: isMobile ? '10px 12px' : '12px 16px', background: 'var(--bg-card)',
-        border: '1px solid var(--border)', borderRadius: '12px',
-      }}>
-        <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)', width: isMobile ? '100%' : 'auto' }}>
-          <span style={{color:'#10b981', marginRight:4}}>✓</span>
-          Tareas de la semana
-        </span>
-        <div style={{ display: 'flex', gap: isMobile ? '10px' : '12px', fontSize: '12px', fontWeight: 600, flexWrap: 'wrap', flex: 1 }}>
-          <span style={{ color: 'var(--text-muted)' }}>Total <strong style={{ color: 'var(--text-main)' }}>{totalCount}</strong></span>
-          <span style={{ color: '#16a34a' }}>Completadas <strong>{completedCount}</strong></span>
-          <span style={{ color: '#f59e0b' }}>Pendientes <strong>{pendingCount}</strong></span>
-          {noRealizadoCount > 0 && (
-            <span style={{ color: '#ef4444' }}>No realizadas <strong>{noRealizadoCount}</strong></span>
+          <div className="wt-kpi-box is-pending">
+            <div>
+              <span className="wt-kpi-label">Pendientes</span>
+              <div className="wt-kpi-value">{pendingCount}</div>
+            </div>
+            <span className="wt-kpi-icon" style={{ color: '#f59e0b' }}><SvgClock size={15} /></span>
+          </div>
+
+          {(!isMobile || noRealizadoCount > 0) && (
+            <div className={`wt-kpi-box ${noRealizadoCount > 0 ? 'is-overdue' : ''}`}>
+              <div>
+                <span className="wt-kpi-label">{isMobile ? 'Vencidas' : 'No realizadas'}</span>
+                <div className="wt-kpi-value">{noRealizadoCount}</div>
+              </div>
+              <span className="wt-kpi-icon" style={{ color: noRealizadoCount > 0 ? '#f43f5e' : undefined }}><SvgAlert size={15} /></span>
+            </div>
           )}
         </div>
-        <button
-          onClick={handleToggleHistorial}
-          style={{
-            marginLeft: isMobile ? '0' : 'auto', padding: '6px 12px', borderRadius: '8px', border: '1px solid var(--border)',
-            background: showHistorial ? 'var(--surface-2)' : 'var(--bg-card)', cursor: 'pointer', fontSize: '11px',
-            fontWeight: 600, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px',
-            transition: 'all 0.15s', width: isMobile ? '100%' : 'auto', justifyContent: 'center',
-          }}
-          onMouseEnter={e => { e.currentTarget.style.background = 'var(--surface-2)'; }}
-          onMouseLeave={e => { e.currentTarget.style.background = showHistorial ? 'var(--surface-2)' : 'var(--bg-card)'; }}
-        >
-          Historial
-        </button>
-      </div>
 
-      {/* Filter chips + collapse button */}
-      <div style={{
-        display: 'flex', gap: '6px', marginBottom: '12px', flexWrap: 'wrap',
-        alignItems: 'center',
-      }}>
-        {[
-          { key: 'todas', label: 'Todas', color: '#6366f1' },
-          { key: 'pendientes', label: 'Pendientes', color: '#f59e0b' },
-          { key: 'completadas', label: 'Completadas', color: '#16a34a' },
-          { key: 'no_realizado', label: 'No realizadas', color: '#ef4444' },
-        ].map(({ key, label, color }) => {
-          const active = filterStatus === key;
-          return (
-            <button key={key} onClick={() => setFilterStatus(key)}
-              style={{
-                padding: '4px 12px', borderRadius: '999px', border: '1px solid',
-                borderColor: active ? color : 'var(--border)',
-                background: active ? `${color}15` : 'var(--bg-card)',
-                color: active ? color : 'var(--text-muted)',
-                cursor: 'pointer', fontSize: '11px', fontWeight: active ? 700 : 600,
-                transition: 'all 0.12s',
-              }}
-            >
-              {label}
+        <div className="wt-progress-wrap">
+          <div className="wt-progress-meta">
+            <span>
+              Progreso de cumplimiento ({completedCount} de {totalCount} ejecutadas
+              {urgentPendingCount > 0 ? ` · ${urgentPendingCount} urgente${urgentPendingCount > 1 ? 's' : ''}` : ''})
+            </span>
+            <span className="wt-progress-pct">{progressPct}%</span>
+          </div>
+          <div className="wt-progress-track">
+            <div className="wt-progress-fill" style={{ width: `${progressPct}%` }} />
+          </div>
+        </div>
+      </section>
+
+      {/* ── 2. Quick Prompt Bar en Móvil (no invade el viewport) ── */}
+      {isMobile && (
+        <section className="wt-quick-prompt-card">
+          <button type="button" className="wt-quick-prompt-btn" onClick={openCreateSheet}>
+            <div className="wt-quick-prompt-left">
+              <span className="wt-quick-plus"><SvgPlus size={16} /></span>
+              <div className="wt-quick-text-wrap">
+                <span className="wt-quick-title">Añadir nueva tarea...</span>
+                <span className="wt-quick-sub">{activeDayLabel}</span>
+              </div>
+            </div>
+            <span className="wt-quick-cta-pill">+ Crear</span>
+          </button>
+        </section>
+      )}
+
+      {/* ── 3. Barra de Filtros, Búsqueda y Nueva Tarea ── */}
+      <div className="wt-toolbar">
+        <div className="wt-toolbar-row">
+          <div className="wt-filter-chips">
+            {filterChips.map(c => (
+              <button
+                key={c.key}
+                type="button"
+                className={`wt-filter-pill ${filterStatus === c.key ? 'is-active' : ''}`}
+                onClick={() => setFilterStatus(c.key)}
+              >
+                <span>{c.label}</span>
+                <span className="wt-filter-count">{c.count}</span>
+              </button>
+            ))}
+
+            {isMobile && (
+              <button
+                type="button"
+                className={`wt-filter-pill ${mobileShowAllDays ? 'is-toggle-active' : ''}`}
+                onClick={() => setMobileShowAllDays(prev => !prev)}
+              >
+                <SvgCalendar size={12} />
+                <span>{mobileShowAllDays ? 'Solo este día' : 'Ver toda la semana'}</span>
+              </button>
+            )}
+
+            {(!isMobile || mobileShowAllDays) && (
+              <button
+                type="button"
+                className={`wt-filter-pill ${collapseNoPending ? 'is-toggle-active' : ''}`}
+                onClick={() => setCollapseNoPending(prev => !prev)}
+                title={collapseNoPending ? 'Mostrar todos los días' : 'Ocultar días sin tareas pendientes'}
+              >
+                <span>{collapseNoPending ? 'Mostrar todos' : 'Ocultar sin pendientes'}</span>
+              </button>
+            )}
+          </div>
+
+          {!isMobile && (
+            <button type="button" className="wt-btn-primary" onClick={openCreateSheet}>
+              <SvgPlus size={15} />
+              <span>Nueva Tarea</span>
             </button>
-          );
-        })}
-        <div style={{ flex: 1 }} />
-        <button
-          onClick={() => setCollapseNoPending(!collapseNoPending)}
-          style={{
-            padding: '4px 12px', borderRadius: '999px', border: '1px solid',
-            borderColor: collapseNoPending ? '#6366f1' : 'var(--border)',
-            background: collapseNoPending ? 'var(--primary-bg)' : 'var(--bg-card)',
-            color: collapseNoPending ? '#6366f1' : 'var(--text-muted)',
-            cursor: 'pointer', fontSize: '11px', fontWeight: collapseNoPending ? 700 : 600,
-            transition: 'all 0.12s', display: 'flex', alignItems: 'center', gap: '4px',
-          }}
-          data-tooltip={collapseNoPending ? 'Mostrar todos los días' : 'Ocultar días sin tareas pendientes'}
-        >
-          <span style={{ fontSize: '12px', lineHeight: 1 }}>{collapseNoPending ? '▣' : '☐'}</span>
-          {collapseNoPending ? 'Mostrar todos' : 'Ocultar sin pendientes'}
-        </button>
+          )}
+        </div>
+
+        {!isMobile && (
+          <div className="wt-controls-bar">
+            <div className="wt-search-wrap">
+              <span className="wt-search-icon"><SvgSearch size={14} /></span>
+              <input
+                type="text"
+                className="wt-search-input"
+                placeholder="Buscar por tarea, evento o creador..."
+                value={searchQuery ?? ''}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+
+            <select
+              className="wt-select-filter"
+              value={equipoFilter ?? 'all'}
+              onChange={(e) => setEquipoFilter(e.target.value)}
+            >
+              <option value="all">Todos los equipos y personales</option>
+              <option value="personal">Solo tareas personales</option>
+              {equipos.map(eq => (
+                <option key={eq.id} value={String(eq.id)}>{eq.nombre}</option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
-      {/* History panel */}
+      {/* ── 4. Panel de Historial ── */}
       {showHistorial && (
-        <div style={{
-          marginBottom: '16px', padding: '12px 16px', background: 'var(--surface-hover)',
-          border: '1px solid var(--border)', borderRadius: '10px', maxHeight: '240px',
-          overflowY: 'auto', fontSize: '12px',
-        }}>
-          <div style={{ fontWeight: 700, color: 'var(--text-main)', marginBottom: '8px', fontSize: '12px' }}>
-            Historial de cambios
+        <div className="wt-history-panel">
+          <div style={{ fontWeight: 700, color: 'var(--text-main, #0f172a)', marginBottom: '8px', fontSize: '12.5px' }}>
+            Historial de cambios de la semana
           </div>
           {histLoading ? (
-            <span style={{ color: 'var(--text-muted)' }}>Cargando...</span>
+            <span style={{ color: 'var(--text-muted, #64748b)' }}>Cargando historial...</span>
           ) : historial.length === 0 ? (
-            <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>Sin cambios registrados</span>
+            <span style={{ color: 'var(--text-muted, #64748b)', fontStyle: 'italic' }}>Sin cambios registrados esta semana</span>
           ) : (
             historial.map(h => (
               <div key={h.id} style={{
                 display: 'flex', alignItems: 'flex-start', gap: '8px',
-                padding: '6px 0', borderBottom: '1px solid var(--border)',
+                padding: '7px 0', borderBottom: '1px solid var(--border, #f1f5f9)',
               }}>
                 <span style={{
-                  padding: '2px 7px', borderRadius: '4px', fontSize: '10px',
+                  padding: '2px 7px', borderRadius: '5px', fontSize: '10px',
                   fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0,
-                  background: h.accion === 'deleted' ? 'var(--danger-bg)' : h.accion === 'completed' ? 'var(--success-bg)' : h.accion === 'no_realizado' ? 'var(--warning-bg)' : 'var(--surface-2)',
-                  color: h.accion === 'deleted' ? '#ef4444' : h.accion === 'completed' ? '#16a34a' : h.accion === 'no_realizado' ? '#d97706' : 'var(--text-muted)',
+                  background: h.accion === 'deleted' ? 'var(--danger-bg, #ffe4e6)' : h.accion === 'completed' ? 'var(--success-bg, #dcfce7)' : 'var(--surface-2, #f1f5f9)',
+                  color: h.accion === 'deleted' ? '#e11d48' : h.accion === 'completed' ? '#047857' : 'var(--text-secondary, #475569)',
                 }}>
                   {ACCION_LABELS[h.accion] || h.accion}
                 </span>
-                <span style={{ flex: 1, color: 'var(--text-main)', minWidth: 0 }}>
+                <span style={{ flex: 1, color: 'var(--text-main, #0f172a)', minWidth: 0 }}>
                   {h.accion === 'deleted' ? (
-                    <span style={{ textDecoration: 'line-through', color: 'var(--text-muted)' }}>{h.contenido_previo}</span>
+                    <span style={{ textDecoration: 'line-through', color: 'var(--text-muted, #64748b)' }}>{h.contenido_previo}</span>
                   ) : h.accion === 'edited' ? (
                     <span>"{h.contenido_previo}" → "{h.contenido_nuevo}"</span>
                   ) : (
                     <span>{h.contenido_nuevo || h.contenido_previo}</span>
                   )}
                 </span>
-                <span style={{ color: 'var(--text-muted)', fontSize: '10px', whiteSpace: 'nowrap', flexShrink: 0 }}>
-                  {h.usuario_nombre} {formatHora(h.creado_en)}
+                <span style={{ color: 'var(--text-muted, #64748b)', fontSize: '10.5px', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                  {h.usuario_nombre} · {formatHora(h.creado_en)}
                 </span>
               </div>
             ))
@@ -636,396 +986,338 @@ export default function WeeklyTasks({
         </div>
       )}
 
-      {/* Add task form */}
-      <form onSubmit={handleAdd} style={{
-        display: 'flex', gap: '8px', marginBottom: '16px',
-        flexDirection: isMobile ? 'column' : 'row',
-        alignItems: isMobile ? 'stretch' : 'center',
-        flexWrap: isMobile ? 'nowrap' : 'wrap',
-      }}>
-        <input
-          type="text" value={newContenido} onChange={e => setNewContenido(e.target.value)}
-          placeholder="Nueva tarea..." required
-          style={{
-            flex: isMobile ? '1 1 auto' : '1 1 200px',
-            width: isMobile ? '100%' : 'auto',
-            height: isMobile ? '44px' : '36px', padding: '0 12px', borderRadius: '8px',
-            border: '1px solid var(--border)',
-            fontSize: isMobile ? '16px' : '13px', outline: 'none',
-            background: 'var(--bg-card)', color: 'var(--text-main)', minWidth: isMobile ? '0' : '150px',
-          }}
-          onFocus={e => e.target.style.borderColor = '#6366f1'}
-          onBlur={e => e.target.style.borderColor = 'var(--border)'}
-        />
-        <input
-          type="date" value={newFecha} onChange={e => { setNewFecha(e.target.value); setNewIdOcupacion(''); setNewSelectedDays([]); }}
-          style={{
-            width: isMobile ? '100%' : 'auto',
-            height: isMobile ? '44px' : '36px', padding: '0 10px', borderRadius: '8px',
-            border: '1px solid var(--border)',
-            fontSize: isMobile ? '16px' : '12px', outline: 'none',
-            background: 'var(--bg-card)', color: 'var(--text-main)',
-          }}
-        />
-        <select value={newIdOcupacion} onChange={e => { setNewIdOcupacion(e.target.value); setNewSelectedDays([]); }}
-          style={{
-            width: isMobile ? '100%' : 'auto',
-            height: isMobile ? '44px' : '36px', padding: '0 10px', borderRadius: '8px',
-            border: '1px solid var(--border)', fontSize: isMobile ? '14px' : '12px', outline: 'none',
-            background: 'var(--bg-card)', color: 'var(--text-main)', maxWidth: isMobile ? 'none' : '220px',
-            cursor: 'pointer',
-          }}
-        >
-          <option value="">Sin evento</option>
-          {uniqueEvents.map(ev => (
-            <option key={ev.Idocupacion ?? `${ev.Institucion}-${ev.Salon}`} value={ev.Idocupacion}>
-              {ev.Institucion || '—'} · {ev.Salon || '—'}
-            </option>
-          ))}
-        </select>
-        {diasEvento.length > 1 && (
-          <div style={{ width: '100%', display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap', padding: '4px 0' }}>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>Asignar a:</span>
-            {diasEvento.map(day => {
-              const checked = newSelectedDays.includes(day);
-              return (
-                <button
-                  key={day} type="button"
-                  onClick={() => {
-                    setNewSelectedDays(prev =>
-                      prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day]
-                    );
-                  }}
-                  style={{
-                    fontSize: '11px', fontWeight: checked ? 700 : 500, cursor: 'pointer',
-                    padding: '6px 12px', borderRadius: '6px', border: '1px solid',
-                    borderColor: checked ? '#6366f1' : 'var(--border)',
-                    background: checked ? 'var(--primary-bg)' : 'var(--bg-card)',
-                    color: checked ? '#6366f1' : 'var(--text-secondary)',
-                    transition: 'all 0.12s', minHeight: '36px',
-                    WebkitTapHighlightColor: 'transparent',
-                    touchAction: 'manipulation',
-                  }}
-                  onTouchStart={e => e.currentTarget.style.transform = 'scale(0.96)'}
-                  onTouchEnd={e => e.currentTarget.style.transform = 'scale(1)'}
-                >
-                  {checked ? '✓ ' : ''}{new Date(day + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}
-                </button>
-              );
-            })}
-          </div>
-        )}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', width: isMobile ? '100%' : 'auto', flexWrap: isMobile ? 'wrap' : 'nowrap' }}>
-          <select value={newEquipoId} onChange={e => setNewEquipoId(e.target.value)}
-            style={{
-              flex: isMobile ? '1 1 auto' : '0 0 auto',
-              width: isMobile ? '100%' : 'auto',
-              height: isMobile ? '44px' : '36px', padding: '0 10px', borderRadius: '8px',
-              border: '1px solid var(--border)', fontSize: isMobile ? '14px' : '12px', outline: 'none',
-              background: 'var(--bg-card)', color: 'var(--text-main)', cursor: 'pointer', maxWidth: isMobile ? 'none' : '180px',
-            }}
-          >
-            <option value="">Asignar a...</option>
-            {equipos.map(eq => (
-              <option key={eq.id} value={eq.id}>{eq.nombre}</option>
-            ))}
-          </select>
-          {(() => {
-            const selectedEq = newEquipoId ? equipos.find(eq => eq.id === Number(newEquipoId)) : null;
-            if (!selectedEq) return null;
-            return (
-              <span style={{
-                fontSize: '11px', fontWeight: 700, color: '#d97706', flexShrink: 0,
-                padding: '2px 8px', borderRadius: '4px', background: 'var(--warning-bg)',
-                border: '1px solid var(--warning)', whiteSpace: 'nowrap',
-              }}>
-                → {selectedEq.nombre}
-              </span>
-            );
-          })()}
-        </div>
-        <button type="submit" disabled={adding || !user || !newContenido.trim()}
-          style={{
-            width: isMobile ? '100%' : 'auto',
-            height: isMobile ? '44px' : '36px', padding: isMobile ? '0 12px' : '0 16px', borderRadius: '8px', border: 'none',
-            background: (!user || !newContenido.trim()) ? 'var(--border-light)' : '#6366f1', 
-            color: (!user || !newContenido.trim()) ? 'var(--text-muted)' : '#ffffff', 
-            cursor: (!user || !newContenido.trim()) ? 'not-allowed' : 'pointer',
-            opacity: (!user || !newContenido.trim()) ? 0.65 : 1,
-            fontSize: isMobile ? '14px' : '12px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px',
-            transition: 'background 0.15s',
-          }}
-          onMouseEnter={e => { if (user && newContenido.trim()) e.currentTarget.style.background = '#4f46e5'; }}
-          onMouseLeave={e => { if (user && newContenido.trim()) e.currentTarget.style.background = '#6366f1'; }}
-        >
-          + Agregar
-        </button>
-      </form>
-
-      {/* Loading state */}
+      {/* ── 5. Listado de Tareas por Día ── */}
       {loading ? (
-        <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
-          Cargando tareas...
+        <div style={{ padding: '28px', textAlign: 'center', color: 'var(--text-muted, #64748b)', fontSize: '13px' }}>
+          Cargando tareas de la semana...
         </div>
       ) : (
-        /* Tasks table grouped by day */
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {weekDays
-            .filter((_, i) => !isMobile || i === mobileDayIndex)
-            .filter(day => isMobile || !collapseNoPending || day.tareas.some(t => !t.completada && !t.no_realizado))
-            .map(day => {
-            const isFuture = day.iso > new Date().toISOString().slice(0, 10);
-            const isToday = day.iso === new Date().toISOString().slice(0, 10);
-            return (
-              <div key={day.iso} style={{
-                border: '1px solid var(--border)', borderRadius: '10px', overflow: 'hidden',
-                background: isToday ? 'var(--bg-card-hover)' : 'var(--bg-card)',
-                borderColor: isToday ? '#6366f1' : 'var(--border)',
-                opacity: day.tareas.length === 0 ? 0.6 : 1,
-              }}>
-                <div style={{
-                  padding: '8px 14px', fontSize: '12px', fontWeight: 700,
-                  background: isToday ? 'rgba(99,102,241,0.06)' : 'var(--surface-hover)',
-                  color: isToday ? '#6366f1' : 'var(--text-secondary)',
-                  borderBottom: '1px solid var(--border)',
-                  display: 'flex', alignItems: 'center', gap: '8px',
-                }}>
-                  <span>{formatFechaCorta(day.iso)}</span>
-                  <span style={{
-                    fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)',
-                    background: 'var(--surface-2)', padding: '1px 7px', borderRadius: '999px',
-                  }}>
-                    {day.tareas.filter(t => t.completada).length}/{day.tareas.length}
-                  </span>
-                </div>
+        <div className="wt-days-stack">
+          {visibleDays.length === 0 ? (
+            <div className="wt-day-empty">
+              <span>No hay días con tareas pendientes bajo los filtros actuales</span>
+            </div>
+          ) : (
+            visibleDays.map(day => {
+              const isToday = day.iso === todayIso;
+              const pendingDay = day.tareas.filter(t => !t.completada && !t.no_realizado).length;
+              const doneDay = day.tareas.filter(t => t.completada).length;
+              const allDone = day.tareas.length > 0 && pendingDay === 0 && doneDay === day.tareas.length;
 
-                {day.tareas.length === 0 ? (
-                  <div style={{ padding: '10px 14px', fontSize: '12px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                    Sin tareas para este día
+              return (
+                <section key={day.iso} className="wt-day-group">
+                  <div className="wt-day-group-head">
+                    <div className="wt-day-group-title">
+                      <span className={`wt-day-dot ${isToday ? 'is-today' : pendingDay > 0 ? 'has-pending' : allDone ? 'all-done' : ''}`} />
+                      <span>{formatFechaCorta(day.iso)}</span>
+                    </div>
+                    <span className={`wt-day-badge ${pendingDay > 0 ? 'has-pending' : allDone ? 'all-done' : ''}`}>
+                      {day.tareas.length === 0
+                        ? '0 tareas'
+                        : pendingDay > 0
+                          ? `${pendingDay} de ${day.tareas.length} pendiente${pendingDay > 1 ? 's' : ''}`
+                          : `${doneDay} de ${day.tareas.length} completada${doneDay > 1 ? 's' : ''}`}
+                    </span>
                   </div>
-                ) : (
-                  day.tareas.map(t => {
-                    const isEditing = editingId === t.id;
-                    const isPast = String(t.fecha_tarea || '').slice(0, 10) < new Date().toISOString().slice(0, 10) && !t.completada;
-                    const isHighlighted = String(highlightTareaId) === String(t.id);
-                    const isToggling = togglingIds.has(t.id);
-                    return (
-                      <div id={`tarea-row-${t.id}`} key={t.id} style={{
-                        display: 'flex', alignItems: 'center', gap: isMobile ? '8px' : '10px',
-                        flexWrap: isMobile ? 'wrap' : 'nowrap',
-                        padding: isMobile ? '10px 12px' : '8px 14px', borderBottom: '1px solid #f1f5f9',
-                        background: isHighlighted ? 'rgba(99, 102, 241, 0.08)' : (t.completada ? 'var(--success-bg)' : t.no_realizado ? 'var(--danger-bg)' : 'var(--bg-card)'),
-                        opacity: isToggling ? 0.65 : (t.completada ? 0.75 : 1),
-                        border: isHighlighted ? '2px solid #6366f1' : '1px solid transparent',
-                        borderRadius: isHighlighted ? '8px' : '0',
-                        boxShadow: isHighlighted ? '0 0 0 3px rgba(99, 102, 241, 0.25)' : 'none',
-                        transition: 'all 0.25s ease',
-                      }}>
-                        {canCompleteTask(t) ? (
-                          <button
-                            disabled={isToggling}
-                            onClick={() => handleToggleComplete(t)}
-                            style={{
-                              padding: isMobile ? '5px 12px' : (t.completada ? '3px 12px' : '3px 10px'), borderRadius: '20px', border: '2px solid',
-                              borderColor: t.completada ? '#10b981' : t.no_realizado ? '#ef4444' : 'var(--border)',
-                              background: t.completada ? '#10b981' : t.no_realizado ? 'var(--danger-bg)' : 'var(--bg-card)',
-                              cursor: isToggling ? 'wait' : 'pointer', flexShrink: 0,
-                              pointerEvents: isToggling ? 'none' : 'auto',
-                              fontSize: isMobile ? '12px' : '11px', fontWeight: 700, lineHeight: isMobile ? '24px' : '20px',
-                              minHeight: isMobile ? '36px' : 'auto',
-                              color: t.completada ? '#ffffff' : t.no_realizado ? '#ef4444' : 'var(--text-muted)',
-                              transition: 'all 0.15s', whiteSpace: 'nowrap',
-                            }}
-                            data-tooltip={t.completada ? 'Desmarcar' : 'Completar'}
-                            onMouseEnter={e => {
-                              if (!t.completada && !t.no_realizado && !isToggling) { e.currentTarget.style.borderColor = '#6366f1'; e.currentTarget.style.color = '#6366f1'; e.currentTarget.style.background = 'var(--primary-bg)'; }
-                            }}
-                            onMouseLeave={e => {
-                              if (!t.completada && !t.no_realizado && !isToggling) { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.background = 'var(--bg-card)'; }
-                            }}
-                          >
-                            {Boolean(t.completada) && 'Hecho'}
-                            {Boolean(t.no_realizado) && !t.completada && 'No realizado'}
-                            {!t.completada && !t.no_realizado && 'Pendiente'}
-                          </button>
-                        ) : (
-                          <span style={{
-                            padding: isMobile ? '5px 12px' : (t.completada ? '3px 12px' : '3px 10px'), borderRadius: '20px', border: '2px solid',
-                            borderColor: t.completada ? '#10b981' : t.no_realizado ? '#ef4444' : 'var(--border)',
-                            background: t.completada ? '#10b981' : t.no_realizado ? 'var(--danger-bg)' : 'var(--surface-hover)',
-                            flexShrink: 0,
-                            fontSize: isMobile ? '12px' : '11px', fontWeight: 700, lineHeight: isMobile ? '24px' : '20px',
-                            minHeight: isMobile ? '36px' : 'auto',
-                            color: t.completada ? '#ffffff' : t.no_realizado ? '#ef4444' : 'var(--text-muted)',
-                            whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center',
-                          }}>
-                            {Boolean(t.completada) && 'Hecho'}
-                            {Boolean(t.no_realizado) && !t.completada && 'No realizado'}
-                            {!t.completada && !t.no_realizado && 'Pendiente'}
-                          </span>
-                        )}
 
-                        {isEditing ? (
-                          <div style={{ display: 'flex', flex: 1, gap: '4px', alignItems: 'center', flexWrap: 'wrap' }}>
-                            <input
-                              value={editText} autoFocus
-                              onChange={e => setEditText(e.target.value)}
-                              onKeyDown={e => {
-                                if (e.key === 'Enter') handleSaveEdit(t);
-                                if (e.key === 'Escape') setEditingId(null);
-                              }}
-                              style={{
-                                flex: '1 1 140px', padding: '4px 8px', borderRadius: '6px',
-                                border: '1px solid #6366f1', fontSize: '12px', outline: 'none',
-                              }}
-                            />
-                            <select value={editIdOcupacion} onChange={e => setEditIdOcupacion(e.target.value)}
-                              style={{
-                                height: '28px', padding: '0 6px', borderRadius: '6px',
-                                border: '1px solid var(--border)', fontSize: '11px', outline: 'none',
-                                background: 'var(--bg-card)', color: 'var(--text-main)', cursor: 'pointer',
-                                maxWidth: '180px',
-                              }}
-                            >
-                              <option value="">Sin evento</option>
-                              {(() => {
-                                const taskDate = String(t.fecha_tarea || '').slice(0, 10);
-                                const seen = new Set();
-                                return events.filter(e => {
-                                  if (e.displayDate !== taskDate) return false;
-                                  const key = `${e.Institucion || ''}|${e.Salon || ''}`;
-                                  if (seen.has(key)) return false;
-                                  seen.add(key);
-                                  return true;
-                                }).map(ev => (
-                                  <option key={ev.Idocupacion ?? `${ev.Institucion}-${ev.Salon}`} value={ev.Idocupacion}>
-                                    {ev.Institucion || '—'} · {ev.Salon || '—'}
-                                  </option>
-                                ));
-                              })()}
-                            </select>
-                            {(() => {
-                              const isEditValidAndChanged = editText.trim() !== '' && (
-                                editText.trim() !== String(t.contenido || '').trim() ||
-                                String(editIdOcupacion) !== String(t.id_ocupacion || '')
-                              );
-                              return (
-                                <button 
-                                  onClick={() => { if (isEditValidAndChanged) handleSaveEdit(t); }}
-                                  disabled={!isEditValidAndChanged}
-                                  style={{ 
-                                    padding: '2px 8px', 
-                                    borderRadius: '4px', 
-                                    border: 'none', 
-                                    background: isEditValidAndChanged ? '#6366f1' : 'var(--border-light)', 
-                                    color: isEditValidAndChanged ? '#fff' : 'var(--text-muted)', 
-                                    fontSize: '11px', 
-                                    fontWeight: 700, 
-                                    cursor: isEditValidAndChanged ? 'pointer' : 'not-allowed',
-                                    opacity: isEditValidAndChanged ? 1 : 0.65
-                                  }}
-                                >
-                                  OK
-                                </button>
-                              );
-                            })()}
-                            <button onClick={() => setEditingId(null)}
-                              style={{ padding: '2px 8px', borderRadius: '4px', border: '1px solid var(--border)', background: '#fff', color: 'var(--text-muted)', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}>
-                              Cancelar
-                            </button>
-                          </div>
-                        ) : (
-                          <span
-                            onClick={() => { setEditingId(t.id); setEditText(t.contenido); setEditIdOcupacion(t.id_ocupacion || ''); }}
-                            style={{
-                              flex: 1, fontSize: isMobile ? '13px' : '12.5px', cursor: 'text', minWidth: 0,
-                              color: t.completada ? 'var(--text-muted)' : t.no_realizado ? '#ef4444' : 'var(--text-main)',
-                              textDecoration: t.completada ? 'line-through' : 'none',
-                            }}
-                          >
-                            {t.contenido}
-                          </span>
-                        )}
+                  {day.tareas.length === 0 ? (
+                    <div className="wt-day-empty">
+                      <span>Sin tareas programadas para este día</span>
+                    </div>
+                  ) : (
+                    <div className="wt-cards-list">
+                      {day.tareas.map(t => {
+                        const isCompleted = Boolean(t.completada);
+                        const isOverdue = !isCompleted && Boolean(t.no_realizado);
+                        const isUrgent = t.prioridad === 'urgente';
+                        const isImportant = t.prioridad === 'importante';
+                        const isHighlighted = String(highlightTareaId) === String(t.id);
+                        const isToggling = togglingIds.has(t.id);
+                        const canToggle = canCompleteTask(t);
+                        const eq = equipos.find(e => e.id === t.equipo_id);
+                        const isMyTeam = Boolean(eq && user?.teamId && Number(user.teamId) === Number(t.equipo_id));
 
-                        <div style={{
-                          display: 'flex', alignItems: 'center', gap: isMobile ? '5px' : '6px',
-                          flexWrap: 'wrap',
-                          flex: isMobile ? '1 1 100%' : '0 0 auto',
-                          justifyContent: isMobile ? 'flex-start' : 'flex-end',
-                        }}>
-                          {(t.evento_institucion || t.id_ocupacion) && !isEditing && (
-                            <span style={{
-                              fontSize: '10px', fontWeight: 600, color: '#6366f1', flexShrink: 0,
-                              padding: '1px 7px', borderRadius: '4px', background: 'var(--primary-bg)',
-                              maxWidth: isMobile ? '100%' : '180px', overflow: 'hidden', textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '3px',
-                            }}>
-                              {t.evento_institucion || 'Evento'} {t.evento_salon ? `· ${t.evento_salon}` : ''}
-                            </span>
-                          )}
+                        const cardClasses = [
+                          'wt-task-card',
+                          isCompleted ? 'is-completed' : '',
+                          isOverdue ? 'is-overdue' : '',
+                          isUrgent ? 'is-urgent' : '',
+                          isHighlighted ? 'is-highlighted' : '',
+                          isToggling ? 'is-toggling' : '',
+                        ].filter(Boolean).join(' ');
 
-                          <span style={{
-                            fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', flexShrink: 0,
-                            padding: '1px 6px', borderRadius: '4px', background: 'var(--surface-2)',
-                          }}>
-                            {t.usuario_nombre || '—'}
-                          </span>
-                          {(() => {
-                            const eq = equipos.find(e => e.id === t.equipo_id);
-                            if (!eq) return null;
-                            const isMyTeam = Number(user?.teamId) === Number(t.equipo_id);
-                            return (
-                              <span style={{
-                                fontSize: '11px', fontWeight: 700, color: isMyTeam ? '#0ea5e9' : '#d97706', flexShrink: 0,
-                                padding: '2px 8px', borderRadius: '4px', background: isMyTeam ? 'var(--primary-bg)' : 'var(--warning-bg)',
-                                border: `1px solid ${isMyTeam ? 'var(--primary)' : 'var(--warning)'}`,
-                              }}>
-                                {eq.nombre}
+                        return (
+                          <article id={`tarea-row-${t.id}`} key={t.id} className={cardClasses}>
+                            <div className="wt-task-accent" />
+
+                            {canToggle ? (
+                              <button
+                                type="button"
+                                className={`wt-check-btn ${isCompleted ? 'is-done' : isOverdue ? 'is-overdue' : ''}`}
+                                disabled={isToggling}
+                                onClick={() => handleToggleComplete(t)}
+                                title={isCompleted ? 'Desmarcar tarea' : 'Marcar como completada'}
+                                aria-label={isCompleted ? 'Desmarcar tarea' : 'Marcar como completada'}
+                              >
+                                <SvgCheck size={14} />
+                              </button>
+                            ) : (
+                              <span
+                                className={`wt-check-btn ${isCompleted ? 'is-done' : isOverdue ? 'is-overdue' : ''}`}
+                                style={{ cursor: 'default', opacity: isCompleted ? 1 : 0.45 }}
+                                title="Asignada a otro equipo"
+                              >
+                                {isCompleted && <SvgCheck size={14} />}
                               </span>
-                            );
-                          })()}
+                            )}
 
-                          <button onClick={() => { if (!isEditing) { setEditingId(t.id); setEditText(t.contenido); setEditIdOcupacion(t.id_ocupacion || ''); } }}
-                            style={{
-                              padding: isMobile ? '5px 9px' : '2px 7px', borderRadius: '4px', border: '1px solid transparent',
-                              cursor: 'pointer', color: 'var(--text-muted)', flexShrink: 0,
-                              fontSize: isMobile ? '12px' : '11px', fontWeight: 600, lineHeight: isMobile ? '24px' : '20px',
-                              transition: 'all 0.15s', background: 'transparent',
-                              minHeight: isMobile ? '36px' : '30px',
-                            }}
-                            data-tooltip="Editar"
-                          >
-                            Editar
-                          </button>
-                          <button onClick={() => handleDelete(t)}
-                            style={{
-                              padding: isMobile ? '5px 9px' : '2px 7px', borderRadius: '4px', border: '1px solid transparent',
-                              cursor: 'pointer', color: 'var(--text-muted)', flexShrink: 0,
-                              fontSize: isMobile ? '12px' : '11px', fontWeight: 600, lineHeight: isMobile ? '24px' : '20px',
-                              transition: 'all 0.15s', background: 'transparent',
-                              minHeight: isMobile ? '36px' : '30px',
-                            }}
-                            data-tooltip="Eliminar"
-                          >
-                            Eliminar
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            );
-          })}
+                            <div className="wt-task-main">
+                              <div className="wt-task-top">
+                                <div className="wt-task-title-row">
+                                  <span className={`wt-status-pill ${isCompleted ? 'is-done' : isOverdue ? 'is-overdue' : 'is-pending'}`}>
+                                    {isCompleted ? 'Completada' : isOverdue ? 'No realizada' : 'Pendiente'}
+                                  </span>
+
+                                  {!isCompleted && (isUrgent || isImportant) && (
+                                    <span className={`wt-priority-pill ${isUrgent ? 'urgente' : 'importante'}`}>
+                                      {isUrgent ? 'Urgente' : 'Importante'}
+                                    </span>
+                                  )}
+
+                                  <span className="wt-task-title">{t.contenido}</span>
+                                </div>
+                              </div>
+
+                              <div className="wt-task-meta">
+                                {(t.evento_institucion || t.id_ocupacion) && (
+                                  <span className="wt-event-chip">
+                                    <SvgCalendar size={11} />
+                                    <span>{t.evento_institucion || 'Evento'}{t.evento_salon ? ` · ${t.evento_salon}` : ''}</span>
+                                  </span>
+                                )}
+
+                                {eq ? (
+                                  <span className={`wt-team-chip ${isMyTeam ? 'is-mine' : ''}`}>
+                                    {eq.nombre}
+                                  </span>
+                                ) : (
+                                  <span className="wt-team-chip is-personal">Personal</span>
+                                )}
+                              </div>
+
+                              <div className="wt-task-footer">
+                                <div className="wt-creator">
+                                  <span className="wt-avatar">{getInitials(t.usuario_nombre)}</span>
+                                  <span>{t.usuario_nombre || 'Sin responsable'}</span>
+                                </div>
+
+                                <div className="wt-actions">
+                                  <button type="button" className="wt-action-btn" onClick={() => openEditSheet(t)}>
+                                    <SvgEdit size={12} />
+                                    <span>Editar</span>
+                                  </button>
+                                  <button type="button" className="wt-action-btn is-delete" onClick={() => handleDelete(t)}>
+                                    <SvgTrash size={12} />
+                                    <span>Eliminar</span>
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+              );
+            })
+          )}
         </div>
       )}
 
-      <style>{`
-        button[data-tooltip="Editar"]:hover,
-        button[data-tooltip="Eliminar"]:hover { background: var(--surface-2) !important; }
-        button[data-tooltip="Eliminar"]:hover { color: #ef4444 !important; }
-        button[data-tooltip="Editar"]:hover { color: #6366f1 !important; }
-      `}</style>
+      {/* ── 6. Floating Action Button Móvil (montado en document.body vía Portal) ── */}
+      {isMobile && !sheetOpen && showFloatingFab && createPortal(
+        <button
+          type="button"
+          className="wt-mobile-fab"
+          onClick={openCreateSheet}
+          aria-label="Nueva Tarea"
+        >
+          <SvgPlus size={16} />
+          <span>Nueva Tarea</span>
+        </button>,
+        document.body
+      )}
+
+      {/* ── 7. Bottom Sheet (Móvil) / Modal (Desktop) montado en document.body ── */}
+      {sheetOpen && createPortal(
+        <div className="wt-portal-backdrop" onClick={closeSheet}>
+          <div className="wt-portal-dialog" onClick={(e) => e.stopPropagation()}>
+            {isMobile && <div className="wt-sheet-handle" onClick={closeSheet} />}
+
+            <div className="wt-dialog-header">
+              <div>
+                <span className="wt-dialog-kicker">Jardines del Lago</span>
+                <h2 className="wt-dialog-title">
+                  {editingTask ? 'Editar Tarea' : 'Nueva Tarea'}
+                </h2>
+              </div>
+              <button type="button" className="wt-dialog-close" onClick={closeSheet} aria-label="Cerrar">
+                <SvgX size={16} />
+              </button>
+            </div>
+
+            <form className="wt-form" onSubmit={handleSubmitSheet}>
+              <div>
+                <label className="wt-field-label" htmlFor="wt-task-desc">
+                  Descripción de la tarea *
+                </label>
+                <input
+                  id="wt-task-desc"
+                  ref={titleInputRef}
+                  type="text"
+                  className="wt-input"
+                  placeholder="Ej. Revisar audio e iluminación en jardín central..."
+                  value={form.contenido ?? ''}
+                  onChange={(e) => setForm(prev => ({ ...prev, contenido: e.target.value }))}
+                  required
+                />
+              </div>
+
+              {editingTask?._source === 'evento' ? (
+                <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)', fontStyle: 'italic' }}>
+                  Tarea rápida ligada a un evento: solo se puede editar la descripción.
+                </div>
+              ) : (
+                <>
+                  <div className="wt-form-row-2">
+                    <div>
+                      <label className="wt-field-label" htmlFor="wt-task-date">
+                        Fecha programada
+                      </label>
+                      <input
+                        id="wt-task-date"
+                        type="date"
+                        className="wt-input"
+                        value={form.fecha ?? ''}
+                        onChange={(e) => {
+                          const nextVal = e.target.value;
+                          setForm(prev => ({
+                            ...prev,
+                            fecha: nextVal,
+                            idOcupacion: '',
+                            selectedDays: [],
+                          }));
+                        }}
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label className="wt-field-label" htmlFor="wt-task-team">
+                        Asignar a
+                      </label>
+                      <select
+                        id="wt-task-team"
+                        className="wt-select"
+                        value={form.equipoValue ?? 'personal'}
+                        onChange={(e) => setForm(prev => ({ ...prev, equipoValue: e.target.value }))}
+                      >
+                        <option value="personal">Solo para mí (Personal)</option>
+                        {equipos.map(eq => (
+                          <option key={eq.id} value={String(eq.id)}>Equipo: {eq.nombre}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <span className="wt-field-label">Prioridad</span>
+                    <div className="wt-priority-grid">
+                      {PRIORITY_OPTIONS.map(opt => (
+                        <button
+                          key={opt.key}
+                          type="button"
+                          className={`wt-prio-btn ${opt.key} ${form.prioridad === opt.key ? 'is-active' : ''}`}
+                          onClick={() => setForm(prev => ({ ...prev, prioridad: opt.key }))}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="wt-field-label" htmlFor="wt-task-event">
+                      Vincular a evento del día (opcional)
+                    </label>
+                    <select
+                      id="wt-task-event"
+                      className="wt-select"
+                      value={form.idOcupacion ?? ''}
+                      onChange={(e) => setForm(prev => ({
+                        ...prev,
+                        idOcupacion: e.target.value,
+                        selectedDays: [],
+                      }))}
+                    >
+                      <option value="">Sin evento (Tarea general)</option>
+                      {uniqueEvents.map(ev => (
+                        <option key={ev.Idocupacion ?? `${ev.Institucion}-${ev.Salon}`} value={ev.Idocupacion}>
+                          {ev.Institucion || '—'} · {ev.Salon || '—'}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {!editingTask && diasEvento.length > 1 && (
+                    <div>
+                      <span className="wt-field-label">Aplicar a varios días del evento (opcional)</span>
+                      <div className="wt-multiday-wrap">
+                        {diasEvento.map(day => {
+                          const checked = form.selectedDays.includes(day);
+                          return (
+                            <button
+                              key={day}
+                              type="button"
+                              className={`wt-multiday-chip ${checked ? 'is-active' : ''}`}
+                              onClick={() => {
+                                setForm(prev => ({
+                                  ...prev,
+                                  selectedDays: prev.selectedDays.includes(day)
+                                    ? prev.selectedDays.filter(d => d !== day)
+                                    : [...prev.selectedDays, day],
+                                }));
+                              }}
+                            >
+                              {checked ? '✓ ' : ''}{new Date(day + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+
+              <div className="wt-dialog-actions">
+                <button type="button" className="wt-btn-cancel" onClick={closeSheet} disabled={savingSheet}>
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="wt-btn-submit"
+                  disabled={savingSheet || !user || !String(form.contenido || '').trim()}
+                >
+                  <SvgCheck size={15} />
+                  <span>{savingSheet ? 'Guardando...' : editingTask ? 'Guardar Cambios' : 'Guardar Tarea'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }

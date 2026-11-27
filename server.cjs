@@ -9351,6 +9351,9 @@ async function start() {
 
     io.on("connection", (socket) => {
       try {
+        if (socket.user?.id) {
+          socket.join(`usuario:${socket.user.id}`);
+        }
         const verInfo = readAppVersion();
         if (socket.user && verInfo && verInfo.version && verInfo.version !== '0.0.0-dev' && verInfo.forceLogout !== false) {
           if (!socket.user.appVersion || socket.user.appVersion !== verInfo.version) {
