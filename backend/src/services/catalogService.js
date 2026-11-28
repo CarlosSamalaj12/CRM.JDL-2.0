@@ -82,10 +82,11 @@ export async function deleteIngrediente(id) {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
+    // Eliminar tablas hijas que referencian ingrediente_id u opcion_id ANTES de cat_opciones_ingrediente (FK fk_menu_items_opcion)
     await conn.query('DELETE FROM informe_dia_menu_detalle WHERE ingrediente_id = ?', [id]);
-    await conn.query('DELETE FROM cat_opciones_ingrediente WHERE ingrediente_id = ?', [id]);
     await conn.query('DELETE FROM menu_items WHERE ingrediente_id = ?', [id]);
     await conn.query('DELETE FROM platillo_componentes WHERE ingrediente_id = ?', [id]);
+    await conn.query('DELETE FROM cat_opciones_ingrediente WHERE ingrediente_id = ?', [id]);
     await conn.query('DELETE FROM cat_ingredientes WHERE id = ?', [id]);
     await conn.commit();
   } catch (err) {
@@ -193,7 +194,23 @@ export async function updateOpcionIngrediente(id, { nombre_opcion }) {
 }
 
 export async function deleteOpcionIngrediente(id) {
-  await pool.query('DELETE FROM cat_opciones_ingrediente WHERE id = ?', [id]);
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    await conn.query('UPDATE menu_items SET opcion_id = NULL WHERE opcion_id = ?', [id]);
+    await conn.query('UPDATE platillo_componentes SET opcion_id = NULL WHERE opcion_id = ?', [id]);
+    await conn.query('DELETE FROM cat_opciones_ingrediente WHERE id = ?', [id]);
+    await conn.commit();
+  } catch (err) {
+    try {
+      await conn.rollback();
+    } catch {
+      // ignore rollback error
+    }
+    throw err;
+  } finally {
+    conn.release();
+  }
 }
 
 // --- MENÚS ---

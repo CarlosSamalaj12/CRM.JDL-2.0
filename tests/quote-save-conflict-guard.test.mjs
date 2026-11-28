@@ -1179,5 +1179,17 @@ test('Ola 5 (tareasSemanales, catalog, colaboracion, platillo): 4 capas ESM, val
   // platilloService reutiliza normalizeTipo desde catalogService sin duplicarlo
   const plSvcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'platilloService.js'), 'utf8');
   assert.ok(plSvcCode.includes("from './catalogService.js'"), 'platilloService debe reutilizar normalizeTipo desde catalogService.js');
+
+  // colaboracionRoutes comparte prefijo /informes con informeRoutes (optionalAuthenticate): debe aplicar authenticate por ruta
+  const colRoutesCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'routes', 'colaboracionRoutes.js'), 'utf8');
+  assert.ok(!/^\s*router\.use\(authenticate\)/m.test(colRoutesCode), 'colaboracionRoutes no debe usar router.use(authenticate) para no bloquear optionalAuthenticate de informeRoutes');
+
+  // catalogService.deleteIngrediente debe borrar menu_items y platillo_componentes ANTES de cat_opciones_ingrediente (FK)
+  const catSvcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'catalogService.js'), 'utf8');
+  const idxMenuItemsDel = catSvcCode.indexOf('DELETE FROM menu_items WHERE ingrediente_id = ?');
+  const idxPlatCompDel = catSvcCode.indexOf('DELETE FROM platillo_componentes WHERE ingrediente_id = ?');
+  const idxOpcionesDel = catSvcCode.indexOf('DELETE FROM cat_opciones_ingrediente WHERE ingrediente_id = ?');
+  assert.ok(idxMenuItemsDel > -1 && idxPlatCompDel > -1 && idxOpcionesDel > -1);
+  assert.ok(idxMenuItemsDel < idxOpcionesDel && idxPlatCompDel < idxOpcionesDel, 'deleteIngrediente debe borrar hijas antes de cat_opciones_ingrediente');
 });
 
