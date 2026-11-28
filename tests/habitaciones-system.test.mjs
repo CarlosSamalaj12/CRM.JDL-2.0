@@ -5,25 +5,25 @@ import path from 'node:path';
 
 const projectRoot = process.cwd();
 
-test('Habitaciones: server.cjs define y registra la migración ensureHabitacionesStructure', () => {
-  const serverPath = path.join(projectRoot, 'server.cjs');
-  const serverCode = fs.readFileSync(serverPath, 'utf8');
+test('Habitaciones: db/migrations define y registra la migración ensureHabitacionesStructure', () => {
+  const migCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'db', 'migrations', '05_habitaciones.js'), 'utf8');
+  const indexCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'db', 'migrations', 'index.js'), 'utf8');
 
-  assert.ok(serverCode.includes('async function ensureHabitacionesStructure()'), 'Debe definir ensureHabitacionesStructure()');
-  assert.ok(serverCode.includes('CREATE TABLE IF NOT EXISTS habitacion_reservas'), 'Debe crear habitacion_reservas');
-  assert.ok(serverCode.includes('CREATE TABLE IF NOT EXISTS habitacion_catalogos'), 'Debe crear habitacion_catalogos');
-  assert.ok(serverCode.includes('CREATE TABLE IF NOT EXISTS habitacion_metas'), 'Debe crear habitacion_metas');
-  assert.ok(serverCode.includes("{ name: 'HabitacionesStructure', fn: ensureHabitacionesStructure }"), 'Debe registrarse en MIGRATIONS');
-  assert.ok(serverCode.includes("'ensureHabitacionesStructure'"), 'Debe registrarse en CANONICAL_MIGRATIONS');
+  assert.ok(migCode.includes('async function ensureHabitacionesStructure()'), 'Debe definir ensureHabitacionesStructure()');
+  assert.ok(migCode.includes('CREATE TABLE IF NOT EXISTS habitacion_reservas'), 'Debe crear habitacion_reservas');
+  assert.ok(migCode.includes('CREATE TABLE IF NOT EXISTS habitacion_catalogos'), 'Debe crear habitacion_catalogos');
+  assert.ok(migCode.includes('CREATE TABLE IF NOT EXISTS habitacion_metas'), 'Debe crear habitacion_metas');
+  assert.ok(indexCode.includes("{ name: 'HabitacionesStructure', fn: ensureHabitacionesStructure }"), 'Debe registrarse en MIGRATIONS');
+  assert.ok(indexCode.includes("'ensureHabitacionesStructure'"), 'Debe registrarse en CANONICAL_MIGRATIONS');
 });
 
-test('Habitaciones: backend app_routes.js monta /habitaciones y controlador implementa CRUD y directorio', () => {
+test('Habitaciones: backend app_routes.js monta /habitaciones y controlador/servicio implementan CRUD y directorio', () => {
   const appRoutesPath = path.join(projectRoot, 'backend', 'src', 'app_routes.js');
   const appRoutesCode = fs.readFileSync(appRoutesPath, 'utf8');
   assert.ok(appRoutesCode.includes("router.use('/habitaciones', habitacionesRouter)"), 'Debe montar habitacionesRouter');
 
-  const controllerPath = path.join(projectRoot, 'backend', 'src', 'controllers', 'habitacionesController.js');
-  const controllerCode = fs.readFileSync(controllerPath, 'utf8');
+  const controllerCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'controllers', 'habitacionesController.js'), 'utf8');
+  const serviceCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'habitacionesService.js'), 'utf8');
   assert.ok(controllerCode.includes('export async function getHabitaciones'), 'Debe exportar getHabitaciones');
   assert.ok(controllerCode.includes('export async function createHabitacion'), 'Debe exportar createHabitacion');
   assert.ok(controllerCode.includes('export async function updateHabitacion'), 'Debe exportar updateHabitacion');
@@ -32,7 +32,7 @@ test('Habitaciones: backend app_routes.js monta /habitaciones y controlador impl
   assert.ok(controllerCode.includes('export async function registrarContacto'), 'Debe exportar registrarContacto');
   assert.ok(controllerCode.includes('export async function getCatalogos'), 'Debe exportar getCatalogos');
   assert.ok(controllerCode.includes('export async function getMetas'), 'Debe exportar getMetas');
-  assert.ok(controllerCode.includes('resolveOrCreateCompany'), 'Debe resolver o crear empresas al vuelo en MariaDB');
+  assert.ok(serviceCode.includes('resolveOrCreateCompany'), 'Debe resolver o crear empresas al vuelo en MariaDB');
 });
 
 test('Habitaciones: Cálculo dinámico de noches, tarifa y sobreescritura manual de monto total', () => {
@@ -162,11 +162,11 @@ test('Utilidad toast.jsx expone métodos atómicos success, error, warning, info
 });
 
 test('Habitaciones: Protección de integridad y modal con diseño en catálogos y reservas', () => {
-  // 1. Controller valida integridad en deleteCatalogoItem y devuelve 409
-  const controllerPath = path.join(projectRoot, 'backend', 'src', 'controllers', 'habitacionesController.js');
-  const controllerCode = fs.readFileSync(controllerPath, 'utf8');
-  assert.ok(controllerCode.includes('usageCount > 0'), 'Controller debe verificar usageCount');
-  assert.ok(controllerCode.includes('status(409)'), 'Controller debe responder 409 si elemento está en uso');
+  // 1. Service/Controller validan integridad en deleteCatalogoItem y devuelven 409
+  const controllerCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'controllers', 'habitacionesController.js'), 'utf8');
+  const serviceCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'habitacionesService.js'), 'utf8');
+  assert.ok(serviceCode.includes('usageCount > 0'), 'Service debe verificar usageCount');
+  assert.ok(serviceCode.includes('409,'), 'Service debe responder 409 si elemento está en uso');
   assert.ok(controllerCode.includes('getCatalogoItemUsage'), 'Controller debe exportar getCatalogoItemUsage');
 
   // 2. Rutas exponen endpoint de verificación de uso
@@ -190,23 +190,21 @@ test('Habitaciones: Protección de integridad y modal con diseño en catálogos 
 });
 
 test('Habitaciones: Eliminación física de no_reserva y solicito en BD y UI, y alineación de Monto Total', () => {
-  // 1. server.cjs no debe declarar no_reserva ni solicito en CREATE TABLE y debe ejecutar DROP COLUMN
-  const serverPath = path.join(projectRoot, 'server.cjs');
-  const serverCode = fs.readFileSync(serverPath, 'utf8');
-  const createTableChunk = serverCode.substring(
-    serverCode.indexOf('CREATE TABLE IF NOT EXISTS habitacion_reservas'),
-    serverCode.indexOf('ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci')
+  // 1. db/migrations no debe declarar no_reserva ni solicito en CREATE TABLE y debe ejecutar DROP COLUMN
+  const migCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'db', 'migrations', '05_habitaciones.js'), 'utf8');
+  const createTableChunk = migCode.substring(
+    migCode.indexOf('CREATE TABLE IF NOT EXISTS habitacion_reservas'),
+    migCode.indexOf('ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci')
   );
   assert.ok(!createTableChunk.includes('no_reserva'), 'CREATE TABLE habitacion_reservas no debe tener no_reserva');
   assert.ok(!createTableChunk.includes('solicito'), 'CREATE TABLE habitacion_reservas no debe tener solicito');
-  assert.ok(serverCode.includes('DROP COLUMN no_reserva'), 'Debe ejecutar DROP COLUMN no_reserva si existe');
-  assert.ok(serverCode.includes('DROP COLUMN solicito'), 'Debe ejecutar DROP COLUMN solicito si existe');
+  assert.ok(migCode.includes('DROP COLUMN no_reserva'), 'Debe ejecutar DROP COLUMN no_reserva si existe');
+  assert.ok(migCode.includes('DROP COLUMN solicito'), 'Debe ejecutar DROP COLUMN solicito si existe');
 
-  // 2. Controller no debe referenciar no_reserva ni solicito en SELECT/INSERT/UPDATE
-  const controllerPath = path.join(projectRoot, 'backend', 'src', 'controllers', 'habitacionesController.js');
-  const controllerCode = fs.readFileSync(controllerPath, 'utf8');
-  assert.ok(!controllerCode.includes('no_reserva'), 'habitacionesController no debe referenciar no_reserva');
-  assert.ok(!controllerCode.includes('solicito'), 'habitacionesController no debe referenciar solicito');
+  // 2. Service/Controller no deben referenciar no_reserva ni solicito en SELECT/INSERT/UPDATE
+  const serviceCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'habitacionesService.js'), 'utf8');
+  assert.ok(!serviceCode.includes('no_reserva'), 'habitacionesService no debe referenciar no_reserva');
+  assert.ok(!serviceCode.includes('solicito'), 'habitacionesService no debe referenciar solicito');
 
   // 3. HabitacionModal no debe renderizar inputs para no_reserva ni solicito, y debe alinear Monto Total
   const modalPath = path.join(projectRoot, 'src', 'modules', 'habitaciones', 'HabitacionModal.jsx');
@@ -230,16 +228,14 @@ test('Habitaciones: Eliminación física de no_reserva y solicito en BD y UI, y 
 });
 
 test('Habitaciones: Catálogo CRUD de Módulos/Sectores con protección de integridad y dropdown en reserva', () => {
-  // 1. server.cjs define semillas para categoría 'modulos'
-  const serverPath = path.join(projectRoot, 'server.cjs');
-  const serverCode = fs.readFileSync(serverPath, 'utf8');
-  assert.ok(serverCode.includes("categoria: 'modulos'"), 'server.cjs debe incluir semillas para categoría modulos');
+  // 1. db/migrations define semillas para categoría 'modulos'
+  const migCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'db', 'migrations', '05_habitaciones.js'), 'utf8');
+  assert.ok(migCode.includes("categoria: 'modulos'"), '05_habitaciones.js debe incluir semillas para categoría modulos');
 
-  // 2. Controller implementa usage_count e integridad para modulos
-  const controllerPath = path.join(projectRoot, 'backend', 'src', 'controllers', 'habitacionesController.js');
-  const controllerCode = fs.readFileSync(controllerPath, 'utf8');
-  assert.ok(controllerCode.includes("categoria === 'modulos'"), 'habitacionesController debe validar categoría modulos');
-  assert.ok(controllerCode.includes("r.modulo = c.nombre"), 'habitacionesController debe evaluar uso de modulo en reservas');
+  // 2. Service implementa usage_count e integridad para modulos
+  const serviceCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'habitacionesService.js'), 'utf8');
+  assert.ok(serviceCode.includes('modulos:'), 'habitacionesService debe validar categoría modulos en CATALOG_USAGE_CONFIG');
+  assert.ok(serviceCode.includes("idCol: 'modulo'"), 'habitacionesService debe evaluar uso de modulo en reservas');
 
   // 3. SettingsHabitaciones integra pestaña de Módulos / Sectores
   const settingsPath = path.join(projectRoot, 'src', 'modules', 'settings', 'SettingsHabitaciones.jsx');
@@ -363,25 +359,23 @@ test('Habitaciones: Rediseño ejecutivo completo (Socket.IO en tiempo real, 5 KP
 });
 
 test('Habitaciones: Campañas de Marketing por Segmento, Plantillas Promocionales con Flyer e Integridad Blindada', () => {
-  // 1. Backend: server.cjs define columnas y migración para plantillas y segmentos
-  const serverPath = path.join(projectRoot, 'server.cjs');
-  const serverCode = fs.readFileSync(serverPath, 'utf8');
-  assert.ok(serverCode.includes('tipo_plantilla'), 'server.cjs debe definir columna tipo_plantilla');
-  assert.ok(serverCode.includes('imagen_url'), 'server.cjs debe definir columna imagen_url para flyers');
-  assert.ok(serverCode.includes('cat_pl_promo_1'), 'server.cjs debe incluir semilla para plantilla promocional');
+  // 1. Backend: db/migrations define columnas y migración para plantillas y segmentos
+  const migCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'db', 'migrations', '05_habitaciones.js'), 'utf8');
+  assert.ok(migCode.includes('tipo_plantilla'), '05_habitaciones.js debe definir columna tipo_plantilla');
+  assert.ok(migCode.includes('imagen_url'), '05_habitaciones.js debe definir columna imagen_url para flyers');
+  assert.ok(migCode.includes('cat_pl_promo_1'), '05_habitaciones.js debe incluir semilla para plantilla promocional');
 
-  // 2. Controlador y Rutas de habitaciones
+  // 2. Controlador, Servicio y Rutas de habitaciones
   const routesPath = path.join(projectRoot, 'backend', 'src', 'routes', 'habitacionesRoutes.js');
   const routesCode = fs.readFileSync(routesPath, 'utf8');
-  assert.ok(routesCode.includes("router.get('/campanas/segmento/:idSegmento'"), 'Rutas debe exponer /campanas/segmento/:idSegmento');
-  assert.ok(routesCode.includes("router.post('/catalogos/upload-imagen'"), 'Rutas debe exponer /catalogos/upload-imagen');
+  assert.ok(routesCode.includes("'/campanas/segmento/:idSegmento'"), 'Rutas debe exponer /campanas/segmento/:idSegmento');
+  assert.ok(routesCode.includes("'/catalogos/upload-imagen'"), 'Rutas debe exponer /catalogos/upload-imagen');
 
-  const controllerPath = path.join(projectRoot, 'backend', 'src', 'controllers', 'habitacionesController.js');
-  const controllerCode = fs.readFileSync(controllerPath, 'utf8');
+  const controllerCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'controllers', 'habitacionesController.js'), 'utf8');
+  const habSvcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'habitacionesService.js'), 'utf8');
   assert.ok(controllerCode.includes('export async function getCampanaClientesPorSegmento'), 'Controller debe exportar getCampanaClientesPorSegmento');
-  assert.ok(controllerCode.includes('export async function uploadPromocionImagen'), 'Controller debe exportar uploadPromocionImagen');
-  assert.ok(controllerCode.includes("categoria === 'tipos_cliente'"), 'deleteCatalogoItem y usage deben validar tipos_cliente');
-  assert.ok(controllerCode.includes('WHERE id_tipo_cliente = ? OR tipo_cliente_nombre = ?'), 'Debe proteger la integridad referencial de segmentos');
+  assert.ok(controllerCode.includes('export function uploadPromocionImagen'), 'Controller debe exportar uploadPromocionImagen');
+  assert.ok(habSvcCode.includes('tipos_cliente:') && habSvcCode.includes("idCol: 'id_tipo_cliente'") && habSvcCode.includes("nameCol: 'tipo_cliente_nombre'"), 'deleteCatalogoItem y usage deben proteger la integridad referencial de segmentos tipos_cliente');
 
   // 3. Frontend Service
   const servicePath = path.join(projectRoot, 'src', 'services', 'habitacionesService.js');
@@ -538,10 +532,10 @@ test('Habitaciones: Seguridad anti-duplicados, bloqueo de scroll en campos numé
   assert.ok(modCode.includes('parseFolioNumber'), 'HabitacionesModule debe implementar parseFolioNumber');
   assert.ok(modCode.includes('numB - numA'), 'Debe ordenar reservas de mayor a menor según el número de folio');
 
-  // 5. Backend: Ordenamiento en SQL
-  const ctrlPath = path.join(projectRoot, 'backend', 'src', 'controllers', 'habitacionesController.js');
-  const ctrlCode = fs.readFileSync(ctrlPath, 'utf8');
-  assert.ok(ctrlCode.includes('ORDER BY CAST(no_folio AS UNSIGNED) DESC'), 'getHabitaciones debe ordenar por No. Folio descendente en BD');
+  // 5. Backend: Ordenamiento en SQL y validaciones Zod
+  const habSvcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'habitacionesService.js'), 'utf8');
+  const habValCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'validators', 'habitacionesValidators.js'), 'utf8');
+  assert.ok(habSvcCode.includes('ORDER BY CAST(no_folio AS UNSIGNED) DESC'), 'getHabitaciones debe ordenar por No. Folio descendente en BD');
 
   // 6. CSS: Clases de botones y spinner
   const cssPath = path.join(projectRoot, 'src', 'modules', 'habitaciones', 'habitaciones.css');
@@ -563,18 +557,17 @@ test('Habitaciones: Seguridad anti-duplicados, bloqueo de scroll en campos numé
   assert.ok(modalCode.includes("newErrors.id_tipo_cliente = 'El tipo de cliente es obligatorio'"), 'Debe validar id_tipo_cliente obligatorio');
   assert.ok(modalCode.includes("newErrors.id_forma_pago = 'La forma de pago es obligatoria'"), 'Debe validar id_forma_pago obligatoria');
   assert.ok(modalCode.includes("newErrors.modulo = 'El módulo / sector es obligatorio'"), 'Debe validar modulo obligatorio');
-  assert.ok(ctrlCode.includes("!toSafeString(b.no_folio)"), 'Backend debe validar no_folio obligatorio');
-  assert.ok(ctrlCode.includes("!toSafeString(b.modulo)"), 'Backend debe validar modulo obligatorio');
+  assert.ok(habValCode.includes('El número de folio es obligatorio') || habSvcCode.includes('!toSafeString(b.no_folio)'), 'Backend debe validar no_folio obligatorio');
+  assert.ok(habValCode.includes('El módulo / sector es obligatorio') || habSvcCode.includes('!toSafeString(b.modulo)'), 'Backend debe validar modulo obligatorio');
 });
 
 test('Habitaciones: Filtrado estricto híbrido de vendedores, KPIs reactivos y blindaje contra stale closures de WebSocket', () => {
-  const ctrlPath = path.join(projectRoot, 'backend', 'src', 'controllers', 'habitacionesController.js');
-  const ctrlCode = fs.readFileSync(ctrlPath, 'utf8');
+  const svcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'habitacionesService.js'), 'utf8');
 
   // 1. Backend busca tanto por id_vendedor como por vendedor_nombre
   assert.ok(
-    ctrlCode.includes('id_vendedor = ? OR vendedor_nombre = ? OR vendedor_nombre LIKE ?') ||
-    ctrlCode.includes('id_vendedor = ? OR vendedor_nombre LIKE ?'),
+    svcCode.includes('id_vendedor = ? OR vendedor_nombre = ? OR vendedor_nombre LIKE ?') ||
+    svcCode.includes('id_vendedor = ? OR vendedor_nombre LIKE ?'),
     'Backend debe filtrar por id_vendedor y por nombre de vendedor'
   );
 

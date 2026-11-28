@@ -70,18 +70,19 @@ test('Algoritmo resolveRateForEvent resuelve la tasa por fecha cronológica sin 
   assert.equal(evNoDate.rate, 7.80, 'Evento sin fecha usa tasa más reciente');
 });
 
-test('server.cjs implementa tabla tipo_cambio_historial y endpoints dedicados', () => {
-  const serverPath = path.join(projectRoot, 'server.cjs');
-  const serverCode = fs.readFileSync(serverPath, 'utf8');
+test('db/migrations, exchangeRateRoutes.js y legacyStateService.js implementan tabla tipo_cambio_historial y endpoints dedicados', () => {
+  const migCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'db', 'migrations', '02_catalogAndRates.js'), 'utf8');
+  const routesCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'routes', 'exchangeRateRoutes.js'), 'utf8');
+  const legacyCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'legacyStateService.js'), 'utf8');
 
-  assert.ok(serverCode.includes('CREATE TABLE IF NOT EXISTS tipo_cambio_historial'), 'Debe crear tabla tipo_cambio_historial');
-  assert.ok(serverCode.includes('ensureExchangeRateHistoryStructure'), 'Debe definir helper de estructura tipo_cambio_historial');
-  assert.ok(serverCode.includes('app.get("/api/exchange-rate"'), 'Debe exponer GET /api/exchange-rate');
-  assert.ok(serverCode.includes('app.get("/api/exchange-rate/resolve"'), 'Debe exponer GET /api/exchange-rate/resolve');
-  assert.ok(serverCode.includes('app.post("/api/exchange-rate/history"'), 'Debe exponer POST /api/exchange-rate/history');
-  assert.ok(serverCode.includes('app.put("/api/exchange-rate/history/:id"'), 'Debe exponer PUT /api/exchange-rate/history/:id');
-  assert.ok(serverCode.includes('app.delete("/api/exchange-rate/history/:id"'), 'Debe exponer DELETE /api/exchange-rate/history/:id');
-  assert.ok(serverCode.includes('resolveRateForEvent'), 'Debe contener resolver de tasa por fecha de evento');
+  assert.ok(migCode.includes('CREATE TABLE IF NOT EXISTS tipo_cambio_historial'), 'Debe crear tabla tipo_cambio_historial');
+  assert.ok(migCode.includes('ensureExchangeRateHistoryStructure'), 'Debe definir helper de estructura tipo_cambio_historial');
+  assert.ok(routesCode.includes("router.get('/', exchangeRateController.getOverview)"), 'Debe exponer GET /api/exchange-rate');
+  assert.ok(routesCode.includes("router.get('/resolve'"), 'Debe exponer GET /api/exchange-rate/resolve');
+  assert.ok(routesCode.includes("router.post('/history'"), 'Debe exponer POST /api/exchange-rate/history');
+  assert.ok(routesCode.includes("'/history/:id'") && routesCode.includes('updateHistory'), 'Debe exponer PUT /api/exchange-rate/history/:id');
+  assert.ok(routesCode.includes("'/history/:id'") && routesCode.includes('deleteHistory'), 'Debe exponer DELETE /api/exchange-rate/history/:id');
+  assert.ok(legacyCode.includes('resolveRateForEvent'), 'Debe contener resolver de tasa por fecha de evento');
 });
 
 test('stateService.js exporta métodos atómicos para historial de tipo de cambio', () => {

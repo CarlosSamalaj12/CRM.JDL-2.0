@@ -79,21 +79,21 @@ test('Lógica pura de resolución de vendedorContacto para seguimiento', () => {
   assert.equal(resolveVendedorContacto(leadSinReserva), 'Ana Ventas');
 });
 
-test('posiblesVentasController.js sincroniza ultimo_seguimiento_en en notas y mensajes, y calcula fecha más reciente', () => {
+test('posiblesVentasService.js sincroniza ultimo_seguimiento_en en notas y mensajes, y calcula fecha más reciente', () => {
   const fileContent = fs.readFileSync(
-    path.join(rootDir, 'backend', 'src', 'controllers', 'posiblesVentasController.js'),
+    path.join(rootDir, 'backend', 'src', 'services', 'posiblesVentasService.js'),
     'utf8'
   );
 
   // 1. Función getLatestDate presente
   assert.ok(
     fileContent.includes('function getLatestDate(...dates)'),
-    'posiblesVentasController debe incluir función getLatestDate para resolver el contacto más reciente'
+    'posiblesVentasService debe incluir función getLatestDate para resolver el contacto más reciente'
   );
 
   // 2. buildLead resuelve la fecha más reciente de seguimiento
   assert.ok(
-    fileContent.includes('ultimoSeguimientoEn: getLatestDate('),
+    fileContent.includes('ultimoSeguimientoEn:') && fileContent.includes('getLatestDate('),
     'buildLead debe invocar getLatestDate para calcular ultimoSeguimientoEn'
   );
 
@@ -117,43 +117,38 @@ test('posiblesVentasController.js sincroniza ultimo_seguimiento_en en notas y me
   );
 });
 
-test('eventsController.js y server.cjs sincronizan posibles_ventas al guardar reservas, anticipos y cotizaciones con servicios', () => {
+test('eventsService.js, eventsQuoteService.js y advancesService.js sincronizan posibles_ventas al guardar reservas, anticipos y cotizaciones con servicios', () => {
   const eventsContent = fs.readFileSync(
-    path.join(rootDir, 'backend', 'src', 'controllers', 'eventsController.js'),
+    path.join(rootDir, 'backend', 'src', 'services', 'eventsService.js'),
     'utf8'
   );
-  const serverContent = fs.readFileSync(
-    path.join(rootDir, 'server.cjs'),
+  const quoteContent = fs.readFileSync(
+    path.join(rootDir, 'backend', 'src', 'services', 'eventsQuoteService.js'),
+    'utf8'
+  );
+  const advancesContent = fs.readFileSync(
+    path.join(rootDir, 'backend', 'src', 'services', 'advancesService.js'),
     'utf8'
   );
 
-  // eventsController sincroniza en updateEvent y createEvent
+  // eventsService sincroniza en updateEvent, createEvent y createEventReminder
   assert.ok(
     eventsContent.includes('SINCRONIZAR ÚLTIMO CONTACTO EN POSIBLES VENTAS VINCULADAS') &&
     eventsContent.includes('ultimo_seguimiento_en = CURRENT_TIMESTAMP'),
-    'eventsController debe actualizar posibles_ventas al actualizar o crear reservas'
+    'eventsService debe actualizar posibles_ventas al actualizar o crear reservas y citas'
   );
 
-  // eventsController sincroniza en updateEventQuote (al agregar/editar servicios en la cotización)
+  // eventsQuoteService sincroniza en saveEventQuote
   assert.ok(
-    eventsContent.indexOf('updateEventQuote') !== -1 &&
-    eventsContent.includes('UPDATE posibles_ventas') &&
-    eventsContent.includes('ultimo_seguimiento_en = CURRENT_TIMESTAMP'),
-    'eventsController debe actualizar posibles_ventas al guardar o agregar servicios en la cotización'
+    quoteContent.includes('UPDATE posibles_ventas') &&
+    quoteContent.includes('ultimo_seguimiento_en = CURRENT_TIMESTAMP'),
+    'eventsQuoteService debe actualizar posibles_ventas al guardar o agregar servicios en la cotización'
   );
 
-  // eventsController sincroniza en createEventReminder (al agregar una cita)
+  // advancesService sincroniza en anticipos
   assert.ok(
-    eventsContent.indexOf('createEventReminder') !== -1 &&
-    eventsContent.includes('UPDATE posibles_ventas') &&
-    eventsContent.includes('ultimo_seguimiento_en = CURRENT_TIMESTAMP'),
-    'eventsController debe actualizar posibles_ventas al registrar citas'
-  );
-
-  // server.cjs sincroniza en anticipos, cotizaciones y recordatorios
-  assert.ok(
-    serverContent.includes('UPDATE posibles_ventas') &&
-    serverContent.includes('ultimo_seguimiento_en = CURRENT_TIMESTAMP'),
-    'server.cjs debe actualizar posibles_ventas al registrar anticipos o guardar cotizaciones'
+    advancesContent.includes('UPDATE posibles_ventas') &&
+    advancesContent.includes('ultimo_seguimiento_en = CURRENT_TIMESTAMP'),
+    'advancesService debe actualizar posibles_ventas al registrar anticipos'
   );
 });

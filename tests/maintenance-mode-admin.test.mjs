@@ -6,17 +6,19 @@ import path from 'path';
 describe('Sistema de Mantenimiento y Acceso de Administrador JDL-ADMIN-2026', () => {
   const rootDir = process.cwd();
 
-  it('server.cjs define los endpoints /api/maintenance/disable y /api/maintenance/verify-code con validación de JDL-ADMIN-2026', () => {
-    const serverCode = fs.readFileSync(path.join(rootDir, 'server.cjs'), 'utf-8');
+  it('systemRoutes.js, systemController.js y systemService.js definen /api/maintenance/disable y /api/maintenance/verify-code con JDL-ADMIN-2026', () => {
+    const routesCode = fs.readFileSync(path.join(rootDir, 'backend/src/routes/systemRoutes.js'), 'utf-8');
+    const ctrlCode = fs.readFileSync(path.join(rootDir, 'backend/src/controllers/systemController.js'), 'utf-8');
+    const svcCode = fs.readFileSync(path.join(rootDir, 'backend/src/services/systemService.js'), 'utf-8');
 
     // Validación del endpoint /api/maintenance/disable
-    assert.ok(serverCode.includes('app.post("/api/maintenance/disable"'), 'server.cjs debe incluir POST /api/maintenance/disable');
-    assert.ok(serverCode.includes('MAINTENANCE_ADMIN_CODE = "JDL-ADMIN-2026"'), 'server.cjs debe definir MAINTENANCE_ADMIN_CODE como JDL-ADMIN-2026');
-    assert.ok(serverCode.includes("INSERT INTO app_state_kv (clave, valor_json)"), 'Debe actualizar app_state_kv');
-    assert.ok(serverCode.includes("maintenance-status-changed"), 'Debe emitir maintenance-status-changed vía Socket.IO');
+    assert.ok(routesCode.includes("router.post('/maintenance/disable'"), 'systemRoutes debe incluir POST /maintenance/disable');
+    assert.ok(svcCode.includes("MAINTENANCE_ADMIN_CODE") && svcCode.includes("'JDL-ADMIN-2026'"), 'systemService debe definir MAINTENANCE_ADMIN_CODE como JDL-ADMIN-2026');
+    assert.ok(svcCode.includes('INSERT INTO app_state_kv (clave, valor_json)'), 'Debe actualizar app_state_kv');
+    assert.ok(ctrlCode.includes('maintenance-status-changed'), 'Debe emitir maintenance-status-changed vía Socket.IO');
 
     // Validación del endpoint /api/maintenance/verify-code
-    assert.ok(serverCode.includes('app.post("/api/maintenance/verify-code"'), 'server.cjs debe incluir POST /api/maintenance/verify-code');
+    assert.ok(routesCode.includes("router.post('/maintenance/verify-code'"), 'systemRoutes debe incluir POST /maintenance/verify-code');
   });
 
   it('MaintenancePage.jsx implementa modal interactivo, llamada atómica a /api/maintenance/disable y bypass seguro', () => {

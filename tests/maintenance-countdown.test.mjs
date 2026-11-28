@@ -21,20 +21,23 @@ test('Modo Mantenimiento: Conteo Regresivo de 30 Segundos y Sincronización', as
   const settingsMantenimientoPath = path.join(projectRoot, 'src/modules/settings/SettingsMantenimiento.jsx');
   const settingsMantenimientoContent = fs.readFileSync(settingsMantenimientoPath, 'utf8');
 
-  await t.test('server.cjs almacena maintenanceStartsAt y sincroniza startsAt en endpoints y sockets', () => {
+  await t.test('systemService.js y settingsController.js almacenan maintenanceStartsAt y sincronizan startsAt en endpoints y sockets', () => {
+    const sysSvcContent = fs.readFileSync(path.join(projectRoot, 'backend/src/services/systemService.js'), 'utf8');
+    const settingsCtrlContent = fs.readFileSync(path.join(projectRoot, 'backend/src/controllers/settingsController.js'), 'utf8');
+
     assert.match(
-      serverContent,
+      sysSvcContent,
       /clave IN \('maintenanceMode', 'maintenanceStartsAt'\)/,
       'GET /api/maintenance-status debe consultar maintenanceMode y maintenanceStartsAt'
     );
-    assert.match(
-      serverContent,
-      /res\.json\(\{\s*maintenanceMode,\s*startsAt\s*\}\)/,
-      'GET /api/maintenance-status debe retornar { maintenanceMode, startsAt }'
+    assert.ok(
+      sysSvcContent.includes('return { maintenanceMode, startsAt };'),
+      'getMaintenanceStatus debe retornar { maintenanceMode, startsAt }'
     );
-    assert.match(
-      serverContent,
-      /io\.emit\("maintenance-status-changed",\s*\{\s*maintenanceMode:\s*isEnabled,\s*startsAt,\s*duration:\s*30\s*\}\)/,
+    assert.ok(
+      settingsCtrlContent.includes("req.io.emit('maintenance-status-changed'") &&
+      settingsCtrlContent.includes('startsAt: result.startsAt') &&
+      settingsCtrlContent.includes('duration: result.duration ?? 30'),
       'Socket debe emitir maintenance-status-changed con startsAt y duration 30'
     );
   });

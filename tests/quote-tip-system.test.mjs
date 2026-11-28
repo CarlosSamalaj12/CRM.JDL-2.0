@@ -73,25 +73,28 @@ test('eventSeriesUtils.js aisla las propinas sin inflar ventas ni metas de la em
   assert.equal(finNoTip.hasTip, false);
 });
 
-test('server.cjs y eventsController.js definen columnas MariaDB y endpoints atómicos para propinas', () => {
-  const serverCode = fs.readFileSync(path.join(projectRoot, 'server.cjs'), 'utf8');
-  const controllerCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'controllers', 'eventsController.js'), 'utf8');
+test('db/migrations, settings y eventsQuoteService.js definen columnas MariaDB y endpoints atómicos para propinas', () => {
+  const migCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'db', 'migrations', '03_eventsAndQuotes.js'), 'utf8');
+  const settingsRoutesCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'routes', 'settingsRoutes.js'), 'utf8');
+  const settingsValCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'validators', 'settingsValidators.js'), 'utf8');
+  const legacyCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'legacyStateService.js'), 'utf8');
+  const quoteSvcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'eventsQuoteService.js'), 'utf8');
 
   // Migraciones MariaDB
-  assert.ok(serverCode.includes('propina_tipo'), 'server.cjs debe incluir columna propina_tipo');
-  assert.ok(serverCode.includes('propina_valor'), 'server.cjs debe incluir columna propina_valor');
-  assert.ok(serverCode.includes('propina_monto'), 'server.cjs debe incluir columna propina_monto');
-  assert.ok(serverCode.includes('tipConfig'), 'server.cjs debe incluir tipConfig en ALLOWED_SETTINGS_KEYS');
+  assert.ok(migCode.includes('propina_tipo'), 'migrations debe incluir columna propina_tipo');
+  assert.ok(migCode.includes('propina_valor'), 'migrations debe incluir columna propina_valor');
+  assert.ok(migCode.includes('propina_monto'), 'migrations debe incluir columna propina_monto');
+  assert.ok(settingsValCode.includes('tipConfig'), 'settingsValidators debe incluir tipConfig en ALLOWED_SETTINGS_KEYS');
 
-  // Endpoints atómicos
-  assert.ok(serverCode.includes('/api/settings/propina'), 'server.cjs debe exponer /api/settings/propina');
-  assert.ok(serverCode.includes('normalizeTipType'), 'server.cjs debe normalizar tipos de propina');
-  assert.ok(serverCode.includes('calculateQuoteTotals'), 'server.cjs debe calcular totales de cotización con propina');
+  // Endpoints atómicos y cálculos
+  assert.ok(settingsRoutesCode.includes("'/propina'"), 'settingsRoutes debe exponer /api/settings/propina');
+  assert.ok(legacyCode.includes('normalizeTipType'), 'legacyStateService debe normalizar tipos de propina');
+  assert.ok(legacyCode.includes('calculateQuoteTotals'), 'legacyStateService debe calcular totales de cotización con propina');
 
-  // eventsController sincronizado
-  assert.ok(controllerCode.includes('propina_tipo'), 'eventsController.js debe incluir propina_tipo');
-  assert.ok(controllerCode.includes('propina_valor'), 'eventsController.js debe incluir propina_valor');
-  assert.ok(controllerCode.includes('propina_monto'), 'eventsController.js debe incluir propina_monto');
+  // eventsQuoteService sincronizado
+  assert.ok(quoteSvcCode.includes('propina_tipo'), 'eventsQuoteService.js debe incluir propina_tipo');
+  assert.ok(quoteSvcCode.includes('propina_valor'), 'eventsQuoteService.js debe incluir propina_valor');
+  assert.ok(quoteSvcCode.includes('propina_monto'), 'eventsQuoteService.js debe incluir propina_monto');
 });
 
 test('stateService.js exporta métodos atómicos getTipConfigApi y saveTipConfigApi', () => {

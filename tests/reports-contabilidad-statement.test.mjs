@@ -223,12 +223,12 @@ test('ReportsContabilidad y reports.css implementan persistencia de abonos edita
   assert.ok(jsxCode.includes('advanceEditingId'), 'Debe gestionar advanceEditingId');
 });
 
-test('ReportsContabilidad y server.cjs registran y muestran el usuario o vendedor que aplica el pago', () => {
+test('ReportsContabilidad y legacyStateService.js registran y muestran el usuario o vendedor que aplica el pago', () => {
   const jsxPath = path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsContabilidad.jsx');
   const jsxCode = fs.readFileSync(jsxPath, 'utf8');
 
-  const serverPath = path.join(projectRoot, 'server.cjs');
-  const serverCode = fs.readFileSync(serverPath, 'utf8');
+  const legacyPath = path.join(projectRoot, 'backend', 'src', 'services', 'legacyStateService.js');
+  const legacyCode = fs.readFileSync(legacyPath, 'utf8');
 
   // 1. Selector de usuario en el formulario de abonos
   assert.ok(jsxCode.includes('Usuario *'), 'El formulario debe tener selector de usuario');
@@ -243,8 +243,8 @@ test('ReportsContabilidad y server.cjs registran y muestran el usuario o vendedo
   assert.ok(jsxCode.includes('Aplicado Por'), 'La hoja imprimible debe contener columna Aplicado Por');
 
   // 4. Backend persiste y actualiza id_usuario_creador y nombre_usuario_creador
-  assert.ok(serverCode.includes('id_usuario_creador = COALESCE(VALUES(id_usuario_creador), anticipos_evento.id_usuario_creador)'), 'server.cjs debe actualizar id_usuario_creador en duplicados');
-  assert.ok(serverCode.includes('nombre_usuario_creador = COALESCE(VALUES(nombre_usuario_creador), anticipos_evento.nombre_usuario_creador)'), 'server.cjs debe actualizar nombre_usuario_creador en duplicados');
+  assert.ok(legacyCode.includes('id_usuario_creador = COALESCE(VALUES(id_usuario_creador), anticipos_evento.id_usuario_creador)'), 'legacyStateService debe actualizar id_usuario_creador en duplicados');
+  assert.ok(legacyCode.includes('nombre_usuario_creador = COALESCE(VALUES(nombre_usuario_creador), anticipos_evento.nombre_usuario_creador)'), 'legacyStateService debe actualizar nombre_usuario_creador en duplicados');
 });
 
 test('ReportsContabilidad y reports.css implementan rediseño móvil ejecutivo y optimización de columnas desktop', async () => {

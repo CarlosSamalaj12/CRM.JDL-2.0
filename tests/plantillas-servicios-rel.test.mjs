@@ -5,44 +5,42 @@ import path from 'node:path';
 
 const projectRoot = process.cwd();
 
-test('server.cjs define la migración ensurePlantillasStructure con tablas relacionales y claves foráneas', () => {
-  const serverPath = path.join(projectRoot, 'server.cjs');
-  const serverCode = fs.readFileSync(serverPath, 'utf8');
+test('db/migrations define la migración ensurePlantillasStructure con tablas relacionales y claves foráneas', () => {
+  const migCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'db', 'migrations', '02_catalogAndRates.js'), 'utf8');
+  const indexCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'db', 'migrations', 'index.js'), 'utf8');
 
-  assert.ok(serverCode.includes('function ensurePlantillasStructure'), 'Debe definir ensurePlantillasStructure()');
-  assert.ok(serverCode.includes('CREATE TABLE IF NOT EXISTS plantillas_cotizacion'), 'Debe crear tabla plantillas_cotizacion');
-  assert.ok(serverCode.includes('CREATE TABLE IF NOT EXISTS plantillas_cotizacion_items'), 'Debe crear tabla plantillas_cotizacion_items');
-  assert.ok(serverCode.includes('fk_pci_plantilla'), 'Debe tener clave foránea hacia plantillas_cotizacion');
-  assert.ok(serverCode.includes('fk_pci_servicio'), 'Debe tener clave foránea hacia servicios');
-  assert.ok(serverCode.includes('PlantillasStructure'), 'Debe estar registrado en MIGRATIONS');
-  assert.ok(serverCode.includes('ensurePlantillasStructure'), 'Debe estar en CANONICAL_MIGRATIONS');
+  assert.ok(migCode.includes('function ensurePlantillasStructure'), 'Debe definir ensurePlantillasStructure()');
+  assert.ok(migCode.includes('CREATE TABLE IF NOT EXISTS plantillas_cotizacion'), 'Debe crear tabla plantillas_cotizacion');
+  assert.ok(migCode.includes('CREATE TABLE IF NOT EXISTS plantillas_cotizacion_items'), 'Debe crear tabla plantillas_cotizacion_items');
+  assert.ok(migCode.includes('fk_pci_plantilla'), 'Debe tener clave foránea hacia plantillas_cotizacion');
+  assert.ok(migCode.includes('fk_pci_servicio'), 'Debe tener clave foránea hacia servicios');
+  assert.ok(indexCode.includes('PlantillasStructure'), 'Debe estar registrado en MIGRATIONS');
+  assert.ok(indexCode.includes('ensurePlantillasStructure'), 'Debe estar en CANONICAL_MIGRATIONS');
 });
 
-test('server.cjs consulta plantillas con JOIN hacia servicios para reflejar nombres y precios actualizados', () => {
-  const serverPath = path.join(projectRoot, 'server.cjs');
-  const serverCode = fs.readFileSync(serverPath, 'utf8');
+test('serviceCatalogService.js consulta plantillas con JOIN hacia servicios para reflejar nombres y precios actualizados', () => {
+  const svcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'serviceCatalogService.js'), 'utf8');
 
-  assert.ok(serverCode.includes('function readPlantillasFromTables'), 'Debe definir readPlantillasFromTables()');
-  assert.ok(serverCode.includes('LEFT JOIN servicios s ON s.id = i.id_servicio'), 'Debe hacer JOIN con servicios');
-  assert.ok(serverCode.includes('s.nombre AS servicio_nombre'), 'Debe obtener el nombre maestro del servicio');
-  assert.ok(serverCode.includes('s.precio AS servicio_precio'), 'Debe obtener el precio maestro del servicio');
+  assert.ok(svcCode.includes('function readPlantillasInConn'), 'Debe definir readPlantillasInConn()');
+  assert.ok(svcCode.includes('LEFT JOIN servicios s ON s.id = i.id_servicio'), 'Debe hacer JOIN con servicios');
+  assert.ok(svcCode.includes('s.nombre AS servicio_nombre'), 'Debe obtener el nombre maestro del servicio');
+  assert.ok(svcCode.includes('s.precio AS servicio_precio'), 'Debe obtener el precio maestro del servicio');
 });
 
-test('server.cjs sincroniza plantillas y emite eventos al actualizar o eliminar un servicio', () => {
-  const serverPath = path.join(projectRoot, 'server.cjs');
-  const serverCode = fs.readFileSync(serverPath, 'utf8');
+test('serviceCatalogController.js y serviceCatalogService.js sincronizan plantillas y emiten eventos al actualizar o eliminar un servicio', () => {
+  const ctrlCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'controllers', 'serviceCatalogController.js'), 'utf8');
+  const svcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'serviceCatalogService.js'), 'utf8');
 
-  assert.ok(serverCode.includes("emitServerChange('plantilla', 'updated'"), 'Debe emitir cambio de plantilla al actualizar servicio');
-  assert.ok(serverCode.includes("UPDATE plantillas_cotizacion_items"), 'Debe sincronizar plantillas_cotizacion_items');
+  assert.ok(ctrlCode.includes("'plantilla', 'updated'") || ctrlCode.includes('"plantilla", "updated"'), 'Debe emitir cambio de plantilla al actualizar servicio');
+  assert.ok(svcCode.includes('UPDATE plantillas_cotizacion_items'), 'Debe sincronizar plantillas_cotizacion_items');
 });
 
-test('server.cjs expone endpoints atómicos para plantillas', () => {
-  const serverPath = path.join(projectRoot, 'server.cjs');
-  const serverCode = fs.readFileSync(serverPath, 'utf8');
+test('serviceCatalogRoutes.js expone endpoints atómicos para plantillas', () => {
+  const routesCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'routes', 'serviceCatalogRoutes.js'), 'utf8');
 
-  assert.ok(serverCode.includes('app.get("/api/plantillas"'), 'Debe tener endpoint GET /api/plantillas');
-  assert.ok(serverCode.includes('app.post("/api/plantillas"'), 'Debe tener endpoint POST /api/plantillas');
-  assert.ok(serverCode.includes('app.delete("/api/plantillas/:id"'), 'Debe tener endpoint DELETE /api/plantillas/:id');
+  assert.ok(routesCode.includes("router.get('/plantillas'"), 'Debe tener endpoint GET /api/plantillas');
+  assert.ok(routesCode.includes("router.post('/plantillas'"), 'Debe tener endpoint POST /api/plantillas');
+  assert.ok(routesCode.includes("router.delete('/plantillas/:id'"), 'Debe tener endpoint DELETE /api/plantillas/:id');
 });
 
 test('stateService.js exporta métodos atómicos para plantillas', () => {

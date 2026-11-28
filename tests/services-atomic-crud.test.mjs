@@ -53,13 +53,15 @@ test('stateService exporta métodos atómicos de servicios, categorías y subcat
   assert.match(source, /export async function deleteSubcategoryApi/);
 });
 
-test('server.cjs implementa endpoints atómicos de batch, subcategorías y resolución de relaciones', async () => {
-  const source = await readFile(serverPath, 'utf8');
+test('serviceCatalogRoutes.js, serviceCatalogService.js y db/migrations implementan endpoints atómicos de batch, subcategorías y resolución de relaciones', async () => {
+  const routesSource = await readFile(new URL('../backend/src/routes/serviceCatalogRoutes.js', import.meta.url), 'utf8');
+  const svcSource = await readFile(new URL('../backend/src/services/serviceCatalogService.js', import.meta.url), 'utf8');
+  const migSource = await readFile(new URL('../backend/src/db/migrations/02_catalogAndRates.js', import.meta.url), 'utf8');
 
-  assert.match(source, /app\.post\("\/api\/servicios\/batch"/);
-  assert.match(source, /app\.delete\("\/api\/subcategorias-servicio\/:id"/);
-  assert.match(source, /resolveCategoryAndSubcategoryIds/);
-  assert.match(source, /ALTER TABLE servicios MODIFY COLUMN id VARCHAR\(255\)/);
+  assert.match(routesSource, /router\.post\('\/servicios\/batch'/);
+  assert.match(routesSource, /router\.delete\('\/subcategorias-servicio\/:id'/);
+  assert.match(svcSource, /resolveCategoryAndSubcategoryIds/);
+  assert.match(migSource, /ALTER TABLE servicios MODIFY COLUMN id VARCHAR\(255\)/);
 });
 
 test('public/sw.js maneja excepciones devolviendo Response garantizado en catch de assets', async () => {

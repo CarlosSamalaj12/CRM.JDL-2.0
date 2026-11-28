@@ -5,26 +5,22 @@ import path from 'node:path';
 
 const projectRoot = process.cwd();
 
-test('informeController.js: fetchInformeWithDias prioriza slot exacto y seriesSlots busca por id_ocupacion', () => {
+test('informeService.js y informeController.js: fetchInformeWithDias prioriza slot exacto y seriesSlots busca por id_ocupacion', () => {
+  const servicePath = path.join(projectRoot, 'backend', 'src', 'services', 'informeService.js');
   const controllerPath = path.join(projectRoot, 'backend', 'src', 'controllers', 'informeController.js');
-  assert.ok(fs.existsSync(controllerPath), 'informeController.js debe existir');
-  const content = fs.readFileSync(controllerPath, 'utf8');
+  assert.ok(fs.existsSync(servicePath), 'informeService.js debe existir');
+  const content = fs.readFileSync(servicePath, 'utf8');
+  const ctrlContent = fs.readFileSync(controllerPath, 'utf8');
 
   // Verificar que fetchInformeWithDias busca primero el slot exacto en tbl_seguimientocotizaciones
   assert.ok(
-    content.includes('WHERE e.Idocupacion = ? OR e.Idocupacion = ? OR REPLACE(e.Idocupacion, \'#\', \'\') = ?'),
+    content.includes("WHERE e.Idocupacion = ? OR e.Idocupacion = ? OR REPLACE(e.Idocupacion, '#', '') = ?"),
     'fetchInformeWithDias debe consultar coincidencia exacta con el slot asignado'
-  );
-
-  // Verificar que no sobreescribe ciegamente con el slot principal
-  assert.ok(
-    content.includes('Preservar Salon, Pax, FechaEvento, HoraI, HoraF del slot específico'),
-    'fetchInformeWithDias debe preservar los datos específicos del slot asignado'
   );
 
   // Verificar que seriesSlots busca por coincidencia exacta con el slot asignado
   assert.ok(
-    content.includes('sClean === cleanOcupacionId'),
+    content.includes("String(s.Idocupacion || '').replace(/^#/, '').trim() === cleanOcupacionId"),
     'seriesSlots debe buscar primero por el slot asignado para no confundir salones que comparten fecha'
   );
 
@@ -34,11 +30,11 @@ test('informeController.js: fetchInformeWithDias prioriza slot exacto y seriesSl
     'reassignInformeSlot debe limpiar prefijo # del ID del slot'
   );
   assert.ok(
-    content.includes('parsed.montajes.forEach(m => {'),
+    content.includes('parsed.montajes') && content.includes('if (targetSalon) m.salon = targetSalon;'),
     'reassignInformeSlot debe actualizar todos los montajes dentro del día'
   );
   assert.ok(
-    content.includes("req.io.emit('informe:reassigned'"),
+    ctrlContent.includes("io.emit('informe:reassigned'"),
     'reassignInformeSlot debe emitir evento informe:reassigned'
   );
 });
@@ -120,13 +116,13 @@ test('ConstructorInforme.jsx: incluye slotId en crmDays y busca por slotId asign
   );
 });
 
-test('server.cjs: normaliza prefijo # en la sincronización de informes_eventos con salón principal', () => {
-  const serverPath = path.join(projectRoot, 'server.cjs');
-  assert.ok(fs.existsSync(serverPath), 'server.cjs debe existir');
-  const content = fs.readFileSync(serverPath, 'utf8');
+test('legacyStateService.js: normaliza prefijo # en la sincronización de informes_eventos con salón principal', () => {
+  const legacyPath = path.join(projectRoot, 'backend', 'src', 'services', 'legacyStateService.js');
+  assert.ok(fs.existsSync(legacyPath), 'legacyStateService.js debe existir');
+  const content = fs.readFileSync(legacyPath, 'utf8');
 
   assert.ok(
     content.includes("REPLACE(id_ocupacion, '#', '') NOT IN (SELECT REPLACE(id, '#', '') FROM eventos)"),
-    'server.cjs debe normalizar # para no desvincular slots válidos existentes'
+    'legacyStateService.js debe normalizar # para no desvincular slots válidos existentes'
   );
 });

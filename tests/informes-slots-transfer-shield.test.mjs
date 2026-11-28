@@ -5,10 +5,10 @@ import path from 'node:path';
 
 const projectRoot = process.cwd();
 
-test('informeController.js blinda fechas de informes y provee endpoints checkEventInformes y reassignInformeSlot', () => {
-  const controllerPath = path.join(projectRoot, 'backend', 'src', 'controllers', 'informeController.js');
-  assert.ok(fs.existsSync(controllerPath), 'informeController.js debe existir');
-  const content = fs.readFileSync(controllerPath, 'utf8');
+test('informeService.js blinda fechas de informes y provee endpoints checkEventInformes y reassignInformeSlot', () => {
+  const servicePath = path.join(projectRoot, 'backend', 'src', 'services', 'informeService.js');
+  assert.ok(fs.existsSync(servicePath), 'informeService.js debe existir');
+  const content = fs.readFileSync(servicePath, 'utf8');
 
   // Verificar que se eliminó la sobreescritura ciega de fecha_evento en fetchInformeWithDias
   assert.ok(
@@ -32,27 +32,26 @@ test('informeRoutes.js registra endpoints para chequeo de informes de evento y r
   assert.ok(content.includes('/:id/reassign-slot'), 'Debe registrar POST /:id/reassign-slot');
 });
 
-test('server.cjs elimina el desfase ciego de fechas y protege enlaces id_ocupacion de informes_eventos', () => {
-  const serverPath = path.join(projectRoot, 'server.cjs');
-  assert.ok(fs.existsSync(serverPath), 'server.cjs debe existir');
-  const content = fs.readFileSync(serverPath, 'utf8');
+test('legacyStateService.js y db/migrations eliminan el desfase ciego de fechas y protegen enlaces id_ocupacion de informes_eventos', () => {
+  const legacyContent = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'legacyStateService.js'), 'utf8');
+  const migIndexContent = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'db', 'migrations', 'index.js'), 'utf8');
 
   // Verificar eliminación del trigger destructivo de intervalo de días
   assert.ok(
-    !content.includes('DATE_ADD(idd.fecha_evento, INTERVAL ? DAY)'),
-    'server.cjs no debe correr DATE_ADD con desfase ciego en informe_dias_detalle'
+    !legacyContent.includes('DATE_ADD(idd.fecha_evento, INTERVAL ? DAY)'),
+    'legacyStateService.js no debe correr DATE_ADD con desfase ciego en informe_dias_detalle'
   );
 
   // Verificar protección de id_ocupacion para que no desvincule salones secundarios con informe activo
   assert.ok(
-    content.includes('AND id_ocupacion NOT IN (SELECT id FROM eventos)'),
-    'server.cjs debe proteger id_ocupacion para que no sobreescriba slots válidos existentes'
+    legacyContent.includes("AND REPLACE(id_ocupacion, '#', '') NOT IN (SELECT REPLACE(id, '#', '') FROM eventos)"),
+    'legacyStateService.js debe proteger id_ocupacion para que no sobreescriba slots válidos existentes'
   );
 
   // Verificar migración ensureRepairDesyncedInformes
   assert.ok(
-    content.includes('ensureRepairDesyncedInformes'),
-    'server.cjs debe registrar y ejecutar la migración ensureRepairDesyncedInformes'
+    migIndexContent.includes('ensureRepairDesyncedInformes'),
+    'db/migrations debe registrar y ejecutar la migración ensureRepairDesyncedInformes'
   );
 });
 

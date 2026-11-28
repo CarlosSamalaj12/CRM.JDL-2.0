@@ -5,21 +5,24 @@ import path from 'node:path';
 
 const projectRoot = process.cwd();
 
-test('server.cjs expone endpoints dedicados para la gestión atómica de anticipos por evento', () => {
-  const serverPath = path.join(projectRoot, 'server.cjs');
-  assert.ok(fs.existsSync(serverPath), 'server.cjs debe existir');
-  const content = fs.readFileSync(serverPath, 'utf8');
+test('advancesRoutes.js y legacyStateService.js exponen endpoints atómicos de anticipos y protegen abonos en multi-slots', () => {
+  const routesPath = path.join(projectRoot, 'backend', 'src', 'routes', 'advancesRoutes.js');
+  const legacyPath = path.join(projectRoot, 'backend', 'src', 'services', 'legacyStateService.js');
+  assert.ok(fs.existsSync(routesPath), 'advancesRoutes.js debe existir');
+  assert.ok(fs.existsSync(legacyPath), 'legacyStateService.js debe existir');
+  const routesContent = fs.readFileSync(routesPath, 'utf8');
+  const legacyContent = fs.readFileSync(legacyPath, 'utf8');
 
   // Verificar presencia de endpoints REST atómicos para anticipos
-  assert.ok(content.includes('/api/events/:eventId/anticipos'), 'Debe exponer ruta base /api/events/:eventId/anticipos');
-  assert.ok(content.includes("app.get(\"/api/events/:eventId/anticipos\"") || content.includes("app.get('/api/events/:eventId/anticipos'"), 'Debe implementar GET /api/events/:eventId/anticipos');
-  assert.ok(content.includes("app.post(\"/api/events/:eventId/anticipos\"") || content.includes("app.post('/api/events/:eventId/anticipos'"), 'Debe implementar POST /api/events/:eventId/anticipos');
-  assert.ok(content.includes("app.put(\"/api/events/:eventId/anticipos/:advanceId\"") || content.includes("app.put('/api/events/:eventId/anticipos/:advanceId'"), 'Debe implementar PUT /api/events/:eventId/anticipos/:advanceId');
-  assert.ok(content.includes("app.delete(\"/api/events/:eventId/anticipos/:advanceId\"") || content.includes("app.delete('/api/events/:eventId/anticipos/:advanceId'"), 'Debe implementar DELETE /api/events/:eventId/anticipos/:advanceId');
+  assert.ok(routesContent.includes("'/:eventId/anticipos'"), 'Debe exponer ruta base /:eventId/anticipos');
+  assert.ok(routesContent.includes('eventAdvancesRouter.get('), 'Debe implementar GET /:eventId/anticipos');
+  assert.ok(routesContent.includes('eventAdvancesRouter.post('), 'Debe implementar POST /:eventId/anticipos');
+  assert.ok(routesContent.includes('eventAdvancesRouter.put('), 'Debe implementar PUT /:eventId/anticipos/:advanceId');
+  assert.ok(routesContent.includes('eventAdvancesRouter.delete('), 'Debe implementar DELETE /:eventId/anticipos/:advanceId');
 
   // Verificar que syncEventsToDb no elimine anticipos en multi-slots ni pase advances: undefined
-  assert.ok(!content.includes('advances: undefined'), 'No debe existir { advances: undefined } que elimine abonos');
-  assert.ok(content.includes('id === baseId') && content.includes('Array.isArray(e.quote.advances)'), 'syncEventsToDb debe proteger anticipos condicionando a baseId');
+  assert.ok(!legacyContent.includes('advances: undefined'), 'No debe existir { advances: undefined } que elimine abonos');
+  assert.ok(legacyContent.includes('if (id === baseId)') && legacyContent.includes('Array.isArray(e.quote.advances)'), 'syncEventsToDb debe proteger anticipos condicionando a baseId');
 });
 
 test('stateService.js exporta funciones clientes atómicas para anticipos de eventos', () => {

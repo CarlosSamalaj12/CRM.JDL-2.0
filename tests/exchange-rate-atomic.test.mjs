@@ -6,24 +6,24 @@ import { pathToFileURL } from 'node:url';
 
 const projectRoot = process.cwd();
 
-test('server.cjs expone endpoints atómicos para exchange-rate (GET, PUT, POST)', () => {
-  const serverPath = path.join(projectRoot, 'server.cjs');
-  const serverCode = fs.readFileSync(serverPath, 'utf8');
+test('exchangeRateRoutes.js y exchangeRateService.js exponen endpoints atómicos para exchange-rate (GET, PUT, POST)', () => {
+  const routesCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'routes', 'exchangeRateRoutes.js'), 'utf8');
+  const serviceCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'exchangeRateService.js'), 'utf8');
 
-  assert.ok(serverCode.includes('app.get("/api/exchange-rate"'), 'Debe exponer GET /api/exchange-rate');
-  assert.ok(serverCode.includes('app.put("/api/exchange-rate"'), 'Debe exponer PUT /api/exchange-rate');
-  assert.ok(serverCode.includes('app.post("/api/exchange-rate"'), 'Debe exponer POST /api/exchange-rate');
-  assert.ok(serverCode.includes("clave = 'exchangeRate'"), 'Debe consultar o guardar con clave exchangeRate');
-  assert.ok(serverCode.includes("INSERT INTO app_state_kv"), 'Debe hacer upsert en app_state_kv');
+  assert.ok(routesCode.includes("router.get('/', exchangeRateController.getOverview)"), 'Debe exponer GET /api/exchange-rate');
+  assert.ok(routesCode.includes("router.put('/',") && routesCode.includes('exchangeRateController.saveQuick'), 'Debe exponer PUT /api/exchange-rate');
+  assert.ok(routesCode.includes("router.post('/',") && routesCode.includes('exchangeRateController.saveQuick'), 'Debe exponer POST /api/exchange-rate');
+  assert.ok(serviceCode.includes("clave = 'exchangeRate'") || serviceCode.includes("'exchangeRate'"), 'Debe consultar o guardar con clave exchangeRate');
+  assert.ok(serviceCode.includes('INSERT INTO app_state_kv'), 'Debe hacer upsert en app_state_kv');
 });
 
-test('server.cjs expone endpoints atómicos para configuraciones genéricas (/api/settings/:key)', () => {
-  const serverPath = path.join(projectRoot, 'server.cjs');
-  const serverCode = fs.readFileSync(serverPath, 'utf8');
+test('settingsRoutes.js y settingsValidators.js exponen endpoints atómicos para configuraciones genéricas (/api/settings/:key)', () => {
+  const routesCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'routes', 'settingsRoutes.js'), 'utf8');
+  const valCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'validators', 'settingsValidators.js'), 'utf8');
 
-  assert.ok(serverCode.includes('app.get("/api/settings/:key"'), 'Debe exponer GET /api/settings/:key');
-  assert.ok(serverCode.includes('app.put("/api/settings/:key"'), 'Debe exponer PUT /api/settings/:key');
-  assert.ok(serverCode.includes('ALLOWED_SETTINGS_KEYS'), 'Debe tener lista blanca de claves seguras');
+  assert.ok(routesCode.includes("router.get('/:key'"), 'Debe exponer GET /api/settings/:key');
+  assert.ok(routesCode.includes("router.put('/:key'"), 'Debe exponer PUT /api/settings/:key');
+  assert.ok(valCode.includes('ALLOWED_SETTINGS_KEYS'), 'Debe tener lista blanca de claves seguras');
 });
 
 test('stateService.js exporta getExchangeRateApi y saveExchangeRateApi', () => {
@@ -74,13 +74,12 @@ test('SettingsCitas, SettingsMantenimiento y SettingsGlobalGoals usan guardado a
   assert.ok(!goalsCode.includes('saveCrmState'), 'SettingsGlobalGoals NO debe usar saveCrmState');
 });
 
-test('server.cjs enriquece automáticamente cotizaciones en USD con totalGtq y subtotalGtq', () => {
-  const serverPath = path.join(projectRoot, 'server.cjs');
-  const serverCode = fs.readFileSync(serverPath, 'utf8');
+test('quoteFinancials.js enriquece automáticamente cotizaciones en USD con totalGtq y subtotalGtq', () => {
+  const helperCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'helpers', 'quoteFinancials.js'), 'utf8');
 
-  assert.ok(serverCode.includes("quote.currency || \"\").trim().toUpperCase() === \"USD\""), 'Debe detectar moneda USD');
-  assert.ok(serverCode.includes("quote.totalGtq = Math.round(Number(quote.total || 0) * rate * 100) / 100"), 'Debe calcular totalGtq con rate');
-  assert.ok(serverCode.includes("quote.subtotalGtq = Math.round(Number(quote.subtotal || 0) * rate * 100) / 100"), 'Debe calcular subtotalGtq con rate');
+  assert.ok(helperCode.includes("quote.currency || '').trim().toUpperCase() === 'USD'"), 'Debe detectar moneda USD');
+  assert.ok(helperCode.includes('quote.totalGtq = Math.round(Number(quote.total || 0) * rate * 100) / 100'), 'Debe calcular totalGtq con rate');
+  assert.ok(helperCode.includes('quote.subtotalGtq = Math.round(Number(quote.subtotal || 0) * rate * 100) / 100'), 'Debe calcular subtotalGtq con rate');
 });
 
 test('QuoteModal.jsx calcula y guarda totalGtq y exchangeRate al guardar cotizaciones en USD', () => {

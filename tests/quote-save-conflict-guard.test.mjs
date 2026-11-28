@@ -5,13 +5,13 @@ import path from 'node:path';
 
 const projectRoot = process.cwd();
 
-test('eventsController.js implementa toIsoDate, DATE_FORMAT y filtrado por última versión activa de informes', () => {
-  const filePath = path.join(projectRoot, 'backend', 'src', 'controllers', 'eventsController.js');
-  assert.ok(fs.existsSync(filePath), 'eventsController.js debe existir');
+test('eventsService.js implementa toIsoDate, DATE_FORMAT y filtrado por última versión activa de informes', () => {
+  const filePath = path.join(projectRoot, 'backend', 'src', 'services', 'eventsService.js');
+  assert.ok(fs.existsSync(filePath), 'eventsService.js debe existir');
   const content = fs.readFileSync(filePath, 'utf8');
 
   // toIsoDate helper
-  assert.ok(content.includes('const toIsoDate = (val) =>'), 'Debe definir toIsoDate');
+  assert.ok(content.includes('export const toIsoDate = (val) =>'), 'Debe definir toIsoDate');
 
   // Query solo a la última versión activa de cada informe/ocupación
   assert.ok(content.includes('ORDER BY i2.version DESC, i2.id DESC'), 'Debe filtrar por la versión más reciente en informesActivos');
@@ -55,8 +55,8 @@ test('ReservationForm.jsx guarda cotizaciones atómicamente sin gatillar handleA
   assert.ok(!saveQuoteBlockMatch[1].includes('handleAddEvent'), 'El bloque atómico de saveQuote no debe invocar handleAddEvent redundante');
 });
 
-test('eventsController.js protege actualizaciones parciales con hasExplicitMultiSlots y slotsForCoverageCheck', () => {
-  const filePath = path.join(projectRoot, 'backend', 'src', 'controllers', 'eventsController.js');
+test('eventsService.js protege actualizaciones parciales con hasExplicitMultiSlots y slotsForCoverageCheck', () => {
+  const filePath = path.join(projectRoot, 'backend', 'src', 'services', 'eventsService.js');
   const content = fs.readFileSync(filePath, 'utf8');
 
   assert.ok(content.includes('const hasExplicitMultiSlots ='), 'Debe detectar si es una actualización multi-slot explícita');
@@ -82,13 +82,14 @@ test('db/migrations registra ensureQuotePropinasStructure en MIGRATIONS y CANONI
   assert.ok(indexCode.includes("'ensureQuotePropinasStructure'"), 'Debe registrarse en CANONICAL_MIGRATIONS');
 });
 
-test('eventsController.js y eventService.js protegen guardado de cotizaciones con isQuoteOnly y auto-migración de propinas', () => {
-  const evCtrlPath = path.join(projectRoot, 'backend', 'src', 'controllers', 'eventsController.js');
-  const evCtrlCode = fs.readFileSync(evCtrlPath, 'utf8');
+test('eventsService.js, eventsQuoteService.js y eventService.js protegen guardado de cotizaciones con isQuoteOnly y auto-migración de propinas', () => {
+  const evSvcPathBackend = path.join(projectRoot, 'backend', 'src', 'services', 'eventsService.js');
+  const evSvcCodeBackend = fs.readFileSync(evSvcPathBackend, 'utf8');
+  const evQuoteSvcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'eventsQuoteService.js'), 'utf8');
 
-  assert.ok(evCtrlCode.includes('const isQuoteOnly = !!(req.body?.isQuoteOnly || eventData?.isQuoteOnly || req.body?.quoteOnly);'), 'updateEvent debe detectar isQuoteOnly');
-  assert.ok(evCtrlCode.includes('(!isQuoteOnly && informesActivos.length > 0)'), 'updateEvent debe omitir conflicto de informes cuando isQuoteOnly es true');
-  assert.ok(evCtrlCode.includes('Columnas de propina faltantes en cotizaciones_evento'), 'updateEventQuote debe tener auto-recuperación ante columnas faltantes');
+  assert.ok(evSvcCodeBackend.includes('const isQuoteOnly = !!(body?.isQuoteOnly || eventData?.isQuoteOnly || body?.quoteOnly);'), 'updateEvent debe detectar isQuoteOnly');
+  assert.ok(evSvcCodeBackend.includes('(!isQuoteOnly && informesActivos.length > 0)'), 'updateEvent debe omitir conflicto de informes cuando isQuoteOnly es true');
+  assert.ok(evQuoteSvcCode.includes('Columnas de propina faltantes en cotizaciones_evento'), 'saveEventQuote debe tener auto-recuperación ante columnas faltantes');
 
   const evSvcPath = path.join(projectRoot, 'src', 'services', 'eventService.js');
   const evSvcCode = fs.readFileSync(evSvcPath, 'utf8');
@@ -97,11 +98,12 @@ test('eventsController.js y eventService.js protegen guardado de cotizaciones co
   assert.ok(evSvcCode.includes('Number(err?.status) === 404 || Number(err?.status) === 405'), 'Solo debe caer a update() cuando /quote devuelva 404/405');
 });
 
-test('eventsController.js y QuoteModal.jsx blindan guardado ante 503/409 y permiten descargar/restaurar respaldo JSON', () => {
-  const evCtrlCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'controllers', 'eventsController.js'), 'utf8');
-  assert.ok(evCtrlCode.includes('hasScheduleOrSalonFields'), 'updateEvent debe detectar si el payload incluye cambios de fechas o salones');
-  assert.ok(evCtrlCode.includes('return updateEventQuote(req, res, next);'), 'updateEvent debe delegar payloads solo-cotización sin fechas ni salones a updateEventQuote');
-  assert.ok(evCtrlCode.includes('const hasIncomingItems = items.length > 0;'), 'updateEventQuote debe evaluar hasIncomingItems en Node para evitar pasar quoteJson 5 veces a MariaDB');
+test('eventsService.js, eventsQuoteService.js y QuoteModal.jsx blindan guardado ante 503/409 y permiten descargar/restaurar respaldo JSON', () => {
+  const evSvcCodeBackend = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'eventsService.js'), 'utf8');
+  const evQuoteSvcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'eventsQuoteService.js'), 'utf8');
+  assert.ok(evSvcCodeBackend.includes('hasScheduleOrSalonFields'), 'updateEvent debe detectar si el payload incluye cambios de fechas o salones');
+  assert.ok(evSvcCodeBackend.includes('await saveEventQuote(rawId,'), 'updateEvent debe delegar payloads solo-cotización sin fechas ni salones a saveEventQuote');
+  assert.ok(evQuoteSvcCode.includes('const hasIncomingItems = items.length > 0;'), 'saveEventQuote debe evaluar hasIncomingItems en Node para evitar pasar quoteJson 5 veces a MariaDB');
 
   const quoteModalCode = fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'calendar', 'components', 'QuoteModal.jsx'), 'utf8');
   assert.ok(quoteModalCode.includes('downloadQuoteJsonBackup'), 'QuoteModal debe incluir descarga de respaldo .json');
@@ -117,15 +119,17 @@ test('eventsController.js y QuoteModal.jsx blindan guardado ante 503/409 y permi
 
 test('Bloque 1: Reservas y Calendario operan con endpoints atómicos sin loadState al guardar ni quote duplicado en slots', () => {
   const routesCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'routes', 'events.js'), 'utf8');
-  assert.ok(routesCode.includes("router.post('/check-conflicts', checkEventConflicts)"), 'Debe exponer POST /api/events/check-conflicts');
-  assert.ok(routesCode.includes("router.get('/:id/reservation', getEventReservation)"), 'Debe exponer GET /api/events/:id/reservation');
-  assert.ok(routesCode.includes("router.put('/:id/reminders/:reminderId', updateEventReminder)"), 'Debe exponer PUT /api/events/:id/reminders/:reminderId');
+  assert.ok(routesCode.includes("'/check-conflicts'") && routesCode.includes('checkEventConflicts'), 'Debe exponer POST /api/events/check-conflicts');
+  assert.ok(routesCode.includes("'/:id/reservation'") && routesCode.includes('getEventReservation'), 'Debe exponer GET /api/events/:id/reservation');
+  assert.ok(routesCode.includes("'/:id/reminders/:reminderId'") && routesCode.includes('updateEventReminder'), 'Debe exponer PUT /api/events/:id/reminders/:reminderId');
 
   const ctrlCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'controllers', 'eventsController.js'), 'utf8');
+  const backendSvcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'eventsService.js'), 'utf8');
+  const valCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'validators', 'eventsValidators.js'), 'utf8');
   assert.ok(ctrlCode.includes('export async function checkEventConflicts'), 'eventsController debe exportar checkEventConflicts');
   assert.ok(ctrlCode.includes('export async function getEventReservation'), 'eventsController debe exportar getEventReservation');
-  assert.ok(ctrlCode.includes("code: 'SALON_CONFLICT'"), 'createEvent/updateEvent deben validar colisiones atómicamente en MariaDB');
-  assert.ok(ctrlCode.includes('ALLOWED_CRM_STATUSES'), 'updateEventStatus debe aceptar estatus numérico (Informes) y status texto (CRM)');
+  assert.ok(backendSvcCode.includes("code: 'SALON_CONFLICT'"), 'createEvent/updateEvent deben validar colisiones atómicamente en MariaDB');
+  assert.ok(valCode.includes('ALLOWED_CRM_STATUSES'), 'updateEventStatus debe aceptar estatus numérico (Informes) y status texto (CRM)');
 
   const svcCode = fs.readFileSync(path.join(projectRoot, 'src', 'services', 'eventService.js'), 'utf8');
   assert.ok(svcCode.includes('stripHeavyFields'), 'eventService debe desacoplar quote de los slots de reservación');
@@ -953,5 +957,227 @@ test('Ola 4.1 (informes): separación en 4 capas (routes/validators/controller d
   const ctrlCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'controllers', 'informeController.js'), 'utf8');
   assert.ok(!ctrlCode.includes("from '../config/db.js'"), 'informeController ya no debe importar pool directamente');
   assert.ok(ctrlCode.split(/\r?\n/).length < 220, 'informeController debe permanecer delgado (<220 líneas)');
+});
+
+test('Ola 4.2 (posiblesVentas): 4 capas ESM, derivación de estado, Zod y cronService desacoplado', async () => {
+  const validators = await import('../backend/src/validators/posiblesVentasValidators.js');
+  const service = await import('../backend/src/services/posiblesVentasService.js');
+  const controller = await import('../backend/src/controllers/posiblesVentasController.js');
+  const routes = await import('../backend/src/routes/posiblesVentasRoutes.js');
+
+  assert.equal(typeof service.computeEstado, 'function');
+  assert.equal(typeof service.syncAllEstados, 'function');
+  assert.equal(controller.syncAllEstados, service.syncAllEstados);
+  assert.ok(routes.default);
+
+  // Reglas puras de estado derivado
+  assert.equal(service.computeEstado({ evento_id: 'evt_1', fecha_evento: '2099-01-01' }, { linked_estatus: 4 }), 'ganada');
+  assert.equal(service.computeEstado({ evento_id: 'evt_1', fecha_evento: '2099-01-01' }, { linked_estatus: 'Confirmado' }), 'ganada');
+  assert.equal(service.computeEstado({ evento_id: 'evt_1', fecha_evento: '2099-01-01' }, { linked_estatus: 7 }), 'en_proceso');
+  assert.equal(service.computeEstado({ evento_id: 'evt_1', fecha_evento: '2099-01-01' }, { linked_estatus: 'Cancelado' }), 'perdida');
+  assert.equal(service.computeEstado({ evento_id: 'evt_1', fecha_evento: '2099-01-01' }, null), 'perdida');
+  assert.equal(service.computeEstado({ evento_id: null, fecha_evento: '2099-01-01' }, null), 'pendiente');
+  assert.equal(service.computeEstado({ evento_id: null, fecha_evento: '2020-01-01' }, null), 'perdida');
+
+  // Schemas Zod
+  assert.equal(validators.createPosibleVentaSchema.safeParse({ nombreCliente: 'Hotel X' }).success, true);
+  assert.equal(validators.createPosibleVentaSchema.safeParse({ nombreCliente: '' }).success, false);
+  assert.equal(validators.updatePosibleVentaSchema.safeParse({ notas: 'Llamar mañana' }).success, true);
+  assert.equal(validators.updatePosibleVentaSchema.safeParse({ estado: 'ganada' }).success, false);
+  assert.equal(validators.mensajeVendedorSchema.safeParse({ mensaje: 'Dar seguimiento hoy' }).success, true);
+  assert.equal(validators.mensajeVendedorSchema.safeParse({ mensaje: '' }).success, false);
+  assert.equal(validators.mensajeVendedorSchema.safeParse({ mensaje: 'x'.repeat(501) }).success, false);
+
+  const ctrlCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'controllers', 'posiblesVentasController.js'), 'utf8');
+  assert.ok(!ctrlCode.includes("from '../config/db.js'"), 'posiblesVentasController ya no debe importar pool directamente');
+  assert.ok(ctrlCode.split(/\r?\n/).length < 150, 'posiblesVentasController debe permanecer delgado (<150 líneas)');
+
+  const cronCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'cronService.js'), 'utf8');
+  assert.ok(cronCode.includes("from './posiblesVentasService.js'"), 'cronService debe importar syncAllEstados desde posiblesVentasService.js');
+});
+
+test('Ola 4.3 (habitaciones): 4 capas ESM, validación Zod, integridad 409 en catálogos y controlador delgado', async () => {
+  const validators = await import('../backend/src/validators/habitacionesValidators.js');
+  const service = await import('../backend/src/services/habitacionesService.js');
+  const controller = await import('../backend/src/controllers/habitacionesController.js');
+  const routes = await import('../backend/src/routes/habitacionesRoutes.js');
+
+  assert.equal(typeof service.calculateNoches, 'function');
+  assert.equal(typeof service.processPromotionImageUpload, 'function');
+  assert.equal(typeof service.deleteCatalogoItem, 'function');
+  assert.equal(typeof controller.createHabitacion, 'function');
+  assert.ok(routes.default);
+
+  // Helpers puros
+  assert.equal(service.calculateNoches('2026-08-10', '2026-08-13'), 3);
+  assert.equal(service.calculateNoches('2026-08-10', '2026-08-10'), 1);
+  const uploaded = service.processPromotionImageUpload(null, { dataUrl: 'data:image/png;base64,AA==' });
+  assert.equal(uploaded.url, 'data:image/png;base64,AA==');
+
+  // Schemas Zod
+  assert.equal(
+    validators.createHabitacionSchema.safeParse({
+      nombre_huesped: 'Carlos Ruiz',
+      fecha_check_in: '2026-08-10',
+      fecha_check_out: '2026-08-12',
+      no_folio: 'F-100',
+      vendedor_nombre: 'Ana',
+      medio_contacto_nombre: 'WhatsApp',
+      tipo_cliente_nombre: 'Corporativo',
+      forma_pago_nombre: 'Tarjeta',
+      modulo: 'Torre A',
+    }).success,
+    true
+  );
+  assert.equal(validators.createHabitacionSchema.safeParse({ nombre_huesped: 'Incompleto' }).success, false);
+  assert.equal(validators.createCatalogoItemSchema.safeParse({ nombre: 'Suite' }).success, true);
+  assert.equal(validators.createCatalogoItemSchema.safeParse({ nombre: '' }).success, false);
+  assert.equal(validators.updateMetasSchema.safeParse({ mes: '2026-08', globalMonto: 50000 }).success, true);
+  assert.equal(validators.updateMetasSchema.safeParse({ globalMonto: 50000 }).success, false);
+
+  const svcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'habitacionesService.js'), 'utf8');
+  assert.ok(svcCode.includes('createHttpError(\n      409,') || svcCode.includes('409,'), 'deleteCatalogoItem debe retornar 409 cuando usageCount > 0');
+
+  const ctrlCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'controllers', 'habitacionesController.js'), 'utf8');
+  assert.ok(!ctrlCode.includes("from '../config/db.js'"), 'habitacionesController ya no debe importar pool directamente');
+  assert.ok(ctrlCode.split(/\r?\n/).length < 220, 'habitacionesController debe permanecer delgado (<220 líneas)');
+});
+
+test('Ola 4.4 (events): 4 capas ESM, validación Zod, cálculo financiero de cotizaciones y controlador delgado', async () => {
+  process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret';
+  const validators = await import('../backend/src/validators/eventsValidators.js');
+  const quoteService = await import('../backend/src/services/eventsQuoteService.js');
+  const service = await import('../backend/src/services/eventsService.js');
+  const controller = await import('../backend/src/controllers/eventsController.js');
+  const routes = await import('../backend/src/routes/events.js');
+
+  assert.equal(typeof quoteService.computeQuoteFinancialTotals, 'function');
+  assert.equal(typeof quoteService.saveEventQuote, 'function');
+  assert.equal(service.saveEventQuote, quoteService.saveEventQuote);
+  assert.equal(typeof service.evaluateSlotsConflictsAgainstDb, 'function');
+  assert.equal(typeof service.updateEvent, 'function');
+  assert.equal(typeof controller.updateEvent, 'function');
+  assert.equal(typeof controller.updateEventQuote, 'function');
+  assert.ok(routes.default);
+
+  // Helpers puros de fechas/horarios y finanzas
+  assert.equal(service.toIsoDate('2026-11-27T14:00:00Z'), '2026-11-27');
+  assert.equal(service.toHHmmStr('8:30:00'), '08:30');
+  assert.equal(service.clockRangesOverlap('08:00', '12:00', '11:00', '14:00'), true);
+  assert.equal(service.clockRangesOverlap('08:00', '12:00', '12:00', '14:00'), false);
+  assert.equal(service.isoDatesOverlap('2026-11-27', '2026-11-28', '2026-11-28', '2026-11-29'), true);
+  assert.equal(service.stripSlotSuffix('evt_123_s2_999'), 'evt_123');
+  assert.equal(service.isSalonConflictDisabled('Jardín Central', ['jardín central']), true);
+
+  const totals = quoteService.computeQuoteFinancialTotals({
+    items: [{ qty: 100, price: 100 }],
+    discountType: 'PERCENT',
+    discountValue: 10,
+    tipType: 'PERCENT',
+    tipValue: 10,
+    version: 2,
+  });
+  assert.equal(totals.subtotal, 10000);
+  assert.equal(totals.discountAmount, 1000);
+  assert.equal(totals.netSubtotal, 9000);
+  assert.equal(totals.tipAmount, 900);
+  assert.equal(totals.total, 9900);
+  assert.equal(totals.currentVersion, 2);
+
+  // Schemas Zod
+  assert.equal(validators.updateEventStatusSchema.safeParse({ estatus: 4 }).success, true);
+  assert.equal(validators.updateEventStatusSchema.safeParse({ estatus: 99 }).success, false);
+  assert.equal(validators.updateEventStatusSchema.safeParse({ status: 'Confirmado' }).success, true);
+  assert.equal(validators.updateEventStatusSchema.safeParse({ status: 'EstadoInventado' }).success, false);
+  assert.equal(validators.updateEventStatusSchema.safeParse({}).success, false);
+  assert.equal(validators.updateEventQuoteSchema.safeParse({ quote: { items: [] } }).success, true);
+  assert.equal(validators.updateEventQuoteSchema.safeParse({ quote: null }).success, false);
+  assert.equal(validators.createEventHistorySchema.safeParse({ change: 'Actualizó PAX' }).success, true);
+  assert.equal(validators.createEventHistorySchema.safeParse({ change: '   ' }).success, false);
+  assert.equal(validators.saveEventChecklistSchema.safeParse({ checklist: { ok: true } }).success, true);
+  assert.equal(validators.saveEventChecklistSchema.safeParse({}).success, false);
+
+  const svcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'eventsService.js'), 'utf8');
+  assert.ok(svcCode.includes("from './informeService.js'"), 'eventsService debe importar applyInformeResolutionsInternal desde informeService.js');
+
+  const ctrlCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'controllers', 'eventsController.js'), 'utf8');
+  assert.ok(!ctrlCode.includes("from '../config/db.js'"), 'eventsController ya no debe importar pool directamente');
+  assert.ok(ctrlCode.split(/\r?\n/).length < 340, 'eventsController debe permanecer delgado (<340 líneas para 20 handlers)');
+});
+
+test('Ola 5 (tareasSemanales, catalog, colaboracion, platillo): 4 capas ESM, validación Zod, helpers compartidos y controladores delgados', async () => {
+  process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret';
+  const tsVal = await import('../backend/src/validators/tareasSemanalesValidators.js');
+  const tsSvc = await import('../backend/src/services/tareasSemanalesService.js');
+  const tsRoutes = await import('../backend/src/routes/tareasSemanalesRoutes.js');
+  const catVal = await import('../backend/src/validators/catalogValidators.js');
+  const catSvc = await import('../backend/src/services/catalogService.js');
+  const catRoutes = await import('../backend/src/routes/catalogRoutes.js');
+  const colVal = await import('../backend/src/validators/colaboracionValidators.js');
+  const colSvc = await import('../backend/src/services/colaboracionService.js');
+  const colRoutes = await import('../backend/src/routes/colaboracionRoutes.js');
+  const plVal = await import('../backend/src/validators/platilloValidators.js');
+  const plSvc = await import('../backend/src/services/platilloService.js');
+  const plRoutes = await import('../backend/src/routes/platilloRoutes.js');
+
+  assert.ok(tsRoutes.default && catRoutes.default && colRoutes.default && plRoutes.default);
+  assert.equal(typeof plSvc.createPlatillo, 'function');
+
+  // Helpers puros de Ola 5
+  assert.equal(tsSvc.normalizePrioridad('URGENTE'), 'urgente');
+  assert.equal(tsSvc.normalizePrioridad('otra'), 'normal');
+  const merged = tsSvc.mergeTareasList(
+    [{ id: 2, fecha_tarea: '2026-11-28', contenido: 'A', id_ocupacion: '1' }],
+    [
+      { id: 1, fecha_tarea: '2026-11-28', contenido: 'A', id_ocupacion: '1', _source: 'evento' },
+      { id: 3, fecha_tarea: '2026-11-27', contenido: 'B', id_ocupacion: '2', _source: 'evento' },
+    ]
+  );
+  assert.equal(merged.length, 2);
+  assert.equal(merged[0].contenido, 'B');
+
+  assert.equal(catSvc.normalizeTipo('Proteínas'), 'proteina');
+  assert.equal(catSvc.normalizeTipo('guarniciones'), 'guarnición');
+  assert.equal(catSvc.normalizeTipo('desconocido'), 'entradas');
+
+  assert.deepEqual(colSvc.parseMentionIds('1, 2, 3'), ['1', '2', '3']);
+  assert.deepEqual(colSvc.parseMentionIds([4, '5']), ['4', '5']);
+  const tree = colSvc.buildCommentTree([
+    { id: 1, parent_id: null, contenido: 'Raíz' },
+    { id: 2, parent_id: 1, contenido: 'Respuesta' },
+  ]);
+  assert.equal(tree.length, 1);
+  assert.equal(tree[0].respuestas.length, 1);
+
+  const reacted = colSvc.toggleReactionMap({}, 'like', 'u1');
+  assert.deepEqual(reacted.like, ['u1']);
+  const unreacted = colSvc.toggleReactionMap(reacted, 'like', 'u1');
+  assert.equal(unreacted.like, undefined);
+
+  // Schemas Zod de Ola 5
+  assert.equal(tsVal.createTareaSchema.safeParse({ usuario_id: 'u1', contenido: 'Revisar salón' }).success, true);
+  assert.equal(tsVal.createTareaSchema.safeParse({ usuario_id: 'u1', contenido: '' }).success, false);
+  assert.equal(catVal.createIngredienteSchema.safeParse({ nombre: 'Pollo' }).success, true);
+  assert.equal(catVal.createIngredienteSchema.safeParse({ nombre: '' }).success, false);
+  assert.equal(colVal.toggleReaccionSchema.safeParse({ reaccion: 'ok' }).success, true);
+  assert.equal(colVal.toggleReaccionSchema.safeParse({ reaccion: '' }).success, false);
+  assert.equal(plVal.createPlatilloSchema.safeParse({ nombre_platillo: 'Lomo relleno' }).success, true);
+  assert.equal(plVal.createPlatilloSchema.safeParse({ nombre_platillo: '  ' }).success, false);
+
+  // Todos los controladores de Ola 5 son delgados (<230 líneas) y sin pool directo
+  for (const ctrlFile of [
+    'tareasSemanalesController.js',
+    'catalogController.js',
+    'colaboracionController.js',
+    'platilloController.js',
+  ]) {
+    const code = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'controllers', ctrlFile), 'utf8');
+    assert.ok(!code.includes("from '../config/db.js'"), `${ctrlFile} ya no debe importar pool directamente`);
+    assert.ok(code.split(/\r?\n/).length < 230, `${ctrlFile} debe permanecer delgado (<230 líneas)`);
+  }
+
+  // platilloService reutiliza normalizeTipo desde catalogService sin duplicarlo
+  const plSvcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'platilloService.js'), 'utf8');
+  assert.ok(plSvcCode.includes("from './catalogService.js'"), 'platilloService debe reutilizar normalizeTipo desde catalogService.js');
 });
 

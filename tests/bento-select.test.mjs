@@ -43,8 +43,8 @@ test('ReportsVentasHabitaciones.jsx integra BentoSelect en modo Multi-Select par
   assert.ok(rhabCode.includes('u.active !== false'), 'Debe filtrar usuarios inactivos en el reporte de ventas de habitaciones');
 });
 
-test('Backend habitacionesController.js soporta múltiples vendedores y tipos de habitación por comas', () => {
-  const backendPath = path.join(projectRoot, 'backend', 'src', 'controllers', 'habitacionesController.js');
+test('Backend habitacionesService.js soporta múltiples vendedores y tipos de habitación por comas', () => {
+  const backendPath = path.join(projectRoot, 'backend', 'src', 'services', 'habitacionesService.js');
   const backCode = fs.readFileSync(backendPath, 'utf8');
 
   assert.ok(backCode.includes("split(',')"), 'Debe soportar lista de vendedores separados por comas');

@@ -1,4 +1,4 @@
-import { syncAllEstados } from '../controllers/posiblesVentasController.js';
+import { syncAllEstados } from './posiblesVentasService.js';
 
 function msHastaMedianoche() {
   const ahora = new Date();

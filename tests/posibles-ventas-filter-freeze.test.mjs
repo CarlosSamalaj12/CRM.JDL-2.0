@@ -8,8 +8,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, '..');
 
-test('posiblesVentasController.js previene duplicación de filas en eventos multi-slot (sin id_grupo en JOIN)', () => {
-  const code = fs.readFileSync(path.join(projectRoot, 'backend/src/controllers/posiblesVentasController.js'), 'utf8');
+test('posiblesVentasService.js previene duplicación de filas en eventos multi-slot (sin id_grupo en JOIN)', () => {
+  const code = fs.readFileSync(path.join(projectRoot, 'backend/src/services/posiblesVentasService.js'), 'utf8');
 
   // 1. LINKED_EVENT_JOIN debe unir por id primario y baseId, pero NUNCA por id_grupo
   assert.ok(code.includes('e_direct.id = pv.evento_id'), 'Debe unir por e_direct.id');

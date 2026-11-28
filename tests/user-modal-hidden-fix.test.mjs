@@ -61,8 +61,8 @@ test('SettingsUsers.jsx: tolerancia a fallos en equipos y arrays seguros', () =>
   assert.ok(content.includes('const safeUsers = Array.isArray(users) ? users : [];'), 'SettingsUsers debe proteger safeUsers');
 });
 
-test('server.cjs: readStateFromTables preserva usuarios con nombre o nombre_completo', () => {
-  const content = fs.readFileSync(path.join(rootDir, 'server.cjs'), 'utf8');
+test('legacyStateService.js: readStateFromTables preserva usuarios con nombre o nombre_completo', () => {
+  const content = fs.readFileSync(path.join(rootDir, 'backend/src/services/legacyStateService.js'), 'utf8');
 
   assert.ok(
     content.includes('name: str(u.nombre || u.nombre_completo)'),

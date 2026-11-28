@@ -49,8 +49,8 @@ test('ReportsDashboard.jsx y ReportsVentas.jsx computan el PAX del Salón Princi
   );
 });
 
-test('informeController.js resuelve el PAX oficial del Salón Principal y mapea el slot_pax por salón', () => {
-  const filePath = path.join(process.cwd(), 'backend/src/controllers/informeController.js');
+test('informeService.js resuelve el PAX oficial del Salón Principal y mapea el slot_pax por salón', () => {
+  const filePath = path.join(process.cwd(), 'backend/src/services/informeService.js');
   const code = fs.readFileSync(filePath, 'utf8');
 
   assert.ok(code.includes('SalonPrincipal'), 'Debe consultar SalonPrincipal en seriesSlots');
@@ -73,11 +73,11 @@ test('InformeView.jsx prioriza el PAX sincronizado de la reserva y muestra el PA
   );
 });
 
-test('eventsController.js persiste pax_compartido=2 y sincroniza cotizaciones_evento y montajes de informes', () => {
-  const filePath = path.join(process.cwd(), 'backend/src/controllers/eventsController.js');
+test('eventsService.js persiste pax_compartido=2 y sincroniza cotizaciones_evento y montajes de informes', () => {
+  const filePath = path.join(process.cwd(), 'backend/src/services/eventsService.js');
   const code = fs.readFileSync(filePath, 'utf8');
 
-  assert.ok(code.includes("e?.paxCompartido === 'principal' || e?.paxCompartido === 2"), 'upsertEventSlot debe guardar 2 para modo principal');
+  assert.ok(code.includes("e?.paxCompartido === 'principal'") && code.includes('e?.paxCompartido === 2'), 'upsertEventSlot debe guardar 2 para modo principal');
   assert.ok(code.includes('UPDATE cotizaciones_evento SET personas = ?'), 'Debe actualizar personas en cotizaciones_evento');
   assert.ok(code.includes('UPDATE informe_dias_detalle SET descripcion_montaje = ?'), 'Debe sincronizar montajes en informe_dias_detalle');
 });
