@@ -4,7 +4,7 @@ import {
   getSillas, createSilla, updateSilla, deleteSilla,
   getMesas, createMesa, updateMesa, deleteMesa,
 } from '../services/api.js';
-import { loadState, saveState } from '../../../services/stateService.js';
+import { loadState, saveSettingApi } from '../../../services/stateService.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { IconPlus, IconTrash, IconSettings, IconSearch, IconX } from '../components/Icons.jsx';
 import { useDataSyncMulti } from '../../../hooks/useDataSync.js';
@@ -203,9 +203,7 @@ export default function Configuracion() {
 
   const persistTiposMontaje = async (next) => {
     try {
-      const state = await loadState();
-      await saveState({ ...state, informe_tipos_montaje: next });
-      window.dispatchEvent(new Event('stateUpdated'));
+      await saveSettingApi('informe_tipos_montaje', next);
     } catch (err) {
       console.error('Error guardando tipos de montaje:', err);
       throw err;

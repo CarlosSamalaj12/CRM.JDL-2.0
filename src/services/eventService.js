@@ -1,5 +1,9 @@
-import { loadState, saveState, invalidateStateCache } from './stateService';
-import conflictService from './conflictService';
+import {
+  loadState,
+  patchCachedEventGroup,
+  patchCachedEventStatus,
+  patchCachedEventQuote
+} from './stateService';
 import api from './api';
 
 export const EVENT_STATUS = {
@@ -37,13 +41,25 @@ function normalizeDateRange(start, end) {
   return out;
 }
 
-function expandEventSlots(eventData, existingEvent = null) {
+function stripHeavyFields(obj) {
+  if (!obj || typeof obj !== 'object') return obj;
+  const rest = { ...obj };
+  delete rest.quote;
+  delete rest._allExpanded;
+  delete rest.slots;
+  return rest;
+}
+
+function expandEventSlots(eventData, existingEvent = null, { includeQuote = false } = {}) {
   const slots = Array.isArray(eventData?.slots) ? eventData.slots : [];
-  if (!slots.length) return [{ ...eventData }];
+  if (!slots.length) {
+    const baseClean = includeQuote ? { ...eventData } : stripHeavyFields(eventData);
+    return [baseClean];
+  }
 
   const rawBaseId = String(eventData.groupId || existingEvent?.groupId || eventData.id || existingEvent?.id || uid('evt'));
   // Limpiar cualquier sufijo de expansión previo para evitar IDs anidados que exceden VARCHAR(30)
-  const baseId = rawBaseId.replace(/_(s|slot)\d+_\d{6,}$/, '');
+  const baseId = rawBaseId.replace(/_(s|slot)\d+.*$/, '');
   const groupId = baseId;
   const eventDateStart = String(eventData.date || eventData.eventDateStart || slots[0]?.dateStart || '').trim();
   const eventDateEnd = String(eventData.endDate || eventData.eventDateEnd || eventDateStart).trim();
@@ -52,12 +68,6 @@ function expandEventSlots(eventData, existingEvent = null) {
     : Number(eventData.pax);
   const salones = Array.from(new Set(slots.map((slot) => String(slot?.salon || '').trim()).filter(Boolean)));
 
-  // Resolver el salon principal en orden de prioridad:
-  //   1) eventData.mainSalon (lo que manda el form cuando el usuario lo designa)
-  //   2) el slot marcado con isPrincipal === true
-  //   3) el evento existente (al editar)
-  //   4) primer salon unico encontrado
-  //   5) el slot 0
   const principalSlot = slots.find((slot) => slot?.isPrincipal === true);
   const mainSalon = String(
     eventData?.mainSalon
@@ -68,11 +78,12 @@ function expandEventSlots(eventData, existingEvent = null) {
       || ''
   ).trim();
   const expanded = [];
+  const cleanBase = stripHeavyFields(eventData);
 
-  const makeExpandedId = (baseId, slotIdx, date, isFirst) => {
-    if (isFirst) return baseId;
+  const makeExpandedId = (rootId, slotIdx, date, isFirst) => {
+    if (isFirst) return rootId;
     const cleanDate = date.replace(/-/g, '');
-    const rawId = `${baseId}_s${slotIdx + 1}_${cleanDate}`;
+    const rawId = `${rootId}_s${slotIdx + 1}_${cleanDate}`;
     return rawId.length <= 70 ? rawId : rawId.slice(0, 65) + '_' + Math.random().toString(16).slice(2, 6);
   };
 
@@ -88,7 +99,8 @@ function expandEventSlots(eventData, existingEvent = null) {
         ? null
         : Math.max(0, Number(slot.pax || 0));
       expanded.push({
-        ...eventData,
+        ...cleanBase,
+        ...(includeQuote && isFirst && eventData?.quote ? { quote: eventData.quote } : {}),
         id: makeExpandedId(baseId, slotIndex, date, isFirst),
         groupId,
         salon: String(slot.salon || '').trim(),
@@ -101,13 +113,13 @@ function expandEventSlots(eventData, existingEvent = null) {
         startTime: slot.startTime || eventData.startTime,
         endTime: slot.endTime || eventData.endTime,
         status: slot.status || eventData.status || 'Reserva sin Cotizacion',
+        isPrincipal: Boolean(slot.isPrincipal),
         pax: isSharedPax
           ? (Number.isFinite(totalPax) && totalPax > 0 ? totalPax : null)
           : (slotPaxVal ?? (Number.isFinite(totalPax) && totalPax > 0 ? totalPax : null)),
         slotPax: slotPaxVal,
         paxCompartido: isPrincipalPax ? 2 : (isSharedPax ? 1 : 0),
         paxTipo: isPrincipalPax ? 'principal' : (isSharedPax ? 'compartido' : 'no_compartido'),
-        slots: undefined,
       });
     });
   });
@@ -116,7 +128,7 @@ function expandEventSlots(eventData, existingEvent = null) {
 }
 
 export const eventService = {
-async getAll() {
+  async getAll() {
     try {
       const state = await loadState({ cacheBust: true });
       return state?.events || [];
@@ -126,15 +138,38 @@ async getAll() {
     }
   },
 
+  async getReservation(id) {
+    const rawId = String(id || '').trim();
+    if (!rawId) return null;
+    const res = await api.get(`/api/events/${encodeURIComponent(rawId)}/reservation`);
+    if (res?.expandedEvents && Array.isArray(res.expandedEvents)) {
+      patchCachedEventGroup(rawId, res.expandedEvents, {
+        groupId: res.groupId || res.baseId || rawId,
+        mergeExistingQuote: false
+      });
+    }
+    return res;
+  },
+
   async getById(id) {
     try {
+      const res = await this.getReservation(id);
+      if (res?.event) return res.event;
       const state = await loadState();
       const events = state?.events || [];
-      return events.find(e => e.id === id) || null;
+      return events.find(e => String(e.id) === String(id)) || null;
     } catch (err) {
       console.error('Error al obtener evento por ID de la base de datos:', err);
       return null;
     }
+  },
+
+  async checkConflicts(slots, { excludeEventId = null, excludeGroupId = null } = {}) {
+    return api.post('/api/events/check-conflicts', {
+      slots: Array.isArray(slots) ? slots : [],
+      excludeEventId,
+      excludeGroupId
+    });
   },
 
   async create(eventData) {
@@ -143,33 +178,35 @@ async getAll() {
       id: eventData.id || uid('evt'),
       createdAt: new Date().toISOString(),
     };
-    
+
     try {
-      const currentState = await loadState();
-      const events = currentState.events || [];
-      const salonConflictDisabled = currentState.salonConflictDisabled || [];
-      const expandedEvents = expandEventSlots(newEvent);
+      // No clonar quote en todos los slots; si una reserva nueva trae quote, solo en el slot base
+      const expandedEvents = expandEventSlots(newEvent, null, { includeQuote: Boolean(newEvent.quote) });
+      const primaryPayload = {
+        ...(expandedEvents[0] || stripHeavyFields(newEvent)),
+        slots: undefined
+      };
 
-      // Verificación en tiempo real contra los eventos más recientes de la BD
-      const slotsToCheck = Array.isArray(newEvent.slots) && newEvent.slots.length > 0
-        ? newEvent.slots
+      const res = await api.post('/api/events', {
+        event: primaryPayload,
+        expandedEvents
+      });
+
+      const returnedExpanded = Array.isArray(res?.expandedEvents) && res.expandedEvents.length > 0
+        ? res.expandedEvents
         : expandedEvents;
-      const conflicts = conflictService.checkAllSlots(slotsToCheck, events, newEvent.id, salonConflictDisabled);
-      const hardConflicts = conflicts.filter(c => c.type === 'conflict' && !c.ok);
-      if (hardConflicts.length > 0) {
-        throw new Error(`Conflicto en tiempo real: ${hardConflicts[0].message}`);
-      }
+      const savedPrimary = res?.event || returnedExpanded[0] || primaryPayload;
+      const savedWithAll = {
+        ...savedPrimary,
+        _allExpanded: returnedExpanded
+      };
 
-      try {
-        const res = await api.post('/api/events', { event: newEvent, expandedEvents });
-        invalidateStateCache();
-        return res?.event || expandedEvents[0] || newEvent;
-      } catch (apiErr) {
-        console.warn('[eventService.create] Endpoint atómico falló, recurriendo a saveState fallback:', apiErr);
-        const updatedState = { ...currentState, events: [...events, ...expandedEvents] };
-        await saveState(updatedState);
-        return expandedEvents[0] || newEvent;
-      }
+      patchCachedEventGroup(savedPrimary.id, returnedExpanded, {
+        groupId: savedPrimary.groupId || savedPrimary.id,
+        mergeExistingQuote: false
+      });
+
+      return savedWithAll;
     } catch (err) {
       console.error('Error guardando en el servidor:', err);
       throw err;
@@ -178,82 +215,65 @@ async getAll() {
 
   async update(id, eventData) {
     try {
-      const currentState = await loadState();
-      const events = currentState.events || [];
-      const salonConflictDisabled = currentState.salonConflictDisabled || [];
-      const existingEvent = events.find(e => String(e.id) === String(id));
+      const rawId = String(id || '').trim();
+      const isQuoteOnly = !!eventData?.isQuoteOnly;
       const hasSlots = Array.isArray(eventData?.slots) && eventData.slots.length > 0;
-      let updatedEvents;
+      const baseId = rawId.replace(/_(s|slot)\d+.*$/, '');
+      const groupId = String(eventData?.groupId || baseId || rawId);
+      const updatedAt = new Date().toISOString();
+
+      let expandedEvents;
       let savedEvent;
 
       if (hasSlots) {
-        const groupId = String(eventData.groupId || existingEvent?.groupId || id);
-        const expandedEvents = expandEventSlots({ ...existingEvent, ...eventData, id, groupId, updatedAt: new Date().toISOString() }, existingEvent);
-
-        // Verificación en tiempo real contra los eventos más recientes de la BD
-        const comparableEvents = events.filter(e => String(e.id) !== String(id) && String(e.groupId || '') !== groupId);
-        const conflicts = conflictService.checkAllSlots(eventData.slots, comparableEvents, id, salonConflictDisabled);
-        const hardConflicts = conflicts.filter(c => c.type === 'conflict' && !c.ok);
-        if (hardConflicts.length > 0) {
-          throw new Error(`Conflicto en tiempo real: ${hardConflicts[0].message}`);
-        }
-
-        updatedEvents = events
-          .filter(e => String(e.id) !== String(id) && String(e.groupId || '') !== groupId)
-          .concat(expandedEvents);
+        // Desacoplar cotización de los slots de reserva (la BD conserva cotizacion_json automáticamente)
+        expandedEvents = expandEventSlots({
+          ...eventData,
+          id: rawId,
+          groupId,
+          updatedAt
+        }, null, { includeQuote: false });
         savedEvent = {
           ...expandedEvents[0],
           _allExpanded: expandedEvents
         };
-      } else if (existingEvent?.groupId) {
-        updatedEvents = events.map(e => {
-          if (String(e.groupId || '') !== String(existingEvent.groupId)) return e;
-          return {
-            ...e,
-            ...eventData,
-            id: e.id,
-            groupId: e.groupId,
-            salon: e.salon,
-            mainSalon: e.mainSalon,
-            salones: e.salones,
-            date: e.date,
-            eventDateStart: e.eventDateStart,
-            eventDateEnd: e.eventDateEnd,
-            endDate: e.endDate,
-            startTime: e.startTime,
-            endTime: e.endTime,
-            pax: e.pax,
-            slotPax: e.slotPax,
-            updatedAt: new Date().toISOString()
-          };
-        });
-        const matched = updatedEvents.find(e => String(e.id) === String(id));
-        const groupSlots = updatedEvents.filter(e => String(e.groupId || '') === String(existingEvent.groupId));
-        savedEvent = {
-          ...(matched || existingEvent),
-          _allExpanded: groupSlots.length > 0 ? groupSlots : [matched || existingEvent]
-        };
       } else {
-        updatedEvents = events.map(e => String(e.id) === String(id) ? { ...e, ...eventData, updatedAt: new Date().toISOString() } : e);
-        savedEvent = updatedEvents.find(e => String(e.id) === String(id));
+        const cleanEvent = isQuoteOnly ? { ...eventData } : stripHeavyFields(eventData);
+        savedEvent = {
+          ...cleanEvent,
+          id: rawId,
+          groupId,
+          updatedAt
+        };
       }
 
-      try {
-        const res = await api.put(`/api/events/${encodeURIComponent(id)}`, {
-          event: savedEvent,
-          expandedEvents: savedEvent?._allExpanded || (hasSlots ? expandedEvents : undefined),
-          informeResolutions: eventData?.informeResolutions || savedEvent?.informeResolutions
+      const res = await api.put(`/api/events/${encodeURIComponent(rawId)}`, {
+        event: stripHeavyFields(savedEvent),
+        ...(isQuoteOnly ? { quote: eventData?.quote } : {}),
+        isQuoteOnly,
+        expandedEvents: hasSlots ? expandedEvents : undefined,
+        informeResolutions: eventData?.informeResolutions || savedEvent?.informeResolutions
+      });
+
+      const returnedExpanded = Array.isArray(res?.expandedEvents) && res.expandedEvents.length > 0
+        ? res.expandedEvents
+        : (hasSlots ? expandedEvents : [res?.event || savedEvent]);
+      const savedPrimary = res?.event || returnedExpanded[0] || savedEvent;
+      const savedWithAll = {
+        ...savedPrimary,
+        _allExpanded: returnedExpanded
+      };
+
+      if (isQuoteOnly && eventData?.quote) {
+        patchCachedEventQuote(rawId, eventData.quote, eventData?.status || null, { groupId });
+      } else {
+        patchCachedEventGroup(rawId, returnedExpanded, {
+          groupId,
+          mergeExistingQuote: true
         });
-        invalidateStateCache();
-        return res?.event || savedEvent;
-      } catch (apiErr) {
-        if (apiErr?.status === 409 || apiErr?.responseBody?.conflict) {
-          throw apiErr;
-        }
-        console.warn('[eventService.update] Endpoint atómico falló, recurriendo a saveState fallback:', apiErr);
-        await saveState({ ...currentState, events: updatedEvents });
-        return savedEvent;
       }
+
+      return savedWithAll;
     } catch (err) {
       console.error('Error actualizando en el servidor:', err);
       throw err;
@@ -264,48 +284,67 @@ async getAll() {
     const rawId = String(id || '').trim();
     if (!rawId) throw new Error('ID de evento requerido para guardar cotización');
 
+    const payload = {
+      quote: quoteData,
+      status: status || undefined
+    };
+    const isTransientErr = (err) => {
+      const s = Number(err?.status ?? -1);
+      return s === 503 || s === 502 || s === 504 || s === 0 || err?.code === 'NETWORK_ERROR';
+    };
+
     try {
       // 1. Guardado atómico rápido en endpoint dedicado (<80ms sin bloquear el CRM entero)
-      const res = await api.put(`/api/events/${encodeURIComponent(rawId)}/quote`, {
-        quote: quoteData,
-        status: status || undefined
-      });
-      invalidateStateCache();
-      return res?.quote || quoteData;
+      const res = await api.put(`/api/events/${encodeURIComponent(rawId)}/quote`, payload);
+      const savedQuote = res?.quote || quoteData;
+      patchCachedEventQuote(rawId, savedQuote, status);
+      return savedQuote;
     } catch (err) {
-      console.warn('[eventService.saveQuote] Endpoint atómico falló, usando fallback de actualización de estado:', err);
-      // Fallback transparente al método tradicional
-      const updated = await this.update(rawId, {
-        quote: quoteData,
-        isQuoteOnly: true,
-        ...(status ? { status } : {})
-      });
-      return updated?.quote || quoteData;
+      // Reintento automático breve ante saturación/timeout transitorio (503/502/504/red) sin caer al flujo de fechas/salones
+      if (isTransientErr(err)) {
+        await new Promise(resolve => setTimeout(resolve, 800));
+        const retryRes = await api.put(`/api/events/${encodeURIComponent(rawId)}/quote`, payload);
+        const savedQuote = retryRes?.quote || quoteData;
+        patchCachedEventQuote(rawId, savedQuote, status);
+        return savedQuote;
+      }
+
+      // Solo usar fallback a PUT /api/events/:id si la ruta atómica no existiera (404/405), nunca ante 503 ni errores de validación
+      if (Number(err?.status) === 404 || Number(err?.status) === 405) {
+        console.warn('[eventService.saveQuote] Endpoint atómico no disponible, usando update solo-cotización:', err);
+        const updated = await this.update(rawId, {
+          quote: quoteData,
+          isQuoteOnly: true,
+          ...(status ? { status } : {})
+        });
+        return updated?.quote || quoteData;
+      }
+
+      throw err;
     }
   },
 
   async delete(id) {
     try {
       const rawId = String(id || '').trim();
-      try {
-        await api.delete(`/api/events/${encodeURIComponent(rawId)}`);
-        invalidateStateCache();
-        return true;
-      } catch (apiErr) {
-        console.warn('[eventService.delete] Endpoint atómico falló, recurriendo a saveState fallback:', apiErr);
-        const currentState = await loadState();
-        const events = currentState.events || [];
-        await saveState({ ...currentState, events: events.filter(e => e.id !== id) });
-        return true;
-      }
+      await api.delete(`/api/events/${encodeURIComponent(rawId)}`);
+      patchCachedEventGroup(rawId, null);
+      return true;
     } catch (err) {
       console.error('Error eliminando en el servidor:', err);
       throw err;
     }
   },
 
-  async updateStatus(id, status) {
-    return this.update(id, { status });
+  async updateStatus(id, status, { applyToGroup = true } = {}) {
+    const rawId = String(id || '').trim();
+    if (!rawId) throw new Error('ID de evento requerido para actualizar estado');
+    const res = await api.patch(`/api/events/${encodeURIComponent(rawId)}/status`, {
+      status,
+      applyToGroup
+    });
+    patchCachedEventStatus(rawId, res?.status || status);
+    return res;
   },
 };
 

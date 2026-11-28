@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
-import { loadState as loadCrmState, saveState as saveCrmState } from '../../services/stateService';
+import { useState, useEffect, useRef } from 'react';
+import { loadState as loadCrmState, invalidateStateCache } from '../../services/stateService';
 import authService from '../../services/authService';
-import api from '../../services/api';
+import api, { createUser, updateUser, deleteUser, toggleUserActive } from '../../services/api';
 import toast from 'react-hot-toast';
 
 const ROLE_LABELS = {
@@ -54,6 +54,7 @@ export default function SettingsUsuarios({ inline, onBack }) {
   // Media files states
   const [avatarDataUrl, setAvatarDataUrl] = useState('');
   const [signatureDataUrl, setSignatureDataUrl] = useState('');
+  const mediaDirtyRef = useRef({ avatar: false, signature: false });
 
   const fetchUsers = async () => {
     try {
@@ -78,6 +79,7 @@ export default function SettingsUsuarios({ inline, onBack }) {
     setGoalTiers([]);
     setAvatarDataUrl('');
     setSignatureDataUrl('');
+    mediaDirtyRef.current = { avatar: false, signature: false };
     setTierName('');
     setTierAmount('');
     setTierPercentage('');
@@ -87,6 +89,10 @@ export default function SettingsUsuarios({ inline, onBack }) {
   useEffect(() => {
     fetchUsers();
   }, []);
+
+  useEffect(() => {
+    mediaDirtyRef.current = { avatar: false, signature: false };
+  }, [selectedUserId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -125,24 +131,19 @@ export default function SettingsUsuarios({ inline, onBack }) {
     };
   }, [selectedUserId, users]);
 
-  const saveState = async (updatedUsers) => {
-    const currentState = await loadCrmState();
-    await saveCrmState({ ...currentState, users: updatedUsers });
-  };
-
   const toggleActive = async (userId) => {
-    const updatedUsers = users.map(u => u.id === userId ? { ...u, active: !u.active } : u);
     try {
-      await saveState(updatedUsers);
-      setUsers(updatedUsers);
+      const res = await toggleUserActive(userId);
+      const nextActive = res?.active !== undefined ? res.active : undefined;
+      invalidateStateCache();
+      setUsers(prev => prev.map(u => u.id === userId ? { ...u, active: nextActive !== undefined ? nextActive : !u.active } : u));
       if (selectedUserId === userId) {
-        const found = updatedUsers.find(u => u.id === userId);
-        if (found) setActive(found.active !== false);
+        setActive(prev => nextActive !== undefined ? nextActive : !prev);
       }
       toast.success('Estado actualizado correctamente.', { duration: 1500 });
     } catch (e) {
       console.error('Error modifying user status:', e);
-      toast.error('No se pudo cambiar el estado del usuario.');
+      toast.error(e?.message || 'No se pudo cambiar el estado del usuario.');
     }
   };
 
@@ -152,11 +153,8 @@ export default function SettingsUsuarios({ inline, onBack }) {
 
     try {
       setLoading(true);
-      const currentState = await loadCrmState();
-      const currentUsers = currentState.users || [];
-      const updatedUsers = currentUsers.filter(u => u.id !== userId);
-
-      await saveCrmState({ ...currentState, users: updatedUsers });
+      await deleteUser(userId);
+      invalidateStateCache();
       toast.success(`Usuario "${userName}" eliminado correctamente.`);
 
       if (selectedUserId === userId) {
@@ -165,7 +163,7 @@ export default function SettingsUsuarios({ inline, onBack }) {
       await fetchUsers();
     } catch (err) {
       console.error('Error deleting user:', err);
-      toast.error('Ocurrió un error al intentar eliminar el usuario.');
+      toast.error(err?.message || 'Ocurrió un error al intentar eliminar el usuario.');
     } finally {
       setLoading(false);
     }
@@ -222,8 +220,13 @@ export default function SettingsUsuarios({ inline, onBack }) {
         reader.readAsDataURL(file);
       });
 
-      if (type === 'avatar') setAvatarDataUrl(compressedDataUrl);
-      else if (type === 'signature') setSignatureDataUrl(compressedDataUrl);
+      if (type === 'avatar') {
+        mediaDirtyRef.current.avatar = true;
+        setAvatarDataUrl(compressedDataUrl);
+      } else if (type === 'signature') {
+        mediaDirtyRef.current.signature = true;
+        setSignatureDataUrl(compressedDataUrl);
+      }
     } catch (err) {
       console.error('Error al procesar la imagen:', err);
       toast.error('No se pudo procesar la imagen seleccionada.');
@@ -286,11 +289,10 @@ export default function SettingsUsuarios({ inline, onBack }) {
     }
     try {
       setLoading(true);
-      const currentState = await loadCrmState();
-      const currentUsers = currentState.users || [];
-      let updatedUsers = [...currentUsers];
-
+      const currentUsers = Array.isArray(users) ? users : [];
+      const normalizedEmail = email.toLowerCase().trim();
       const nameTrimmed = fullName.trim().toLowerCase();
+
       const nameExists = selectedUserId
         ? currentUsers.some(u => (u.fullName || u.name || '').trim().toLowerCase() === nameTrimmed && u.id !== selectedUserId)
         : currentUsers.some(u => (u.fullName || u.name || '').trim().toLowerCase() === nameTrimmed);
@@ -301,23 +303,35 @@ export default function SettingsUsuarios({ inline, onBack }) {
       }
 
       if (selectedUserId) {
-        updatedUsers = updatedUsers.map(u => {
-          if (u.id === selectedUserId) {
-            return { ...u, name: fullName, fullName, username: email.split('@')[0], email: email.toLowerCase(), phone, role, active, salesTargetEnabled, goalTiers, avatarDataUrl, signatureDataUrl };
-          }
-          return u;
-        });
+        const updatePayload = {
+          name: fullName.trim(),
+          fullName: fullName.trim(),
+          username: normalizedEmail.split('@')[0],
+          email: normalizedEmail,
+          phone,
+          role,
+          active,
+          salesTargetEnabled,
+          goalTiers
+        };
+        // Solo enviar avatar/firma si fueron cargados o modificados, evitando sobrescribir con vacío durante carga asíncrona
+        if (mediaDirtyRef.current.avatar || avatarDataUrl) {
+          updatePayload.avatarDataUrl = avatarDataUrl;
+        }
+        if (mediaDirtyRef.current.signature || signatureDataUrl) {
+          updatePayload.signatureDataUrl = signatureDataUrl;
+        }
+        await updateUser(selectedUserId, updatePayload);
       } else {
-        const normalizedEmail = email.toLowerCase().trim();
-        if (currentUsers.some(u => String(u.email || '').toLowerCase() === normalizedEmail)) {
+        if (currentUsers.some(u => String(u.email || '').toLowerCase().trim() === normalizedEmail)) {
           toast.error('El correo ya está registrado.');
           setLoading(false);
           return;
         }
-        updatedUsers.push({
+        await createUser({
           id: `user_prereg_${Date.now()}`,
-          name: fullName,
-          fullName,
+          name: fullName.trim(),
+          fullName: fullName.trim(),
           username: normalizedEmail.split('@')[0],
           email: normalizedEmail,
           phone,
@@ -331,12 +345,16 @@ export default function SettingsUsuarios({ inline, onBack }) {
         });
       }
 
-      await saveCrmState({ ...currentState, users: updatedUsers });
+      invalidateStateCache();
 
       // Sync localStorage if the saved user is the currently logged-in user
       const currentUser = authService.getCurrentUser();
       if (currentUser && String(selectedUserId) === String(currentUser.id)) {
-        localStorage.setItem('user', JSON.stringify({ ...currentUser, signatureDataUrl, avatarDataUrl }));
+        localStorage.setItem('user', JSON.stringify({
+          ...currentUser,
+          ...(signatureDataUrl ? { signatureDataUrl } : {}),
+          ...(avatarDataUrl ? { avatarDataUrl } : {})
+        }));
       }
 
       toast.success(selectedUserId ? `Datos de ${fullName} actualizados.` : `${fullName} pre-registrado.`, { duration: 2000 });
@@ -344,7 +362,7 @@ export default function SettingsUsuarios({ inline, onBack }) {
       resetForm();
     } catch (err) {
       console.error('Error saving user:', err);
-      toast.error('Ocurrió un error al guardar.');
+      toast.error(err?.message || 'Ocurrió un error al guardar.');
     } finally {
       setLoading(false);
     }

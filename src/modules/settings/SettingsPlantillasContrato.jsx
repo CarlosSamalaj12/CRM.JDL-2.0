@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { loadState as loadCrmState, saveState as saveCrmState } from '../../services/stateService';
+import { loadState as loadCrmState, saveSettingApi } from '../../services/stateService';
 
 const uid = () => `ctpl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
@@ -49,10 +49,8 @@ export default function SettingsPlantillasContrato({ inline }) {
     }
 
     try {
-      const state = await loadCrmState();
-      const baseState = (state && typeof state === 'object') ? state : {};
-      const current = Array.isArray(baseState.contractTemplates) ? baseState.contractTemplates : [];
-      
+      const current = Array.isArray(contractTemplates) ? contractTemplates : [];
+
       let next;
       if (editingId) {
         next = current.map(t => String(t.id) === String(editingId)
@@ -63,7 +61,7 @@ export default function SettingsPlantillasContrato({ inline }) {
         next = [...current, { id: uid(), name: draft.name.trim(), filename: draft.filename.trim(), headerImage: draft.headerImage || '', footerImage: draft.footerImage || '' }];
       }
 
-      await saveCrmState({ ...baseState, contractTemplates: next });
+      await saveSettingApi('contractTemplates', next);
       setContractTemplates(next);
       resetDraft();
     } catch (err) {
@@ -74,16 +72,14 @@ export default function SettingsPlantillasContrato({ inline }) {
 
   const handleDelete = async (id) => {
     if (!confirm('¿Eliminar esta plantilla de contrato?')) return;
-    
+
     try {
-      const state = await loadCrmState();
-      const baseState = (state && typeof state === 'object') ? state : {};
-      const current = Array.isArray(baseState.contractTemplates) ? baseState.contractTemplates : [];
+      const current = Array.isArray(contractTemplates) ? contractTemplates : [];
       const next = current.filter(t => String(t.id) !== String(id));
-      
-      await saveCrmState({ ...baseState, contractTemplates: next });
+
+      await saveSettingApi('contractTemplates', next);
       setContractTemplates(next);
-      
+
       if (String(editingId) === String(id)) resetDraft();
     } catch (err) {
       console.error('Error deleting contract template:', err);

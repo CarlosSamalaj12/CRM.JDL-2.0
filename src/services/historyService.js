@@ -1,5 +1,5 @@
 import authService from './authService';
-import { loadState, saveState } from './stateService';
+import { loadState } from './stateService';
 import api from './api';
 
 export const historyService = {
@@ -71,6 +71,7 @@ export const historyService = {
 
   async add(eventId, changeDescription) {
     const rawId = String(eventId || '').trim();
+    if (!rawId) return null;
     const currentUser = authService.getCurrentUser();
     const actorUserId = currentUser?.id || 'unknown';
     const actorName = currentUser?.fullName || currentUser?.name || 'Usuario';
@@ -81,35 +82,10 @@ export const historyService = {
         actorUserId,
         actorName
       });
-      if (res?.entry) return res.entry;
+      return res?.entry || null;
     } catch (apiErr) {
-      console.warn('[historyService.add] Falló endpoint atómico, recurriendo a saveState fallback:', apiErr);
-    }
-
-    const currentHistory = await this.getAll();
-    const eventHistory = currentHistory[rawId] || [];
-    
-    const newEntry = {
-      id: `hist_${Date.now()}`,
-      at: new Date().toISOString(),
-      actorUserId,
-      actorName,
-      avatarDataUrl: currentUser?.avatarDataUrl || '',
-      change: changeDescription
-    };
-
-    const updatedHistory = {
-      ...currentHistory,
-      [rawId]: [...eventHistory, newEntry]
-    };
-
-    try {
-      const currentState = await loadState();
-      await saveState({ ...currentState, changeHistory: updatedHistory });
-      return newEntry;
-    } catch (err) {
-      console.warn('Advertencia al registrar entrada de historial:', err);
-      return newEntry;
+      console.warn('[historyService.add] Advertencia registrando entrada atómica en historial:', apiErr);
+      return null;
     }
   },
 

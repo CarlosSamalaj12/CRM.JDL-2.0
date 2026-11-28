@@ -1,124 +1,107 @@
-import bcrypt from 'bcryptjs';
-import pool from '../config/db.js';
+import * as userService from '../services/userService.js';
 import { emitChange } from '../helpers/socketEvents.js';
 
-function normalizeRole(role) {
-  return String(role || 'Vendedor').trim().toLowerCase();
+function getIo(req) {
+  return req.io || req.app?.get?.('io') || null;
 }
 
-// Listar todos los usuarios incluyendo inactivos.
-export async function getUsers(req, res, next) {
-  try {
-    const [rows] = await pool.query(
-      `SELECT
-         id,
-         nombre,
-         correo AS email,
-         rol,
-         activo,
-         avatar_data_url,
-         creado_en AS fecha_creacion
-       FROM usuarios
-       ORDER BY nombre ASC`
-    );
-    res.json(rows);
-  } catch (error) { next(error); }
+function handleError(res, error, fallbackMessage) {
+  if (error?.status) {
+    return res.status(error.status).json({ ok: false, message: error.message });
+  }
+  console.error(`[Users] ${fallbackMessage}:`, error);
+  return res.status(500).json({ ok: false, message: fallbackMessage, detail: error?.message });
 }
 
-export async function createUser(req, res, next) {
+export async function getUsers(_req, res, next) {
   try {
-    const { nombre, email, password, rol } = req.body;
-    if (!nombre || !email || !password) {
-      return res.status(400).json({ message: 'Nombre, email y contrasena requeridos' });
-    }
-
-    const [existing] = await pool.query('SELECT id FROM usuarios WHERE correo = ?', [email]);
-    if (existing.length > 0) {
-      return res.status(409).json({ message: 'El email ya esta registrado' });
-    }
-
-    const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash(password, salt);
-    const userId = `usr_${Date.now()}`;
-
-    await pool.query(
-      `INSERT INTO usuarios (
-         id,
-         nombre,
-         nombre_completo,
-         correo,
-         contrasena,
-         rol,
-         activo
-       ) VALUES (?, ?, ?, ?, ?, ?, 1)`,
-      [userId, nombre, nombre, email, passwordHash, normalizeRole(rol)]
-    );
-
-    emitChange(req, 'usuario', 'created', { id: userId });
-    res.status(201).json({
-      id: userId,
-      nombre,
-      email,
-      rol: rol || 'Vendedor',
-      activo: 1,
-    });
-  } catch (error) { next(error); }
+    const rows = await userService.listUsers();
+    return res.json(rows);
+  } catch (error) {
+    return next(error);
+  }
 }
 
-export async function updateUser(req, res, next) {
+export async function getUserMedia(req, res) {
   try {
-    const { id } = req.params;
-    const { nombre, email, rol, password, activo } = req.body;
-
-    if (nombre !== undefined) {
-      await pool.query(
-        'UPDATE usuarios SET nombre = ?, nombre_completo = ? WHERE id = ?',
-        [nombre, nombre, id]
-      );
-    }
-    if (email !== undefined) {
-      await pool.query('UPDATE usuarios SET correo = ? WHERE id = ?', [email, id]);
-    }
-    if (rol !== undefined) {
-      await pool.query('UPDATE usuarios SET rol = ? WHERE id = ?', [normalizeRole(rol), id]);
-    }
-    if (activo !== undefined) {
-      await pool.query('UPDATE usuarios SET activo = ? WHERE id = ?', [activo, id]);
-    }
-    if (password) {
-      const salt = await bcrypt.genSalt(10);
-      const passwordHash = await bcrypt.hash(password, salt);
-      await pool.query('UPDATE usuarios SET contrasena = ? WHERE id = ?', [passwordHash, id]);
-    }
-
-    emitChange(req, 'usuario', 'updated', { id });
-    res.json({ message: 'Usuario actualizado' });
-  } catch (error) { next(error); }
+    const media = await userService.getUserMedia(req.params.id);
+    return res.json(media);
+  } catch (error) {
+    return handleError(res, error, 'Error al obtener media del usuario.');
+  }
 }
 
-export async function toggleUserActive(req, res, next) {
+export async function updateUserEquipo(req, res) {
   try {
-    const { id } = req.params;
-    const [rows] = await pool.query('SELECT activo FROM usuarios WHERE id = ?', [id]);
-    if (rows.length === 0) {
-      return res.status(404).json({ message: 'Usuario no encontrado' });
-    }
-
-    const newState = rows[0].activo ? 0 : 1;
-    await pool.query('UPDATE usuarios SET activo = ? WHERE id = ?', [newState, id]);
-    emitChange(req, 'usuario', 'updated', { id });
-    res.json({ id, activo: newState });
-  } catch (error) { next(error); }
+    await userService.updateUserEquipo(req.params.id, req.body?.equipo_id);
+    emitChange(req, 'usuario', 'updated', { id: req.params.id });
+    return res.json({ ok: true });
+  } catch (error) {
+    return handleError(res, error, 'Error al actualizar equipo');
+  }
 }
 
-export async function deleteUser(req, res, next) {
+export async function createUser(req, res) {
   try {
-    const { id } = req.params;
-    const [result] = await pool.query('DELETE FROM usuarios WHERE id = ?', [id]);
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ message: 'Usuario no encontrado' });
+    const created = await userService.createUser(req.body);
+    emitChange(req, 'usuario', 'created', { id: created.id });
+    const io = getIo(req);
+    if (io) {
+      io.emit('users-updated', { userId: created.id, timestamp: Date.now() });
     }
-    emitChange(req, 'usuario', 'deleted', { id });
-    res.json({ message: 'Usuario eliminado permanentemente' });
-  } catch (error) { next(error); }
+    return res.status(201).json(created);
+  } catch (error) {
+    return handleError(res, error, 'Error al crear usuario.');
+  }
+}
+
+export async function updateUser(req, res) {
+  try {
+    const updated = await userService.updateUser(req.params.id, req.body, req.user);
+    emitChange(req, 'usuario', 'updated', { id: req.params.id });
+    const io = getIo(req);
+    if (io) {
+      io.emit('users-updated', { userId: req.params.id, timestamp: Date.now() });
+    }
+    return res.json(updated);
+  } catch (error) {
+    return handleError(res, error, 'Error al actualizar usuario.');
+  }
+}
+
+export async function toggleUserActive(req, res) {
+  try {
+    const result = await userService.toggleUserActive(req.params.id);
+    emitChange(req, 'usuario', 'updated', { id: req.params.id });
+    const io = getIo(req);
+    if (io) {
+      io.emit('users-updated', {
+        userId: req.params.id,
+        action: 'toggle-active',
+        active: result.active,
+        timestamp: Date.now(),
+      });
+    }
+    return res.json(result);
+  } catch (error) {
+    return handleError(res, error, 'Error al cambiar estado.');
+  }
+}
+
+export async function deleteUser(req, res) {
+  try {
+    const result = await userService.deleteUser(req.params.id);
+    emitChange(req, 'usuario', 'deleted', { id: req.params.id });
+    const io = getIo(req);
+    if (io) {
+      io.emit('users-updated', {
+        userId: req.params.id,
+        action: 'deleted',
+        timestamp: Date.now(),
+      });
+    }
+    return res.json(result);
+  } catch (error) {
+    return handleError(res, error, 'Error al eliminar usuario.');
+  }
 }

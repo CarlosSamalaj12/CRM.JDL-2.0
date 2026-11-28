@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import ReactDOM from 'react-dom';
-import { loadState as loadCrmState, saveState as saveCrmState, invalidateStateCache } from '../../services/stateService';
+import { loadState as loadCrmState, saveSettingApi } from '../../services/stateService';
 import { toast, modernConfirm } from '../../utils/toast';
 import { APP_EVENT_OPEN_EVENT_CHECKLIST } from '../../utils/appEvents';
 import { isEventSeriesInPast } from '../../utils/eventSeriesInPast';
@@ -73,9 +73,7 @@ export function ChecklistTemplateEditor() {
   };
 
   const persist = async (updated) => {
-    const state = await loadCrmState();
-    await saveCrmState({ ...state, checklistTemplates: updated });
-    window.dispatchEvent(new Event('stateUpdated'));
+    await saveSettingApi('checklistTemplates', updated);
   };
 
   const getPointText = (secId) => pointTextBySec[secId] || '';

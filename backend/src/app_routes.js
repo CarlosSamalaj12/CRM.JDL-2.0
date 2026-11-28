@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import authRouter from './routes/authRoutes.js';
+import authRouter, { publicAuthRootRouter } from './routes/authRoutes.js';
 import eventsRouter from './routes/events.js';
 import catalogRouter from './routes/catalogRoutes.js';
 import platilloRouter from './routes/platilloRoutes.js';
@@ -11,17 +11,52 @@ import imagenesRouter from './routes/imagenesRoutes.js';
 import notasRouter from './routes/notasRoutes.js';
 import eventoMetadatosRouter from './routes/eventoMetadatosRoutes.js';
 import configRouter from './routes/configRoutes.js';
-import userRouter from './routes/userRoutes.js';
+import userRouter, { usuariosMediaRouter } from './routes/userRoutes.js';
 import tareasRouter from './routes/tareasRoutes.js';
 import tareasSemanalesRouter from './routes/tareasSemanalesRoutes.js';
 import equiposRouter from './routes/equiposRoutes.js';
 import webPushRouter from './routes/webPushRoutes.js';
+import pushRouter from './routes/pushRoutes.js';
 import posiblesVentasRouter from './routes/posiblesVentasRoutes.js';
 import habitacionesRouter from './routes/habitacionesRoutes.js';
+import salonesRouter from './routes/salonesRoutes.js';
+import exchangeRateRouter from './routes/exchangeRateRoutes.js';
+import settingsRouter from './routes/settingsRoutes.js';
+import systemRouter from './routes/systemRoutes.js';
+import companiesRouter from './routes/companiesRoutes.js';
+import importRouter from './routes/importRoutes.js';
+import serviceCatalogRouter from './routes/serviceCatalogRoutes.js';
+import discountAuthRouter from './routes/discountAuthRoutes.js';
+import reportsRouter from './routes/reportsRoutes.js';
+import calendarRouter from './routes/googleCalendarRoutes.js';
+import advancesRouter, { eventAdvancesRouter } from './routes/advancesRoutes.js';
+import checklistPublicRouter, {
+  eventChecklistLinksRouter,
+  checklistPublicLinksAdminRouter,
+} from './routes/checklistPublicRoutes.js';
+import legacyStateRouter from './routes/legacyStateRoutes.js';
 
 const router = Router();
 
+router.use('/', systemRouter);
+router.use('/', publicAuthRootRouter);
+router.use('/', serviceCatalogRouter);
 router.use('/auth', authRouter);
+router.use('/state', legacyStateRouter);
+router.use('/usuarios', usuariosMediaRouter);
+router.use('/salones', salonesRouter);
+router.use('/exchange-rate', exchangeRateRouter);
+router.use('/settings', settingsRouter);
+router.use('/companies', companiesRouter);
+router.use('/import', importRouter);
+router.use('/discount-auth', discountAuthRouter);
+router.use('/reportes', reportsRouter);
+router.use('/calendar', calendarRouter);
+router.use('/anticipos', advancesRouter);
+router.use('/checklist-public', checklistPublicRouter);
+router.use('/checklist-public-links', checklistPublicLinksAdminRouter);
+router.use('/events', eventAdvancesRouter);
+router.use('/events', eventChecklistLinksRouter);
 router.use('/events', eventsRouter);
 router.use('/events', eventoMetadatosRouter);
 router.use('/catalog', catalogRouter);
@@ -38,6 +73,7 @@ router.use('/tareas', tareasRouter);
 router.use('/tareas-semanales', tareasSemanalesRouter);
 router.use('/equipos', equiposRouter);
 router.use('/webpush', webPushRouter);
+router.use('/push', pushRouter);
 router.use('/posibles-ventas', posiblesVentasRouter);
 router.use('/habitaciones', habitacionesRouter);
 

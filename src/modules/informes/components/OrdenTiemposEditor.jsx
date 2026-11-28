@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { loadState, saveState } from '../../../services/stateService.js';
+import { loadState, saveSettingApi } from '../../../services/stateService.js';
 import { TIEMPOS_COMIDA } from '../constants/tiemposComida.js';
 
 export default function OrdenTiemposEditor({ onSaved, inline = false, onClose }) {
@@ -67,10 +67,8 @@ export default function OrdenTiemposEditor({ onSaved, inline = false, onClose })
   const handleSave = async () => {
     setSaving(true);
     try {
-      const state = await loadState();
-      await saveState({ ...state, informe_tiempos_orden: order });
-      toast.success('Orden de tiempos guardado ✓');
-      window.dispatchEvent(new Event('stateUpdated'));
+      await saveSettingApi('informe_tiempos_orden', order);
+      toast.success('Orden de tiempos guardado');
       onSaved?.(order);
       onClose?.();
     } catch (err) {

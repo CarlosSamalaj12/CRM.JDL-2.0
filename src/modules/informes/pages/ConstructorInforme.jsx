@@ -28,6 +28,7 @@ import { emitOpenEventChecklist } from '../../../utils/appEvents';
 import OrdenTiemposEditor from '../components/OrdenTiemposEditor.jsx';
 import { TIEMPOS_COMIDA, TIEMPO_COMIDA_ORDER } from '../constants/tiemposComida.js';
 import { loadState as loadCrmState } from '../../../services/stateService.js';
+import salonService from '../../../services/salonService.js';
 import ImageLightboxModal from '../components/ImageLightboxModal.jsx';
 import '../styles.css';
 
@@ -607,7 +608,7 @@ export default function ConstructorInforme() {
         try {
           const [eq, si, me, sal, vers] = await Promise.all([
             getEquipos().catch(() => []), getSillas().catch(() => []), getMesas().catch(() => []),
-            fetch('/api/salones').then(r => r.json()).then(d => d.salones || []).catch(() => []),
+            salonService.getSalones().catch(() => []),
             getInformesByOcupacion(id_ocupacion).catch(err => {
               if (err.status === 404 || err.message?.includes('no encontrado')) {
                 toast.info('No hay versiones previas, comenzando desde cero');

@@ -1,4 +1,4 @@
-import { loadState, saveState, saveCompanyApi, saveQuickManagerApi, deleteCompanyApi } from '../../services/stateService';
+import { loadState, saveState, getCompaniesApi, saveCompanyApi, saveQuickManagerApi, deleteCompanyApi } from '../../services/stateService';
 
 export const IMPORT_EVENT_COLUMNS = [
   'evento_id',
@@ -125,6 +125,10 @@ export async function loadCrmState() {
 
 export async function saveCrmState(state) {
   return saveState(state);
+}
+
+export async function loadCompanies() {
+  return getCompaniesApi();
 }
 
 export async function saveCompany(company) {

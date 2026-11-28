@@ -4,6 +4,8 @@ import {
   getEvents,
   getEventStats,
   getEventById,
+  getEventReservation,
+  checkEventConflicts,
   updateEventStatus,
   updateEventQuote,
   getWeeklyServices,
@@ -14,6 +16,7 @@ import {
   createEventHistory,
   getEventReminders,
   createEventReminder,
+  updateEventReminder,
   deleteEventReminder,
   toggleEventReminder,
   getEventChecklist,
@@ -28,8 +31,10 @@ router.use(authenticate);
 // Eventos base
 router.get('/', getEvents);
 router.post('/', createEvent);
+router.post('/check-conflicts', checkEventConflicts);
 router.get('/stats', getEventStats);
 router.get('/weekly-services', getWeeklyServices);
+router.get('/:id/reservation', getEventReservation);
 router.get('/:id', getEventById);
 router.put('/:id', updateEvent);
 router.delete('/:id', deleteEvent);
@@ -43,6 +48,7 @@ router.post('/:id/history', createEventHistory);
 // Recordatorios / Citas de evento
 router.get('/:id/reminders', getEventReminders);
 router.post('/:id/reminders', createEventReminder);
+router.put('/:id/reminders/:reminderId', updateEventReminder);
 router.delete('/:id/reminders/:reminderId', deleteEventReminder);
 router.patch('/:id/reminders/:reminderId/toggle', toggleEventReminder);
 

@@ -1,56 +1,68 @@
-import mysql from 'mysql2/promise';
+import * as webPushService from '../services/webPushService.js';
 
-const dbConfig = {
-  host: process.env.DB_HOST || '127.0.0.1',
-  port: parseInt(process.env.DB_PORT || '3306'),
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-};
+export function getVapidPublicKey(_req, res) {
+  return res.json({ publicKey: webPushService.getVapidPublicKey() });
+}
 
-const pool = mysql.createPool(dbConfig);
-
-/**
- * Guarda o actualiza una suscripción de notificaciones Push nativas.
- */
-export async function guardarSuscripcion(req, res) {
-  const usuarioId = req.user?.id;
-  const { subscription } = req.body;
-
-  if (!usuarioId) {
-    return res.status(401).json({ error: 'Usuario no autenticado' });
-  }
-
-  if (!subscription || !subscription.endpoint || !subscription.keys || !subscription.keys.p256dh || !subscription.keys.auth) {
-    return res.status(400).json({ error: 'Datos de suscripción incompletos o inválidos' });
-  }
-
-  let conn;
+export async function subscribe(req, res, next) {
   try {
-    conn = await pool.getConnection();
-
-    await conn.query(`
-      INSERT INTO push_subscriptions (usuario_id, endpoint, p256dh, auth, user_agent)
-      VALUES (?, ?, ?, ?, ?)
-      ON DUPLICATE KEY UPDATE
-        usuario_id = VALUES(usuario_id),
-        p256dh = VALUES(p256dh),
-        auth = VALUES(auth),
-        user_agent = VALUES(user_agent),
-        actualizado_en = CURRENT_TIMESTAMP
-    `, [
+    const usuarioId = req.user?.id || req.user?.sub || '';
+    const result = await webPushService.saveSubscription({
       usuarioId,
-      subscription.endpoint,
-      subscription.keys.p256dh,
-      subscription.keys.auth,
-      req.headers['user-agent'] || null
-    ]);
-
-    return res.status(200).json({ message: 'Suscripción push guardada con éxito' });
+      subscription: req.body.subscription,
+      userAgent: req.headers['user-agent'] || null,
+    });
+    return res.json(result);
   } catch (error) {
-    console.error('[WebPushController] Error al guardar suscripción:', error.message);
-    return res.status(500).json({ error: 'Error interno del servidor al procesar la suscripción' });
-  } finally {
-    if (conn) conn.release();
+    if (error.isOperational) {
+      return res.status(error.statusCode).json({ ok: false, code: error.code, message: error.message });
+    }
+    return next(error);
+  }
+}
+
+// Alias retrocompatible para POST /api/webpush/save-subscription
+export const guardarSuscripcion = subscribe;
+
+export async function unsubscribe(req, res, next) {
+  try {
+    const result = await webPushService.removeSubscription(req.body.endpoint);
+    return res.json(result);
+  } catch (error) {
+    if (error.isOperational) {
+      return res.status(error.statusCode).json({ ok: false, code: error.code, message: error.message });
+    }
+    return next(error);
+  }
+}
+
+export async function listSubscriptions(req, res, next) {
+  try {
+    const usuarioId = req.user?.id || req.user?.sub || '';
+    const rows = await webPushService.listUserSubscriptions(usuarioId);
+    return res.json(rows);
+  } catch (error) {
+    if (error.isOperational) {
+      return res.status(error.statusCode).json({ ok: false, code: error.code, message: error.message });
+    }
+    return next(error);
+  }
+}
+
+export async function sendPush(req, res, next) {
+  try {
+    const usuarioId = req.user?.id || req.user?.sub || '';
+    const result = await webPushService.sendPushToUser({
+      usuarioId,
+      title: req.body.title,
+      body: req.body.body,
+      url: req.body.url,
+    });
+    return res.json(result);
+  } catch (error) {
+    if (error.isOperational) {
+      return res.status(error.statusCode).json({ ok: false, code: error.code, message: error.message });
+    }
+    return next(error);
   }
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
-import { loadCrmState, normalizeCompanyRecord, saveCrmState, uid } from './settingsDataUtils';
+import { loadCompanies, normalizeCompanyRecord, saveCompany, uid } from './settingsDataUtils';
 import { toast, modernConfirm } from '../../utils/toast';
 
 const emptyCompany = {
@@ -20,7 +20,6 @@ const emptyManager = { id: '', name: '', phone: '', email: '', address: '' };
 
 export default function CompanyModal({ onClose }) {
   const companyModalRef = useRef(null);
-  const [stateSnapshot, setStateSnapshot] = useState(null);
   const [companies, setCompanies] = useState([]);
   const [disabledCompanies, setDisabledCompanies] = useState([]);
   const [selectedId, setSelectedId] = useState('');
@@ -37,10 +36,9 @@ export default function CompanyModal({ onClose }) {
   );
 
   const reloadData = async () => {
-    const crmState = await loadCrmState();
-    setStateSnapshot(crmState);
-    setCompanies(Array.isArray(crmState.companies) ? crmState.companies : []);
-    setDisabledCompanies(Array.isArray(crmState.disabledCompanies) ? crmState.disabledCompanies.map(String) : []);
+    const data = await loadCompanies();
+    setCompanies(Array.isArray(data?.companies) ? data.companies : []);
+    setDisabledCompanies(Array.isArray(data?.disabledCompanies) ? data.disabledCompanies.map(String) : []);
   };
 
   useEffect(() => {
@@ -182,31 +180,17 @@ export default function CompanyModal({ onClose }) {
 
     setSaving(true);
     try {
-      const nextState = { ...(stateSnapshot || await loadCrmState()) };
-      const currentCompanies = Array.isArray(nextState.companies) ? nextState.companies : [];
+      const currentCompanies = Array.isArray(companies) ? companies : [];
       const nameLower = (payload.name || '').trim().toLowerCase();
       const companyExists = selectedId
         ? currentCompanies.some(c => String(c.name || '').trim().toLowerCase() === nameLower && String(c.id || '') !== String(payload.id || ''))
         : currentCompanies.some(c => String(c.name || '').trim().toLowerCase() === nameLower);
       if (companyExists) { toast('Ya existe una empresa con ese nombre'); setSaving(false); return; }
-      const idx = currentCompanies.findIndex((item) => String(item.id || '') === String(payload.id || ''));
-      nextState.companies = idx >= 0
-        ? currentCompanies.map((item, itemIdx) => itemIdx === idx ? payload : item)
-        : [...currentCompanies, payload];
 
-      const nextDisabledCompanies = new Set(Array.isArray(nextState.disabledCompanies) ? nextState.disabledCompanies.map(String) : []);
-      if (companyActive) nextDisabledCompanies.delete(String(payload.id));
-      else nextDisabledCompanies.add(String(payload.id));
-      nextState.disabledCompanies = Array.from(nextDisabledCompanies);
-
-      const nextDisabledManagers = new Set(Array.isArray(nextState.disabledManagers) ? nextState.disabledManagers.map(String) : []);
-      payload.managers.forEach((manager) => nextDisabledManagers.delete(String(manager.id || '')));
-      nextState.disabledManagers = Array.from(nextDisabledManagers);
-
-      await saveCrmState(nextState);
+      const saved = await saveCompany({ ...payload, active: companyActive });
       toast(selectedId ? 'Empresa actualizada.' : 'Empresa agregada.');
       await reloadData();
-      setSelectedId(payload.id);
+      setSelectedId(saved?.id || payload.id);
     } catch (err) {
       console.error('Error guardando empresa:', err);
       toast(err.message || 'No se pudo guardar la empresa.');

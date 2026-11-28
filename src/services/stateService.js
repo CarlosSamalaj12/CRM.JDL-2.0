@@ -101,6 +101,85 @@ export function invalidateStateCache() {
   stateEtag = null;
 }
 
+function getBaseEventId(rawId) {
+  return String(rawId || '').trim().replace(/_(s|slot)\d+.*$/, '');
+}
+
+function belongsToEventGroup(ev, targetId, targetGroupId) {
+  const eId = String(ev?.id || '').trim();
+  const eBase = getBaseEventId(eId);
+  const eGroup = String(ev?.groupId || '').trim();
+  const tId = String(targetId || '').trim();
+  const tBase = getBaseEventId(tId);
+  const tGroup = String(targetGroupId || tBase || '').trim();
+  if (!eId) return false;
+  if (tId && eId === tId) return true;
+  if (tBase && (eId === tBase || eBase === tBase)) return true;
+  if (tGroup && (eGroup === tGroup || eId === tGroup)) return true;
+  return false;
+}
+
+/**
+ * Actualiza o elimina de forma incremental los slots de una sola reserva en cachedState.events
+ * evitando invalidar todo el caché y re-descargar /api/state (17–45 MB).
+ */
+export function patchCachedEventGroup(targetId, incomingSlots = null, { groupId = null, mergeExistingQuote = true } = {}) {
+  if (!cachedState || !Array.isArray(cachedState.events)) return;
+  const existingGroup = cachedState.events.filter(ev => belongsToEventGroup(ev, targetId, groupId));
+  const inheritedQuote = mergeExistingQuote
+    ? (existingGroup.find(ev => ev?.quote && Array.isArray(ev.quote.items) && ev.quote.items.length > 0)?.quote
+        || existingGroup.find(ev => ev?.quote && typeof ev.quote === 'object')?.quote
+        || null)
+    : null;
+
+  const remaining = cachedState.events.filter(ev => !belongsToEventGroup(ev, targetId, groupId));
+  if (!Array.isArray(incomingSlots) || incomingSlots.length === 0) {
+    cachedState = { ...cachedState, events: remaining };
+    cacheTimestamp = Date.now();
+    return;
+  }
+
+  const normalizedIncoming = incomingSlots.map(slot => {
+    const hasIncomingQuote = slot?.quote && typeof slot.quote === 'object' && (
+      (Array.isArray(slot.quote.items) && slot.quote.items.length > 0) || Object.keys(slot.quote).length > 0
+    );
+    if (!hasIncomingQuote && inheritedQuote) {
+      return { ...slot, quote: inheritedQuote };
+    }
+    return slot;
+  });
+
+  cachedState = { ...cachedState, events: [...remaining, ...normalizedIncoming] };
+  cacheTimestamp = Date.now();
+}
+
+export function patchCachedEventStatus(targetId, status, { groupId = null } = {}) {
+  if (!cachedState || !Array.isArray(cachedState.events) || !status) return;
+  cachedState = {
+    ...cachedState,
+    events: cachedState.events.map(ev =>
+      belongsToEventGroup(ev, targetId, groupId) ? { ...ev, status } : ev
+    )
+  };
+  cacheTimestamp = Date.now();
+}
+
+export function patchCachedEventQuote(targetId, quoteData, status = null, { groupId = null } = {}) {
+  if (!cachedState || !Array.isArray(cachedState.events)) return;
+  cachedState = {
+    ...cachedState,
+    events: cachedState.events.map(ev => {
+      if (!belongsToEventGroup(ev, targetId, groupId)) return ev;
+      return {
+        ...ev,
+        quote: quoteData || ev.quote,
+        ...(status ? { status } : {})
+      };
+    })
+  };
+  cacheTimestamp = Date.now();
+}
+
 function compressBase64Image(dataUrl, type) {
   return new Promise((resolve) => {
     if (typeof window === 'undefined' || typeof document === 'undefined') {
@@ -213,6 +292,16 @@ export async function updateState(updater, options = {}) {
 
   await saveState(nextState);
   return nextState;
+}
+
+export async function getCompaniesApi() {
+  const res = await api.get('/api/companies');
+  if (cachedState && res) {
+    if (Array.isArray(res.companies)) cachedState.companies = res.companies;
+    if (Array.isArray(res.disabledCompanies)) cachedState.disabledCompanies = res.disabledCompanies;
+    if (Array.isArray(res.disabledManagers)) cachedState.disabledManagers = res.disabledManagers;
+  }
+  return res;
 }
 
 export async function saveCompanyApi(companyData) {
@@ -781,13 +870,79 @@ export async function deleteEventAdvanceApi(eventId, advanceId, payload = {}) {
   return res;
 }
 
+export async function getSalonesConfigApi() {
+  return api.get('/api/salones', { includeConfig: '1' });
+}
+
+export async function saveSalonApi(salonData) {
+  if (!salonData || typeof salonData !== 'object' || !String(salonData.name || '').trim()) {
+    throw new Error('Nombre de salón requerido.');
+  }
+  const res = await api.post('/api/salones', salonData);
+  if (cachedState) {
+    if (Array.isArray(res?.salones)) cachedState.salones = res.salones;
+    if (Array.isArray(res?.disabledSalones)) cachedState.disabledSalones = res.disabledSalones;
+    if (res?.salonCapacities && typeof res.salonCapacities === 'object') cachedState.salonCapacities = res.salonCapacities;
+    if (Array.isArray(res?.salonOccupancyEnabled)) cachedState.salonOccupancyEnabled = res.salonOccupancyEnabled;
+    if (Array.isArray(res?.salonConflictDisabled)) cachedState.salonConflictDisabled = res.salonConflictDisabled;
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('entity:changed', {
+      detail: { entity: 'salon', action: 'saved', data: salonData }
+    }));
+    window.dispatchEvent(new Event('stateUpdated'));
+  }
+  return res;
+}
+
+export async function toggleSalonStatusApi(salonName, active) {
+  const name = String(salonName || '').trim();
+  if (!name) throw new Error('Nombre de salón requerido.');
+  const res = await api.patch(`/api/salones/${encodeURIComponent(name)}/status`, { active: Boolean(active) });
+  if (cachedState && Array.isArray(res?.disabledSalones)) {
+    cachedState.disabledSalones = res.disabledSalones;
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('entity:changed', {
+      detail: { entity: 'salon', action: 'status_updated', data: { name, active: Boolean(active) } }
+    }));
+    window.dispatchEvent(new Event('stateUpdated'));
+  }
+  return res;
+}
+
+export async function deleteSalonApi(salonName) {
+  const name = String(salonName || '').trim();
+  if (!name) throw new Error('Nombre de salón requerido.');
+  const res = await api.delete(`/api/salones/${encodeURIComponent(name)}`);
+  if (cachedState) {
+    if (Array.isArray(res?.salones)) cachedState.salones = res.salones;
+    if (Array.isArray(res?.disabledSalones)) cachedState.disabledSalones = res.disabledSalones;
+    if (res?.salonCapacities && typeof res.salonCapacities === 'object') cachedState.salonCapacities = res.salonCapacities;
+    if (Array.isArray(res?.salonOccupancyEnabled)) cachedState.salonOccupancyEnabled = res.salonOccupancyEnabled;
+    if (Array.isArray(res?.salonConflictDisabled)) cachedState.salonConflictDisabled = res.salonConflictDisabled;
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('entity:changed', {
+      detail: { entity: 'salon', action: 'deleted', data: { name } }
+    }));
+    window.dispatchEvent(new Event('stateUpdated'));
+  }
+  return res;
+}
+
 const stateService = {
   loadState,
   saveState,
   updateState,
+  getCompaniesApi,
   saveCompanyApi,
   saveQuickManagerApi,
   deleteCompanyApi,
+  getSalonesConfigApi,
+  saveSalonApi,
+  toggleSalonStatusApi,
+  deleteSalonApi,
   saveServiceApi,
   deleteServiceApi,
   batchImportServicesApi,

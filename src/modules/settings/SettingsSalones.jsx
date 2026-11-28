@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { loadState as loadCrmState, saveState as saveCrmState } from '../../services/stateService';
+import { getSalonesConfigApi, saveSalonApi, toggleSalonStatusApi, deleteSalonApi } from '../../services/stateService';
 import { toast, modernConfirm } from '../../utils/toast';
 
 export default function SettingsSalones({ inline, onBack }) {
@@ -25,12 +25,12 @@ export default function SettingsSalones({ inline, onBack }) {
 
   const loadData = async () => {
     try {
-      const state = await loadCrmState();
-      const loadedSalones = Array.isArray(state.salones) ? state.salones : [];
-      const loadedDisabled = Array.isArray(state.disabledSalones) ? state.disabledSalones : [];
-      const loadedCapacities = (state.salonCapacities && typeof state.salonCapacities === 'object') ? state.salonCapacities : {};
-      const loadedOccupancy = Array.isArray(state.salonOccupancyEnabled) ? state.salonOccupancyEnabled : [];
-      const loadedNoConflict = Array.isArray(state.salonConflictDisabled) ? state.salonConflictDisabled : [];
+      const data = await getSalonesConfigApi();
+      const loadedSalones = Array.isArray(data?.salones) ? data.salones : [];
+      const loadedDisabled = Array.isArray(data?.disabledSalones) ? data.disabledSalones : [];
+      const loadedCapacities = (data?.salonCapacities && typeof data.salonCapacities === 'object') ? data.salonCapacities : {};
+      const loadedOccupancy = Array.isArray(data?.salonOccupancyEnabled) ? data.salonOccupancyEnabled : [];
+      const loadedNoConflict = Array.isArray(data?.salonConflictDisabled) ? data.salonConflictDisabled : [];
       setSalones(loadedSalones);
       setDisabledSalones(loadedDisabled);
       setSalonCapacities(loadedCapacities);
@@ -101,75 +101,26 @@ export default function SettingsSalones({ inline, onBack }) {
 
     setSaving(true);
     try {
-      let nextSalones = [...salones];
-      let nextDisabledSalones = [...disabledSalones];
-      let nextCapacities = { ...salonCapacities };
-      let nextOccupancyEnabled = [...salonOccupancyEnabled];
-      let nextNoConflict = [...salonConflictDisabled];
-
-      if (isNew) {
-        nextSalones.push(nameTrimmed);
-      } else {
-        const prevName = selectedSalon;
-        nextSalones = nextSalones.map(s => s === prevName ? nameTrimmed : s);
-        if (prevName !== nameTrimmed) {
-          nextCapacities[nameTrimmed] = nextCapacities[prevName];
-          delete nextCapacities[prevName];
-          nextDisabledSalones = nextDisabledSalones.map(s => s === prevName ? nameTrimmed : s);
-          nextOccupancyEnabled = nextOccupancyEnabled.map(s => s === prevName ? nameTrimmed : s);
-          nextNoConflict = nextNoConflict.map(s => s === prevName ? nameTrimmed : s);
-        }
-      }
-
-      nextCapacities[nameTrimmed] = capacityNum;
-
-      if (salonOccupancyCheck) {
-        if (!nextOccupancyEnabled.includes(nameTrimmed)) {
-          nextOccupancyEnabled.push(nameTrimmed);
-        }
-      } else {
-        nextOccupancyEnabled = nextOccupancyEnabled.filter(s => s !== nameTrimmed);
-      }
-
-      // salonConflictCheck = true means salon generates conflicts (not in salonConflictDisabled list)
-      if (salonConflictCheck) {
-        nextNoConflict = nextNoConflict.filter(s => s !== nameTrimmed);
-      } else {
-        if (!nextNoConflict.includes(nameTrimmed)) {
-          nextNoConflict.push(nameTrimmed);
-        }
-      }
-
-      if (salonActive) {
-        nextDisabledSalones = nextDisabledSalones.filter(s => s !== nameTrimmed);
-      } else {
-        if (!nextDisabledSalones.includes(nameTrimmed)) {
-          nextDisabledSalones.push(nameTrimmed);
-        }
-      }
-
-      nextSalones.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-
-      const currentState = await loadCrmState();
-      await saveCrmState({
-        ...currentState,
-        salones: nextSalones,
-        disabledSalones: nextDisabledSalones,
-        salonCapacities: nextCapacities,
-        salonOccupancyEnabled: nextOccupancyEnabled,
-        salonConflictDisabled: nextNoConflict
+      const res = await saveSalonApi({
+        name: nameTrimmed,
+        previousName: isNew ? '' : selectedSalon,
+        capacity: capacityNum,
+        active: salonActive,
+        occupancyEnabled: salonOccupancyCheck,
+        conflictEnabled: salonConflictCheck
       });
 
-      setSalones(nextSalones);
-      setDisabledSalones(nextDisabledSalones);
-      setSalonCapacities(nextCapacities);
-      setSalonOccupancyEnabled(nextOccupancyEnabled);
-      setSalonConflictDisabled(nextNoConflict);
+      if (Array.isArray(res?.salones)) setSalones(res.salones);
+      if (Array.isArray(res?.disabledSalones)) setDisabledSalones(res.disabledSalones);
+      if (res?.salonCapacities && typeof res.salonCapacities === 'object') setSalonCapacities(res.salonCapacities);
+      if (Array.isArray(res?.salonOccupancyEnabled)) setSalonOccupancyEnabled(res.salonOccupancyEnabled);
+      if (Array.isArray(res?.salonConflictDisabled)) setSalonConflictDisabled(res.salonConflictDisabled);
+
       toast(isNew ? 'Salon agregado' : 'Salon actualizado');
       resetForm();
     } catch (err) {
       console.error('Error al guardar salon:', err);
-      toast('Error al guardar el salon');
+      toast(err?.message || 'Error al guardar el salon');
     } finally {
       setSaving(false);
     }
@@ -188,23 +139,20 @@ export default function SettingsSalones({ inline, onBack }) {
     if (!isConfirmed) return;
 
     try {
-      let nextDisabled = [...disabledSalones];
-      if (isCurrentlyActive) {
-        nextDisabled.push(name);
-      } else {
-        nextDisabled = nextDisabled.filter(s => s !== name);
-      }
-
-      const currentState = await loadCrmState();
-      await saveCrmState({ ...currentState, disabledSalones: nextDisabled });
-      setDisabledSalones(nextDisabled);
+      const nextActive = !isCurrentlyActive;
+      const res = await toggleSalonStatusApi(name, nextActive);
+      setDisabledSalones(prev =>
+        Array.isArray(res?.disabledSalones)
+          ? res.disabledSalones
+          : (nextActive ? prev.filter(s => s !== name) : [...prev, name])
+      );
       toast(isCurrentlyActive ? 'Salon inhabilitado' : 'Salon reactivado');
       if (selectedSalon === name) {
-        setSalonActive(!isCurrentlyActive);
+        setSalonActive(nextActive);
       }
     } catch (err) {
       console.error('Error toggling salon status:', err);
-      toast('Error al cambiar estado del salon');
+      toast(err?.message || 'Error al cambiar estado del salon');
     }
   };
 
@@ -214,10 +162,9 @@ export default function SettingsSalones({ inline, onBack }) {
     }
   };
 
-  // ── Hard delete: quita el salón de TODAS las listas y guarda ──
-  // A diferencia de "Inhabilitar" (soft delete), esto borra el salón por completo
-  // de: salones, disabledSalones, salonCapacities, salonOccupancyEnabled, salonConflictDisabled.
-  // El backend reescribe la tabla `salones` (DELETE + INSERT) y la cache `app_state_kv`.
+  // ── Hard delete atómico: DELETE /api/salones/:name ──
+  // El backend valida integridad referencial (409 Conflict si existen eventos con este salón)
+  // y si no está en uso elimina de `salones` y limpia las claves de `app_state_kv` en una transacción.
   const handleDelete = async (name) => {
     if (!name) return;
 
@@ -240,28 +187,18 @@ export default function SettingsSalones({ inline, onBack }) {
 
     setSaving(true);
     try {
-      const nextSalones = salones.filter(s => s !== name);
-      const nextDisabled = disabledSalones.filter(s => s !== name);
-      const nextOccupancy = salonOccupancyEnabled.filter(s => s !== name);
-      const nextNoConflict = salonConflictDisabled.filter(s => s !== name);
-      const nextCapacities = { ...salonCapacities };
-      delete nextCapacities[name];
+      const res = await deleteSalonApi(name);
 
-      const currentState = await loadCrmState();
-      await saveCrmState({
-        ...currentState,
-        salones: nextSalones,
-        disabledSalones: nextDisabled,
-        salonCapacities: nextCapacities,
-        salonOccupancyEnabled: nextOccupancy,
-        salonConflictDisabled: nextNoConflict
+      setSalones(prev => Array.isArray(res?.salones) ? res.salones : prev.filter(s => s !== name));
+      setDisabledSalones(prev => Array.isArray(res?.disabledSalones) ? res.disabledSalones : prev.filter(s => s !== name));
+      setSalonCapacities(prev => {
+        if (res?.salonCapacities && typeof res.salonCapacities === 'object') return res.salonCapacities;
+        const next = { ...prev };
+        delete next[name];
+        return next;
       });
-
-      setSalones(nextSalones);
-      setDisabledSalones(nextDisabled);
-      setSalonCapacities(nextCapacities);
-      setSalonOccupancyEnabled(nextOccupancy);
-      setSalonConflictDisabled(nextNoConflict);
+      setSalonOccupancyEnabled(prev => Array.isArray(res?.salonOccupancyEnabled) ? res.salonOccupancyEnabled : prev.filter(s => s !== name));
+      setSalonConflictDisabled(prev => Array.isArray(res?.salonConflictDisabled) ? res.salonConflictDisabled : prev.filter(s => s !== name));
 
       // Si el salón eliminado estaba seleccionado en el form, resetear
       if (selectedSalon === name) {
@@ -271,7 +208,7 @@ export default function SettingsSalones({ inline, onBack }) {
       toast('Salón eliminado');
     } catch (err) {
       console.error('Error al eliminar salón:', err);
-      toast('Error al eliminar el salón');
+      toast(err?.message || 'Error al eliminar el salón');
     } finally {
       setSaving(false);
     }

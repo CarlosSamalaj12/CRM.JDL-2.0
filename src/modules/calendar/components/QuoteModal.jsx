@@ -45,7 +45,6 @@ import {
 import authService from '../../../services/authService';
 import {
   loadState as loadCrmState,
-  saveState as saveCrmState,
   saveCompanyApi,
   saveQuickManagerApi,
   saveServiceApi,
@@ -58,9 +57,9 @@ import {
   deleteEventAdvanceApi
 } from '../../../services/stateService';
 import { generateQuotePrintDocument } from '../../../utils/printUtils';
-import api from '../../../services/api';
+import api, { withAuthTokenUrl } from '../../../services/api';
 import socketService from '../../../services/socketService';
-import { useAutoSave, loadDraft, clearDraft } from '../../../hooks/useAutoSave';
+import { useAutoSave, saveDraft, loadDraft, clearDraft } from '../../../hooks/useAutoSave';
 import LoadingSpinner from '../../../components/LoadingSpinner';
 import { compressEvidenceFile } from '../../../utils/imageUtils';
 import './quoteMobile.css';
@@ -493,6 +492,9 @@ export default function QuoteModal({ event: eventProp, eventData, slots = [], on
   const [managerDraft, setManagerDraft] = useState(emptyManagerDraft);
   const [editingManagerId, setEditingManagerId] = useState('');
   const [creatingCompany, setCreatingCompany] = useState(false);
+  const [showJsonBackupModal, setShowJsonBackupModal] = useState(false);
+  const [restoreJsonText, setRestoreJsonText] = useState('');
+  const restoreFileInputRef = useRef(null);
   const [mobileTab, setMobileTab] = useState('carrito');
   const [isMobileView, setIsMobileView] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 768);
   const [serviceModalTab, setServiceModalTab] = useState('nuevo');
@@ -776,7 +778,7 @@ export default function QuoteModal({ event: eventProp, eventData, slots = [], on
   const handleDiscardDraft = () => {
     clearDraft(event);
     setPendingDraft(null);
-    toast('Borrador descartado.', { icon: '🗑️' });
+    toast('Borrador descartado.');
   };
 
   // Load discount auth status and listen for responses
@@ -930,6 +932,157 @@ export default function QuoteModal({ event: eventProp, eventData, slots = [], on
     });
     return Array.from(datesSet).sort((a, b) => a.localeCompare(b));
   }, [availableServiceDates, quote.items, quote.eventDate]);
+
+  // ── Respaldo y Restauración JSON de Emergencia ──
+  const buildJsonBackupPayload = useCallback((sourceQuote) => ({
+    _format: 'crm-jdl-quote-backup',
+    _version: 1,
+    exportedAt: new Date().toISOString(),
+    eventId: event?.id || null,
+    code: sourceQuote?.code || '',
+    quote: {
+      ...sourceQuote,
+      versions: undefined,
+      advances: undefined,
+      advanceLogs: undefined
+    }
+  }), [event?.id]);
+
+  const downloadQuoteJsonBackup = useCallback((sourceQuote) => {
+    try {
+      const payload = buildJsonBackupPayload(sourceQuote);
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const safeCode = String(sourceQuote?.code || event?.id || 'cotizacion').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      link.href = url;
+      link.download = `respaldo-${safeCode}-${todayISO()}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }, [buildJsonBackupPayload, event?.id]);
+
+  const copyQuoteJsonBackup = useCallback(async (sourceQuote) => {
+    const payload = buildJsonBackupPayload(sourceQuote);
+    await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+  }, [buildJsonBackupPayload]);
+
+  const parsedJsonBackup = useMemo(() => {
+    const raw = String(restoreJsonText || '').trim();
+    if (!raw) return { candidate: null, error: '' };
+    try {
+      const parsed = JSON.parse(raw);
+      const candidate = parsed && typeof parsed === 'object' && parsed.quote && typeof parsed.quote === 'object'
+        ? parsed.quote
+        : parsed;
+      if (!candidate || typeof candidate !== 'object' || !Array.isArray(candidate.items)) {
+        return { candidate: null, error: 'El JSON no contiene una lista válida de servicios ("items").' };
+      }
+      const subtotalEst = candidate.items.reduce((acc, it) => acc + Math.max(0, Number(it?.qty || 0)) * Math.max(0, Number(it?.price || 0)), 0);
+      return {
+        candidate,
+        error: '',
+        summary: {
+          itemCount: candidate.items.length,
+          companyName: candidate.companyName || candidate.billTo || 'Sin empresa',
+          currency: String(candidate.currency || 'GTQ').toUpperCase() === 'USD' ? 'USD' : 'GTQ',
+          subtotalEst,
+          sourceCode: parsed?.code || candidate.code || ''
+        }
+      };
+    } catch (_) {
+      return { candidate: null, error: 'Formato JSON inválido. Verifica que hayas pegado todo el texto desde "{" hasta "}".' };
+    }
+  }, [restoreJsonText]);
+
+  const handleApplyJsonBackup = useCallback(() => {
+    const candidate = parsedJsonBackup?.candidate;
+    if (!candidate) return;
+    const defaultDate = availableServiceDates[0] || todayISO();
+    const mapTplId = (tid) => {
+      if (tid === 'contrato_corp' || tid === 'contrato_social') return 'ctpl_jardines';
+      if (tid === 'contrato_hosp') return 'ctpl_servihosp';
+      return tid;
+    };
+    const nextTemplateIds = Array.isArray(candidate.templateIds) && candidate.templateIds.length > 0
+      ? Array.from(new Set(candidate.templateIds.map(mapTplId)))
+      : (candidate.templateId ? [mapTplId(candidate.templateId)] : undefined);
+
+    const restoredItems = candidate.items.map(it => {
+      const rawDate = String(it?.serviceDate || '').trim().slice(0, 10);
+      const serviceDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : defaultDate;
+      return {
+        ...it,
+        rowId: uid(),
+        qty: Math.max(1, Number(it?.qty || 1)),
+        price: Math.max(0, Number(it?.price || 0)),
+        serviceDate
+      };
+    });
+
+    setQuote(prev => {
+      const next = {
+        ...prev,
+        companyId: candidate.companyId ?? prev.companyId ?? '',
+        companyName: candidate.companyName ?? prev.companyName ?? '',
+        managerId: candidate.managerId ?? prev.managerId ?? '',
+        managerName: candidate.managerName ?? prev.managerName ?? '',
+        contact: candidate.contact ?? prev.contact ?? '',
+        email: candidate.email ?? prev.email ?? '',
+        phone: candidate.phone ?? prev.phone ?? '',
+        nit: candidate.nit ?? prev.nit ?? '',
+        billTo: candidate.billTo ?? prev.billTo ?? '',
+        address: candidate.address ?? prev.address ?? '',
+        eventType: candidate.eventType ?? prev.eventType ?? '',
+        schedule: candidate.schedule ?? prev.schedule ?? '',
+        people: candidate.people ?? prev.people ?? '',
+        folio: candidate.folio ?? prev.folio ?? '',
+        dueDate: candidate.dueDate ?? prev.dueDate ?? '',
+        discountType: String(candidate.discountType || '').trim().toUpperCase() === 'PERCENT' ? 'PERCENT' : 'AMOUNT',
+        discountValue: Math.max(0, Number(candidate.discountValue ?? prev.discountValue ?? 0)),
+        tipType: String(candidate.tipType || '').trim().toUpperCase() === 'AMOUNT' ? 'AMOUNT' : 'PERCENT',
+        tipValue: Math.max(0, Number(candidate.tipValue ?? prev.tipValue ?? 0)),
+        currency: String(candidate.currency || prev.currency || 'GTQ').toUpperCase() === 'USD' ? 'USD' : 'GTQ',
+        exchangeRate: candidate.exchangeRate ?? prev.exchangeRate,
+        exchangeRateDate: candidate.exchangeRateDate ?? prev.exchangeRateDate,
+        internalNotes: candidate.internalNotes ?? prev.internalNotes ?? '',
+        notes: candidate.notes ?? prev.notes ?? '',
+        paymentType: candidate.paymentType ?? prev.paymentType ?? '',
+        paymentTypes: Array.isArray(candidate.paymentTypes)
+          ? candidate.paymentTypes
+          : (candidate.paymentType ? String(candidate.paymentType).split(', ').filter(Boolean) : prev.paymentTypes),
+        templateId: candidate.templateId ? mapTplId(candidate.templateId) : prev.templateId,
+        templateIds: nextTemplateIds ?? prev.templateIds,
+        menuMontajeEntries: Array.isArray(candidate.menuMontajeEntries) ? candidate.menuMontajeEntries : prev.menuMontajeEntries,
+        items: restoredItems
+      };
+      saveDraft(event, next);
+      return next;
+    });
+
+    if (candidate.companyName) {
+      setCompanySearchQuery(String(candidate.companyName));
+    }
+    setRestoreJsonText('');
+    setShowJsonBackupModal(false);
+    toast.success(`Respaldo restaurado (${restoredItems.length} servicio${restoredItems.length === 1 ? '' : 's'}). Presiona Guardar para confirmar en el servidor.`);
+  }, [parsedJsonBackup, availableServiceDates, event]);
+
+  const handleJsonFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setRestoreJsonText(typeof reader.result === 'string' ? reader.result : '');
+    };
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
+  };
 
   const filteredServices = useMemo(() => {
     const term = serviceSearch.trim().toLowerCase();
@@ -2021,13 +2174,14 @@ export default function QuoteModal({ event: eventProp, eventData, slots = [], on
         })(),
       };
 
-      setQuote(finalQuote);
-      savedQuoteSnapshotRef.current = quoteSnapshot(finalQuote);
-      lastSavedQuoteRef.current = { ...finalQuote, versions: undefined };
+      saveDraft(event, quote);
 
       if (typeof onSave === 'function') {
         await onSave(finalQuote, { keepOpen: true });
       }
+      setQuote(finalQuote);
+      savedQuoteSnapshotRef.current = quoteSnapshot(finalQuote);
+      lastSavedQuoteRef.current = { ...finalQuote, versions: undefined };
       clearDraft(event);
 
       setSaving(false);
@@ -2133,6 +2287,7 @@ export default function QuoteModal({ event: eventProp, eventData, slots = [], on
     } catch (err) {
       console.error('Error al guardar cotización:', err);
       setSaving(false);
+      saveDraft(event, quote);
 
       const errorMsg = err?.responseBody?.detail || err?.responseBody?.message || err?.message || 'Error de conexión con el servidor.';
 
@@ -2141,35 +2296,65 @@ export default function QuoteModal({ event: eventProp, eventData, slots = [], on
         title: 'Error al guardar cotización',
         html: `
           <div style="text-align: left; font-size: 13px; line-height: 1.5; color: #334155;">
-            <p style="margin-bottom: 8px;"><strong>Detalle del error:</strong></p>
+            <p style="margin-bottom: 6px;"><strong>Detalle del error:</strong></p>
             <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px; color: #991b1b; font-family: monospace; font-size: 12px; word-break: break-word; margin-bottom: 12px;">
-              ${errorMsg}
+              ${escapeHtml(errorMsg)}
             </div>
-            <p style="color: #047857; font-weight: 600; margin-bottom: 4px;">Tus datos no se han perdido:</p>
-            <p style="margin: 0; color: #64748b; font-size: 12px;">Esta ventana permanecerá abierta para que no pierdas ningún dato. Puedes reintentar guardar o copiar un respaldo de emergencia al portapapeles.</p>
+            <p style="color: #047857; font-weight: 700; margin-bottom: 4px;">Tus datos están protegidos:</p>
+            <p style="margin: 0 0 10px; color: #475569; font-size: 12px;">
+              El cotizador permanece abierto y se guardó un borrador automático en este navegador. Si deseas llevar un respaldo adicional, puedes descargar el archivo <strong>.json</strong> y luego recargarlo desde el botón <strong>Respaldo JSON</strong>.
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <button type="button" id="qav-btn-download-json" style="flex: 1 1 160px; padding: 8px 12px; border-radius: 8px; border: 1px solid #059669; background: #ecfdf5; color: #065f46; font-size: 12px; font-weight: 700; cursor: pointer;">
+                Descargar respaldo (.json)
+              </button>
+              <button type="button" id="qav-btn-copy-json" style="flex: 1 1 140px; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 12px; font-weight: 700; cursor: pointer;">
+                Copiar JSON
+              </button>
+            </div>
           </div>
         `,
-        showDenyButton: true,
+        showDenyButton: false,
         showCancelButton: true,
         confirmButtonText: 'Reintentar guardar',
-        denyButtonText: 'Copiar respaldo JSON',
         cancelButtonText: 'Continuar editando',
         confirmButtonColor: '#2563eb',
-        denyButtonColor: '#059669',
         cancelButtonColor: '#64748b',
         allowOutsideClick: false,
+        didOpen: (popup) => {
+          const dlBtn = popup?.querySelector('#qav-btn-download-json');
+          const cpBtn = popup?.querySelector('#qav-btn-copy-json');
+          if (dlBtn) {
+            dlBtn.addEventListener('click', () => {
+              const ok = downloadQuoteJsonBackup(quote);
+              if (ok) {
+                dlBtn.textContent = 'Archivo .json descargado';
+                dlBtn.style.background = '#059669';
+                dlBtn.style.color = '#ffffff';
+                toast.success('Respaldo .json descargado. Puedes importarlo desde el botón "JSON".');
+              } else {
+                toast.error('No se pudo generar el archivo .json.');
+              }
+            });
+          }
+          if (cpBtn) {
+            cpBtn.addEventListener('click', async () => {
+              try {
+                await copyQuoteJsonBackup(quote);
+                cpBtn.textContent = 'JSON copiado';
+                cpBtn.style.borderColor = '#2563eb';
+                cpBtn.style.color = '#1d4ed8';
+                toast.success('JSON copiado al portapapeles.');
+              } catch (_) {
+                toast.error('No se pudo copiar automáticamente.');
+              }
+            });
+          }
+        }
       });
 
       if (errorResult.isConfirmed) {
         handleSaveQuote();
-      } else if (errorResult.isDenied) {
-        try {
-          const backupData = JSON.stringify(quote, null, 2);
-          await navigator.clipboard.writeText(backupData);
-          toast.success('¡Respaldo copiado al portapapeles! Tus datos están protegidos.');
-        } catch (_) {
-          toast.error('No se pudo copiar automáticamente. Tus datos continúan intactos en pantalla.');
-        }
       }
     }
   };
@@ -3053,13 +3238,13 @@ export default function QuoteModal({ event: eventProp, eventData, slots = [], on
             {previewVoucher.evidenceDataUrl ? (
               previewVoucher.evidenceType?.includes('pdf') || String(previewVoucher.evidenceDataUrl).includes('application/pdf') || String(previewVoucher.evidenceName || '').endsWith('.pdf') ? (
                 <iframe
-                  src={previewVoucher.evidenceDataUrl}
+                  src={withAuthTokenUrl(previewVoucher.evidenceDataUrl)}
                   style={{ width: '100%', height: '480px', border: 'none', borderRadius: '8px' }}
                   title="PDF Comprobante"
                 />
               ) : (
                 <img
-                  src={previewVoucher.evidenceDataUrl}
+                  src={withAuthTokenUrl(previewVoucher.evidenceDataUrl)}
                   alt="Boleta de pago"
                   style={{ maxWidth: '100%', maxHeight: '550px', borderRadius: '8px', objectFit: 'contain', border: '1px solid #cbd5e1' }}
                 />
@@ -3085,7 +3270,7 @@ export default function QuoteModal({ event: eventProp, eventData, slots = [], on
             <div style={{ display: 'flex', gap: '8px' }}>
               {previewVoucher.evidenceDataUrl && (
                 <a
-                  href={previewVoucher.evidenceDataUrl}
+                  href={withAuthTokenUrl(previewVoucher.evidenceDataUrl)}
                   download={previewVoucher.evidenceName || `comprobante_${previewVoucher.id || 'pago'}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -6084,6 +6269,16 @@ export default function QuoteModal({ event: eventProp, eventData, slots = [], on
                   <span>Informe</span>
                 </button>
               )}
+
+              <button
+                type="button"
+                className="quote-mobile-header-pill-btn"
+                onClick={() => setShowJsonBackupModal(true)}
+                title="Descargar o restaurar respaldo JSON"
+              >
+                <FileDown size={12} strokeWidth={2} />
+                <span>JSON</span>
+              </button>
             </div>
           </header>
 
@@ -6099,7 +6294,7 @@ export default function QuoteModal({ event: eventProp, eventData, slots = [], on
               zIndex: 999
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 16 }}>💾</span>
+                <Save size={16} strokeWidth={2.2} color="#2563eb" />
                 <div style={{ fontSize: 12, color: '#1e3a8a', fontWeight: 600 }}>
                   Borrador no guardado disponible ({(pendingDraft.items || []).length} servicios)
                 </div>
@@ -7298,6 +7493,25 @@ export default function QuoteModal({ event: eventProp, eventData, slots = [], on
                     <span>Informe</span>
                   </button>
                 )}
+                <button
+                  className="qp-btn"
+                  type="button"
+                  style={{
+                    height: 32,
+                    padding: '0 10px',
+                    fontSize: 12,
+                    fontWeight: 700,
+                    boxSizing: 'border-box',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5
+                  }}
+                  onClick={() => setShowJsonBackupModal(true)}
+                  title="Descargar o restaurar respaldo JSON"
+                >
+                  <FileDown size={13} strokeWidth={2} />
+                  <span>Respaldo JSON</span>
+                </button>
               </div>
             </div>
 
@@ -9730,6 +9944,163 @@ export default function QuoteModal({ event: eventProp, eventData, slots = [], on
         document.body
       )}
       {renderPreviewVoucherModal()}
+
+      {/* ── Modal: Respaldo y Restauración JSON de Emergencia ── */}
+      {showJsonBackupModal && createPortal(
+        <div
+          id="quoteJsonBackupBackdrop"
+          onClick={() => setShowJsonBackupModal(false)}
+        >
+          <div
+            className="qjb-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="quoteJsonBackupTitle"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="qjb-header">
+              <div>
+                <div style={{ fontSize: 10.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#2563eb' }}>
+                  Protección de Cotización
+                </div>
+                <h3 id="quoteJsonBackupTitle" style={{ margin: '2px 0 0', fontSize: 16, fontWeight: 800, color: '#0f172a' }}>
+                  Respaldo y Restauración JSON
+                </h3>
+              </div>
+              <button
+                type="button"
+                className="qjb-btn is-close"
+                aria-label="Cerrar"
+                onClick={() => setShowJsonBackupModal(false)}
+              >
+                <X size={16} strokeWidth={2.2} />
+              </button>
+            </div>
+
+            <div className="qjb-body">
+              <div className="qjb-card">
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>
+                  1. Exportar respaldo actual
+                </div>
+                <div style={{ fontSize: 12, color: '#475569', lineHeight: 1.45 }}>
+                  Guarda una copia exacta de tu carrito ({(quote.items || []).length} servicio{(quote.items || []).length === 1 ? '' : 's'}), descuentos, propina y datos de cliente en caso de pérdida de red.
+                </div>
+                <div className="qjb-btn-row">
+                  <button
+                    type="button"
+                    className="qjb-btn is-emerald"
+                    onClick={() => {
+                      if (downloadQuoteJsonBackup(quote)) {
+                        toast.success('Archivo .json descargado.');
+                      } else {
+                        toast.error('No se pudo descargar el archivo .json.');
+                      }
+                    }}
+                  >
+                    <FileDown size={14} strokeWidth={2.2} />
+                    <span>Descargar archivo (.json)</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="qjb-btn"
+                    onClick={async () => {
+                      try {
+                        await copyQuoteJsonBackup(quote);
+                        toast.success('Respaldo JSON copiado al portapapeles.');
+                      } catch (_) {
+                        toast.error('No se pudo copiar al portapapeles.');
+                      }
+                    }}
+                  >
+                    <Copy size={14} strokeWidth={2.1} />
+                    <span>Copiar al portapapeles</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="qjb-card" style={{ background: '#ffffff' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>
+                    2. Restaurar desde archivo o texto JSON
+                  </div>
+                  <button
+                    type="button"
+                    className="qjb-btn"
+                    style={{ minHeight: 30, padding: '4px 10px', fontSize: 12 }}
+                    onClick={() => restoreFileInputRef.current?.click()}
+                  >
+                    <UploadCloud size={14} strokeWidth={2.1} />
+                    <span>Subir archivo .json</span>
+                  </button>
+                  <input
+                    ref={restoreFileInputRef}
+                    type="file"
+                    accept=".json,application/json"
+                    style={{ display: 'none' }}
+                    onChange={handleJsonFileChange}
+                  />
+                </div>
+
+                <div style={{ fontSize: 12, color: '#64748b', lineHeight: 1.4 }}>
+                  Pega aquí el respaldo JSON que copiaste o sube el archivo <code>.json</code>. Se restaurarán servicios, cantidades, descuentos, propina, moneda, notas y cliente; el <strong>código de cotización, abonos reales e historial</strong> de esta reserva se mantienen protegidos.
+                </div>
+
+                <textarea
+                  className="qjb-textarea"
+                  placeholder='Pega aquí tu respaldo JSON (ej. { "items": [...] })...'
+                  value={restoreJsonText ?? ''}
+                  onChange={(e) => setRestoreJsonText(e.target.value)}
+                />
+
+                {parsedJsonBackup.error && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 10px', borderRadius: 8, background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', fontSize: 12, fontWeight: 600 }}>
+                    <AlertTriangle size={14} strokeWidth={2.2} style={{ flexShrink: 0 }} />
+                    <span>{parsedJsonBackup.error}</span>
+                  </div>
+                )}
+
+                {parsedJsonBackup.summary && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '9px 11px', borderRadius: 9, background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#065f46', fontSize: 12 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700 }}>
+                      <CheckCircle2 size={14} strokeWidth={2.2} />
+                      <span>Respaldo listo para restaurar</span>
+                    </div>
+                    <div>
+                      <strong>{parsedJsonBackup.summary.itemCount}</strong> servicio{parsedJsonBackup.summary.itemCount === 1 ? '' : 's'}
+                      {' · '}Subtotal estimado: <strong>{moneyGT(parsedJsonBackup.summary.subtotalEst, parsedJsonBackup.summary.currency)}</strong>
+                      {' · '}Cliente: <strong>{parsedJsonBackup.summary.companyName}</strong>
+                      {parsedJsonBackup.summary.sourceCode ? ` · Origen: ${parsedJsonBackup.summary.sourceCode}` : ''}
+                    </div>
+                  </div>
+                )}
+
+                <div className="qjb-btn-row" style={{ justifyContent: 'flex-end', marginTop: 2 }}>
+                  <button
+                    type="button"
+                    className="qjb-btn"
+                    onClick={() => {
+                      setRestoreJsonText('');
+                      setShowJsonBackupModal(false);
+                    }}
+                  >
+                    <span>Cancelar</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="qjb-btn is-primary"
+                    disabled={!parsedJsonBackup.candidate}
+                    onClick={handleApplyJsonBackup}
+                  >
+                    <RotateCcw size={14} strokeWidth={2.2} />
+                    <span>Restaurar al carrito</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
 
     </>
   );

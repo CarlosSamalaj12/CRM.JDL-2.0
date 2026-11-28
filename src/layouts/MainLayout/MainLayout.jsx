@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import ErrorBoundary from '../../components/ErrorBoundary';
 import Sidebar from './components/Sidebar';
@@ -9,13 +9,55 @@ import salonService from '../../services/salonService';
 import { useVersionCheck } from '../../hooks/useVersionCheck';
 import authService from '../../services/authService';
 import socketService from '../../services/socketService';
-import { loadState, saveState, invalidateStateCache } from '../../services/stateService';
-import api from '../../services/api';
+import { loadState, saveSettingApi, invalidateStateCache, patchCachedEventGroup } from '../../services/stateService';
 import Swal from 'sweetalert2';
 import { toast } from '../../utils/toast';
 
 // Caché en memoria para persistencia de datos del CRM entre cambios de layout
 let memoryCache = null;
+
+const getBaseEventId = (rawId) => String(rawId || '').trim().replace(/_(s|slot)\d+.*$/, '');
+
+function belongsToReservation(ev, targetId, targetGroupId = null) {
+  const eId = String(ev?.id || '').trim();
+  const eBase = getBaseEventId(eId);
+  const eGroup = String(ev?.groupId || '').trim();
+  const tId = String(targetId || '').trim();
+  const tBase = getBaseEventId(tId);
+  const tGroup = String(targetGroupId || tBase || '').trim();
+  if (!eId) return false;
+  if (tId && eId === tId) return true;
+  if (tBase && (eId === tBase || eBase === tBase)) return true;
+  if (tGroup && (eGroup === tGroup || eId === tGroup)) return true;
+  return false;
+}
+
+function mergeReservationSlots(prevEvents, targetId, incomingSlots, { groupId = null, mergeExistingQuote = true } = {}) {
+  const list = Array.isArray(prevEvents) ? prevEvents : [];
+  const existingGroup = list.filter(ev => belongsToReservation(ev, targetId, groupId));
+  const inheritedQuote = mergeExistingQuote
+    ? (existingGroup.find(ev => ev?.quote && Array.isArray(ev.quote.items) && ev.quote.items.length > 0)?.quote
+        || existingGroup.find(ev => ev?.quote && typeof ev.quote === 'object')?.quote
+        || null)
+    : null;
+
+  const remaining = list.filter(ev => !belongsToReservation(ev, targetId, groupId));
+  if (!Array.isArray(incomingSlots) || incomingSlots.length === 0) {
+    return remaining;
+  }
+
+  const normalized = incomingSlots.map(slot => {
+    const hasIncomingQuote = slot?.quote && typeof slot.quote === 'object' && (
+      (Array.isArray(slot.quote.items) && slot.quote.items.length > 0) || Object.keys(slot.quote).length > 0
+    );
+    if (!hasIncomingQuote && inheritedQuote) {
+      return { ...slot, quote: inheritedQuote };
+    }
+    return slot;
+  });
+
+  return [...remaining, ...normalized];
+}
 
 export default function MainLayout() {
   const location = useLocation();
@@ -155,6 +197,62 @@ export default function MainLayout() {
     }
   }
 
+  const fullReloadTimerRef = useRef(null);
+  const eventSyncTimersRef = useRef(new Map());
+
+  const applyEventsUpdate = useCallback((updater) => {
+    setEvents(prev => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      if (memoryCache) {
+        memoryCache = { ...memoryCache, events: next };
+      }
+      return next;
+    });
+  }, []);
+
+  const refreshEvent = useCallback(async (eventId) => {
+    const rawId = String(eventId || '').trim();
+    if (!rawId) return null;
+    try {
+      const res = await eventService.getReservation(rawId);
+      const slots = Array.isArray(res?.expandedEvents) ? res.expandedEvents : (res?.event ? [res.event] : []);
+      if (slots.length > 0) {
+        applyEventsUpdate(prev => mergeReservationSlots(prev, rawId, slots, {
+          groupId: res?.groupId || res?.baseId || rawId,
+          mergeExistingQuote: false
+        }));
+      }
+      return res?.event || slots[0] || null;
+    } catch (err) {
+      if (Number(err?.status) === 404) {
+        applyEventsUpdate(prev => mergeReservationSlots(prev, rawId, null));
+        patchCachedEventGroup(rawId, null);
+      }
+      return null;
+    }
+  }, [applyEventsUpdate]);
+
+  const scheduleEventRefresh = useCallback((eventId) => {
+    const key = getBaseEventId(eventId);
+    if (!key) return;
+    const prevTimer = eventSyncTimersRef.current.get(key);
+    if (prevTimer) clearTimeout(prevTimer);
+    const t = setTimeout(() => {
+      eventSyncTimersRef.current.delete(key);
+      refreshEvent(key);
+    }, 220);
+    eventSyncTimersRef.current.set(key, t);
+  }, [refreshEvent]);
+
+  const scheduleFullStateReload = useCallback(() => {
+    if (fullReloadTimerRef.current) clearTimeout(fullReloadTimerRef.current);
+    fullReloadTimerRef.current = setTimeout(() => {
+      fullReloadTimerRef.current = null;
+      invalidateStateCache();
+      loadInitialDataFromServer(true);
+    }, 650);
+  }, []);
+
   useEffect(() => {
     if (!authService.getCurrentUser()) {
       memoryCache = null; // Limpiar caché en desautenticación
@@ -166,36 +264,58 @@ export default function MainLayout() {
 
     loadInitialData(true);
 
-    // Re-cargar el state cuando saveState() emite el evento entity:changed.
-    // Siempre se hace en background (isBackground=true) para NO mostrar la pantalla de carga
-    // durante navegaciones internas — la UI ya tiene los datos en memoria mientras se actualiza silenciosamente.
+    // Re-cargar el state cuando saveState() emite el evento entity:changed local.
     const handleStateChanged = (e) => {
       if (e?.detail?.entity === 'state') {
-        // Invalidar caché para que la recarga en background traiga datos frescos del servidor
-        invalidateStateCache();
-        loadInitialDataFromServer(true);
+        scheduleFullStateReload();
       }
     };
     window.addEventListener('entity:changed', handleStateChanged);
 
-    const unsubscribeState = socketService.on('state-updated', () => {
-      // Invalidar caché → la recarga background siempre irá al servidor
-      invalidateStateCache();
-      loadInitialDataFromServer(true);
-    });
+    const handleIncrementalSocket = (payload = {}) => {
+      const entityType = String(payload?.type || payload?.entity || '').toLowerCase();
+      const action = String(payload?.action || '').toLowerCase();
+      const targetId = payload?.baseId || payload?.id || payload?.eventId || payload?.eventoId || '';
 
-    const unsubscribeEntity = socketService.on('entity:changed', () => {
-      // Invalidar caché → datos siempre frescos al recibir cambios en tiempo real
-      invalidateStateCache();
-      loadInitialDataFromServer(true);
-    });
+      // Actualizaciones de eventos / cotizaciones / estatus: sincronizar solo esa reservación (~5 KB) sin bajar /api/state
+      if (['events', 'quote', 'evento_status'].includes(entityType) && targetId) {
+        if (action === 'deleted') {
+          applyEventsUpdate(prev => mergeReservationSlots(prev, targetId, null, { groupId: payload?.groupId || null }));
+          patchCachedEventGroup(targetId, null, { groupId: payload?.groupId || null });
+          return;
+        }
+        if (entityType === 'evento_status' && payload?.status) {
+          applyEventsUpdate(prev => prev.map(ev =>
+            belongsToReservation(ev, targetId, payload?.groupId || null) ? { ...ev, status: payload.status } : ev
+          ));
+          return;
+        }
+        scheduleEventRefresh(targetId);
+        return;
+      }
+
+      // Historial y recordatorios ya tienen endpoints atómicos propios; no forzar recarga de 45 MB del calendario
+      if (entityType === 'history' || entityType === 'reminders' || entityType === 'eventchecklists') {
+        return;
+      }
+
+      // Cambios globales (usuarios, salones, configuraciones): recarga única con debounce
+      scheduleFullStateReload();
+    };
+
+    const unsubscribeState = socketService.on('state-updated', handleIncrementalSocket);
+    const unsubscribeEntity = socketService.on('entity:changed', handleIncrementalSocket);
+    const syncTimers = eventSyncTimersRef.current;
 
     return () => {
       window.removeEventListener('entity:changed', handleStateChanged);
       unsubscribeState();
       unsubscribeEntity();
+      if (fullReloadTimerRef.current) clearTimeout(fullReloadTimerRef.current);
+      syncTimers.forEach(t => clearTimeout(t));
+      syncTimers.clear();
     };
-  }, [navigate]);
+  }, [navigate, applyEventsUpdate, scheduleEventRefresh, scheduleFullStateReload]);
 
   // Auto-filtrar por el usuario actual al entrar al calendario
   useEffect(() => {
@@ -235,26 +355,17 @@ export default function MainLayout() {
         savedEvent = await eventService.create(eventData);
       }
 
-      // Actualizar memoria local inmediatamente (optimistic)
-      // para que el calendario refleje el cambio sin esperar al servidor
+      // Actualizar memoria local y caché de forma incremental conservando la cotización previa si no venía en el payload
       if (savedEvent) {
-        setEvents(prev => {
-          if (isEditing) {
-            // Reemplazar todos los eventos del mismo groupId (multi-slot)
-            const gid = savedEvent.groupId || savedEvent.id;
-            const filtered = prev.filter(e => String(e.id) !== String(eventData.id) && (!gid || String(e.groupId || '') !== gid));
-            const expandedFromSaved = Array.isArray(savedEvent._allExpanded) ? savedEvent._allExpanded : [savedEvent];
-            return [...filtered, ...expandedFromSaved];
-          } else {
-            const expandedFromSaved = Array.isArray(savedEvent._allExpanded) ? savedEvent._allExpanded : [savedEvent];
-            return [...prev, ...expandedFromSaved];
-          }
-        });
+        const expandedFromSaved = Array.isArray(savedEvent._allExpanded) ? savedEvent._allExpanded : [savedEvent];
+        const targetId = savedEvent.id || eventData.id;
+        const gid = savedEvent.groupId || targetId;
+        applyEventsUpdate(prev => mergeReservationSlots(prev, targetId, expandedFromSaved, {
+          groupId: gid,
+          mergeExistingQuote: isEditing && !eventData?.isQuoteOnly
+        }));
       }
 
-      // Recarga completa en background (sin bloquear UI) para sincronizar
-      loadInitialDataFromServer(true);
-      
       return savedEvent;
     } catch (err) {
       console.error('Error guardando evento:', err);
@@ -266,33 +377,30 @@ export default function MainLayout() {
   const handleDeleteEvent = async (eventId) => {
     try {
       // Optimistic: quitar del estado local inmediatamente
-      setEvents(prev => prev.filter(e => String(e.id) !== String(eventId)));
+      applyEventsUpdate(prev => mergeReservationSlots(prev, eventId, null));
       await eventService.delete(eventId);
-      // Sincronizar en background
-      loadInitialDataFromServer(true);
     } catch (err) {
       console.error('Error eliminando evento:', err);
       toast('Error al eliminar el evento');
-      // Revertir en caso de error
-      loadInitialDataFromServer(false);
+      // Revertir trayendo solo esa reserva si falló
+      refreshEvent(eventId);
     }
   };
 
   const handleUpdateEventStatus = async (eventId, status) => {
     try {
-      // Optimistic: actualizar estado en memoria inmediatamente
-      setEvents(prev => prev.map(e =>
-        String(e.id) === String(eventId) ? { ...e, status } : e
+      // Optimistic: actualizar estado en memoria inmediatamente en toda la serie del evento
+      applyEventsUpdate(prev => prev.map(e =>
+        belongsToReservation(e, eventId) ? { ...e, status } : e
       ));
-      // Usar el endpoint PATCH dedicado (mucho más liviano que reescribir todo el estado)
-      await api.patch(`/api/events/${eventId}/status`, { status });
-      // Sync en background
-      loadInitialDataFromServer(true);
+      // Usar el endpoint PATCH atómico dedicado (actualiza todos los slots del grupo sin bajar /api/state)
+      await eventService.updateStatus(eventId, status, { applyToGroup: true });
     } catch (err) {
       console.error('Error actualizando estado:', err);
       toast('Error al actualizar el estado');
-      // Revertir en caso de error
-      loadInitialDataFromServer(false);
+      // Revertir trayendo únicamente esa reserva
+      refreshEvent(eventId);
+      throw err;
     }
   };
 
@@ -300,26 +408,29 @@ export default function MainLayout() {
     const weekKey = String(weekIso || '').trim();
     const dayKey = String(dayIso || '').trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(weekKey) || !/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) return;
-    
-    let newOps = {};
-    setOccupancyWeeklyOps(prev => {
-      const weekData = prev[weekKey] || {};
-      const current = weekData[dayKey] || { breakfasts: 0, rooms: 0 };
-      const breakfasts = Math.max(0, Math.floor(Number(values?.breakfasts ?? current.breakfasts ?? 0)));
-      const rooms = Math.max(0, Math.floor(Number(values?.rooms ?? current.rooms ?? 0)));
-      newOps = {
-        ...prev,
-        [weekKey]: {
-          ...weekData,
-          [dayKey]: { breakfasts, rooms }
-        }
-      };
-      return newOps;
-    });
+
+    const currentWeek = (occupancyWeeklyOps && occupancyWeeklyOps[weekKey]) || {};
+    const currentDay = currentWeek[dayKey] || { breakfasts: 0, rooms: 0 };
+    const breakfasts = Math.max(0, Math.floor(Number(values?.breakfasts ?? currentDay.breakfasts ?? 0)));
+    const rooms = Math.max(0, Math.floor(Number(values?.rooms ?? currentDay.rooms ?? 0)));
+    const nextOps = {
+      ...(occupancyWeeklyOps || {}),
+      [weekKey]: {
+        ...currentWeek,
+        [dayKey]: { breakfasts, rooms }
+      }
+    };
+
+    setOccupancyWeeklyOps(prev => ({
+      ...(prev || {}),
+      [weekKey]: {
+        ...((prev && prev[weekKey]) || {}),
+        [dayKey]: { breakfasts, rooms }
+      }
+    }));
 
     try {
-      const currentState = await loadState();
-      await saveState({ ...currentState, occupancyWeeklyOps: newOps });
+      await saveSettingApi('occupancyWeeklyOps', nextOps);
     } catch (err) {
       console.error('Error guardando occupancyOps:', err);
     }
@@ -477,6 +588,7 @@ export default function MainLayout() {
               handleDeleteEvent,
               handleUpdateEventStatus,
               refreshData: loadInitialData,
+              refreshEvent,
               loadingData: loading,
               statusFilter,
               setStatusFilter,

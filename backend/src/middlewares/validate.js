@@ -17,7 +17,8 @@ export function validate(schema, source = 'body') {
         message: issue.message,
       }));
       return res.status(400).json({
-        message: 'Error de validación',
+        ok: false,
+        message: errors[0]?.message || 'Error de validación',
         errors,
       });
     }

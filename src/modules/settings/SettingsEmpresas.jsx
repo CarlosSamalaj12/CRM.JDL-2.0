@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { loadCrmState, normalizeCompanyRecord, saveCrmState, saveCompany, deleteCompany, uid } from './settingsDataUtils';
+import { loadCompanies, normalizeCompanyRecord, saveCompany, deleteCompany, uid } from './settingsDataUtils';
 import { toast, modernConfirm } from '../../utils/toast';
 
 const emptyCompany = {
@@ -20,8 +20,7 @@ const emptyManager = { id: '', name: '', phone: '', email: '', address: '' };
 
 const ITEMS_PER_PAGE = 100;
 
-export default function SettingsEmpresas({ inline, onBack }) {
-  const [stateSnapshot, setStateSnapshot] = useState(null);
+export default function SettingsEmpresas({ onBack }) {
   const [companies, setCompanies] = useState([]);
   const [disabledCompanies, setDisabledCompanies] = useState([]);
   const [viewMode, setViewMode] = useState('list'); // 'list' | 'form'
@@ -41,10 +40,9 @@ export default function SettingsEmpresas({ inline, onBack }) {
   );
 
   const reloadData = async () => {
-    const crmState = await loadCrmState({ cacheBust: true });
-    setStateSnapshot(crmState);
-    setCompanies(Array.isArray(crmState.companies) ? crmState.companies : []);
-    setDisabledCompanies(Array.isArray(crmState.disabledCompanies) ? crmState.disabledCompanies.map(String) : []);
+    const data = await loadCompanies();
+    setCompanies(Array.isArray(data?.companies) ? data.companies : []);
+    setDisabledCompanies(Array.isArray(data?.disabledCompanies) ? data.disabledCompanies.map(String) : []);
   };
 
   useEffect(() => {

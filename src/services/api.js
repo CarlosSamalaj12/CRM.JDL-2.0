@@ -202,3 +202,14 @@ export async function toggleUserActive(userId) {
   return api.put(`/api/users/${userId}/toggle-active`);
 }
 
+export function withAuthTokenUrl(url) {
+  const raw = String(url || '').trim();
+  if (!raw || raw.startsWith('data:') || raw.startsWith('blob:') || !raw.startsWith('/api/')) {
+    return raw;
+  }
+  const token = (typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null) || api.token;
+  if (!token || raw.includes('token=')) return raw;
+  const sep = raw.includes('?') ? '&' : '?';
+  return `${raw}${sep}token=${encodeURIComponent(token)}`;
+}
+

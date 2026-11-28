@@ -4,6 +4,8 @@ import { useNavigate, useOutletContext } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import Swal from 'sweetalert2';
 import { loadState as loadCrmState, addEventAdvanceApi, updateEventAdvanceApi, deleteEventAdvanceApi } from '../../services/stateService';
+import { withAuthTokenUrl } from '../../services/api';
+import eventService from '../../services/eventService';
 import authService from '../../services/authService';
 import { STATUS_META } from '../calendar/constants';
 import { getEventSeriesFinancialMeta, getQuoteFinancialAmounts } from './components/eventSeriesUtils';
@@ -210,7 +212,7 @@ export function categorizeQuoteItems(items = []) {
 }
 
 export default function ReportsContabilidad({ onClose }) {
-  const { events, users, handleAddEvent } = useOutletContext();
+  const { events, users, refreshEvent } = useOutletContext();
   const navigate = useNavigate();
   const searchInputRef = useRef(null);
 
@@ -526,11 +528,6 @@ export default function ReportsContabilidad({ onClose }) {
         advanceLogs
       };
 
-      const updatedEvent = {
-        ...targetEvent,
-        quote: updatedQuote
-      };
-
       try {
         if (advanceEditingId) {
           await updateEventAdvanceApi(targetEvent.id, advanceEditingId, {
@@ -566,7 +563,10 @@ export default function ReportsContabilidad({ onClose }) {
         console.warn('Advertencia en endpoint atómico de anticipos:', atomicErr);
       }
 
-      await handleAddEvent(updatedEvent);
+      await eventService.saveQuote(targetEvent.id, updatedQuote);
+      if (typeof refreshEvent === 'function') {
+        refreshEvent(targetEvent.id).catch(() => {});
+      }
 
       const sortedAdvances = currentAdvances.slice().sort((a, b) => {
         const d = String(a.date || "").localeCompare(String(b.date || ""));
@@ -687,11 +687,6 @@ export default function ReportsContabilidad({ onClose }) {
         advanceLogs
       };
 
-      const updatedEvent = {
-        ...targetEvent,
-        quote: updatedQuote
-      };
-
       try {
         await deleteEventAdvanceApi(targetEvent.id, advanceId, {
           actorId,
@@ -702,7 +697,10 @@ export default function ReportsContabilidad({ onClose }) {
         console.warn('Advertencia en eliminación atómica de anticipo:', atomicDelErr);
       }
 
-      await handleAddEvent(updatedEvent);
+      await eventService.saveQuote(targetEvent.id, updatedQuote);
+      if (typeof refreshEvent === 'function') {
+        refreshEvent(targetEvent.id).catch(() => {});
+      }
 
       const sortedAdvances = currentAdvances.slice().sort((a, b) => {
         const d = String(a.date || "").localeCompare(String(b.date || ""));
@@ -3667,7 +3665,7 @@ export default function ReportsContabilidad({ onClose }) {
                                   {adv.evidenceDataUrl && (
                                     <button
                                       type="button"
-                                      onClick={() => setPreviewVoucher(adv.evidenceDataUrl)}
+                                      onClick={() => setPreviewVoucher(adv)}
                                       className="acct-btn-row-action is-voucher"
                                       style={{ marginTop: '6px', fontSize: '10.5px' }}
                                     >
@@ -4572,10 +4570,10 @@ export default function ReportsContabilidad({ onClose }) {
             <div style={{ padding: '16px', maxHeight: '75vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', background: '#f8fafc' }}>
               {previewVoucher.evidenceDataUrl ? (
                 previewVoucher.evidenceType?.includes('pdf') ? (
-                  <iframe src={previewVoucher.evidenceDataUrl} style={{ width: '100%', height: '450px', border: 'none' }} title="PDF Comprobante" />
+                  <iframe src={withAuthTokenUrl(previewVoucher.evidenceDataUrl)} style={{ width: '100%', height: '450px', border: 'none' }} title="PDF Comprobante" />
                 ) : (
                   <img
-                    src={previewVoucher.evidenceDataUrl}
+                    src={withAuthTokenUrl(previewVoucher.evidenceDataUrl)}
                     alt="Boleta de pago"
                     style={{ maxWidth: '100%', maxHeight: '550px', borderRadius: '8px', objectFit: 'contain', border: '1px solid #cbd5e1' }}
                   />

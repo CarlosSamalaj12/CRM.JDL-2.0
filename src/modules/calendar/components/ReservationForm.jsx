@@ -7,7 +7,7 @@ import historyService from '../../../services/historyService';
 import eventService from '../../../services/eventService';
 import conflictService from '../../../services/conflictService';
 import api from '../../../services/api';
-import { loadState as loadCrmState } from '../../../services/stateService';
+import { getSettingApi } from '../../../services/stateService';
 import { reservationKeyFromEvent, isEventSeriesInPast, getSeriesForEvent } from '../../../utils/eventSeriesInPast';
 import AppointmentModal from './AppointmentModal';
 import HistoryPanel from './HistoryPanel';
@@ -438,7 +438,7 @@ const StatusSelectCustom = ({ value, options, onChange, disabled, size = 'sm' })
 };
 
 export default function ReservationForm() {
-  const { events, salones, users, handleAddEvent, refreshData, salonConflictDisabled } = useOutletContext();
+  const { events, salones, users, handleAddEvent, handleUpdateEventStatus, refreshData, refreshEvent, salonConflictDisabled } = useOutletContext();
   const navigate = useNavigate();
   const location = useLocation();
   const { id: paramId } = useParams();
@@ -607,15 +607,20 @@ export default function ReservationForm() {
   useEffect(() => {
     const fetchState = async () => {
       try {
-        const data = await loadCrmState();
-        if (data?.salonCapacities) {
-          setSalonCapacities(data.salonCapacities);
+        const [capacitiesRes, graceRes] = await Promise.all([
+          getSettingApi('salonCapacities', {}),
+          getSettingApi('pastEventEditGraceDays', 0)
+        ]);
+        if (capacitiesRes && typeof capacitiesRes === 'object') {
+          setSalonCapacities(capacitiesRes);
         }
-        const graceDays = data?.pastEventEditGraceDays !== undefined ? Number(data.pastEventEditGraceDays) : 0;
-        setPastEventEditGraceDays(graceDays);
+        const graceDays = graceRes !== undefined && graceRes !== null ? Number(graceRes) : 0;
+        setPastEventEditGraceDays(Number.isFinite(graceDays) ? graceDays : 0);
         stateLoadedRef.current = true;
       } catch (err) {
         console.error("Error loading capacities:", err);
+        setPastEventEditGraceDays(0);
+        stateLoadedRef.current = true;
       }
     };
     fetchState();
@@ -1195,8 +1200,7 @@ export default function ReservationForm() {
         pax: null,
         slots: updatedSlots,
         mainSalon: updatedSlots.find((s) => s.isPrincipal === true)?.salon || updatedSlots[0]?.salon || formData.salon || '',
-        salon: updatedSlots.find((s) => s.isPrincipal === true)?.salon || updatedSlots.map(s => s.salon).join(', '),
-        quote: existingEvent?.quote || undefined
+        salon: updatedSlots.find((s) => s.isPrincipal === true)?.salon || updatedSlots.map(s => s.salon).join(', ')
       };
 
       const savedEvent = await handleAddEvent(eventData);
@@ -1234,8 +1238,7 @@ export default function ReservationForm() {
         pax: formData.pax ? parseInt(formData.pax) : null,
         slots: updatedSlots,
         mainSalon: updatedSlots.find((s) => s.isPrincipal === true)?.salon || updatedSlots[0]?.salon || formData.salon || '',
-        salon: updatedSlots.find((s) => s.isPrincipal === true)?.salon || updatedSlots.map(s => s.salon).join(', '),
-        quote: existingEvent?.quote || undefined
+        salon: updatedSlots.find((s) => s.isPrincipal === true)?.salon || updatedSlots.map(s => s.salon).join(', ')
       };
 
       const savedEvent = await handleAddEvent(eventData);
@@ -1277,14 +1280,14 @@ export default function ReservationForm() {
   const executeCancelEvent = async () => {
     setConfirmConfig(prev => ({ ...prev, isOpen: false }));
     try {
-      const existingEvent = id ? events.find(ev => String(ev.id) === String(id)) : null;
-      await handleAddEvent({
-        ...formData,
-        id,
-        status: 'Cancelado',
-        slots: slots.map(slot => ({ ...slot, status: 'Cancelado' })),
-        quote: existingEvent?.quote || undefined
-      });
+      if (typeof handleUpdateEventStatus === 'function') {
+        await handleUpdateEventStatus(id, 'Cancelado');
+      } else {
+        await eventService.updateStatus(id, 'Cancelado', { applyToGroup: true });
+      }
+      setFormData(prev => ({ ...prev, status: 'Cancelado' }));
+      setSlots(prev => prev.map(slot => ({ ...slot, status: 'Cancelado' })));
+      historyService.add(id, 'Estado cambiado a "Cancelado"').catch(() => {});
       showNotification('Evento cancelado');
       setTimeout(handleBack, 1000);
     } catch {
@@ -1353,7 +1356,9 @@ export default function ReservationForm() {
       if (typeof eventService?.saveQuote === 'function' && (id || currentEvent.id)) {
         const targetId = id || currentEvent.id;
         await eventService.saveQuote(targetId, quoteData, newStatus);
-        if (typeof refreshData === 'function') {
+        if (typeof refreshEvent === 'function') {
+          refreshEvent(targetId).catch(() => {});
+        } else if (typeof refreshData === 'function') {
           try { refreshData(true); } catch (_) {}
         }
       } else {
@@ -1480,7 +1485,7 @@ export default function ReservationForm() {
         slots: cleanedSlots,
         mainSalon: principalSlot?.salon || formData.salon || '',
         salon: principalSlot?.salon || cleanedSlots.map(s => s.salon).join(', '),
-        quote: (resolvedQuote && Array.isArray(resolvedQuote.items) && resolvedQuote.items.length > 0) ? resolvedQuote : (formData.quote || existingEvent?.quote || undefined)
+        ...(!id && resolvedQuote && Array.isArray(resolvedQuote.items) && resolvedQuote.items.length > 0 ? { quote: resolvedQuote } : {})
       };
 
       // Si es una edición y existen informes activos, verificar granularmente si algún día/informe fue afectado
@@ -1623,9 +1628,17 @@ export default function ReservationForm() {
       } catch {}
 
     } catch (err) {
-      // Bloqueo HTTP 409 Conflict: backend detectó informes desfasados no resueltos
+      // Bloqueo HTTP 409 Conflict: diferenciar choque de salón en tiempo real vs informes desfasados
       if (err?.status === 409 || err?.responseBody?.conflict) {
         const body = err.responseBody || {};
+        if (body.code === 'SALON_CONFLICT') {
+          if (Array.isArray(body.conflicts)) {
+            setSlotConflicts(body.conflicts);
+          }
+          setSaving(false);
+          showNotification(`Conflicto: ${body.message || err.message || 'El salón ya está ocupado en ese horario.'}`, 'error');
+          return;
+        }
         const backendConflicts = body.conflicts || [];
         setInformeTransferModal({
           isOpen: true,

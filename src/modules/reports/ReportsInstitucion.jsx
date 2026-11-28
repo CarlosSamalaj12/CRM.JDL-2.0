@@ -18,13 +18,12 @@ import {
   FileText,
   ExternalLink
 } from 'lucide-react';
+import api from '../../services/api';
 import { loadState as loadCrmState } from '../../services/stateService';
 import { STATUS_META } from '../calendar/constants';
 import { getEventSeriesFinancialMeta, getQuoteFinancialAmounts } from './components/eventSeriesUtils';
 import ReportInfo from './components/ReportInfo';
 import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
-
-const API = '';
 
 const normalizeText = (value) =>
   String(value || '')
@@ -47,8 +46,8 @@ function isMatchingCompanyName(nameA, nameB) {
   if (a === b) return true;
 
   // Si uno de los dos tiene acrónimo o alias entre paréntesis o guiones
-  const partsA = a.split(/[\(\)\-\/–]/).map((s) => s.trim()).filter((s) => s.length >= 3);
-  const partsB = b.split(/[\(\)\-\/–]/).map((s) => s.trim()).filter((s) => s.length >= 3);
+  const partsA = a.split(/[()\-/–]/).map((s) => s.trim()).filter((s) => s.length >= 3);
+  const partsB = b.split(/[()\-/–]/).map((s) => s.trim()).filter((s) => s.length >= 3);
 
   if (partsA.some((p) => p === b) || partsB.some((p) => p === a)) return true;
 
@@ -888,16 +887,27 @@ export default function ReportsInstitucion({ onClose }) {
     return Array.from(map.values()).sort((a, b) => b.amount - a.amount).slice(0, 7);
   }, [selectedCompanyRows, catalogServices]);
 
-  // Menú más pedido (llamado API)
+  // Menú más pedido (llamado API autenticado)
   useEffect(() => {
     if (!selectedCompanyRows.length) { setMenuRankings(null); return; }
-    const eventIds = selectedCompanyRows.map((r) => r.id).filter(Boolean);
+    const eventIds = Array.from(new Set(selectedCompanyRows.map((r) => r.id).filter(Boolean)));
     if (!eventIds.length) { setMenuRankings(null); return; }
+    let cancelled = false;
     setMenuLoading(true);
-    fetch(`${API}/api/reportes/menu-items?ids=${eventIds.join(',')}`)
-      .then((r) => r.json())
-      .then((data) => { setMenuRankings(data); setMenuLoading(false); })
-      .catch(() => { setMenuRankings(null); setMenuLoading(false); });
+    api.get('/api/reportes/menu-items', { ids: eventIds.join(',') })
+      .then((data) => {
+        if (!cancelled) {
+          setMenuRankings(data && typeof data === 'object' ? data : null);
+          setMenuLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setMenuRankings(null);
+          setMenuLoading(false);
+        }
+      });
+    return () => { cancelled = true; };
   }, [selectedCompanyRows]);
 
   // Encargados con más actividad

@@ -1,5 +1,5 @@
 import authService from './authService';
-import { loadState, saveState } from './stateService';
+import { loadState } from './stateService';
 import api from './api';
 
 export const reminderService = {
@@ -50,149 +50,48 @@ export const reminderService = {
     const createdBy = currentUser?.id || 'unknown';
     const creatorName = currentUser?.name || currentUser?.email || 'Usuario';
 
-    try {
-      const res = await api.post(`/api/events/${encodeURIComponent(rawId)}/reminders`, {
-        date: reminderData.date,
-        time: reminderData.time,
-        channel: reminderData.channel || 'whatsapp',
-        notes: reminderData.notes || '',
-        createdBy
-      });
-      if (res?.reminder) {
-        return { ...res.reminder, creatorName };
-      }
-    } catch (apiErr) {
-      console.warn('[reminderService.add] Falló endpoint atómico, recurriendo a saveState fallback:', apiErr);
-    }
-
-    const currentReminders = await this.getAll();
-    const eventReminders = currentReminders[rawId] || [];
-    
-    const newReminder = {
-      id: `rem_${Date.now()}`,
+    const res = await api.post(`/api/events/${encodeURIComponent(rawId)}/reminders`, {
       date: reminderData.date,
       time: reminderData.time,
       channel: reminderData.channel || 'whatsapp',
       notes: reminderData.notes || '',
-      createdAt: new Date().toISOString(),
-      createdBy,
-      creatorName,
-      finalizado: false
-    };
-
-    const updatedReminders = {
-      ...currentReminders,
-      [rawId]: [...eventReminders, newReminder]
-    };
-
-    try {
-      const currentState = await loadState();
-      await saveState({ ...currentState, reminders: updatedReminders });
-      return newReminder;
-    } catch (err) {
-      console.error('Error agregando recordatorio:', err);
-      throw err;
+      createdBy
+    });
+    if (res?.reminder) {
+      return { ...res.reminder, creatorName };
     }
+    return res;
   },
 
   async delete(eventId, reminderId) {
     const rawId = String(eventId || '').trim();
     const remId = String(reminderId || '').trim();
 
-    try {
-      await api.delete(`/api/events/${encodeURIComponent(rawId)}/reminders/${encodeURIComponent(remId)}`);
-      return true;
-    } catch (apiErr) {
-      console.warn('[reminderService.delete] Falló endpoint atómico, recurriendo a saveState fallback:', apiErr);
-    }
-
-    const currentReminders = await this.getAll();
-    const eventReminders = currentReminders[rawId] || [];
-    
-    const updatedReminders = {
-      ...currentReminders,
-      [rawId]: eventReminders.filter(r => r.id !== remId)
-    };
-
-    try {
-      const currentState = await loadState();
-      await saveState({ ...currentState, reminders: updatedReminders });
-      return true;
-    } catch (err) {
-      console.error('Error eliminando recordatorio:', err);
-      throw err;
-    }
+    await api.delete(`/api/events/${encodeURIComponent(rawId)}/reminders/${encodeURIComponent(remId)}`);
+    return true;
   },
 
   async markAsFinalizado(eventId, reminderId) {
     const rawId = String(eventId || '').trim();
     const remId = String(reminderId || '').trim();
 
-    try {
-      await api.patch(`/api/events/${encodeURIComponent(rawId)}/reminders/${encodeURIComponent(remId)}/toggle`, {
-        finalizado: true
-      });
-      return true;
-    } catch (apiErr) {
-      console.warn('[reminderService.markAsFinalizado] Falló endpoint atómico, recurriendo a saveState fallback:', apiErr);
-    }
-
-    const currentReminders = await this.getAll();
-    const eventReminders = currentReminders[rawId] || [];
-
-    const updatedRemindersList = eventReminders.map(rem => {
-      if (rem.id === remId) {
-        return { ...rem, finalizado: true };
-      }
-      return rem;
+    await api.patch(`/api/events/${encodeURIComponent(rawId)}/reminders/${encodeURIComponent(remId)}/toggle`, {
+      finalizado: true
     });
-
-    const updatedReminders = {
-      ...currentReminders,
-      [rawId]: updatedRemindersList
-    };
-
-    try {
-      const currentState = await loadState();
-      await saveState({ ...currentState, reminders: updatedReminders });
-      return true;
-    } catch (err) {
-      console.error('Error marcando recordatorio como finalizado:', err);
-      throw err;
-    }
+    return true;
   },
 
   async update(eventId, reminderId, updatedData) {
-    const currentReminders = await this.getAll();
-    const eventReminders = currentReminders[eventId] || [];
-    
-    const updatedRemindersList = eventReminders.map(rem => {
-      if (rem.id === reminderId) {
-        return {
-          ...rem,
-          date: updatedData.date,
-          time: updatedData.time,
-          channel: updatedData.channel,
-          notes: updatedData.notes,
-          updatedAt: new Date().toISOString()
-        };
-      }
-      return rem;
+    const rawId = String(eventId || '').trim();
+    const remId = String(reminderId || '').trim();
+
+    await api.put(`/api/events/${encodeURIComponent(rawId)}/reminders/${encodeURIComponent(remId)}`, {
+      date: updatedData.date,
+      time: updatedData.time,
+      channel: updatedData.channel || 'whatsapp',
+      notes: updatedData.notes || ''
     });
-
-    const updatedReminders = {
-      ...currentReminders,
-      [eventId]: updatedRemindersList
-    };
-
-    try {
-      const currentState = await loadState();
-      await saveState({ ...currentState, reminders: updatedReminders });
-      return true;
-    } catch (err) {
-      console.error('Error actualizando recordatorio:', err);
-      throw err;
-    }
+    return true;
   },
 
   async getUpcoming() {

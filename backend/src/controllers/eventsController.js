@@ -309,24 +309,479 @@ export async function getEventById(req, res, next) {
   }
 }
 
+const ALLOWED_CRM_STATUSES = new Set([
+  'Pre reserva',
+  'Reserva sin Cotizacion',
+  '1er Cotizacion',
+  'Seguimiento',
+  'Lista de Espera',
+  'Confirmado',
+  'Cancelado',
+  'Mantenimiento',
+  'Mantenimiento Realizado',
+  'Perdido',
+  'Realizado'
+]);
+
+const HARD_BLOCK_STATUSES = ['Confirmado', 'Pre reserva'];
+const NON_CONFLICTING_DRAFT_STATUSES = new Set(['Cancelado', 'Perdido', 'Mantenimiento Realizado']);
+
+function toHHmmStr(val) {
+  if (!val) return '';
+  const s = String(val).trim();
+  const match = s.match(/^(\d{1,2}):(\d{2})/);
+  if (!match) return '';
+  return `${String(match[1]).padStart(2, '0')}:${match[2]}`;
+}
+
+function clockToMinutes(hhmm) {
+  const m = String(hhmm || '').match(/^(\d{2}):(\d{2})$/);
+  if (!m) return null;
+  const hh = Number(m[1]);
+  const mm = Number(m[2]);
+  if (hh < 0 || hh > 23 || mm < 0 || mm >= 60) return null;
+  return hh * 60 + mm;
+}
+
+function clockRangesOverlap(aStart, aEnd, bStart, bEnd) {
+  const aS = clockToMinutes(aStart);
+  const aE = clockToMinutes(aEnd);
+  const bS = clockToMinutes(bStart);
+  const bE = clockToMinutes(bEnd);
+  if (aS === null || aE === null || bS === null || bE === null) return false;
+  return aS < bE && aE > bS;
+}
+
+function isoDatesOverlap(aStart, aEnd, bStart, bEnd) {
+  const aS = String(aStart || '');
+  const aE = String(aEnd || aS);
+  const bS = String(bStart || '');
+  const bE = String(bEnd || bS);
+  if (!aS || !bS) return true;
+  return aS <= bE && bS <= aE;
+}
+
+function isSalonConflictDisabled(salonName, disabledList) {
+  if (!Array.isArray(disabledList) || disabledList.length === 0) return false;
+  const target = String(salonName || '').trim().toLowerCase();
+  if (!target) return false;
+  return disabledList.some(s => String(s || '').trim().toLowerCase() === target);
+}
+
+async function readNoConflictSalons(connOrPool) {
+  try {
+    const [rows] = await connOrPool.query(
+      "SELECT valor_json FROM app_state_kv WHERE clave = 'salonConflictDisabled' LIMIT 1"
+    );
+    if (rows && rows.length > 0 && rows[0].valor_json) {
+      const parsed = JSON.parse(rows[0].valor_json);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (_) {}
+  return [];
+}
+
+async function evaluateSlotsConflictsAgainstDb(connOrPool, rawSlots, { excludeEventId = null, excludeGroupId = null } = {}) {
+  const slots = Array.isArray(rawSlots) ? rawSlots.filter(s => s && typeof s === 'object') : [];
+  if (slots.length === 0) {
+    return { ok: true, results: [], hardConflicts: [], warnings: [] };
+  }
+
+  const noConflictSalons = await readNoConflictSalons(connOrPool);
+
+  // 1. Verificar traslapes internos entre slots del mismo evento
+  const results = [];
+  const overlapIndexes = new Set();
+  for (let i = 0; i < slots.length; i++) {
+    for (let j = i + 1; j < slots.length; j++) {
+      const a = slots[i];
+      const b = slots[j];
+      const aStatus = String(a.status || '').trim();
+      const bStatus = String(b.status || '').trim();
+      if (NON_CONFLICTING_DRAFT_STATUSES.has(aStatus) || NON_CONFLICTING_DRAFT_STATUSES.has(bStatus)) continue;
+      if (String(a.salon || '').trim().toLowerCase() !== String(b.salon || '').trim().toLowerCase()) continue;
+      if (isSalonConflictDisabled(a.salon, noConflictSalons)) continue;
+
+      const aStartD = toIsoDate(a.dateStart || a.date || a.eventDateStart);
+      const aEndD = toIsoDate(a.dateEnd || a.endDate || a.eventDateEnd || aStartD);
+      const bStartD = toIsoDate(b.dateStart || b.date || b.eventDateStart);
+      const bEndD = toIsoDate(b.dateEnd || b.endDate || b.eventDateEnd || bStartD);
+      if (!isoDatesOverlap(aStartD, aEndD, bStartD, bEndD)) continue;
+
+      const aStartT = toHHmmStr(a.startTime || a.hora_inicio);
+      const aEndT = toHHmmStr(a.endTime || a.hora_fin);
+      const bStartT = toHHmmStr(b.startTime || b.hora_inicio);
+      const bEndT = toHHmmStr(b.endTime || b.hora_fin);
+      if (!clockRangesOverlap(aStartT, aEndT, bStartT, bEndT)) continue;
+
+      const msg = `El salón "${a.salon}" tiene horarios traslapados (${aStartT}-${aEndT} y ${bStartT}-${bEndT})`;
+      overlapIndexes.add(i);
+      overlapIndexes.add(j);
+      results.push({ index: i, ok: false, message: msg, hint: msg, type: 'conflict', slot: a });
+      results.push({ index: j, ok: false, message: msg, hint: msg, type: 'conflict', slot: b });
+    }
+  }
+
+  // 2. Consultar en MariaDB únicamente eventos activos en el rango mínimo-máximo de fechas de los slots
+  const allDates = [];
+  for (const s of slots) {
+    const sStart = toIsoDate(s.dateStart || s.date || s.eventDateStart);
+    const sEnd = toIsoDate(s.dateEnd || s.endDate || s.eventDateEnd || sStart);
+    if (sStart) allDates.push(sStart);
+    if (sEnd) allDates.push(sEnd);
+  }
+  allDates.sort();
+  const minDate = allDates[0] || '';
+  const maxDate = allDates[allDates.length - 1] || '';
+
+  let dbEvents = [];
+  if (minDate && maxDate) {
+    const exId = toStr(excludeEventId);
+    const exBase = exId ? exId.replace(/_(s|slot)\d+.*$/, '') : '';
+    const exGroup = toStr(excludeGroupId) || exBase;
+
+    let sql = `
+      SELECT id, id_grupo, nombre, nombre_salon,
+             DATE_FORMAT(fecha_evento, '%Y-%m-%d') AS fecha_evento,
+             hora_inicio, hora_fin, estado
+      FROM eventos
+      WHERE fecha_evento BETWEEN ? AND ?
+        AND estado IN ('Confirmado', 'Pre reserva', 'Mantenimiento')
+    `;
+    const params = [minDate, maxDate];
+
+    if (exId || exGroup) {
+      sql += ` AND id != ? AND id != ? AND COALESCE(id_grupo, '') != ? AND id NOT LIKE CONCAT(?, '_%')`;
+      params.push(exId || '__none__', exBase || '__none__', exGroup || '__none__', exBase || '__none__');
+    }
+
+    const [rows] = await connOrPool.query(sql, params);
+    dbEvents = (rows || []).map(r => ({
+      id: toStr(r.id),
+      groupId: toStr(r.id_grupo),
+      name: toStr(r.nombre),
+      salon: toStr(r.nombre_salon),
+      date: toIsoDate(r.fecha_evento),
+      startTime: toHHmmStr(r.hora_inicio),
+      endTime: toHHmmStr(r.hora_fin),
+      status: toStr(r.estado)
+    }));
+  }
+
+  for (let i = 0; i < slots.length; i++) {
+    if (overlapIndexes.has(i)) continue;
+    const slot = slots[i];
+    const slotStatus = toStr(slot.status);
+    const slotSalon = toStr(slot.salon);
+    const slotStartD = toIsoDate(slot.dateStart || slot.date || slot.eventDateStart);
+    const slotEndD = toIsoDate(slot.dateEnd || slot.endDate || slot.eventDateEnd || slotStartD);
+    const slotStartT = toHHmmStr(slot.startTime || slot.hora_inicio);
+    const slotEndT = toHHmmStr(slot.endTime || slot.hora_fin);
+
+    if (!slotStartD || !slotStartT || !slotEndT || NON_CONFLICTING_DRAFT_STATUSES.has(slotStatus) || isSalonConflictDisabled(slotSalon, noConflictSalons)) {
+      results.push({ index: i, ok: true, message: '', hint: '', slot });
+      continue;
+    }
+
+    const matchingDb = dbEvents.filter(e => {
+      if (isSalonConflictDisabled(e.salon, noConflictSalons)) return false;
+      if (e.salon !== slotSalon) return false;
+      if (!e.date || e.date < slotStartD || e.date > slotEndD) return false;
+      return clockRangesOverlap(e.startTime, e.endTime, slotStartT, slotEndT);
+    });
+
+    const maintenanceBlocks = matchingDb.filter(e => e.status === 'Mantenimiento');
+    const hardBlocks = matchingDb.filter(e => HARD_BLOCK_STATUSES.includes(e.status));
+
+    if (maintenanceBlocks.length > 0 && slotStatus !== 'Lista de Espera' && slotStatus !== 'Mantenimiento') {
+      results.push({
+        index: i,
+        ok: false,
+        message: 'Salón en Mantenimiento este día. Solo se permite Lista de Espera.',
+        hint: 'Mantenimiento activo: no se permite Confirmado ni Pre reserva.',
+        type: 'maintenance',
+        slot
+      });
+      continue;
+    }
+
+    if (hardBlocks.length > 0) {
+      if (slotStatus === 'Mantenimiento') {
+        results.push({
+          index: i,
+          ok: false,
+          message: 'No puedes poner en Mantenimiento: ya hay una reserva Confirmada o Pre reserva en ese horario.',
+          hint: 'Mantenimiento solo se permite si no hay Confirmado ni Pre reserva cruzados.',
+          type: 'conflict',
+          slot
+        });
+        continue;
+      }
+      if (slotStatus === 'Confirmado' || slotStatus === 'Pre reserva') {
+        results.push({
+          index: i,
+          ok: false,
+          message: `Ya hay un evento ${hardBlocks[0]?.name || 'Confirmado/Pre reserva'} en ese horario en el salón ${slotSalon}.`,
+          hint: 'Solo puede existir un Confirmado o Pre reserva por horario. Usa Lista de Espera.',
+          type: 'conflict',
+          conflictingEvents: hardBlocks,
+          slot
+        });
+        continue;
+      }
+      results.push({
+        index: i,
+        ok: true,
+        hint: `Hay cruce con ${hardBlocks.length} evento(s) Confirmado/Pre reserva. Recomendado: Lista de Espera.`,
+        type: 'warning',
+        conflictingEvents: hardBlocks,
+        slot
+      });
+      continue;
+    }
+
+    results.push({ index: i, ok: true, message: '', hint: '', slot });
+  }
+
+  const hardConflicts = results.filter(r => !r.ok);
+  const warnings = results.filter(r => r.ok && r.type === 'warning');
+  return {
+    ok: hardConflicts.length === 0,
+    results,
+    hardConflicts,
+    warnings
+  };
+}
+
+// ── POST /api/events/check-conflicts ──
+export async function checkEventConflicts(req, res, next) {
+  try {
+    const { slots, excludeEventId, excludeGroupId } = req.body || {};
+    const evaluation = await evaluateSlotsConflictsAgainstDb(pool, slots, {
+      excludeEventId,
+      excludeGroupId
+    });
+    res.json(evaluation);
+  } catch (err) {
+    next(err);
+  }
+}
+
+// ── GET /api/events/:id/reservation ── (lectura atómica de una sola reserva en formato CRM)
+export async function getEventReservation(req, res, next) {
+  try {
+    const rawId = toStr(req.params.id);
+    if (!rawId) return res.status(400).json({ message: 'ID de evento requerido' });
+    const baseId = rawId.replace(/_(s|slot)\d+.*$/, '');
+
+    const [eventRows] = await pool.query(
+      `SELECT id, id_grupo, nombre, nombre_salon, salon_principal,
+              DATE_FORMAT(fecha_evento, '%Y-%m-%d') AS fecha_evento,
+              DATE_FORMAT(fecha_inicio_reserva, '%Y-%m-%d') AS fecha_inicio_reserva,
+              DATE_FORMAT(fecha_fin_reserva, '%Y-%m-%d') AS fecha_fin_reserva,
+              hora_inicio, hora_fin, estado, id_usuario,
+              pax, pax_compartido, slot_pax, notas, cotizacion_json
+       FROM eventos
+       WHERE id = ? OR id = ? OR id_grupo = ? OR id LIKE CONCAT(?, '_%')
+       ORDER BY (id = ?) DESC, fecha_evento ASC, id ASC`,
+      [rawId, baseId, baseId, baseId, baseId]
+    );
+
+    if (!eventRows || eventRows.length === 0) {
+      return res.status(404).json({ ok: false, message: 'Reservación no encontrada' });
+    }
+
+    const groupIds = Array.from(new Set(eventRows.map(r => toStr(r.id_grupo)).filter(Boolean)));
+    let allRows = eventRows;
+    if (groupIds.length > 0 && !groupIds.includes(baseId)) {
+      const gid = groupIds[0];
+      const [moreRows] = await pool.query(
+        `SELECT id, id_grupo, nombre, nombre_salon, salon_principal,
+                DATE_FORMAT(fecha_evento, '%Y-%m-%d') AS fecha_evento,
+                DATE_FORMAT(fecha_inicio_reserva, '%Y-%m-%d') AS fecha_inicio_reserva,
+                DATE_FORMAT(fecha_fin_reserva, '%Y-%m-%d') AS fecha_fin_reserva,
+                hora_inicio, hora_fin, estado, id_usuario,
+                pax, pax_compartido, slot_pax, notas, cotizacion_json
+         FROM eventos
+         WHERE id_grupo = ? OR id = ?
+         ORDER BY (id = ?) DESC, fecha_evento ASC, id ASC`,
+        [gid, gid, gid]
+      );
+      if (moreRows && moreRows.length > allRows.length) {
+        allRows = moreRows;
+      }
+    }
+
+    const [advanceRows] = await pool.query(
+      `SELECT id, id_evento, DATE_FORMAT(fecha_anticipo, '%Y-%m-%d') AS fecha_anticipo,
+              monto, tipo_pago, descripcion, numero_boleta,
+              id_usuario_creador, nombre_usuario_creador,
+              nombre_evidencia, tipo_evidencia, creado_en_iso,
+              (evidencia_datos IS NOT NULL AND LENGTH(evidencia_datos) > 0) AS tiene_evidencia
+       FROM anticipos_evento
+       WHERE id_evento = ? OR id_evento = ? OR id_evento LIKE CONCAT(?, '_%')
+       ORDER BY fecha_anticipo ASC, creado_en_iso ASC`,
+      [rawId, baseId, baseId]
+    );
+
+    const tableAdvances = (advanceRows || []).map(a => ({
+      id: toStr(a.id),
+      amount: Number(a.monto || 0),
+      paymentType: toStr(a.tipo_pago),
+      date: toIsoDate(a.fecha_anticipo),
+      voucherNumber: toStr(a.numero_boleta),
+      description: toStr(a.descripcion),
+      evidenceDataUrl: Number(a.tiene_evidencia) !== 0 ? `/api/anticipos/${a.id}/evidencia` : '',
+      evidenceName: toStr(a.nombre_evidencia),
+      evidenceType: toStr(a.tipo_evidencia),
+      createdAt: toStr(a.creado_en_iso),
+      createdByUserId: toStr(a.id_usuario_creador),
+      createdByName: toStr(a.nombre_usuario_creador)
+    }));
+
+    let inheritedQuote = null;
+    for (const ev of allRows) {
+      if (ev.cotizacion_json) {
+        try {
+          const parsed = typeof ev.cotizacion_json === 'string' ? JSON.parse(ev.cotizacion_json) : ev.cotizacion_json;
+          if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+            inheritedQuote = parsed;
+            break;
+          }
+          if (!inheritedQuote && parsed && typeof parsed === 'object') {
+            inheritedQuote = parsed;
+          }
+        } catch (_) {}
+      }
+    }
+
+    const salonesSet = Array.from(new Set(allRows.map(r => toStr(r.nombre_salon)).filter(Boolean)));
+    const normalizedEvents = allRows.map(e => {
+      let quote = null;
+      if (e.cotizacion_json) {
+        try {
+          quote = typeof e.cotizacion_json === 'string' ? JSON.parse(e.cotizacion_json) : e.cotizacion_json;
+        } catch (_) {
+          quote = null;
+        }
+      }
+      const hasOwnItems = quote && Array.isArray(quote.items) && quote.items.length > 0;
+      if (!hasOwnItems && inheritedQuote) {
+        quote = JSON.parse(JSON.stringify(inheritedQuote));
+      }
+      if (!quote || typeof quote !== 'object') quote = {};
+
+      const advMap = new Map();
+      if (Array.isArray(quote.advances)) {
+        for (const adv of quote.advances) {
+          if (adv && adv.id) advMap.set(toStr(adv.id), adv);
+        }
+      }
+      for (const adv of tableAdvances) {
+        if (adv && adv.id) advMap.set(toStr(adv.id), adv);
+      }
+      quote.advances = Array.from(advMap.values());
+
+      return {
+        id: toStr(e.id),
+        groupId: e.id_grupo ? toStr(e.id_grupo) : null,
+        name: toStr(e.nombre),
+        salon: toStr(e.nombre_salon),
+        mainSalon: toStr(e.salon_principal || e.nombre_salon || ''),
+        salones: salonesSet,
+        date: toIsoDate(e.fecha_evento),
+        eventDateStart: toIsoDate(e.fecha_inicio_reserva) || toIsoDate(e.fecha_evento),
+        eventDateEnd: toIsoDate(e.fecha_fin_reserva) || toIsoDate(e.fecha_inicio_reserva) || toIsoDate(e.fecha_evento),
+        endDate: toIsoDate(e.fecha_fin_reserva) || toIsoDate(e.fecha_inicio_reserva) || toIsoDate(e.fecha_evento),
+        status: toStr(e.estado),
+        startTime: toHHmmStr(e.hora_inicio),
+        endTime: toHHmmStr(e.hora_fin),
+        userId: toStr(e.id_usuario),
+        pax: e.pax === null || e.pax === undefined ? null : Number(e.pax),
+        paxCompartido: Number(e.pax_compartido) === 2 ? 'principal' : (Number(e.pax_compartido) === 1),
+        paxTipo: Number(e.pax_compartido) === 2 ? 'principal' : (Number(e.pax_compartido) === 1 ? 'compartido' : 'no_compartido'),
+        pax_compartido: Number(e.pax_compartido || 0),
+        slotPax: e.slot_pax === null || e.slot_pax === undefined ? null : Number(e.slot_pax),
+        notes: toStr(e.notas),
+        quote
+      };
+    });
+
+    const primary = normalizedEvents.find(ev => ev.id === rawId) || normalizedEvents.find(ev => ev.id === baseId) || normalizedEvents[0];
+    res.json({
+      ok: true,
+      id: primary.id,
+      baseId,
+      groupId: primary.groupId || baseId,
+      event: { ...primary, _allExpanded: normalizedEvents },
+      expandedEvents: normalizedEvents
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function updateEventStatus(req, res, next) {
   try {
     const { id } = req.params;
-    const { estatus } = req.body;
+    const rawId = toStr(id);
+    if (!rawId) {
+      return res.status(400).json({ message: 'ID de evento requerido' });
+    }
+    const baseId = rawId.replace(/_(s|slot)\d+.*$/, '');
+    const { estatus, status, applyToGroup } = req.body || {};
 
-    if (![4, 7, 8].includes(Number(estatus))) {
-      return res.status(400).json({ message: 'Estatus inválido. Debe ser 4 (Confirmado), 7 (Pre-reserva) u 8 (Mantenimiento)' });
+    let mappedStatus = '';
+    if (estatus !== undefined && estatus !== null && estatus !== '') {
+      if (![4, 7, 8].includes(Number(estatus))) {
+        return res.status(400).json({ message: 'Estatus inválido. Debe ser 4 (Confirmado), 7 (Pre-reserva) u 8 (Mantenimiento)' });
+      }
+      const statusMap = { 4: 'Confirmado', 7: 'Pre reserva', 8: 'Mantenimiento' };
+      mappedStatus = statusMap[Number(estatus)];
+    } else if (status !== undefined && status !== null && String(status).trim()) {
+      const cleanStatus = String(status).trim();
+      if (!ALLOWED_CRM_STATUSES.has(cleanStatus)) {
+        return res.status(400).json({ message: `Estatus inválido: "${cleanStatus}"` });
+      }
+      mappedStatus = cleanStatus;
+    } else {
+      return res.status(400).json({ message: 'Debe indicar estatus o status.' });
     }
 
-    const statusMap = { 4: 'Confirmado', 7: 'Pre reserva', 8: 'Mantenimiento' };
-    const mappedStatus = statusMap[Number(estatus)];
-    await pool.query(
-      'UPDATE eventos SET estado = ? WHERE id = ?',
-      [mappedStatus, id]
-    );
-    emitChange(req, 'evento_status', 'updated', { id });
+    const updateAllSlots = applyToGroup !== false && (status !== undefined && estatus === undefined);
+    if (updateAllSlots) {
+      await pool.query(
+        `UPDATE eventos SET estado = ? WHERE id = ? OR id = ? OR id_grupo = ? OR id LIKE CONCAT(?, '_%')`,
+        [mappedStatus, rawId, baseId, baseId, baseId]
+      );
+    } else {
+      await pool.query(
+        'UPDATE eventos SET estado = ? WHERE id = ?',
+        [mappedStatus, rawId]
+      );
+    }
 
-    res.json({ message: 'Estatus actualizado correctamente' });
+    // Sincronizar posibles_ventas post-update de forma no bloqueante
+    pool.query(
+      `UPDATE posibles_ventas
+          SET primer_seguimiento_en = COALESCE(primer_seguimiento_en, CURRENT_TIMESTAMP),
+              ultimo_seguimiento_en = CURRENT_TIMESTAMP
+        WHERE evento_id IS NOT NULL
+          AND (
+            evento_id = ?
+            OR evento_id = ?
+            OR evento_id = SUBSTRING_INDEX(?, '_s', 1)
+            OR SUBSTRING_INDEX(evento_id, '_s', 1) = ?
+          )`,
+      [rawId, baseId, rawId, baseId]
+    ).catch(() => {});
+
+    emitChange(req, 'evento_status', 'updated', { id: rawId, baseId, status: mappedStatus, applyToGroup: updateAllSlots });
+    if (req.io) {
+      req.io.emit('state-updated', { type: 'events', action: 'status-updated', id: rawId, baseId, status: mappedStatus, timestamp: Date.now() });
+    }
+
+    res.json({ ok: true, id: rawId, baseId, status: mappedStatus, message: 'Estatus actualizado correctamente' });
   } catch (error) {
     next(error);
   }
@@ -431,33 +886,26 @@ export async function updateEventQuote(req, res, next) {
     // 1. Actualizar eventos: cotizacion_json y estado (para baseId y slots)
     const quoteClean = { ...q, advances: undefined };
     const quoteJson = JSON.stringify(quoteClean);
+    const hasIncomingItems = items.length > 0;
+    const quoteExpr = hasIncomingItems
+      ? '?'
+      : `CASE
+          WHEN eventos.cotizacion_json IS NOT NULL AND JSON_VALID(eventos.cotizacion_json) AND JSON_LENGTH(JSON_EXTRACT(eventos.cotizacion_json, '$.items')) > 0
+            THEN eventos.cotizacion_json
+          ELSE ?
+        END`;
 
     if (status) {
       await conn.query(
-        `UPDATE eventos SET
-          cotizacion_json = CASE
-            WHEN ? IS NOT NULL AND JSON_VALID(?) AND JSON_LENGTH(JSON_EXTRACT(?, '$.items')) > 0
-              THEN ?
-            WHEN eventos.cotizacion_json IS NOT NULL AND JSON_VALID(eventos.cotizacion_json) AND JSON_LENGTH(JSON_EXTRACT(eventos.cotizacion_json, '$.items')) > 0
-              THEN eventos.cotizacion_json
-            ELSE COALESCE(?, eventos.cotizacion_json)
-          END,
-          estado = ?
+        `UPDATE eventos SET cotizacion_json = ${quoteExpr}, estado = ?
          WHERE id = ? OR id_grupo = ? OR id LIKE CONCAT(?, '_%')`,
-        [quoteJson, quoteJson, quoteJson, quoteJson, quoteJson, status, baseId, baseId, baseId]
+        [quoteJson, status, baseId, baseId, baseId]
       );
     } else {
       await conn.query(
-        `UPDATE eventos SET
-          cotizacion_json = CASE
-            WHEN ? IS NOT NULL AND JSON_VALID(?) AND JSON_LENGTH(JSON_EXTRACT(?, '$.items')) > 0
-              THEN ?
-            WHEN eventos.cotizacion_json IS NOT NULL AND JSON_VALID(eventos.cotizacion_json) AND JSON_LENGTH(JSON_EXTRACT(eventos.cotizacion_json, '$.items')) > 0
-              THEN eventos.cotizacion_json
-            ELSE COALESCE(?, eventos.cotizacion_json)
-          END
+        `UPDATE eventos SET cotizacion_json = ${quoteExpr}
          WHERE id = ? OR id_grupo = ? OR id LIKE CONCAT(?, '_%')`,
-        [quoteJson, quoteJson, quoteJson, quoteJson, quoteJson, baseId, baseId, baseId]
+        [quoteJson, baseId, baseId, baseId]
       );
     }
 
@@ -865,28 +1313,26 @@ export async function updateEventQuote(req, res, next) {
       }
     }
 
-    // ─── SINCRONIZAR ÚLTIMO CONTACTO EN POSIBLES VENTAS VINCULADAS ───
-    try {
-      await conn.query(
-        `UPDATE posibles_ventas
-            SET primer_seguimiento_en = COALESCE(primer_seguimiento_en, CURRENT_TIMESTAMP),
-                ultimo_seguimiento_en = CURRENT_TIMESTAMP
-          WHERE evento_id IS NOT NULL
-            AND (
-              evento_id = ?
-              OR evento_id = ?
-              OR evento_id = SUBSTRING_INDEX(?, '_s', 1)
-              OR SUBSTRING_INDEX(evento_id, '_s', 1) = ?
-            )`,
-        [id, baseId, id, baseId]
-      );
-    } catch (_) {}
-
     await conn.commit();
 
-    emitChange(req, 'quote', 'updated', { id: baseId, quote: q, status });
+    // ─── SINCRONIZAR ÚLTIMO CONTACTO EN POSIBLES VENTAS VINCULADAS (no bloqueante post-commit) ───
+    pool.query(
+      `UPDATE posibles_ventas
+          SET primer_seguimiento_en = COALESCE(primer_seguimiento_en, CURRENT_TIMESTAMP),
+              ultimo_seguimiento_en = CURRENT_TIMESTAMP
+        WHERE evento_id IS NOT NULL
+          AND (
+            evento_id = ?
+            OR evento_id = ?
+            OR evento_id = SUBSTRING_INDEX(?, '_s', 1)
+            OR SUBSTRING_INDEX(evento_id, '_s', 1) = ?
+          )`,
+      [id, baseId, id, baseId]
+    ).catch(() => {});
+
+    emitChange(req, 'quote', 'updated', { id: baseId, baseId, status });
     if (req.io) {
-      req.io.emit('state-updated', { timestamp: Date.now() });
+      req.io.emit('state-updated', { type: 'quote', id: baseId, baseId, status, timestamp: Date.now() });
     }
 
     res.json({ ok: true, id: baseId, quote: q, status });
@@ -1028,37 +1474,52 @@ export async function createEvent(req, res, next) {
     conn = await pool.getConnection();
     await conn.beginTransaction();
 
+    const firstId = toStr(expanded[0]?.id || eventData?.id);
+    const firstBaseId = firstId ? firstId.replace(/_(s|slot)\d+.*$/, '') : '';
+    const firstGroupId = toStr(expanded[0]?.groupId || eventData?.groupId || firstBaseId);
+
+    // Validación atómica contra doble-reserva simultánea en MariaDB
+    const conflictEval = await evaluateSlotsConflictsAgainstDb(conn, expanded, {
+      excludeEventId: firstId,
+      excludeGroupId: firstGroupId
+    });
+    if (!conflictEval.ok) {
+      await conn.rollback();
+      return res.status(409).json({
+        conflict: true,
+        code: 'SALON_CONFLICT',
+        message: conflictEval.hardConflicts[0]?.message || 'Conflicto de horario en el salón seleccionado.',
+        conflicts: conflictEval.hardConflicts
+      });
+    }
+
     for (const slot of expanded) {
       await upsertEventSlot(conn, slot);
     }
 
-    // ─── SINCRONIZAR SEGUIMIENTO EN POSIBLES VENTAS VINCULADAS ───
-    const firstId = toStr(expanded[0]?.id || eventData?.id);
-    const firstBaseId = firstId ? firstId.replace(/_(s|slot)\d+.*$/, '') : '';
-    if (firstId || firstBaseId) {
-      try {
-        await conn.query(
-          `UPDATE posibles_ventas
-              SET primer_seguimiento_en = COALESCE(primer_seguimiento_en, CURRENT_TIMESTAMP),
-                  ultimo_seguimiento_en = CURRENT_TIMESTAMP
-            WHERE evento_id IS NOT NULL
-              AND (
-                evento_id = ?
-                OR evento_id = ?
-                OR evento_id = SUBSTRING_INDEX(?, '_s', 1)
-                OR SUBSTRING_INDEX(evento_id, '_s', 1) = ?
-              )`,
-          [firstId, firstBaseId, firstId, firstBaseId]
-        );
-      } catch (_) {}
-    }
-
     await conn.commit();
 
+    // ─── SINCRONIZAR SEGUIMIENTO EN POSIBLES VENTAS VINCULADAS (post-commit no bloqueante) ───
+    if (firstId || firstBaseId) {
+      pool.query(
+        `UPDATE posibles_ventas
+            SET primer_seguimiento_en = COALESCE(primer_seguimiento_en, CURRENT_TIMESTAMP),
+                ultimo_seguimiento_en = CURRENT_TIMESTAMP
+          WHERE evento_id IS NOT NULL
+            AND (
+              evento_id = ?
+              OR evento_id = ?
+              OR evento_id = SUBSTRING_INDEX(?, '_s', 1)
+              OR SUBSTRING_INDEX(evento_id, '_s', 1) = ?
+            )`,
+        [firstId, firstBaseId, firstId, firstBaseId]
+      ).catch(() => {});
+    }
+
     const savedEvent = expanded[0] || eventData;
-    emitChange(req, 'events', 'created', savedEvent);
+    emitChange(req, 'events', 'created', { id: savedEvent.id, baseId: firstBaseId, groupId: firstGroupId });
     if (req.io) {
-      req.io.emit('state-updated', { type: 'events', id: savedEvent.id, timestamp: Date.now() });
+      req.io.emit('state-updated', { type: 'events', action: 'created', id: savedEvent.id, baseId: firstBaseId, groupId: firstGroupId, timestamp: Date.now() });
     }
 
     res.status(201).json({ ok: true, event: savedEvent, expandedEvents: expanded });
@@ -1102,8 +1563,50 @@ export async function updateEvent(req, res, next) {
     await conn.beginTransaction();
 
     // ─── BLINDAJE ANTIDESFASE DE INFORMES (Validación & Intercepción 409) ───
+    const hasScheduleOrSalonFields = expanded.some(s =>
+      s && typeof s === 'object' && (
+        Boolean(toStr(s.salon)) ||
+        Boolean(toStr(s.date || s.dateStart || s.eventDateStart || s.endDate || s.dateEnd || s.eventDateEnd))
+      )
+    );
+    const quotePayload = eventData?.quote || req.body?.quote;
+    if (!hasScheduleOrSalonFields) {
+      if (!eventData || Object.keys(eventData).length === 0) {
+        await conn.rollback();
+        return res.status(400).json({ message: 'Datos de evento requeridos para actualizar.' });
+      }
+      if (quotePayload && typeof quotePayload === 'object') {
+        await conn.rollback();
+        conn.release();
+        conn = null;
+        req.body = {
+          quote: quotePayload,
+          status: eventData?.status || req.body?.status || undefined
+        };
+        return updateEventQuote(req, res, next);
+      }
+    }
+
     const isQuoteOnly = !!(req.body?.isQuoteOnly || eventData?.isQuoteOnly || req.body?.quoteOnly);
-    const [informesActivos] = (!isQuoteOnly) ? await conn.query(`
+    const skipDesyncCheck = isQuoteOnly || !hasScheduleOrSalonFields || expanded.every(s => Boolean(s?.isQuoteOnly));
+
+    if (hasScheduleOrSalonFields && !skipDesyncCheck) {
+      const conflictEval = await evaluateSlotsConflictsAgainstDb(conn, expanded, {
+        excludeEventId: rawId,
+        excludeGroupId: groupId
+      });
+      if (!conflictEval.ok) {
+        await conn.rollback();
+        return res.status(409).json({
+          conflict: true,
+          code: 'SALON_CONFLICT',
+          message: conflictEval.hardConflicts[0]?.message || 'Conflicto de horario en el salón seleccionado.',
+          conflicts: conflictEval.hardConflicts
+        });
+      }
+    }
+
+    const [informesActivos] = (!skipDesyncCheck) ? await conn.query(`
       SELECT i.id, i.id_ocupacion, i.version, i.estado
       FROM informes_eventos i
       WHERE (i.id_ocupacion = ? OR i.id_ocupacion = ? OR i.id_ocupacion LIKE CONCAT(?, '_%'))
@@ -1120,7 +1623,7 @@ export async function updateEvent(req, res, next) {
     `, [rawId, baseId, baseId, rawId, baseId, baseId]) : [[]];
 
     let dias = [];
-    if (!isQuoteOnly && informesActivos.length > 0) {
+    if (!skipDesyncCheck && (!isQuoteOnly && informesActivos.length > 0)) {
       const infIds = informesActivos.map(inf => inf.id);
       const [diasResult] = await conn.query(`
         SELECT idd.id AS dia_id, idd.informe_id,
@@ -1274,35 +1777,45 @@ export async function updateEvent(req, res, next) {
       }
     }
 
-    for (const slot of expanded) {
-      await upsertEventSlot(conn, slot);
+    if (!hasScheduleOrSalonFields) {
+      const safeStatus = toStr(eventData?.status);
+      if (safeStatus) {
+        await conn.query(
+          `UPDATE eventos SET estado = ? WHERE id = ? OR id_grupo = ? OR id LIKE CONCAT(?, '_%')`,
+          [safeStatus, rawId, groupId, baseId]
+        );
+      }
+    } else {
+      for (const slot of expanded) {
+        await upsertEventSlot(conn, slot);
 
-      // Sincronización normalizada a reserva_salones_fechas
-      const slotId = toStr(slot?.id);
-      if (slotId) {
-        try {
-          await conn.query(`
-            INSERT INTO reserva_salones_fechas
-              (id, reserva_id, salon, fecha_inicio, fecha_fin, hora_inicio, hora_fin, is_principal)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE
-              salon = VALUES(salon),
-              fecha_inicio = VALUES(fecha_inicio),
-              fecha_fin = VALUES(fecha_fin),
-              hora_inicio = VALUES(hora_inicio),
-              hora_fin = VALUES(hora_fin),
-              is_principal = VALUES(is_principal)
-          `, [
-            slotId,
-            baseId,
-            toStr(slot?.salon) || '(sin salon)',
-            asSafeDate(slot?.dateStart || slot?.date),
-            asSafeDate(slot?.dateEnd || slot?.dateStart || slot?.date),
-            asSafeTime(slot?.startTime),
-            asSafeTime(slot?.endTime),
-            slot?.isPrincipal ? 1 : 0
-          ]);
-        } catch (_) {}
+        // Sincronización normalizada a reserva_salones_fechas
+        const slotId = toStr(slot?.id);
+        if (slotId) {
+          try {
+            await conn.query(`
+              INSERT INTO reserva_salones_fechas
+                (id, reserva_id, salon, fecha_inicio, fecha_fin, hora_inicio, hora_fin, is_principal)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+              ON DUPLICATE KEY UPDATE
+                salon = VALUES(salon),
+                fecha_inicio = VALUES(fecha_inicio),
+                fecha_fin = VALUES(fecha_fin),
+                hora_inicio = VALUES(hora_inicio),
+                hora_fin = VALUES(hora_fin),
+                is_principal = VALUES(is_principal)
+            `, [
+              slotId,
+              baseId,
+              toStr(slot?.salon) || '(sin salon)',
+              asSafeDate(slot?.dateStart || slot?.date),
+              asSafeDate(slot?.dateEnd || slot?.dateStart || slot?.date),
+              asSafeTime(slot?.startTime),
+              asSafeTime(slot?.endTime),
+              slot?.isPrincipal ? 1 : 0
+            ]);
+          } catch (_) {}
+        }
       }
     }
 
@@ -1361,30 +1874,28 @@ export async function updateEvent(req, res, next) {
       }
     }
 
-    // ─── SINCRONIZAR ÚLTIMO CONTACTO EN POSIBLES VENTAS VINCULADAS ───
-    try {
-      await conn.query(
-        `UPDATE posibles_ventas
-            SET primer_seguimiento_en = COALESCE(primer_seguimiento_en, CURRENT_TIMESTAMP),
-                ultimo_seguimiento_en = CURRENT_TIMESTAMP
-          WHERE evento_id IS NOT NULL
-            AND (
-              evento_id = ?
-              OR evento_id = ?
-              OR evento_id = SUBSTRING_INDEX(?, '_s', 1)
-              OR SUBSTRING_INDEX(evento_id, '_s', 1) = ?
-              OR SUBSTRING_INDEX(evento_id, '_s', 1) = ?
-            )`,
-        [rawId, baseId, rawId, baseId, groupId]
-      );
-    } catch (_) {}
-
     await conn.commit();
 
+    // ─── SINCRONIZAR ÚLTIMO CONTACTO EN POSIBLES VENTAS VINCULADAS (post-commit no bloqueante) ───
+    pool.query(
+      `UPDATE posibles_ventas
+          SET primer_seguimiento_en = COALESCE(primer_seguimiento_en, CURRENT_TIMESTAMP),
+              ultimo_seguimiento_en = CURRENT_TIMESTAMP
+        WHERE evento_id IS NOT NULL
+          AND (
+            evento_id = ?
+            OR evento_id = ?
+            OR evento_id = SUBSTRING_INDEX(?, '_s', 1)
+            OR SUBSTRING_INDEX(evento_id, '_s', 1) = ?
+            OR SUBSTRING_INDEX(evento_id, '_s', 1) = ?
+          )`,
+      [rawId, baseId, rawId, baseId, groupId]
+    ).catch(() => {});
+
     const savedEvent = expanded.find(s => toStr(s?.id) === rawId) || expanded[0] || eventData;
-    emitChange(req, 'events', 'updated', savedEvent);
+    emitChange(req, 'events', 'updated', { id: savedEvent.id || rawId, baseId, groupId });
     if (req.io) {
-      req.io.emit('state-updated', { type: 'events', id: rawId, timestamp: Date.now() });
+      req.io.emit('state-updated', { type: 'events', action: 'updated', id: rawId, baseId, groupId, timestamp: Date.now() });
     }
 
     res.json({ ok: true, event: savedEvent, expandedEvents: expanded });
@@ -1423,9 +1934,9 @@ export async function deleteEvent(req, res, next) {
 
     await conn.commit();
 
-    emitChange(req, 'events', 'deleted', { id: rawId });
+    emitChange(req, 'events', 'deleted', { id: rawId, baseId, deleteGroup });
     if (req.io) {
-      req.io.emit('state-updated', { type: 'events', id: rawId, timestamp: Date.now() });
+      req.io.emit('state-updated', { type: 'events', action: 'deleted', id: rawId, baseId, deleteGroup, timestamp: Date.now() });
     }
 
     res.json({ ok: true, id: rawId });
@@ -1602,6 +2113,35 @@ export async function createEventReminder(req, res, next) {
       req.io.emit('state-updated', { type: 'reminders', eventId: baseId, timestamp: Date.now() });
     }
     res.status(201).json({ ok: true, reminder });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// ── PUT /api/events/:id/reminders/:reminderId ──
+export async function updateEventReminder(req, res, next) {
+  const { reminderId } = req.params;
+  const { date, time, channel, notes } = req.body || {};
+  try {
+    await pool.query(
+      `UPDATE recordatorios_evento
+          SET fecha_recordatorio = ?,
+              hora_recordatorio = ?,
+              medio = ?,
+              notas = ?
+        WHERE id = ?`,
+      [
+        date ? String(date).slice(0, 10) : null,
+        time ? String(time).slice(0, 8) : null,
+        channel || 'whatsapp',
+        notes || '',
+        reminderId
+      ]
+    );
+    if (req.io) {
+      req.io.emit('state-updated', { type: 'reminders', timestamp: Date.now() });
+    }
+    res.json({ ok: true, id: reminderId });
   } catch (err) {
     next(err);
   }
