@@ -89,6 +89,26 @@ async function clearPendingAuthNotificationsSafe(executor, solicitudId, eventoId
   }
 }
 
+async function ensureEditadoColumnsSafe(conn) {
+  try {
+    await conn.query(
+      'ALTER TABLE solicitudes_autorizacion ADD COLUMN editado TINYINT(1) NOT NULL DEFAULT 0 AFTER estado'
+    );
+  } catch { /* ya existe o sin permisos */ }
+  try {
+    await conn.query(
+      'ALTER TABLE solicitudes_autorizacion ADD COLUMN monto_anterior DECIMAL(12,2) NULL AFTER monto_descuento'
+    );
+  } catch { /* ya existe o sin permisos */ }
+}
+
+function isMissingEditColumnError(err) {
+  return (
+    err?.code === 'ER_BAD_FIELD_ERROR' &&
+    /editado|monto_anterior/i.test(String(err?.sqlMessage || err?.message || ''))
+  );
+}
+
 export async function solicitarAutorizacion(payload) {
   const {
     eventoId,
@@ -125,8 +145,7 @@ export async function solicitarAutorizacion(payload) {
       prevMonto = Number(existingRows[0].monto_descuento || 0);
       isUpdated = true;
 
-      await conn.query(
-        `UPDATE solicitudes_autorizacion SET
+      const updateWithEditSql = `UPDATE solicitudes_autorizacion SET
           cotizacion_id = ?,
           solicitante_id = ?,
           tipo_descuento = ?,
@@ -140,41 +159,97 @@ export async function solicitarAutorizacion(payload) {
           evento_salon = ?,
           evento_total = ?,
           fecha_solicitud = NOW()
-         WHERE id = ?`,
-        [
-          str(cotizacionId).slice(0, 120) || null,
-          cleanSolicitanteId,
-          tipoDescuento,
-          Number(valorDescuento || 0),
-          Number(montoDescuento || 0),
-          prevMonto,
-          str(eventoNombre).slice(0, 200),
-          str(eventoCliente).slice(0, 200),
-          str(eventoFecha).slice(0, 20),
-          str(eventoSalon).slice(0, 100),
-          Number(eventoTotal || 0),
-          solicitudId,
-        ]
-      );
+         WHERE id = ?`;
+      const updateWithEditParams = [
+        str(cotizacionId).slice(0, 120) || null,
+        cleanSolicitanteId,
+        tipoDescuento,
+        Number(valorDescuento || 0),
+        Number(montoDescuento || 0),
+        prevMonto,
+        str(eventoNombre).slice(0, 200),
+        str(eventoCliente).slice(0, 200),
+        str(eventoFecha).slice(0, 20),
+        str(eventoSalon).slice(0, 100),
+        Number(eventoTotal || 0),
+        solicitudId,
+      ];
+
+      try {
+        await conn.query(updateWithEditSql, updateWithEditParams);
+      } catch (updateErr) {
+        if (!isMissingEditColumnError(updateErr)) throw updateErr;
+        console.warn('[DISCOUNT-AUTH] Columnas editado/monto_anterior faltantes, ejecutando auto-migración...');
+        await ensureEditadoColumnsSafe(conn);
+        try {
+          await conn.query(updateWithEditSql, updateWithEditParams);
+        } catch {
+          await conn.query(
+            `UPDATE solicitudes_autorizacion SET
+              cotizacion_id = ?,
+              solicitante_id = ?,
+              tipo_descuento = ?,
+              valor_descuento = ?,
+              monto_descuento = ?,
+              evento_nombre = ?,
+              evento_cliente = ?,
+              evento_fecha = ?,
+              evento_salon = ?,
+              evento_total = ?,
+              fecha_solicitud = NOW()
+             WHERE id = ?`,
+            [
+              str(cotizacionId).slice(0, 120) || null,
+              cleanSolicitanteId,
+              tipoDescuento,
+              Number(valorDescuento || 0),
+              Number(montoDescuento || 0),
+              str(eventoNombre).slice(0, 200),
+              str(eventoCliente).slice(0, 200),
+              str(eventoFecha).slice(0, 20),
+              str(eventoSalon).slice(0, 100),
+              Number(eventoTotal || 0),
+              solicitudId,
+            ]
+          );
+        }
+      }
     } else {
-      const [result] = await conn.query(
-        `INSERT INTO solicitudes_autorizacion
+      const insertWithEditSql = `INSERT INTO solicitudes_autorizacion
           (evento_id, cotizacion_id, solicitante_id, tipo_descuento, valor_descuento, monto_descuento, estado, editado, evento_nombre, evento_cliente, evento_fecha, evento_salon, evento_total)
-         VALUES (?, ?, ?, ?, ?, ?, 'pendiente', 0, ?, ?, ?, ?, ?)`,
-        [
-          cleanEventoId,
-          str(cotizacionId).slice(0, 120) || null,
-          cleanSolicitanteId,
-          tipoDescuento,
-          Number(valorDescuento || 0),
-          Number(montoDescuento || 0),
-          str(eventoNombre).slice(0, 200),
-          str(eventoCliente).slice(0, 200),
-          str(eventoFecha).slice(0, 20),
-          str(eventoSalon).slice(0, 100),
-          Number(eventoTotal || 0),
-        ]
-      );
+         VALUES (?, ?, ?, ?, ?, ?, 'pendiente', 0, ?, ?, ?, ?, ?)`;
+      const insertBaseParams = [
+        cleanEventoId,
+        str(cotizacionId).slice(0, 120) || null,
+        cleanSolicitanteId,
+        tipoDescuento,
+        Number(valorDescuento || 0),
+        Number(montoDescuento || 0),
+        str(eventoNombre).slice(0, 200),
+        str(eventoCliente).slice(0, 200),
+        str(eventoFecha).slice(0, 20),
+        str(eventoSalon).slice(0, 100),
+        Number(eventoTotal || 0),
+      ];
+
+      let result;
+      try {
+        [result] = await conn.query(insertWithEditSql, insertBaseParams);
+      } catch (insertErr) {
+        if (!isMissingEditColumnError(insertErr)) throw insertErr;
+        console.warn('[DISCOUNT-AUTH] Columna editado faltante en solicitudes_autorizacion, ejecutando auto-migración...');
+        await ensureEditadoColumnsSafe(conn);
+        try {
+          [result] = await conn.query(insertWithEditSql, insertBaseParams);
+        } catch {
+          [result] = await conn.query(
+            `INSERT INTO solicitudes_autorizacion
+              (evento_id, cotizacion_id, solicitante_id, tipo_descuento, valor_descuento, monto_descuento, estado, evento_nombre, evento_cliente, evento_fecha, evento_salon, evento_total)
+             VALUES (?, ?, ?, ?, ?, ?, 'pendiente', ?, ?, ?, ?, ?)`,
+            insertBaseParams
+          );
+        }
+      }
       solicitudId = Number(result.insertId);
     }
 

@@ -27,6 +27,10 @@ test('Backend discountAuthService incluye admins + permiso explícito, notificac
   // 4. Notificación y Web Push al vendedor apuntan a /reserva/:eventoId
   assert.match(svc, /'autorizacion_respuesta'/);
   assert.match(svc, /url:\s*`\/reserva\/\$\{encodeURIComponent\(responsePayload\.eventoId\)\}`/);
+
+  // 5. Auto-migración y fallback ante columnas faltantes editado / monto_anterior
+  assert.match(svc, /ensureEditadoColumnsSafe/);
+  assert.match(svc, /isMissingEditColumnError/);
 });
 
 test('Backend discountAuthController emite payload consolidado y eventos a sala usuario:<id>', () => {
