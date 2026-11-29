@@ -199,6 +199,10 @@ export function SocketProvider({ children }) {
       window.dispatchEvent(new CustomEvent('notificacion:created', { detail: data }));
     });
 
+    socket.on('notificacion:updated', () => {
+      window.dispatchEvent(new CustomEvent('notificacion:updated'));
+    });
+
     socket.on('entity:changed', (data) => {
       window.dispatchEvent(new CustomEvent('entity:changed', { detail: data }));
     });

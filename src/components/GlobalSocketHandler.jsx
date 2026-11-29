@@ -58,20 +58,37 @@ export default function GlobalSocketHandler() {
     const onWindowNotif = (e) => handleTaskNotification(e.detail);
     window.addEventListener('notificacion:created', onWindowNotif);
 
-    // 1. Escuchar solicitudes entrantes de descuento (para usuarios autorizadores)
+    // 1. Escuchar solicitudes entrantes de descuento (para admins y usuarios con permiso)
     const unsubDiscountAuth = socketService.on('discount-auth-request', (data) => {
       const curUser = authService.getCurrentUser();
-      if (!curUser || curUser.canAuthorizeDiscount !== true) return;
-      if (data.autorizadorId && String(data.autorizadorId).trim() !== String(curUser.id).trim()) return;
+      if (!curUser) return;
+      const curRole = String(curUser.role || curUser.rol || '').trim().toLowerCase();
+      const isAuthorizer = curUser.canAuthorizeDiscount === true || curRole === 'admin';
+      if (!isAuthorizer) return;
+
+      const curId = String(curUser.id || '').trim();
+      if (data.solicitanteId && String(data.solicitanteId).trim() === curId) return;
+      if (Array.isArray(data.autorizadorIds)) {
+        const allowed = data.autorizadorIds.map((id) => String(id).trim());
+        if (!allowed.includes(curId)) return;
+      } else if (data.autorizadorId && String(data.autorizadorId).trim() !== curId) {
+        return;
+      }
 
       const eventName = data.eventoNombre || data.eventoId || 'Desconocido';
       const clientName = data.eventoCliente || '';
-      const amount = `Q ${Number(data.montoDescuento || 0).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`;
+      const montoFormatted = `Q ${Number(data.montoDescuento || 0).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`;
+      const amount = String(data.tipoDescuento || '').toUpperCase() === 'PERCENT'
+        ? `${Number(data.valorDescuento || 0)}% (${montoFormatted})`
+        : montoFormatted;
 
       toastDiscountRequest({
+        solicitudId: data.solicitudId,
         eventName,
         clientName,
         amount,
+        solicitanteName: data.solicitanteNombre || '',
+        editado: Boolean(data.editado),
         onAction: () => navigate('/autorizaciones'),
       });
 

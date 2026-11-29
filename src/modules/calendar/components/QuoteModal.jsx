@@ -156,7 +156,7 @@ function QuoteDiscountAuthControl({
   setAuthLoading,
   isMobile = false
 }) {
-  const isAuthorizer = curUser?.canAuthorizeDiscount === true || curUser?.role === 'admin';
+  const isAuthorizer = curUser?.canAuthorizeDiscount === true || String(curUser?.role || curUser?.rol || '').trim().toLowerCase() === 'admin';
   const hasDiscount = Number(quote.discountValue || 0) > 0;
   if (!hasDiscount && !discountAuth) return null;
   if (isAuthorizer && !discountAuth) return null;
@@ -1501,7 +1501,7 @@ export default function QuoteModal({ event: eventProp, eventData, slots = [], on
 
   const totals = useMemo(() => {
     const curUser = authService.getCurrentUser();
-    const canSelfAuthorize = curUser?.canAuthorizeDiscount === true || curUser?.role === 'admin';
+    const canSelfAuthorize = curUser?.canAuthorizeDiscount === true || String(curUser?.role || curUser?.rol || '').trim().toLowerCase() === 'admin';
     const hasDiscountVal = Number(quote.discountValue || 0) > 0;
 
     const quoteNormType = String(quote.discountType || '').trim().toUpperCase() === 'PERCENT' ? 'PERCENT' : 'AMOUNT';

@@ -113,10 +113,11 @@ export function modernConfirmReleaseMaintenance() {
   });
 }
 
-export function toastDiscountRequest({ eventName, clientName, amount, onAction }) {
+export function toastDiscountRequest({ solicitudId, eventName, clientName, amount, solicitanteName = '', editado = false, onAction }) {
   if (document.activeElement && typeof document.activeElement.blur === 'function') {
     document.activeElement.blur();
   }
+  const toastId = solicitudId ? `discount-request-toast-${solicitudId}` : `discount-request-toast-${Date.now()}`;
   toastLib(
     (t) => (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', minWidth: '270px' }}>
@@ -125,10 +126,13 @@ export function toastDiscountRequest({ eventName, clientName, amount, onAction }
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
-          <span>Solicitud de Descuento</span>
+          <span>{editado ? 'Solicitud de Descuento Actualizada' : 'Solicitud de Descuento'}</span>
         </div>
         <div style={{ fontSize: '12px', color: '#334155', lineHeight: '1.4' }}>
           <div><strong>{eventName}</strong> {clientName ? `• ${clientName}` : ''}</div>
+          {solicitanteName && (
+            <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>Solicitante: {solicitanteName}</div>
+          )}
           <div style={{ color: '#0284c7', fontWeight: '700', marginTop: '2px' }}>Descuento: {amount}</div>
         </div>
         <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '4px' }}>
@@ -152,7 +156,7 @@ export function toastDiscountRequest({ eventName, clientName, amount, onAction }
         </div>
       </div>
     ),
-    { duration: 9000, id: 'discount-request-toast' }
+    { duration: 9000, id: toastId }
   );
 }
 

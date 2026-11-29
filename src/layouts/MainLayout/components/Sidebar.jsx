@@ -60,6 +60,22 @@ function renderNotifTypeIcon(tipo) {
       </svg>
     );
   }
+  if (tipo === 'autorizacion_descuento') {
+    return (
+      <svg {...common} stroke="#d97706">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </svg>
+    );
+  }
+  if (tipo === 'autorizacion_respuesta') {
+    return (
+      <svg {...common} stroke="#059669">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <polyline points="9 12 11 14 15 10" />
+      </svg>
+    );
+  }
   return (
     <svg {...common} stroke="#64748b">
       <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
@@ -231,9 +247,13 @@ export default function Sidebar({ events: propsEvents, reminders: propsReminders
     const unsubDiscountRes = onEvent('discount-auth-response', () => {
       fetchPendingDiscountCount();
     });
+    const unsubDiscountCanceled = onEvent('discount-auth-canceled', () => {
+      fetchPendingDiscountCount();
+    });
     return () => {
       if (typeof unsubDiscountReq === 'function') unsubDiscountReq();
       if (typeof unsubDiscountRes === 'function') unsubDiscountRes();
+      if (typeof unsubDiscountCanceled === 'function') unsubDiscountCanceled();
     };
   }, [socketConnected, canAuthorizeDiscount, onEvent, fetchPendingDiscountCount]);
 
@@ -343,6 +363,10 @@ export default function Sidebar({ events: propsEvents, reminders: propsReminders
       } else {
         navigate('/posibles-ventas');
       }
+    } else if (n.tipo === 'autorizacion_descuento') {
+      navigate('/autorizaciones');
+    } else if (n.tipo === 'autorizacion_respuesta') {
+      navigate(n.idocupacion ? `/reserva/${n.idocupacion}` : '/calendar');
     } else if (n.idocupacion) {
       navigate(`/kanban?highlightEvento=${n.idocupacion}`);
     } else if (n.informe_id) {

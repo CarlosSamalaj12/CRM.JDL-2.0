@@ -103,6 +103,9 @@ export const authService = {
     if (CURRENT_VERSION && CURRENT_VERSION !== '0.0.0-dev' && !CURRENT_VERSION.startsWith('0.0.0-')) {
       localStorage.setItem('crm_installed_version', CURRENT_VERSION);
     }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('auth:session-updated'));
+    }
   },
 
   // Get current logged-in user from localStorage
@@ -144,6 +147,9 @@ export const authService = {
     }
     api.setToken(null);
     clearFirebasePersistence().catch(() => {});
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('auth:session-cleared'));
+    }
   }
 };
 

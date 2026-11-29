@@ -7,11 +7,13 @@ export async function solicitar(req, res) {
 
     if (req.io) {
       try {
-        for (const auth of result.autorizadores) {
+        const autorizadorIds = (result.autorizadores || []).map((a) => a.id);
+        if (autorizadorIds.length > 0) {
           req.io.emit('discount-auth-request', {
             solicitudId: result.solicitudId,
             eventoId: payload.eventoId,
             solicitanteId: payload.solicitanteId,
+            solicitanteNombre: result.solicitanteNombre || '',
             tipoDescuento: payload.tipoDescuento,
             valorDescuento: payload.valorDescuento,
             montoDescuento: payload.montoDescuento,
@@ -22,8 +24,11 @@ export async function solicitar(req, res) {
             eventoFecha: payload.eventoFecha || '',
             eventoSalon: payload.eventoSalon || '',
             eventoTotal: payload.eventoTotal,
-            autorizadorId: auth.id,
+            autorizadorIds,
           });
+        }
+        for (const n of result.notifications || []) {
+          req.io.to(`usuario:${n.targetUserId}`).emit('notificacion:created', n.payload);
         }
         req.io.emit('discount-auth:count-updated');
       } catch (socketErr) {
@@ -58,6 +63,9 @@ export async function cancelar(req, res) {
         eventoNombre: result.eventoNombre,
       });
       req.io.emit('discount-auth:count-updated');
+      for (const uid of result.clearedUserIds || []) {
+        req.io.to(`usuario:${uid}`).emit('notificacion:updated');
+      }
     }
 
     return res.json({ ok: true, solicitudId: result.solicitudId });
@@ -69,12 +77,21 @@ export async function cancelar(req, res) {
 
 export async function responder(req, res) {
   try {
-    const { responsePayload } = await discountAuthService.responderAutorizacion(req.body);
+    const { responsePayload, clearedUserIds, requesterNotification } =
+      await discountAuthService.responderAutorizacion(req.body);
     if (responsePayload && req.io) {
       const socketData = { ...responsePayload };
       delete socketData.hasSolicitanteUser;
       req.io.emit('discount-auth-response', socketData);
       req.io.emit('discount-auth:count-updated');
+      for (const uid of clearedUserIds || []) {
+        req.io.to(`usuario:${uid}`).emit('notificacion:updated');
+      }
+      if (requesterNotification) {
+        req.io
+          .to(`usuario:${requesterNotification.targetUserId}`)
+          .emit('notificacion:created', requesterNotification.payload);
+      }
     }
     return res.json({ ok: true });
   } catch (error) {

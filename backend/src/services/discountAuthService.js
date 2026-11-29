@@ -6,6 +6,17 @@ function str(value) {
   return String(value);
 }
 
+function formatDiscountAmountLabel(tipoDescuento, valorDescuento, montoDescuento) {
+  const monto = Number(montoDescuento || 0).toLocaleString('es-GT', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  if (String(tipoDescuento || '').toUpperCase() === 'PERCENT') {
+    return `${Number(valorDescuento || 0)}% (Q ${monto})`;
+  }
+  return `Q ${monto}`;
+}
+
 export async function solicitarAutorizacion(payload) {
   const {
     eventoId,
@@ -25,9 +36,12 @@ export async function solicitarAutorizacion(payload) {
   try {
     await conn.beginTransaction();
 
+    const cleanEventoId = str(eventoId).slice(0, 120);
+    const cleanSolicitanteId = str(solicitanteId).slice(0, 120);
+
     const [existingRows] = await conn.query(
       "SELECT id, monto_descuento, valor_descuento, tipo_descuento FROM solicitudes_autorizacion WHERE evento_id = ? AND estado = 'pendiente' ORDER BY fecha_solicitud DESC LIMIT 1",
-      [str(eventoId).slice(0, 120)]
+      [cleanEventoId]
     );
 
     let solicitudId;
@@ -57,7 +71,7 @@ export async function solicitarAutorizacion(payload) {
          WHERE id = ?`,
         [
           str(cotizacionId).slice(0, 120) || null,
-          str(solicitanteId).slice(0, 120),
+          cleanSolicitanteId,
           tipoDescuento,
           Number(valorDescuento || 0),
           Number(montoDescuento || 0),
@@ -76,9 +90,9 @@ export async function solicitarAutorizacion(payload) {
           (evento_id, cotizacion_id, solicitante_id, tipo_descuento, valor_descuento, monto_descuento, estado, editado, evento_nombre, evento_cliente, evento_fecha, evento_salon, evento_total)
          VALUES (?, ?, ?, ?, ?, ?, 'pendiente', 0, ?, ?, ?, ?, ?)`,
         [
-          str(eventoId).slice(0, 120),
+          cleanEventoId,
           str(cotizacionId).slice(0, 120) || null,
-          str(solicitanteId).slice(0, 120),
+          cleanSolicitanteId,
           tipoDescuento,
           Number(valorDescuento || 0),
           Number(montoDescuento || 0),
@@ -92,18 +106,84 @@ export async function solicitarAutorizacion(payload) {
       solicitudId = Number(result.insertId);
     }
 
-    const [autorizadores] = await conn.query(
-      'SELECT id, nombre_completo FROM usuarios WHERE puede_autorizar_descuento = 1 AND activo = 1 AND id != ?',
-      [str(solicitanteId)]
+    const [[solicitanteRows], [autorizadores]] = await Promise.all([
+      conn.query('SELECT nombre_completo, nombre FROM usuarios WHERE id = ? LIMIT 1', [cleanSolicitanteId]),
+      conn.query(
+        `SELECT id, nombre_completo
+         FROM usuarios
+         WHERE activo = 1
+           AND id != ?
+           AND (puede_autorizar_descuento = 1 OR LOWER(TRIM(COALESCE(rol, ''))) = 'admin')`,
+        [cleanSolicitanteId]
+      ),
+    ]);
+
+    const solicitanteNombre = str(
+      solicitanteRows?.[0]?.nombre_completo || solicitanteRows?.[0]?.nombre || cleanSolicitanteId
     );
+    const discountLabel = formatDiscountAmountLabel(tipoDescuento, valorDescuento, montoDescuento);
+    const evLabel = str(eventoNombre || cleanEventoId || 'Evento');
+    const notifTitulo = isUpdated ? 'Solicitud de descuento actualizada' : 'Nueva solicitud de descuento';
+    const notifMensaje = `${solicitanteNombre} solicita descuento de ${discountLabel} para "${evLabel}"${eventoCliente ? ` (${eventoCliente})` : ''}.`;
+
+    if (isUpdated) {
+      await conn.query(
+        `UPDATE notificaciones
+         SET leido = 1
+         WHERE tipo = 'autorizacion_descuento'
+           AND leido = 0
+           AND (comentario_id = ? OR idocupacion = ?)`,
+        [String(solicitudId), cleanEventoId]
+      );
+    }
+
+    const notifications = [];
+    for (const auth of autorizadores || []) {
+      const authId = str(auth.id);
+      if (!authId) continue;
+      const [notifRes] = await conn.query(
+        'INSERT INTO notificaciones (usuario_id, tipo, titulo, mensaje, idocupacion, comentario_id) VALUES (?, ?, ?, ?, ?, ?)',
+        [authId, 'autorizacion_descuento', notifTitulo, notifMensaje, cleanEventoId, String(solicitudId)]
+      );
+      notifications.push({
+        targetUserId: authId,
+        payload: {
+          id: Number(notifRes.insertId),
+          usuario_id: authId,
+          tipo: 'autorizacion_descuento',
+          titulo: notifTitulo,
+          mensaje: notifMensaje,
+          informe_id: null,
+          idocupacion: cleanEventoId,
+          comentario_id: String(solicitudId),
+          leido: 0,
+          fecha_creacion: new Date(),
+        },
+      });
+    }
 
     await conn.commit();
+
+    // Web Push no bloqueante a todos los autorizadores (admins + usuarios con permiso)
+    for (const auth of autorizadores || []) {
+      const authId = str(auth.id);
+      if (!authId) continue;
+      enviarNotificacionWebPush(authId, notifTitulo, notifMensaje, {
+        url: '/autorizaciones',
+        solicitudId,
+        eventoId: cleanEventoId,
+      }).catch((pushErr) => {
+        console.warn('[DISCOUNT-AUTH] Advertencia enviando web push al autorizador:', pushErr.message);
+      });
+    }
 
     return {
       ok: true,
       solicitudId,
       isUpdated,
       prevMonto,
+      solicitanteNombre,
+      notifications,
       autorizadores: (autorizadores || []).map((a) => ({
         id: str(a.id),
         nombreCompleto: str(a.nombre_completo),
@@ -121,9 +201,10 @@ export async function cancelarAutorizacion({ eventoId, solicitanteId = '' }) {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
+    const cleanEventoId = str(eventoId);
     const [rows] = await conn.query(
       "SELECT id, evento_nombre, monto_descuento FROM solicitudes_autorizacion WHERE evento_id = ? AND estado = 'pendiente'",
-      [str(eventoId)]
+      [cleanEventoId]
     );
 
     if (!rows || rows.length === 0) {
@@ -136,15 +217,34 @@ export async function cancelarAutorizacion({ eventoId, solicitanteId = '' }) {
       "UPDATE solicitudes_autorizacion SET estado = 'cancelado', respuesta_motivo = 'Cancelado por el vendedor', fecha_respuesta = NOW() WHERE id = ?",
       [solicitudId]
     );
+
+    const [pendingNotifRows] = await conn.query(
+      `SELECT DISTINCT usuario_id
+       FROM notificaciones
+       WHERE tipo = 'autorizacion_descuento'
+         AND leido = 0
+         AND (comentario_id = ? OR idocupacion = ?)`,
+      [String(solicitudId), cleanEventoId]
+    );
+    await conn.query(
+      `UPDATE notificaciones
+       SET leido = 1
+       WHERE tipo = 'autorizacion_descuento'
+         AND leido = 0
+         AND (comentario_id = ? OR idocupacion = ?)`,
+      [String(solicitudId), cleanEventoId]
+    );
+
     await conn.commit();
 
     return {
       ok: true,
       found: true,
       solicitudId,
-      eventoId: str(eventoId),
+      eventoId: cleanEventoId,
       solicitanteId: str(solicitanteId),
       eventoNombre: str(rows[0].evento_nombre || ''),
+      clearedUserIds: (pendingNotifRows || []).map((r) => str(r.usuario_id)).filter(Boolean),
     };
   } catch (err) {
     try { await conn.rollback(); } catch { /* noop */ }
@@ -170,7 +270,30 @@ export async function responderAutorizacion({ solicitudId, autorizadorId, estado
     const solicitud = rows?.[0] || null;
 
     let responsePayload = null;
+    let clearedUserIds = [];
+    let requesterNotification = null;
+
     if (solicitud) {
+      const cleanEventoId = str(solicitud.evento_id);
+      const [pendingNotifRows] = await conn.query(
+        `SELECT DISTINCT usuario_id
+         FROM notificaciones
+         WHERE tipo = 'autorizacion_descuento'
+           AND leido = 0
+           AND (comentario_id = ? OR idocupacion = ?)`,
+        [String(solicitudId), cleanEventoId]
+      );
+      clearedUserIds = (pendingNotifRows || []).map((r) => str(r.usuario_id)).filter(Boolean);
+
+      await conn.query(
+        `UPDATE notificaciones
+         SET leido = 1
+         WHERE tipo = 'autorizacion_descuento'
+           AND leido = 0
+           AND (comentario_id = ? OR idocupacion = ?)`,
+        [String(solicitudId), cleanEventoId]
+      );
+
       const [[solicitanteRows], [autorizadorRows]] = await Promise.all([
         conn.query('SELECT id, correo, nombre_completo FROM usuarios WHERE id = ?', [solicitud.solicitante_id]),
         conn.query('SELECT id, correo, nombre_completo FROM usuarios WHERE id = ?', [autorizadorId]),
@@ -180,7 +303,7 @@ export async function responderAutorizacion({ solicitudId, autorizadorId, estado
 
       responsePayload = {
         solicitudId: Number(solicitud.id),
-        eventoId: str(solicitud.evento_id),
+        eventoId: cleanEventoId,
         solicitanteId: str(solicitud.solicitante_id),
         solicitanteCorreo: str(solicitanteUser?.correo || ''),
         solicitanteNombre: str(solicitanteUser?.nombre_completo || 'Vendedor'),
@@ -195,6 +318,41 @@ export async function responderAutorizacion({ solicitudId, autorizadorId, estado
         eventoCliente: str(solicitud.evento_cliente || ''),
         hasSolicitanteUser: Boolean(solicitanteUser),
       };
+
+      if (responsePayload.hasSolicitanteUser && responsePayload.solicitanteId) {
+        const pushTitle = estado === 'aprobado' ? 'Descuento Autorizado' : 'Descuento No Autorizado';
+        const pushBody = estado === 'aprobado'
+          ? `El descuento para "${responsePayload.eventoNombre || 'Evento'}" ha sido autorizado.`
+          : `El descuento para "${responsePayload.eventoNombre || 'Evento'}" fue rechazado${responsePayload.motivo ? `: ${responsePayload.motivo}` : ''}.`;
+
+        const [notifRes] = await conn.query(
+          'INSERT INTO notificaciones (usuario_id, tipo, titulo, mensaje, idocupacion, comentario_id) VALUES (?, ?, ?, ?, ?, ?)',
+          [
+            responsePayload.solicitanteId,
+            'autorizacion_respuesta',
+            pushTitle,
+            pushBody,
+            cleanEventoId,
+            String(responsePayload.solicitudId),
+          ]
+        );
+
+        requesterNotification = {
+          targetUserId: responsePayload.solicitanteId,
+          payload: {
+            id: Number(notifRes.insertId),
+            usuario_id: responsePayload.solicitanteId,
+            tipo: 'autorizacion_respuesta',
+            titulo: pushTitle,
+            mensaje: pushBody,
+            informe_id: null,
+            idocupacion: cleanEventoId,
+            comentario_id: String(responsePayload.solicitudId),
+            leido: 0,
+            fecha_creacion: new Date(),
+          },
+        };
+      }
     }
 
     await conn.commit();
@@ -207,14 +365,15 @@ export async function responderAutorizacion({ solicitudId, autorizadorId, estado
         : `El descuento para "${responsePayload.eventoNombre || 'Evento'}" fue rechazado${responsePayload.motivo ? `: ${responsePayload.motivo}` : ''}.`;
 
       enviarNotificacionWebPush(responsePayload.solicitanteId, pushTitle, pushBody, {
-        url: `/calendar?search=${encodeURIComponent(responsePayload.eventoNombre || '')}`,
+        url: `/reserva/${encodeURIComponent(responsePayload.eventoId)}`,
         solicitudId: responsePayload.solicitudId,
+        eventoId: responsePayload.eventoId,
       }).catch((pushErr) => {
         console.warn('[DISCOUNT-AUTH] Advertencia enviando web push:', pushErr.message);
       });
     }
 
-    return { ok: true, responsePayload };
+    return { ok: true, responsePayload, clearedUserIds, requesterNotification };
   } catch (err) {
     try { await conn.rollback(); } catch { /* noop */ }
     throw err;
