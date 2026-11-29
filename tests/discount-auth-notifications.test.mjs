@@ -16,12 +16,13 @@ test('Backend discountAuthService incluye admins + permiso explícito, notificac
   assert.match(svc, /puede_autorizar_descuento\s*=\s*1\s+OR\s+LOWER\(TRIM\(COALESCE\(rol,\s*''\)\)\)\s*=\s*'admin'/i);
 
   // 2. Inserta notificación persistente en solicitarAutorizacion y llama enviarNotificacionWebPush al autorizador
-  assert.match(svc, /INSERT INTO notificaciones[\s\S]*?'autorizacion_descuento'/);
+  assert.match(svc, /INSERT INTO notificaciones/);
+  assert.match(svc, /'autorizacion_descuento'/);
   assert.match(svc, /enviarNotificacionWebPush\(authId,\s*notifTitulo,\s*notifMensaje,\s*\{[\s\S]*?url:\s*'\/autorizaciones'/);
 
-  // 3. Limpia notificaciones pendientes en responderAutorizacion y cancelarAutorizacion
-  const clearMatches = svc.match(/UPDATE notificaciones\s+SET leido = 1\s+WHERE tipo = 'autorizacion_descuento'/g) || [];
-  assert.ok(clearMatches.length >= 3, 'Debe limpiar notificaciones pendientes en actualización, cancelación y respuesta');
+  // 3. Limpia notificaciones pendientes en actualización, cancelación y respuesta
+  const clearCalls = svc.match(/clearPendingAuthNotificationsSafe\(/g) || [];
+  assert.ok(clearCalls.length >= 4, 'Debe definir y llamar clearPendingAuthNotificationsSafe en actualización, cancelación y respuesta');
 
   // 4. Notificación y Web Push al vendedor apuntan a /reserva/:eventoId
   assert.match(svc, /'autorizacion_respuesta'/);

@@ -17,6 +17,78 @@ function formatDiscountAmountLabel(tipoDescuento, valorDescuento, montoDescuento
   return `Q ${monto}`;
 }
 
+async function insertNotificationSafe(executor, { usuarioId, tipo, titulo, mensaje, idocupacion, comentarioId }) {
+  const params = [
+    str(usuarioId),
+    str(tipo).slice(0, 60),
+    str(titulo).slice(0, 180),
+    str(mensaje),
+    str(idocupacion).slice(0, 255) || null,
+    Number.isFinite(Number(comentarioId)) && Number(comentarioId) > 0 ? Number(comentarioId) : null,
+  ];
+  const sql =
+    'INSERT INTO notificaciones (usuario_id, tipo, titulo, mensaje, idocupacion, comentario_id) VALUES (?, ?, ?, ?, ?, ?)';
+
+  try {
+    const [res] = await executor.query(sql, params);
+    return Number(res.insertId);
+  } catch (err) {
+    const msg = String(err?.sqlMessage || err?.message || '');
+    // Si la BD destino todavía tenía `tipo` como ENUM o sin `comentario_id`, intentar auto-alinear y reintentar una vez
+    if (/truncated|enum|tipo/i.test(msg)) {
+      try {
+        await executor.query("ALTER TABLE notificaciones MODIFY COLUMN tipo VARCHAR(60) NOT NULL DEFAULT 'informe'");
+        const [retryRes] = await executor.query(sql, params);
+        return Number(retryRes.insertId);
+      } catch (retryErr) {
+        console.warn('[DISCOUNT-AUTH] No se pudo insertar notificación en campana (tipo):', retryErr.message);
+        return null;
+      }
+    }
+    if (/comentario_id|Unknown column/i.test(msg)) {
+      try {
+        const [fallbackRes] = await executor.query(
+          'INSERT INTO notificaciones (usuario_id, tipo, titulo, mensaje, idocupacion) VALUES (?, ?, ?, ?, ?)',
+          params.slice(0, 5)
+        );
+        return Number(fallbackRes.insertId);
+      } catch (fallbackErr) {
+        console.warn('[DISCOUNT-AUTH] No se pudo insertar notificación en campana (fallback):', fallbackErr.message);
+        return null;
+      }
+    }
+    console.warn('[DISCOUNT-AUTH] No se pudo insertar notificación en campana:', msg);
+    return null;
+  }
+}
+
+async function clearPendingAuthNotificationsSafe(executor, solicitudId, eventoId) {
+  try {
+    const cleanId = Number.isFinite(Number(solicitudId)) ? Number(solicitudId) : -1;
+    const cleanEvento = str(eventoId).slice(0, 255);
+    const [rows] = await executor.query(
+      `SELECT DISTINCT usuario_id
+       FROM notificaciones
+       WHERE tipo = 'autorizacion_descuento'
+         AND leido = 0
+         AND (comentario_id = ? OR idocupacion = ?)`,
+      [cleanId, cleanEvento]
+    );
+    await executor.query(
+      `UPDATE notificaciones
+       SET leido = 1
+       WHERE tipo = 'autorizacion_descuento'
+         AND leido = 0
+         AND (comentario_id = ? OR idocupacion = ?)`,
+      [cleanId, cleanEvento]
+    );
+    return (rows || []).map((r) => str(r.usuario_id)).filter(Boolean);
+  } catch (err) {
+    console.warn('[DISCOUNT-AUTH] Advertencia limpiando notificaciones previas:', err.message);
+    return [];
+  }
+}
+
 export async function solicitarAutorizacion(payload) {
   const {
     eventoId,
@@ -118,6 +190,8 @@ export async function solicitarAutorizacion(payload) {
       ),
     ]);
 
+    await conn.commit();
+
     const solicitanteNombre = str(
       solicitanteRows?.[0]?.nombre_completo || solicitanteRows?.[0]?.nombre || cleanSolicitanteId
     );
@@ -126,43 +200,41 @@ export async function solicitarAutorizacion(payload) {
     const notifTitulo = isUpdated ? 'Solicitud de descuento actualizada' : 'Nueva solicitud de descuento';
     const notifMensaje = `${solicitanteNombre} solicita descuento de ${discountLabel} para "${evLabel}"${eventoCliente ? ` (${eventoCliente})` : ''}.`;
 
+    // Notificaciones en campana (no bloqueante después del commit)
     if (isUpdated) {
-      await conn.query(
-        `UPDATE notificaciones
-         SET leido = 1
-         WHERE tipo = 'autorizacion_descuento'
-           AND leido = 0
-           AND (comentario_id = ? OR idocupacion = ?)`,
-        [String(solicitudId), cleanEventoId]
-      );
+      await clearPendingAuthNotificationsSafe(pool, solicitudId, cleanEventoId);
     }
 
     const notifications = [];
     for (const auth of autorizadores || []) {
       const authId = str(auth.id);
       if (!authId) continue;
-      const [notifRes] = await conn.query(
-        'INSERT INTO notificaciones (usuario_id, tipo, titulo, mensaje, idocupacion, comentario_id) VALUES (?, ?, ?, ?, ?, ?)',
-        [authId, 'autorizacion_descuento', notifTitulo, notifMensaje, cleanEventoId, String(solicitudId)]
-      );
-      notifications.push({
-        targetUserId: authId,
-        payload: {
-          id: Number(notifRes.insertId),
-          usuario_id: authId,
-          tipo: 'autorizacion_descuento',
-          titulo: notifTitulo,
-          mensaje: notifMensaje,
-          informe_id: null,
-          idocupacion: cleanEventoId,
-          comentario_id: String(solicitudId),
-          leido: 0,
-          fecha_creacion: new Date(),
-        },
+      const notifId = await insertNotificationSafe(pool, {
+        usuarioId: authId,
+        tipo: 'autorizacion_descuento',
+        titulo: notifTitulo,
+        mensaje: notifMensaje,
+        idocupacion: cleanEventoId,
+        comentarioId: solicitudId,
       });
+      if (notifId) {
+        notifications.push({
+          targetUserId: authId,
+          payload: {
+            id: notifId,
+            usuario_id: authId,
+            tipo: 'autorizacion_descuento',
+            titulo: notifTitulo,
+            mensaje: notifMensaje,
+            informe_id: null,
+            idocupacion: cleanEventoId,
+            comentario_id: solicitudId,
+            leido: 0,
+            fecha_creacion: new Date(),
+          },
+        });
+      }
     }
-
-    await conn.commit();
 
     // Web Push no bloqueante a todos los autorizadores (admins + usuarios con permiso)
     for (const auth of autorizadores || []) {
@@ -218,24 +290,9 @@ export async function cancelarAutorizacion({ eventoId, solicitanteId = '' }) {
       [solicitudId]
     );
 
-    const [pendingNotifRows] = await conn.query(
-      `SELECT DISTINCT usuario_id
-       FROM notificaciones
-       WHERE tipo = 'autorizacion_descuento'
-         AND leido = 0
-         AND (comentario_id = ? OR idocupacion = ?)`,
-      [String(solicitudId), cleanEventoId]
-    );
-    await conn.query(
-      `UPDATE notificaciones
-       SET leido = 1
-       WHERE tipo = 'autorizacion_descuento'
-         AND leido = 0
-         AND (comentario_id = ? OR idocupacion = ?)`,
-      [String(solicitudId), cleanEventoId]
-    );
-
     await conn.commit();
+
+    const clearedUserIds = await clearPendingAuthNotificationsSafe(pool, solicitudId, cleanEventoId);
 
     return {
       ok: true,
@@ -244,7 +301,7 @@ export async function cancelarAutorizacion({ eventoId, solicitanteId = '' }) {
       eventoId: cleanEventoId,
       solicitanteId: str(solicitanteId),
       eventoNombre: str(rows[0].evento_nombre || ''),
-      clearedUserIds: (pendingNotifRows || []).map((r) => str(r.usuario_id)).filter(Boolean),
+      clearedUserIds,
     };
   } catch (err) {
     try { await conn.rollback(); } catch { /* noop */ }
@@ -275,25 +332,6 @@ export async function responderAutorizacion({ solicitudId, autorizadorId, estado
 
     if (solicitud) {
       const cleanEventoId = str(solicitud.evento_id);
-      const [pendingNotifRows] = await conn.query(
-        `SELECT DISTINCT usuario_id
-         FROM notificaciones
-         WHERE tipo = 'autorizacion_descuento'
-           AND leido = 0
-           AND (comentario_id = ? OR idocupacion = ?)`,
-        [String(solicitudId), cleanEventoId]
-      );
-      clearedUserIds = (pendingNotifRows || []).map((r) => str(r.usuario_id)).filter(Boolean);
-
-      await conn.query(
-        `UPDATE notificaciones
-         SET leido = 1
-         WHERE tipo = 'autorizacion_descuento'
-           AND leido = 0
-           AND (comentario_id = ? OR idocupacion = ?)`,
-        [String(solicitudId), cleanEventoId]
-      );
-
       const [[solicitanteRows], [autorizadorRows]] = await Promise.all([
         conn.query('SELECT id, correo, nombre_completo FROM usuarios WHERE id = ?', [solicitud.solicitante_id]),
         conn.query('SELECT id, correo, nombre_completo FROM usuarios WHERE id = ?', [autorizadorId]),
@@ -318,6 +356,16 @@ export async function responderAutorizacion({ solicitudId, autorizadorId, estado
         eventoCliente: str(solicitud.evento_cliente || ''),
         hasSolicitanteUser: Boolean(solicitanteUser),
       };
+    }
+
+    await conn.commit();
+
+    if (responsePayload) {
+      clearedUserIds = await clearPendingAuthNotificationsSafe(
+        pool,
+        responsePayload.solicitudId,
+        responsePayload.eventoId
+      );
 
       if (responsePayload.hasSolicitanteUser && responsePayload.solicitanteId) {
         const pushTitle = estado === 'aprobado' ? 'Descuento Autorizado' : 'Descuento No Autorizado';
@@ -325,52 +373,41 @@ export async function responderAutorizacion({ solicitudId, autorizadorId, estado
           ? `El descuento para "${responsePayload.eventoNombre || 'Evento'}" ha sido autorizado.`
           : `El descuento para "${responsePayload.eventoNombre || 'Evento'}" fue rechazado${responsePayload.motivo ? `: ${responsePayload.motivo}` : ''}.`;
 
-        const [notifRes] = await conn.query(
-          'INSERT INTO notificaciones (usuario_id, tipo, titulo, mensaje, idocupacion, comentario_id) VALUES (?, ?, ?, ?, ?, ?)',
-          [
-            responsePayload.solicitanteId,
-            'autorizacion_respuesta',
-            pushTitle,
-            pushBody,
-            cleanEventoId,
-            String(responsePayload.solicitudId),
-          ]
-        );
+        const notifId = await insertNotificationSafe(pool, {
+          usuarioId: responsePayload.solicitanteId,
+          tipo: 'autorizacion_respuesta',
+          titulo: pushTitle,
+          mensaje: pushBody,
+          idocupacion: responsePayload.eventoId,
+          comentarioId: responsePayload.solicitudId,
+        });
 
-        requesterNotification = {
-          targetUserId: responsePayload.solicitanteId,
-          payload: {
-            id: Number(notifRes.insertId),
-            usuario_id: responsePayload.solicitanteId,
-            tipo: 'autorizacion_respuesta',
-            titulo: pushTitle,
-            mensaje: pushBody,
-            informe_id: null,
-            idocupacion: cleanEventoId,
-            comentario_id: String(responsePayload.solicitudId),
-            leido: 0,
-            fecha_creacion: new Date(),
-          },
-        };
+        if (notifId) {
+          requesterNotification = {
+            targetUserId: responsePayload.solicitanteId,
+            payload: {
+              id: notifId,
+              usuario_id: responsePayload.solicitanteId,
+              tipo: 'autorizacion_respuesta',
+              titulo: pushTitle,
+              mensaje: pushBody,
+              informe_id: null,
+              idocupacion: responsePayload.eventoId,
+              comentario_id: responsePayload.solicitudId,
+              leido: 0,
+              fecha_creacion: new Date(),
+            },
+          };
+        }
+
+        enviarNotificacionWebPush(responsePayload.solicitanteId, pushTitle, pushBody, {
+          url: `/reserva/${encodeURIComponent(responsePayload.eventoId)}`,
+          solicitudId: responsePayload.solicitudId,
+          eventoId: responsePayload.eventoId,
+        }).catch((pushErr) => {
+          console.warn('[DISCOUNT-AUTH] Advertencia enviando web push:', pushErr.message);
+        });
       }
-    }
-
-    await conn.commit();
-
-    // Web Push no bloqueante después del commit
-    if (responsePayload?.hasSolicitanteUser) {
-      const pushTitle = estado === 'aprobado' ? 'Descuento Autorizado' : 'Descuento No Autorizado';
-      const pushBody = estado === 'aprobado'
-        ? `El descuento para "${responsePayload.eventoNombre || 'Evento'}" ha sido autorizado.`
-        : `El descuento para "${responsePayload.eventoNombre || 'Evento'}" fue rechazado${responsePayload.motivo ? `: ${responsePayload.motivo}` : ''}.`;
-
-      enviarNotificacionWebPush(responsePayload.solicitanteId, pushTitle, pushBody, {
-        url: `/reserva/${encodeURIComponent(responsePayload.eventoId)}`,
-        solicitudId: responsePayload.solicitudId,
-        eventoId: responsePayload.eventoId,
-      }).catch((pushErr) => {
-        console.warn('[DISCOUNT-AUTH] Advertencia enviando web push:', pushErr.message);
-      });
     }
 
     return { ok: true, responsePayload, clearedUserIds, requesterNotification };
