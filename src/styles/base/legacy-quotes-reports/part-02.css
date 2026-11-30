@@ -1,0 +1,630 @@
+/**
+ * legacy-quotes-reports/part-02.css — @layer base.legacy (parte 2/4)
+ */
+@layer base.legacy {
+    body:not(.informes-theme) .quoteInternalNotesField {
+
+    margin-top: 18px;
+  }
+    body:not(.informes-theme) .quoteItemsEmptyState {
+
+    min-height: 180px;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 10px;
+    padding: 24px;
+    border-radius: 18px;
+    border: 1px dashed rgba(71, 85, 105, 0.70);
+    background: linear-gradient(180deg, rgba(10, 18, 32, 0.92), rgba(15, 23, 42, 0.86));
+  }
+    body:not(.informes-theme) #quoteBackdrop #quoteServiceQty[disabled], body:not(.informes-theme) #quoteBackdrop #quoteServiceQty[readonly] {
+
+    background: linear-gradient(180deg, rgba(8, 47, 73, 0.92), rgba(12, 74, 110, 0.88));
+    color: #ccfbf1;
+    box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.20);
+  }
+    body:not(.informes-theme) #quoteBackdrop #quoteServiceQty.fieldInvalid {
+
+    box-shadow: 0 0 0 2px rgba(248,113,113,0.20), inset 0 0 0 1px rgba(248,113,113,0.48);
+    background: linear-gradient(180deg, rgba(69, 10, 10, 0.94), rgba(127, 29, 29, 0.88));
+  }
+    body:not(.informes-theme) .quoteItemsEmptyState strong {
+
+    color: #f8fafc;
+    font-size: 22px;
+    font-weight: 900;
+  }
+    body:not(.informes-theme) .quoteItemsEmptyState span {
+
+    max-width: 560px;
+    color: #94a3b8;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteFooterRow {
+
+    margin-top: 0;
+    padding: 16px 22px 22px;
+    background: linear-gradient(180deg, rgba(8, 15, 28, 0.72), rgba(15, 23, 42, 0.96));
+    border-top: 1px solid rgba(71, 85, 105, 0.56);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteFooterRow .rightActions {
+
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteFooterRow .btnPrimary {
+
+    min-width: 190px;
+  }
+    body:not(.informes-theme) .quoteItemsExpanded .quoteWorkbenchStrip {
+
+    grid-template-columns: 1fr;
+  }
+    body:not(.informes-theme) .quoteItemsExpanded .quoteWorkbenchSummary {
+
+    display: none;
+  }
+    @media (max-width: 1380px) {
+  body:not(.informes-theme) .quoteWorkbenchStrip {
+
+      grid-template-columns: 1fr;
+    }
+  }
+    @media (max-width: 1100px) {
+  body:not(.informes-theme) .quoteWorkbenchTools {
+
+      grid-template-columns: 1fr;
+    }
+  }
+    @media (max-width: 900px) {
+  body:not(.informes-theme) #quoteBackdrop {
+
+      padding: 0;
+    }
+    #quoteBackdrop .modal {
+
+      border-radius: 0;
+    }
+    #quoteBackdrop .modalBody {
+
+      padding: 16px;
+    }
+    .quoteItemsFooterGrid,
+    .quoteTotalRow,
+    .quoteWorkbenchActions,
+    .quoteWorkbenchTemplateActions,
+    .quoteDiscountRow {
+
+      grid-template-columns: 1fr;
+    }
+    .quoteWorkbenchHead {
+
+      flex-direction: column;
+    }
+    .quoteWorkbenchMiniText {
+
+      max-width: none;
+      text-align: left;
+    }
+  }
+    /* === END QUOTE COMPOSER REDESIGN === */
+  /* === APPOINTMENT MODAL FLAT DESIGN === */
+    /* === END APPOINTMENT MODAL FLAT DESIGN === */
+  /* === GLOBAL LIGHT INPUT/PICKER OVERRIDE === */
+  :root:not(.informes-theme-root) {
+
+    color-scheme: light;
+  }
+    body:not(.informes-theme) select, body:not(.informes-theme) .field select, body:not(.informes-theme) option {
+
+    background: #ffffff;
+    color: #1f2a37;
+  }
+    body:not(.informes-theme) #modalBackdrop select, body:not(.informes-theme) .field select, body:not(.informes-theme) select {
+
+    scrollbar-color: rgba(96,165,250,0.88) #e8eef6;
+  }
+    body:not(.informes-theme) #modalBackdrop select::-webkit-scrollbar-track, body:not(.informes-theme) .field select::-webkit-scrollbar-track, body:not(.informes-theme) select::-webkit-scrollbar-track {
+
+    background: #e8eef6;
+    border: 1px solid #d2ddeb;
+  }
+    body:not(.informes-theme) #modalBackdrop select::-webkit-scrollbar-thumb, body:not(.informes-theme) .field select::-webkit-scrollbar-thumb, body:not(.informes-theme) select::-webkit-scrollbar-thumb {
+
+    border: 2px solid #e8eef6;
+    background: linear-gradient(180deg, #7db6f3, #4e9ae8);
+    box-shadow: none;
+  }
+    body:not(.informes-theme) .crmDatePicker.flatpickr-calendar, body:not(.informes-theme) .crmTimePicker.flatpickr-calendar {
+
+    border: 1px solid #cfd8e3;
+    border-radius: 14px;
+    background: #f3f6fa;
+    box-shadow: 0 12px 30px rgba(15,23,42,0.14);
+    color: #1f2a37;
+  }
+    body:not(.informes-theme) .crmDatePicker::before, body:not(.informes-theme) .crmTimePicker::before {
+
+    background: linear-gradient(90deg, rgba(148,163,184,0.08), rgba(148,163,184,0.28), rgba(148,163,184,0.08));
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-months, body:not(.informes-theme) .crmTimePicker .flatpickr-months {
+
+    border-bottom: 1px solid #d8e0ea;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-current-month, body:not(.informes-theme) .crmTimePicker .flatpickr-current-month, body:not(.informes-theme) .crmDatePicker .flatpickr-current-month .flatpickr-monthDropdown-months, body:not(.informes-theme) .crmDatePicker .flatpickr-current-month input.cur-year, body:not(.informes-theme) .crmTimePicker .flatpickr-current-month .flatpickr-monthDropdown-months, body:not(.informes-theme) .crmTimePicker .flatpickr-current-month input.cur-year {
+
+    color: #0f2b4d;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-months .flatpickr-prev-month, body:not(.informes-theme) .crmDatePicker .flatpickr-months .flatpickr-next-month, body:not(.informes-theme) .crmTimePicker .flatpickr-months .flatpickr-prev-month, body:not(.informes-theme) .crmTimePicker .flatpickr-months .flatpickr-next-month {
+
+    border: 1px solid #b9c8da;
+    background: #ffffff;
+    color: #27496d;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-weekdays, body:not(.informes-theme) .crmTimePicker .flatpickr-weekdays {
+
+    background: #f3f6fa;
+  }
+    body:not(.informes-theme) .crmDatePicker span.flatpickr-weekday, body:not(.informes-theme) .crmTimePicker span.flatpickr-weekday {
+
+    color: #4d6077;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-day, body:not(.informes-theme) .crmTimePicker .flatpickr-day {
+
+    color: #1f2a37;
+    border-color: transparent;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-day.prevMonthDay, body:not(.informes-theme) .crmDatePicker .flatpickr-day.nextMonthDay, body:not(.informes-theme) .crmTimePicker .flatpickr-day.prevMonthDay, body:not(.informes-theme) .crmTimePicker .flatpickr-day.nextMonthDay {
+
+    color: #8ea0b8;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-day:hover, body:not(.informes-theme) .crmTimePicker .flatpickr-day:hover {
+
+    background: #e7eff8;
+    border-color: #d0dbe9;
+    color: #1f2a37;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-day.today, body:not(.informes-theme) .crmTimePicker .flatpickr-day.today {
+
+    border-color: #7ea1c8;
+    background: #eef3f9;
+    color: #1f2a37;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-day.selected, body:not(.informes-theme) .crmDatePicker .flatpickr-day.startRange, body:not(.informes-theme) .crmDatePicker .flatpickr-day.endRange, body:not(.informes-theme) .crmTimePicker .flatpickr-day.selected, body:not(.informes-theme) .crmTimePicker .flatpickr-day.startRange, body:not(.informes-theme) .crmTimePicker .flatpickr-day.endRange {
+
+    background: #0f4f86;
+    border-color: #0f4f86;
+    color: #ffffff;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-day.inRange, body:not(.informes-theme) .crmTimePicker .flatpickr-day.inRange {
+
+    background: #dce8f6;
+    border-color: #dce8f6;
+    color: #1f2a37;
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time {
+
+    background: #f3f6fa;
+    border-top: 1px solid #d8e0ea;
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time input, body:not(.informes-theme) .crmTimePicker .flatpickr-time .flatpickr-am-pm {
+
+    color: #1f2a37;
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper {
+
+    border: 1px solid #b9c8da;
+    background: #ffffff;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper:hover {
+
+    background: #eef3f9;
+    border-color: #9bb0ca;
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper input, body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper input:focus, body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper input:active {
+
+    background: transparent;
+    color: #1f2a37;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time .flatpickr-time-separator {
+
+    color: #4d6077;
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper span {
+
+    border-left: 1px solid #c7d6e8;
+    background: linear-gradient(180deg, #f7fbff, #eaf2fb);
+  }
+    body:not(.informes-theme) .crmTimePicker .numInputWrapper span.arrowUp:after, body:not(.informes-theme) .crmTimePicker .numInputWrapper span.arrowDown:after {
+
+    border-bottom-color: #3d6f9e;
+    border-top-color: #3d6f9e;
+  }
+    /* Global number-input spinner style (light theme across app) */
+  body:not(.informes-theme) input[type="number"] {
+
+    color-scheme: light;
+    background: #ffffff;
+    color: #1f2a37;
+  }
+    body:not(.informes-theme) input[type="number"]::-webkit-inner-spin-button, body:not(.informes-theme) input[type="number"]::-webkit-outer-spin-button {
+
+    opacity: 1;
+    filter: saturate(1.08) brightness(1.08);
+  }
+    body:not(.informes-theme) .slotStart, body:not(.informes-theme) .slotEnd, body:not(.informes-theme) .modernPickerInputOpen {
+
+    border-color: #b8cbe2;
+    background: #ffffff;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) .slotStart:focus, body:not(.informes-theme) .slotEnd:focus, body:not(.informes-theme) .modernPickerInputOpen:focus {
+
+    border-color: #2d6ea8;
+    background: #ffffff;
+    box-shadow: 0 0 0 2px rgba(45,110,168,0.12);
+  }
+    /* === END GLOBAL LIGHT INPUT/PICKER OVERRIDE === */
+  /* === REPORTS/SETTINGS FLAT PAGE MODE === */
+  body:not(.informes-theme) #reportsHubScreen, body:not(.informes-theme) #settingsScreen {
+
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 256px;
+    z-index: 1200;
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+    padding: 16px 18px;
+    background:
+      radial-gradient(1000px 720px at 15% 0%, rgba(14,165,233,0.08), transparent 58%),
+      radial-gradient(900px 680px at 88% 12%, rgba(56,189,248,0.06), transparent 55%),
+      linear-gradient(180deg, #f7fbff 0%, #eef4fb 100%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+    body:not(.informes-theme) #reportsHubScreen .moduleHub, body:not(.informes-theme) #settingsScreen .moduleHub {
+
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 14px;
+    border: 1px solid rgba(191, 210, 232, 0.9);
+    background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
+    box-shadow: none;
+    padding: 18px;
+    overflow: auto;
+  }
+    body:not(.informes-theme) #reportsHubScreen .moduleHubHeaderRow, body:not(.informes-theme) #settingsScreen .moduleHubHeaderRow {
+
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(246,250,255,0.98));
+    border-bottom: 1px solid #dbe6f3;
+    margin: -18px -18px 16px;
+    padding: 14px 18px;
+  }
+    body:not(.informes-theme) #reportsHubScreen .moduleHubHeaderRow .btn, body:not(.informes-theme) #settingsScreen .moduleHubHeaderRow .btn {
+
+    border-color: #b8cce3;
+    background: #edf4ff;
+    color: #1f4b82;
+    box-shadow: none;
+  }
+    @media (max-width: 900px) {
+  body:not(.informes-theme) #reportsHubScreen, body:not(.informes-theme) #settingsScreen {
+
+      left: 86px;
+      padding: 10px;
+    }
+  }
+    /* === END REPORTS/SETTINGS FLAT PAGE MODE === */
+  /* === REPORT MODALS UNIFIED FLOATING MODE === */
+  body:not(.informes-theme) #salesReportBackdrop, body:not(.informes-theme) #accountingReportBackdrop, body:not(.informes-theme) #occupancyReportBackdrop, body:not(.informes-theme) #dashboardReportBackdrop, body:not(.informes-theme) #institutionReportBackdrop {
+
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow: hidden;
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportModal, body:not(.informes-theme) #accountingReportBackdrop .salesReportModal, body:not(.informes-theme) #occupancyReportBackdrop .occupancyReportModal, body:not(.informes-theme) #dashboardReportBackdrop .dashboardReportModal, body:not(.informes-theme) #institutionReportBackdrop .institutionReportModal {
+
+    width: min(1280px, calc(100vw - 32px));
+    max-width: none;
+    height: 92vh;
+    max-height: 92vh;
+    border-radius: 16px;
+    border: 1px solid rgba(191,210,232,0.5);
+    background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
+    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportBody, body:not(.informes-theme) #accountingReportBackdrop .salesReportBody, body:not(.informes-theme) #occupancyReportBackdrop .occupancyReportBody, body:not(.informes-theme) #dashboardReportBackdrop .dashboardReportBody, body:not(.informes-theme) #institutionReportBackdrop .institutionReportBody {
+
+    background: transparent;
+  }
+    @media (max-width: 900px) {
+  body:not(.informes-theme) #salesReportBackdrop, body:not(.informes-theme) #accountingReportBackdrop, body:not(.informes-theme) #occupancyReportBackdrop, body:not(.informes-theme) #dashboardReportBackdrop, body:not(.informes-theme) #institutionReportBackdrop {
+
+      left: 86px;
+      padding: 10px;
+    }
+  }
+    /* === END REPORT MODALS FLAT PAGE MODE === */
+  /* === SALES REPORT TOP SUMMARY CARDS (RESPONSIVE + FLAT) === */
+  body:not(.informes-theme) #salesReportBackdrop .salesReportHeroPanel {
+
+    border: 1px solid #c7d8ec;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #f8fbff 0%, #f0f6ff 100%);
+    padding: 14px 16px;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .reportSectionIntro {
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .reportSectionIntro > div:first-child {
+
+    min-width: 0;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportSummary {
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    align-items: stretch;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryCard {
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 116px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid #c7d8ec;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: none;
+    overflow: hidden;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryCard::before {
+
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: #2f6fb1;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryCard--primary::before {
+
+    background: #2f6fb1;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryCard--info::before {
+
+    background: #0e92c3;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryCard--accent::before {
+
+    background: #b34f72;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryCard--success::before {
+
+    background: #238a62;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryEyebrow {
+
+    margin-left: 2px;
+    color: #60758f;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryCard small {
+
+    margin-left: 2px;
+    color: #4b6079;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryCard strong {
+
+    margin-left: 2px;
+    color: #10243d;
+    font-size: clamp(1.2rem, 0.8vw + 0.8rem, 1.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryMeta {
+
+    margin-left: 2px;
+    margin-top: auto;
+    color: #2b4f76;
+    background: #edf5ff;
+    border: 1px solid #cfe0f3;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    width: fit-content;
+    max-width: 100%;
+  }
+    @media (max-width: 980px) {
+  body:not(.informes-theme) #salesReportBackdrop .salesReportSummary {
+
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+    @media (max-width: 720px) {
+  body:not(.informes-theme) #salesReportBackdrop .reportSectionIntro {
+
+      flex-direction: column;
+    }
+
+    #salesReportBackdrop .salesReportSummary {
+
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    #salesReportBackdrop .salesSummaryCard {
+
+      min-height: 102px;
+    }
+  }
+    /* === END SALES REPORT TOP SUMMARY CARDS === */
+  /* === SALES/ACCOUNTING REPORT FILTERS RESPONSIVE FIX === */
+  body:not(.informes-theme) #salesReportBackdrop .salesReportFiltersInline, body:not(.informes-theme) #accountingReportBackdrop .salesReportFiltersInline {
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    align-items: end;
+    width: 100%;
+    max-width: 100%;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportFiltersInline .field, body:not(.informes-theme) #accountingReportBackdrop .salesReportFiltersInline .field {
+
+    grid-column: auto;
+    min-width: 0;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportFiltersInline .field input, body:not(.informes-theme) #salesReportBackdrop .salesReportFiltersInline .field select, body:not(.informes-theme) #accountingReportBackdrop .salesReportFiltersInline .field input, body:not(.informes-theme) #accountingReportBackdrop .salesReportFiltersInline .field select {
+
+    width: 100%;
+    min-width: 0;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportActions, body:not(.informes-theme) #accountingReportBackdrop .salesReportActions {
+
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportActions .btn, body:not(.informes-theme) #salesReportBackdrop .salesReportActions .btnPrimary, body:not(.informes-theme) #accountingReportBackdrop .salesReportActions .btn, body:not(.informes-theme) #accountingReportBackdrop .salesReportActions .btnPrimary {
+
+    min-width: 132px;
+    max-width: 100%;
+    flex: 0 1 auto;
+  }
+    @media (max-width: 1280px) {
+  body:not(.informes-theme) #salesReportBackdrop .salesReportFiltersInline, body:not(.informes-theme) #accountingReportBackdrop .salesReportFiltersInline {
+
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+    @media (max-width: 860px) {
+  body:not(.informes-theme) #salesReportBackdrop .salesReportFiltersInline, body:not(.informes-theme) #accountingReportBackdrop .salesReportFiltersInline {
+
+      grid-template-columns: 1fr;
+    }
+
+    #salesReportBackdrop .salesReportActions,
+    #accountingReportBackdrop .salesReportActions {
+
+      justify-content: stretch;
+    }
+
+    #salesReportBackdrop .salesReportActions .btn,
+    #salesReportBackdrop .salesReportActions .btnPrimary,
+    #accountingReportBackdrop .salesReportActions .btn,
+    #accountingReportBackdrop .salesReportActions .btnPrimary {
+
+      flex: 1 1 100%;
+    }
+  }
+    /* === END SALES/ACCOUNTING REPORT FILTERS RESPONSIVE FIX === */
+  /* === UNIFIED FLAT + RESPONSIVE REPORTS/SETTINGS OVERRIDE === */
+  body:not(.informes-theme) #salesReportBackdrop .modalHeader, body:not(.informes-theme) #accountingReportBackdrop .modalHeader, body:not(.informes-theme) #occupancyReportBackdrop .modalHeader, body:not(.informes-theme) #dashboardReportBackdrop .modalHeader, body:not(.informes-theme) #institutionReportBackdrop .modalHeader {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    overflow: visible;
+    padding: 16px 24px;
+    min-height: 86px;
+    flex: 0 0 auto;
+  }
+    body:not(.informes-theme) .reportModalClose {
+
+    min-width: 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(148,163,184,0.24);
+    background: linear-gradient(180deg, #ffffff 0%, #eef4fa 100%);
+    color: #0f172a;
+    box-shadow: 0 8px 18px rgba(15,23,42,0.10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+    transition: all 0.2s ease;
+  }
+    body:not(.informes-theme) .reportModalClose:hover {
+
+    background: linear-gradient(180deg, #eff8ff 0%, #dbefff 100%);
+    border-color: rgba(14,165,233,0.34);
+    transform: scale(1.05);
+  }
+    body:not(.informes-theme) #salesReportBackdrop .reportBrandHeader, body:not(.informes-theme) #accountingReportBackdrop .reportBrandHeader, body:not(.informes-theme) #occupancyReportBackdrop .reportBrandHeader, body:not(.informes-theme) #dashboardReportBackdrop .reportBrandHeader, body:not(.informes-theme) #institutionReportBackdrop .reportBrandHeader {
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .reportBrandBadge, body:not(.informes-theme) #salesReportBackdrop .salesReportBrandBadge, body:not(.informes-theme) #accountingReportBackdrop .reportBrandBadge, body:not(.informes-theme) #accountingReportBackdrop .salesReportBrandBadge, body:not(.informes-theme) #occupancyReportBackdrop .reportBrandBadge, body:not(.informes-theme) #dashboardReportBackdrop .reportBrandBadge, body:not(.informes-theme) #institutionReportBackdrop .reportBrandBadge {
+
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    min-height: 56px;
+    max-width: 56px;
+    max-height: 56px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid #c7d8ec;
+    background: #f5faff;
+    flex: 0 0 56px;
+  }
+}

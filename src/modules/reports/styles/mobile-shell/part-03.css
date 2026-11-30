@@ -1,0 +1,224 @@
+/**
+ * mobile-shell/part-03.css — @layer modules (parte 3/3)
+ */
+@layer modules {
+    /* Category Badge */
+    .reports-hub-card-cat {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    width: fit-content;
+    margin-bottom: 4px;
+  }
+    /* Featured Star */
+    .reports-hub-card-star {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+    .reports-hub-card-star .material-symbols-outlined {
+    font-size: 13px;
+  }
+    .reports-hub-card-star-text {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+    .reports-hub-card-arrow {
+    font-size: 15px;
+    font-weight: 700;
+    transition: transform 0.2s ease;
+  }
+    .reports-hub-card:hover .reports-hub-card-arrow {
+    transform: translate(2px, -2px);
+  }
+    /* LIGHT BACKGROUNDS + STRONG COLORED BORDERS (Contornos Fuertes) */
+    /* Blue (Ventas) */
+    .reports-hub-card--blue {
+    background: rgba(59, 130, 246, 0.06);
+    border: 2px solid #2563eb;
+  }
+    .reports-hub-card--blue:hover {
+    background: rgba(59, 130, 246, 0.12);
+    border-color: #1d4ed8;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.2);
+  }
+    .reports-hub-card--blue .reports-hub-card-icon { color: #2563eb; }
+    .reports-hub-card--blue .reports-hub-card-cat { background: #2563eb; color: #ffffff; }
+    .reports-hub-card--blue .reports-hub-card-arrow { color: #2563eb; }
+    .reports-hub-card--blue .reports-hub-card-star { color: #2563eb; }
+    /* Amber (KPIs) */
+    .reports-hub-card--amber {
+    background: rgba(245, 158, 11, 0.06);
+    border: 2px solid #d97706;
+  }
+    .reports-hub-card--amber:hover {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: #b45309;
+    box-shadow: 0 6px 16px rgba(217, 119, 6, 0.2);
+  }
+    .reports-hub-card--amber .reports-hub-card-icon { color: #d97706; }
+    .reports-hub-card--amber .reports-hub-card-cat { background: #d97706; color: #ffffff; }
+    .reports-hub-card--amber .reports-hub-card-arrow { color: #d97706; }
+    .reports-hub-card--amber .reports-hub-card-star { color: #d97706; }
+    /* Emerald (Finanzas) */
+    .reports-hub-card--emerald {
+    background: rgba(16, 185, 129, 0.06);
+    border: 2px solid #059669;
+  }
+    .reports-hub-card--emerald:hover {
+    background: rgba(16, 185, 129, 0.12);
+    border-color: #047857;
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.2);
+  }
+    .reports-hub-card--emerald .reports-hub-card-icon { color: #059669; }
+    .reports-hub-card--emerald .reports-hub-card-cat { background: #059669; color: #ffffff; }
+    .reports-hub-card--emerald .reports-hub-card-arrow { color: #059669; }
+    .reports-hub-card--emerald .reports-hub-card-star { color: #059669; }
+    /* Teal (Calidad) */
+    .reports-hub-card--teal {
+    background: rgba(20, 184, 166, 0.06);
+    border: 2px solid #0d9488;
+  }
+    .reports-hub-card--teal:hover {
+    background: rgba(20, 184, 166, 0.12);
+    border-color: #0f766e;
+    box-shadow: 0 6px 16px rgba(20, 184, 166, 0.2);
+  }
+    .reports-hub-card--teal .reports-hub-card-icon { color: #0d9488; }
+    .reports-hub-card--teal .reports-hub-card-cat { background: #0d9488; color: #ffffff; }
+    .reports-hub-card--teal .reports-hub-card-arrow { color: #0d9488; }
+    .reports-hub-card--teal .reports-hub-card-star { color: #0d9488; }
+    /* Violet (Operación) */
+    .reports-hub-card--violet {
+    background: rgba(139, 92, 246, 0.06);
+    border: 2px solid #7c3aed;
+  }
+    .reports-hub-card--violet:hover {
+    background: rgba(139, 92, 246, 0.12);
+    border-color: #6d28d9;
+    box-shadow: 0 6px 16px rgba(139, 92, 246, 0.2);
+  }
+    .reports-hub-card--violet .reports-hub-card-icon { color: #7c3aed; }
+    .reports-hub-card--violet .reports-hub-card-cat { background: #7c3aed; color: #ffffff; }
+    .reports-hub-card--violet .reports-hub-card-arrow { color: #7c3aed; }
+    .reports-hub-card--violet .reports-hub-card-star { color: #7c3aed; }
+    /* Rose (Clientes) */
+    .reports-hub-card--rose {
+    background: rgba(244, 63, 94, 0.06);
+    border: 2px solid #e11d48;
+  }
+    .reports-hub-card--rose:hover {
+    background: rgba(244, 63, 94, 0.12);
+    border-color: #be123c;
+    box-shadow: 0 6px 16px rgba(244, 63, 94, 0.2);
+  }
+    .reports-hub-card--rose .reports-hub-card-icon { color: #e11d48; }
+    .reports-hub-card--rose .reports-hub-card-cat { background: #e11d48; color: #ffffff; }
+    .reports-hub-card--rose .reports-hub-card-arrow { color: #e11d48; }
+    .reports-hub-card--rose .reports-hub-card-star { color: #e11d48; }
+    /* Indigo (Operación / Finanzas) */
+    .reports-hub-card--indigo {
+    background: rgba(99, 102, 241, 0.06);
+    border: 2px solid #4f46e5;
+  }
+    .reports-hub-card--indigo:hover {
+    background: rgba(99, 102, 241, 0.12);
+    border-color: #4338ca;
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.2);
+  }
+    .reports-hub-card--indigo .reports-hub-card-icon { color: #4f46e5; }
+    .reports-hub-card--indigo .reports-hub-card-cat { background: #4f46e5; color: #ffffff; }
+    .reports-hub-card--indigo .reports-hub-card-arrow { color: #4f46e5; }
+    .reports-hub-card--indigo .reports-hub-card-star { color: #4f46e5; }
+    /* Purple (Ventas / Comisiones) */
+    .reports-hub-card--purple {
+    background: rgba(168, 85, 247, 0.06);
+    border: 2px solid #9333ea;
+  }
+    .reports-hub-card--purple:hover {
+    background: rgba(168, 85, 247, 0.12);
+    border-color: #7e22ce;
+    box-shadow: 0 6px 16px rgba(168, 85, 247, 0.2);
+  }
+    .reports-hub-card--purple .reports-hub-card-icon { color: #9333ea; }
+    .reports-hub-card--purple .reports-hub-card-cat { background: #9333ea; color: #ffffff; }
+    .reports-hub-card--purple .reports-hub-card-arrow { color: #9333ea; }
+    .reports-hub-card--purple .reports-hub-card-star { color: #9333ea; }
+    /* ============================================================
+     Mobile Responsive Overflows Fix for Reports & Charts
+     ============================================================ */
+    .reports-page-container,
+  .reports-page-header,
+  .reports-page-body,
+  .reports-chart-card,
+  .reports-bento {
+    max-width: 100vw;
+    box-sizing: border-box;
+  }
+    .reports-chart-scroll-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+  }
+    .reports-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+  }
+    @media (max-width: 768px) {
+    .reports-page-container {
+      overflow-x: hidden !important;
+      max-width: 100vw !important;
+    }
+
+    .reports-page-header {
+      padding: 12px 14px !important;
+      flex-wrap: wrap !important;
+      gap: 10px !important;
+    }
+
+    .reports-page-body {
+      padding: 12px 12px 24px !important;
+      gap: 16px !important;
+      max-width: 100vw !important;
+      overflow-x: hidden !important;
+    }
+
+    .reports-bento {
+      grid-template-columns: 1fr !important;
+    }
+
+    .reports-bento__featured,
+    .reports-bento__full {
+      grid-column: span 1 !important;
+    }
+
+    .bento-grid {
+      grid-template-columns: 1fr !important;
+    }
+
+    .bento-tile.large {
+      grid-column: span 1 !important;
+    }
+
+    .reports-chart-card,
+    .reports-hero-panel > div {
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+  }
+}

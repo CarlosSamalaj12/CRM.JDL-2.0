@@ -1,54 +1,52 @@
-import pool from '../config/db.js';
+import * as configService from '../services/configService.js';
 import { emitChange } from '../helpers/socketEvents.js';
 
-// ─── GENERIC CRUD HELPER ───
+function handleError(res, error, next) {
+  if (error?.status) {
+    return res.status(error.status).json({ message: error.message });
+  }
+  return next(error);
+}
+
+// ─── GENERIC CRUD CONTROLLER FACTORY ───
 function makeCrud(table, entity) {
   return {
-    async getAll(req, res, next) {
+    async getAll(_req, res, next) {
       try {
-        const [rows] = await pool.query(`SELECT * FROM ${table} ORDER BY nombre ASC`);
-        res.json(rows);
-      } catch (error) { next(error); }
+        const rows = await configService.listCatalogItems(table);
+        return res.json(rows);
+      } catch (error) {
+        return handleError(res, error, next);
+      }
     },
     async create(req, res, next) {
       try {
-        const { nombre } = req.body;
-        if (!nombre || !String(nombre).trim()) return res.status(400).json({ message: 'Nombre requerido' });
-        const nombreTrim = String(nombre).trim();
-        const [existing] = await pool.query(`SELECT id FROM ${table} WHERE LOWER(nombre) = LOWER(?)`, [nombreTrim]);
-        if (existing.length > 0) {
-          return res.status(409).json({ message: `Ya existe un registro con el nombre "${nombreTrim}"` });
-        }
-        const [result] = await pool.query(`INSERT INTO ${table} (nombre) VALUES (?)`, [nombreTrim]);
-        emitChange(req, entity, 'created', { id: result.insertId });
-        res.status(201).json({ id: result.insertId, nombre: nombreTrim, activo: 1 });
-      } catch (error) { next(error); }
+        const created = await configService.createCatalogItem(table, req.body.nombre);
+        emitChange(req, entity, 'created', { id: created.id });
+        return res.status(201).json(created);
+      } catch (error) {
+        return handleError(res, error, next);
+      }
     },
     async update(req, res, next) {
       try {
         const { id } = req.params;
-        const { nombre, activo } = req.body;
-        if (nombre !== undefined) {
-          const nombreTrim = String(nombre).trim();
-          if (!nombreTrim) return res.status(400).json({ message: 'El nombre no puede estar vacío' });
-          const [existing] = await pool.query(`SELECT id FROM ${table} WHERE LOWER(nombre) = LOWER(?) AND id != ?`, [nombreTrim, id]);
-          if (existing.length > 0) {
-            return res.status(409).json({ message: `Ya existe otro registro con el nombre "${nombreTrim}"` });
-          }
-          await pool.query(`UPDATE ${table} SET nombre = ? WHERE id = ?`, [nombreTrim, id]);
-        }
-        if (activo !== undefined) await pool.query(`UPDATE ${table} SET activo = ? WHERE id = ?`, [activo, id]);
+        const result = await configService.updateCatalogItem(table, id, req.body);
         emitChange(req, entity, 'updated', { id });
-        res.json({ message: 'Actualizado' });
-      } catch (error) { next(error); }
+        return res.json(result);
+      } catch (error) {
+        return handleError(res, error, next);
+      }
     },
     async remove(req, res, next) {
       try {
         const { id } = req.params;
-        await pool.query(`DELETE FROM ${table} WHERE id = ?`, [id]);
+        const result = await configService.deleteCatalogItem(table, id);
         emitChange(req, entity, 'deleted', { id });
-        res.json({ message: 'Eliminado' });
-      } catch (error) { next(error); }
+        return res.json(result);
+      } catch (error) {
+        return handleError(res, error, next);
+      }
     },
   };
 }

@@ -1,0 +1,7 @@
+/**
+ * Barrel CSS modular para informe-document.css (@layer modules).
+ * Parciales menores a 1,000 líneas conservando el orden exacto de cascada.
+ */
+@import './informe-document/part-01.css';
+@import './informe-document/part-02.css';
+@import './informe-document/part-03.css';

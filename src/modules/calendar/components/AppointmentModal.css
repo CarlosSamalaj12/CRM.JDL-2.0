@@ -1,0 +1,129 @@
+/**
+ * AppointmentModal — Modal de citas/recordatorios vinculado al evento
+ */
+@layer modules {
+  .btn-exit {
+    background: rgba(255,255,255,0.1);
+    color: white !important;
+    border: none !important;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+    overflow: visible;
+    outline: none;
+  }
+  .btn-exit:hover {
+    background: rgba(239, 68, 68, 0.3) !important;
+    color: #fca5a5 !important;
+  }
+  .btn-exit:focus-visible {
+    outline: 2px solid #fca5a5;
+    outline-offset: 2px;
+  }
+  .btn-exit:active {
+    transform: scale(0.88);
+  }
+  .btn-exit svg {
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .btn-exit:hover svg {
+    transform: scale(1.2);
+  }
+  .btn-exit:hover .crm-icon-x {
+    transform: rotate(90deg) scale(1.2);
+  }
+  @media (max-width: 540px) {
+    .app-modal-container {
+      max-width: calc(100vw - 32px) !important;
+      width: 100% !important;
+      border-radius: 16px !important;
+      max-height: calc(100dvh - 32px) !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    .app-modal-header {
+      padding: 14px 16px !important;
+    }
+    .app-modal-header h2 {
+      font-size: 17px !important;
+    }
+    .app-modal-header p {
+      font-size: 12px !important;
+    }
+    .app-modal-body {
+      padding: 16px !important;
+      max-height: calc(100dvh - 200px) !important;
+    }
+    .app-modal-footer {
+      padding: 12px 16px !important;
+    }
+    .app-modal-card {
+      padding: 12px !important;
+      gap: 10px !important;
+    }
+    .app-modal-card-icon {
+      width: 38px !important;
+      height: 38px !important;
+      font-size: 17px !important;
+      border-radius: 10px !important;
+    }
+    .app-modal-card-title {
+      font-size: 12.5px !important;
+      flex-wrap: wrap !important;
+    }
+    .app-modal-card-desc {
+      font-size: 11px !important;
+    }
+    .app-modal-action-btn {
+      padding: 5px 10px !important;
+      font-size: 10px !important;
+    }
+    .app-modal-form input,
+    .app-modal-form select,
+    .app-modal-form textarea {
+      padding: 10px !important;
+      font-size: 13px !important;
+    }
+    .app-modal-form label {
+      font-size: 10px !important;
+    }
+    .app-modal-empty-icon {
+      font-size: 36px !important;
+    }
+    .app-modal-empty-title {
+      font-size: 14px !important;
+    }
+    .app-modal-empty-desc {
+      font-size: 12px !important;
+    }
+    .app-modal-btn-row {
+      flex-direction: column !important;
+      gap: 8px !important;
+    }
+    .app-modal-btn-row button {
+      width: 100% !important;
+    }
+  }
+  @media (max-width: 380px) {
+    .app-modal-container {
+      max-width: calc(100vw - 16px) !important;
+      max-height: calc(100dvh - 16px) !important;
+    }
+    .app-modal-header {
+      padding: 10px 12px !important;
+    }
+    .app-modal-body {
+      padding: 12px !important;
+    }
+    .app-modal-footer {
+      padding: 10px 12px !important;
+    }
+  }
+}

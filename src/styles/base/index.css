@@ -1,0 +1,10 @@
+/**
+ * Barrel de capa @layer base — orden semantico garantizado por sub-capas:
+ * base.legacy -> base.theme -> base.responsive
+ */
+@import './legacy-core.css';
+@import './legacy-quotes-reports.css';
+@import './legacy-menus-login.css';
+@import './theme-light.css';
+@import './theme-modals-quote.css';
+@import './responsive-mobile.css';

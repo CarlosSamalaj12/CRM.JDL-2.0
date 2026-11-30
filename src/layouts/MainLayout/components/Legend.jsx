@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import './Legend.css';
 
 function formatDate(date) {
   if (!date) return '';
@@ -272,13 +273,6 @@ export default function Legend({
           </span>
         </div>
       </div>
-
-      <style>{`
-        body:not(.informes-theme) .status-legend-bar button {
-          min-height: unset !important;
-          box-sizing: border-box !important;
-        }
-      `}</style>
     </section>
   );
 }

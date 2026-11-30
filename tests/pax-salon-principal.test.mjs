@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 test('ReservationForm.jsx implementa la opción Salón Principal en Tipo PAX y sincroniza el total desde el slot principal', () => {
-  const filePath = path.join(process.cwd(), 'src/modules/calendar/components/ReservationForm.jsx');
-  const code = fs.readFileSync(filePath, 'utf8');
+  const formDir = path.join(process.cwd(), 'src/modules/calendar/components/reservationForm');
+  const code = fs.readFileSync(path.join(process.cwd(), 'src/modules/calendar/components/ReservationForm.jsx'), 'utf8') + '\n' +
+    fs.readdirSync(formDir).map(f => fs.readFileSync(path.join(formDir, f), 'utf8')).join('\n');
 
   // Verifica que existe la opción Salón Principal en el toggle desktop y móvil
   assert.ok(code.includes('Salón Principal'), 'Debe incluir el botón "Salón Principal" en el formulario');
@@ -40,8 +41,9 @@ test('ReportsDashboard.jsx y ReportsVentas.jsx computan el PAX del Salón Princi
   const dashCode = fs.readFileSync(dashPath, 'utf8');
   assert.ok(dashCode.includes("ev.paxCompartido === 2 || ev.paxCompartido === 'principal'"), 'ReportsDashboard debe soportar paxCompartido 2');
 
-  const ventasPath = path.join(process.cwd(), 'src/modules/reports/ReportsVentas.jsx');
-  const ventasCode = fs.readFileSync(ventasPath, 'utf8');
+  const ventasDir = path.join(process.cwd(), 'src/modules/reports/ventas');
+  const ventasCode = fs.readFileSync(path.join(process.cwd(), 'src/modules/reports/ReportsVentas.jsx'), 'utf8') + '\n' +
+    fs.readdirSync(ventasDir).map(f => fs.readFileSync(path.join(ventasDir, f), 'utf8')).join('\n');
   assert.ok(
     ventasCode.includes("first?.paxCompartido === 2 || first?.paxCompartido === 'principal'") &&
     ventasCode.includes("s.isPrincipal === true || (s.mainSalon && s.salon === s.mainSalon)"),
@@ -59,8 +61,9 @@ test('informeService.js resuelve el PAX oficial del Salón Principal y mapea el 
 });
 
 test('InformeView.jsx prioriza el PAX sincronizado de la reserva y muestra el PAX oficial en el encabezado', () => {
-  const filePath = path.join(process.cwd(), 'src/modules/informes/pages/InformeView.jsx');
-  const code = fs.readFileSync(filePath, 'utf8');
+  const viewDir = path.join(process.cwd(), 'src/modules/informes/pages/informeView');
+  const code = fs.readFileSync(path.join(process.cwd(), 'src/modules/informes/pages/InformeView.jsx'), 'utf8') + '\n' +
+    fs.readdirSync(viewDir).map(f => fs.readFileSync(path.join(viewDir, f), 'utf8')).join('\n');
 
   assert.ok(
     code.includes('if (dia.slot_pax && Number(dia.slot_pax) > 0)') &&
@@ -74,8 +77,9 @@ test('InformeView.jsx prioriza el PAX sincronizado de la reserva y muestra el PA
 });
 
 test('eventsService.js persiste pax_compartido=2 y sincroniza cotizaciones_evento y montajes de informes', () => {
-  const filePath = path.join(process.cwd(), 'backend/src/services/eventsService.js');
-  const code = fs.readFileSync(filePath, 'utf8');
+  const evDir = path.join(process.cwd(), 'backend/src/services/events');
+  const code = fs.readFileSync(path.join(process.cwd(), 'backend/src/services/eventsService.js'), 'utf8') + '\n' +
+    fs.readdirSync(evDir).map(f => fs.readFileSync(path.join(evDir, f), 'utf8')).join('\n');
 
   assert.ok(code.includes("e?.paxCompartido === 'principal'") && code.includes('e?.paxCompartido === 2'), 'upsertEventSlot debe guardar 2 para modo principal');
   assert.ok(code.includes('UPDATE cotizaciones_evento SET personas = ?'), 'Debe actualizar personas en cotizaciones_evento');

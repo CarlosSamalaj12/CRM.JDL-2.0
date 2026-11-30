@@ -5,6 +5,39 @@ import path from 'node:path';
 
 const projectRoot = process.cwd();
 
+function readCssWithImports(entryPath) {
+  const code = fs.readFileSync(entryPath, 'utf8');
+  const dir = path.dirname(entryPath);
+  const imports = [...code.matchAll(/@import\s+['"]\.\/([^'"]+)['"]\s*;/g)].map((m) =>
+    readCssWithImports(path.join(dir, m[1]))
+  );
+  return imports.length ? `${code}\n${imports.join('\n')}` : code;
+}
+
+function readHabitacionesModuleSources() {
+  const dir = path.join(projectRoot, 'src', 'modules', 'habitaciones');
+  return [
+    'HabitacionesModule.jsx',
+    'HabitacionesKpiGrid.jsx',
+    'HabitacionesTableAndMobileList.jsx',
+    'HabitacionesModals.jsx',
+    'habitacionesExport.js',
+  ]
+    .map(file => fs.readFileSync(path.join(dir, file), 'utf8'))
+    .join('\n');
+}
+
+function readSettingsHabitacionesSources() {
+  const settingsDir = path.join(projectRoot, 'src', 'modules', 'settings');
+  const subDir = path.join(settingsDir, 'habitaciones');
+  return [
+    fs.readFileSync(path.join(settingsDir, 'SettingsHabitaciones.jsx'), 'utf8'),
+    fs.readFileSync(path.join(subDir, 'SettingsHabitacionesCatalogForm.jsx'), 'utf8'),
+    fs.readFileSync(path.join(subDir, 'SettingsHabitacionesMetasTab.jsx'), 'utf8'),
+    fs.readFileSync(path.join(subDir, 'SettingsHabitacionesDeleteModal.jsx'), 'utf8'),
+  ].join('\n');
+}
+
 test('Habitaciones: db/migrations define y registra la migración ensureHabitacionesStructure', () => {
   const migCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'db', 'migrations', '05_habitaciones.js'), 'utf8');
   const indexCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'db', 'migrations', 'index.js'), 'utf8');
@@ -90,9 +123,10 @@ test('Habitaciones: Navegación en Sidebar.jsx y Enrutamiento en App.jsx', () =>
   assert.ok(sidebarCode.includes('Ingreso de Habitaciones'), 'Sidebar debe tener texto Ingreso de Habitaciones');
 
   const appPath = path.join(projectRoot, 'src', 'App.jsx');
-  const appCode = fs.readFileSync(appPath, 'utf8');
-  assert.ok(appCode.includes('HabitacionesModule'), 'App.jsx debe importar HabitacionesModule');
-  assert.ok(appCode.includes('<Route path="habitaciones"'), 'App.jsx debe registrar la ruta protegida /habitaciones');
+  const appRoutesPath = path.join(projectRoot, 'src', 'routes', 'AppRoutes.jsx');
+  const routingCode = `${fs.readFileSync(appPath, 'utf8')}\n${fs.readFileSync(appRoutesPath, 'utf8')}`;
+  assert.ok(routingCode.includes('HabitacionesModule'), 'AppRoutes/App debe importar HabitacionesModule');
+  assert.ok(routingCode.includes('<Route path="habitaciones"'), 'AppRoutes debe registrar la ruta protegida /habitaciones');
 });
 
 test('Habitaciones: SettingsMain.jsx y SettingsHabitaciones.jsx integran Bento de Habitaciones', () => {
@@ -123,10 +157,12 @@ test('Habitaciones: ReportsModule y ReportsVentasHabitaciones implementan report
 
 test('Habitaciones: ReportsDashboard.jsx suma habitaciones a la Meta Global Consolidada sin TDZ', () => {
   const dashboardPath = path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsDashboard.jsx');
+  const goalsBentoPath = path.join(projectRoot, 'src', 'modules', 'reports', 'dashboard', 'DashboardGoalsBentoGrid.jsx');
   const dashboardCode = fs.readFileSync(dashboardPath, 'utf8');
-  assert.ok(dashboardCode.includes('totalConsolidado = globalAchieved + habitacionesTotal'), 'Debe calcular totalConsolidado sumando eventos y habitaciones');
-  assert.ok(dashboardCode.includes('Total Ingresos Consolidados:'), 'Debe mostrar Total Ingresos Consolidados en el desglose');
-  assert.ok(dashboardCode.includes('Ventas Habitaciones:'), 'Debe desglosar Ventas Habitaciones');
+  const combinedDashboardCode = `${dashboardCode}\n${fs.readFileSync(goalsBentoPath, 'utf8')}`;
+  assert.ok(combinedDashboardCode.includes('totalConsolidado = globalAchieved + habitacionesTotal'), 'Debe calcular totalConsolidado sumando eventos y habitaciones');
+  assert.ok(combinedDashboardCode.includes('Total Ingresos Consolidados:'), 'Debe mostrar Total Ingresos Consolidados en el desglose');
+  assert.ok(combinedDashboardCode.includes('Ventas Habitaciones:'), 'Debe desglosar Ventas Habitaciones');
 
   const getDateRangeIndex = dashboardCode.indexOf('const getDateRange =');
   const useEffectHabIndex = dashboardCode.indexOf('setHabitacionesTotal(sum);');
@@ -175,16 +211,14 @@ test('Habitaciones: Protección de integridad y modal con diseño en catálogos 
   assert.ok(routesCode.includes('/catalogos/:categoria/:id/usage'), 'Rutas deben incluir endpoint usage');
 
   // 3. SettingsHabitaciones no utiliza window.confirm nativo y renderiza modal diseñado
-  const settingsPath = path.join(projectRoot, 'src', 'modules', 'settings', 'SettingsHabitaciones.jsx');
-  const settingsCode = fs.readFileSync(settingsPath, 'utf8');
+  const settingsCode = readSettingsHabitacionesSources();
   assert.ok(!settingsCode.includes('window.confirm'), 'SettingsHabitaciones no debe contener window.confirm nativo');
   assert.ok(settingsCode.includes('deleteModal'), 'SettingsHabitaciones debe usar deleteModal');
   assert.ok(settingsCode.includes('ShieldAlert'), 'SettingsHabitaciones debe usar ShieldAlert para protección de integridad');
   assert.ok(settingsCode.includes('Protección de Integridad'), 'SettingsHabitaciones debe mostrar texto de protección de integridad');
 
   // 4. HabitacionesModule no utiliza window.confirm nativo y renderiza modal diseñado
-  const modulePath = path.join(projectRoot, 'src', 'modules', 'habitaciones', 'HabitacionesModule.jsx');
-  const moduleCode = fs.readFileSync(modulePath, 'utf8');
+  const moduleCode = readHabitacionesModuleSources();
   assert.ok(!moduleCode.includes('window.confirm'), 'HabitacionesModule no debe contener window.confirm nativo');
   assert.ok(moduleCode.includes('cancelModal'), 'HabitacionesModule debe usar cancelModal');
 });
@@ -215,8 +249,7 @@ test('Habitaciones: Eliminación física de no_reserva y solicito en BD y UI, y 
   assert.ok(modalCode.includes("minHeight: 20"), 'Modal debe estandarizar minHeight de encabezados para alinear inputs');
 
   // 4. HabitacionesModule y ReportsVentasHabitaciones deben mostrar No. Folio
-  const habModulePath = path.join(projectRoot, 'src', 'modules', 'habitaciones', 'HabitacionesModule.jsx');
-  const habModuleCode = fs.readFileSync(habModulePath, 'utf8');
+  const habModuleCode = readHabitacionesModuleSources();
   assert.ok(habModuleCode.includes('<th>No. Folio</th>'), 'HabitacionesModule debe tener columna No. Folio');
   assert.ok(!habModuleCode.includes('r.no_reserva'), 'HabitacionesModule no debe renderizar r.no_reserva');
   assert.ok(!habModuleCode.includes('r.solicito'), 'HabitacionesModule no debe renderizar r.solicito');
@@ -277,7 +310,7 @@ test('Habitaciones: Pestañas de configuración con colores diferenciados y dise
 
 test('Habitaciones: Botones de acciones Bento y botones con color temático (Excel, Nueva Reserva, Cancelar, Registrar)', () => {
   const cssPath = path.join(projectRoot, 'src', 'modules', 'habitaciones', 'habitaciones.css');
-  const cssCode = fs.readFileSync(cssPath, 'utf8');
+  const cssCode = readCssWithImports(cssPath);
 
   // 1. Botones de acciones Bento con sus 4 variantes
   assert.ok(cssCode.includes('.hab-action-group'), 'habitaciones.css debe definir .hab-action-group');
@@ -292,8 +325,7 @@ test('Habitaciones: Botones de acciones Bento y botones con color temático (Exc
   assert.ok(cssCode.includes('.hab-btn-cancel'), 'Debe definir botón hab-btn-cancel');
 
   // 3. HabitacionesModule implementa hab-action-group, hab-btn-excel y estilos inline blindados
-  const habModulePath = path.join(projectRoot, 'src', 'modules', 'habitaciones', 'HabitacionesModule.jsx');
-  const habModuleCode = fs.readFileSync(habModulePath, 'utf8');
+  const habModuleCode = readHabitacionesModuleSources();
   assert.ok(habModuleCode.includes('className="hab-action-group"'), 'HabitacionesModule debe usar hab-action-group');
   assert.ok(habModuleCode.includes('className="hab-btn-excel"'), 'HabitacionesModule debe usar hab-btn-excel');
   assert.ok(habModuleCode.includes('linear-gradient(135deg, #107c41 0%, #059669 100%)'), 'HabitacionesModule debe tener inline gradient de Excel');
@@ -309,8 +341,7 @@ test('Habitaciones: Botones de acciones Bento y botones con color temático (Exc
 });
 
 test('Habitaciones: Rediseño ejecutivo completo (Socket.IO en tiempo real, 5 KPIs Bento, paginación numérica, filtros y mobile cards)', () => {
-  const habModulePath = path.join(projectRoot, 'src', 'modules', 'habitaciones', 'HabitacionesModule.jsx');
-  const habModuleCode = fs.readFileSync(habModulePath, 'utf8');
+  const habModuleCode = readHabitacionesModuleSources();
 
   // 1. Socket.IO y badge de sincronización en vivo
   assert.ok(habModuleCode.includes("import socketService from '../../services/socketService';"), 'HabitacionesModule debe importar socketService');
@@ -349,7 +380,7 @@ test('Habitaciones: Rediseño ejecutivo completo (Socket.IO en tiempo real, 5 KP
   assert.ok(habModuleCode.includes('hab-btn-label-mobile'), 'Debe soportar etiqueta corta para mobile');
 
   const cssPath = path.join(projectRoot, 'src', 'modules', 'habitaciones', 'habitaciones.css');
-  const cssCode = fs.readFileSync(cssPath, 'utf8');
+  const cssCode = readCssWithImports(cssPath);
   assert.ok(cssCode.includes('.hab-sync-dot'), 'CSS debe definir punto pulsante');
   assert.ok(cssCode.includes('.hab-kpi-grid-5'), 'CSS debe definir grid de 5 KPIs');
   assert.ok(cssCode.includes('.hab-folio-pill'), 'CSS debe definir pastilla oscura de folio');
@@ -384,8 +415,7 @@ test('Habitaciones: Campañas de Marketing por Segmento, Plantillas Promocionale
   assert.ok(serviceCode.includes('uploadPromocionImagenApi'), 'Service debe exportar uploadPromocionImagenApi');
 
   // 4. SettingsHabitaciones: Pestaña Segmentos de Cliente y Flyers
-  const settingsPath = path.join(projectRoot, 'src', 'modules', 'settings', 'SettingsHabitaciones.jsx');
-  const settingsCode = fs.readFileSync(settingsPath, 'utf8');
+  const settingsCode = readSettingsHabitacionesSources();
   assert.ok(settingsCode.includes("'Segmentos de Cliente'"), 'SettingsHabitaciones debe titular la pestaña Segmentos de Cliente');
   assert.ok(settingsCode.includes('tipo_plantilla'), 'SettingsHabitaciones debe permitir clasificar tipo de plantilla');
   assert.ok(settingsCode.includes('{descuento}'), 'SettingsHabitaciones debe incluir variable de descuento');
@@ -410,7 +440,7 @@ test('Habitaciones: Campañas de Marketing por Segmento, Plantillas Promocionale
   assert.ok(campanaModalCode.includes('hab-search-clear'), 'Modal debe proveer botón para limpiar búsqueda');
 
   const cssPath = path.join(projectRoot, 'src', 'modules', 'habitaciones', 'habitaciones.css');
-  const cssCode = fs.readFileSync(cssPath, 'utf8');
+  const cssCode = readCssWithImports(cssPath);
   assert.ok(cssCode.includes('.hab-campana-close-btn'), 'habitaciones.css debe incluir estilos para hab-campana-close-btn');
   assert.ok(cssCode.includes('.hab-campana-search-wrap'), 'habitaciones.css debe incluir estilos para hab-campana-search-wrap');
 
@@ -497,7 +527,7 @@ test('Habitaciones: HabitacionModal implementa validaciones no nativas, al menos
 
   // 5. Estilos en habitaciones.css
   const cssPath = path.join(projectRoot, 'src', 'modules', 'habitaciones', 'habitaciones.css');
-  const cssCode = fs.readFileSync(cssPath, 'utf8');
+  const cssCode = readCssWithImports(cssPath);
   assert.ok(cssCode.includes('.hab-input.is-invalid'), 'habitaciones.css debe definir estilos de error para .hab-input.is-invalid');
   assert.ok(cssCode.includes('.hab-field-error'), 'habitaciones.css debe definir .hab-field-error');
   assert.ok(cssCode.includes('@keyframes habErrorFadeIn'), 'habitaciones.css debe incluir micro-animación habErrorFadeIn');
@@ -520,8 +550,7 @@ test('Habitaciones: Seguridad anti-duplicados, bloqueo de scroll en campos numé
   assert.ok(modalCode.includes('step="1"'), 'Noches y habitaciones deben forzar enteros');
 
   // 3. Módulo: Bloqueo a nivel de contenedor e integración con backend
-  const modPath = path.join(projectRoot, 'src', 'modules', 'habitaciones', 'HabitacionesModule.jsx');
-  const modCode = fs.readFileSync(modPath, 'utf8');
+  const modCode = readHabitacionesModuleSources();
 
   assert.ok(modCode.includes('isSavingReservaRef'), 'HabitacionesModule debe proteger handleSaveReserva contra doble envío');
   assert.ok(modCode.includes('hab-btn-delete-hard'), 'Modal de cancelación debe incluir botón de eliminación física para duplicados');
@@ -539,7 +568,7 @@ test('Habitaciones: Seguridad anti-duplicados, bloqueo de scroll en campos numé
 
   // 6. CSS: Clases de botones y spinner
   const cssPath = path.join(projectRoot, 'src', 'modules', 'habitaciones', 'habitaciones.css');
-  const cssCode = fs.readFileSync(cssPath, 'utf8');
+  const cssCode = readCssWithImports(cssPath);
   assert.ok(cssCode.includes('.hab-btn-confirm-cancel'), 'habitaciones.css debe definir .hab-btn-confirm-cancel');
   assert.ok(cssCode.includes('.hab-btn-delete-hard'), 'habitaciones.css debe definir .hab-btn-delete-hard');
   assert.ok(cssCode.includes('@keyframes habSpin'), 'habitaciones.css debe definir animación habSpin');

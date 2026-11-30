@@ -1,0 +1,661 @@
+/**
+ * search/part-03.css — @layer modules (parte 3/5)
+ */
+@layer modules {
+    .footer-pagination-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+    body:not(.informes-theme) .search-page-saas .page-nav-btn,
+  .page-nav-btn {
+    width: 32px !important;
+    min-width: 32px !important;
+    max-width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #475569 !important;
+    font-size: 16px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+    box-shadow: none !important;
+    transform: none !important;
+    filter: none !important;
+    transition: all 0.12s ease !important;
+  }
+    body:not(.informes-theme) .search-page-saas .page-nav-btn:hover:not(:disabled),
+  .page-nav-btn:hover:not(:disabled) {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+    body:not(.informes-theme) .search-page-saas .page-nav-btn:disabled,
+  .page-nav-btn:disabled {
+    opacity: 0.35 !important;
+    cursor: not-allowed !important;
+    background: #ffffff !important;
+    transform: none !important;
+    filter: none !important;
+  }
+    body:not(.informes-theme) .search-page-saas .page-num-btn,
+  .page-num-btn {
+    min-width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    padding: 0 8px !important;
+    border-radius: 8px !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #475569 !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+    box-shadow: none !important;
+    transform: none !important;
+    filter: none !important;
+    transition: all 0.12s ease !important;
+  }
+    body:not(.informes-theme) .search-page-saas .page-num-btn:hover:not(.active),
+  .page-num-btn:hover:not(.active) {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+    body:not(.informes-theme) .search-page-saas .page-num-btn.active,
+  .page-num-btn.active {
+    background: #2563eb !important;
+    background-color: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28) !important;
+    transform: none !important;
+    filter: none !important;
+  }
+    .page-ellipsis {
+    padding: 0 4px;
+    color: #94a3b8;
+    font-weight: bold;
+  }
+    /* ── Estilos de Tarjeta Enriquecida (Grid Card) ── */
+    .card-client-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: #475569;
+    font-weight: 600;
+    margin-top: -4px;
+  }
+    .card-meta-amount {
+    color: #15803d !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+  }
+    .card-meta-amount strong {
+    color: #16a34a;
+  }
+    .card-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+    .card-actions-row .btn-card-view {
+    flex: 1;
+  }
+    .search-mobile-filter-bar {
+    display: none;
+    width: 100%;
+  }
+    .btn-toggle-mobile-filters {
+    width: 100%;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+    .btn-toggle-mobile-filters.is-active,
+  .btn-toggle-mobile-filters.has-active {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #2563eb;
+  }
+    .mobile-filter-count-badge {
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 1px 7px;
+  }
+    .search-table-mobile-hint {
+    display: none;
+  }
+    /* ── Responsive Media Queries ── */
+    @media (max-width: 900px) {
+    .search-page-saas {
+      padding: 14px 14px 75px 14px;
+    }
+    .search-filters-grid {
+      gap: 10px;
+    }
+  }
+    @media (max-width: 768px) {
+    .search-page-saas {
+      padding: 10px 10px 85px 10px !important;
+    }
+
+    .search-saas-container {
+      gap: 12px;
+      padding-bottom: 20px;
+    }
+
+    .search-saas-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+
+    .search-header-left {
+      gap: 10px;
+    }
+
+    .search-brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+    }
+
+    .search-main-title {
+      font-size: 20px;
+    }
+
+    .search-subtitle-saas {
+      font-size: 12px;
+    }
+
+    .search-header-actions {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-header-actions .search-btn-export,
+    .search-header-actions .search-btn-new-quote {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0 8px !important;
+      font-size: 12px !important;
+      justify-content: center !important;
+      height: 38px !important;
+      min-height: 38px !important;
+    }
+
+    /* Barra de búsqueda y botón de filtros en móvil */
+    .search-mobile-filter-bar {
+      display: block;
+      margin-top: 2px;
+    }
+
+    .search-filters-card {
+      padding: 12px 14px;
+      border-radius: 14px;
+      gap: 10px;
+    }
+
+    .search-ctrl-badge {
+      display: none !important;
+    }
+
+    .search-bar-wrap {
+      flex: 1 1 100%;
+      width: 100%;
+    }
+
+    /* Si los filtros avanzados están colapsados en móvil */
+    .search-filters-card.mobile-filters-collapsed .search-filter-field {
+      display: none;
+    }
+
+    .search-filter-field {
+      flex: 1 1 100%;
+      width: 100%;
+    }
+
+    .date-range-field {
+      flex: 1 1 100% !important;
+      width: 100% !important;
+    }
+
+    .date-inputs-pair {
+      width: 100% !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      box-sizing: border-box !important;
+    }
+
+    .date-single-wrap {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      width: 100% !important;
+    }
+
+    .search-saas-date-input,
+    body:not(.informes-theme) .search-page-saas input[type="date"],
+    body:not(.informes-theme) .search-page-saas .search-saas-date-input,
+    .search-page-saas input[type="date"].search-saas-date-input {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      padding: 0 6px !important;
+      font-size: 11.5px !important;
+      box-sizing: border-box !important;
+      text-align: center !important;
+    }
+
+    .date-separator {
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    /* Vista Cuadrícula (Cards) optimizada a 1 columna en móvil */
+    .search-grid-container {
+      grid-template-columns: 1fr !important;
+      gap: 12px !important;
+      width: 100% !important;
+    }
+
+    .search-card-item {
+      padding: 14px !important;
+      border-radius: 14px !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+    }
+
+    .card-event-name {
+      font-size: 14px !important;
+    }
+
+    /* Aviso visual en modo tabla para móvil */
+    .search-table-scroll-container {
+      border-radius: 12px;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+
+    .search-table-mobile-hint {
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: #eff6ff;
+      color: #2563eb;
+      font-size: 11px;
+      font-weight: 600;
+      border-bottom: 1px solid #dbeafe;
+    }
+
+    .search-subbar-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .search-applied-filters {
+      width: 100%;
+    }
+
+    .applied-chips-list {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .search-view-controls {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .search-saas-footer {
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 12px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .footer-left {
+      justify-content: center;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .footer-pagination-nav {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+    }
+  }
+    /* ============================================================
+     DATAGRID — MODERN FILTER UI/UX WITH USER FLOW ANIMATION
+     Apple / Tailwind Inspired Design System
+     ============================================================ */
+    .datagrid-wrapper {
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+    /* ── 1. Barra Superior del Data Grid (Alineación Horizontal Perfecta) ── */
+    .datagrid-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    gap: 16px;
+    flex-wrap: nowrap;
+    border-bottom: 1px solid #f1f5f9;
+    background: #ffffff;
+  }
+    .datagrid-topbar-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+    .datagrid-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    margin: 0;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+    .datagrid-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+    /* Input Buscador General */
+    .datagrid-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 270px;
+    min-width: 200px;
+    max-width: 320px;
+    flex: 0 1 auto;
+  }
+    body:not(.informes-theme) input.datagrid-search-input,
+  input.datagrid-search-input {
+    width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 9px !important;
+    padding: 0 32px 0 36px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: #0f172a !important;
+    outline: none !important;
+    box-sizing: border-box !important;
+    transition: all 0.15s ease !important;
+  }
+    body:not(.informes-theme) input.datagrid-search-input:focus,
+  input.datagrid-search-input:focus {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+  }
+    .datagrid-search-icon {
+    position: absolute;
+    left: 11px;
+    color: #94a3b8;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+  }
+    .datagrid-search-kbd {
+    position: absolute;
+    right: 10px;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #94a3b8;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    padding: 1px 6px;
+    pointer-events: none;
+    line-height: 1.4;
+  }
+    body:not(.informes-theme) button.datagrid-search-clear,
+  button.datagrid-search-clear {
+    position: absolute !important;
+    right: 8px !important;
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    min-height: 20px !important;
+    border-radius: 50% !important;
+    background: #f1f5f9 !important;
+    background-color: #f1f5f9 !important;
+    border: none !important;
+    color: #64748b !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 11px !important;
+  }
+    /* Selector de Año / Período (Ancho acotado para alinearse en la misma fila) */
+    body:not(.informes-theme) select.datagrid-year-select,
+  select.datagrid-year-select {
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    width: auto !important;
+    min-width: 130px !important;
+    max-width: 155px !important;
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 9px !important;
+    padding: 0 12px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+    cursor: pointer !important;
+    outline: none !important;
+    box-sizing: border-box !important;
+    transition: border-color 0.15s ease !important;
+  }
+    body:not(.informes-theme) select.datagrid-year-select:hover,
+  select.datagrid-year-select:hover {
+    border-color: #94a3b8 !important;
+  }
+    /* Botones de Iconos Superiores (Excel Verde, Imprimir Rojo) */
+    body:not(.informes-theme) button.datagrid-tool-btn,
+  button.datagrid-tool-btn {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    border-radius: 9px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #475569 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transition: all 0.15s ease !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+  }
+    /* Botón Excel Verde Esmeralda Ejecutivo */
+    body:not(.informes-theme) button.datagrid-tool-btn--excel,
+  button.datagrid-tool-btn--excel {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+    background-color: #059669 !important;
+    border: 1px solid #047857 !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28) !important;
+  }
+    body:not(.informes-theme) button.datagrid-tool-btn--excel:hover,
+  button.datagrid-tool-btn--excel:hover {
+    background: linear-gradient(135deg, #047857 0%, #065f46 100%) !important;
+    border-color: #065f46 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.38) !important;
+  }
+    /* Botón Imprimir Rojo Ejecutivo Institucional */
+    body:not(.informes-theme) button.datagrid-tool-btn--print,
+  button.datagrid-tool-btn--print {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+    background-color: #dc2626 !important;
+    border: 1px solid #b91c1c !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.28) !important;
+  }
+    body:not(.informes-theme) button.datagrid-tool-btn--print:hover,
+  button.datagrid-tool-btn--print:hover {
+    background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%) !important;
+    border-color: #991b1b !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.38) !important;
+  }
+    body:not(.informes-theme) button.datagrid-tool-btn:active,
+  button.datagrid-tool-btn:active {
+    transform: scale(0.96) !important;
+  }
+    /* ── 2. Barra de Chips de Filtros Activos con Clear All ── */
+    .datagrid-active-filters-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 24px;
+    background: #f8fafc;
+    border-bottom: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+    min-height: 48px;
+    box-sizing: border-box;
+  }
+    .datagrid-filters-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #475569;
+    margin-right: 4px;
+  }
+    .datagrid-chips-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+    /* Chip oscuro estilizado idéntico a la referencia */
+    .datagrid-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #334155;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px 4px 12px;
+    border-radius: 999px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: all 0.15s ease;
+    line-height: 1.3;
+  }
+    .datagrid-chip:hover {
+    background: #1e293b;
+  }
+    body:not(.informes-theme) button.datagrid-chip-remove,
+  button.datagrid-chip-remove {
+    background: transparent !important;
+    border: none !important;
+    color: #94a3b8 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    min-height: 16px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    transition: all 0.15s ease !important;
+  }
+    body:not(.informes-theme) button.datagrid-chip-remove:hover,
+  button.datagrid-chip-remove:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.2) !important;
+  }
+}

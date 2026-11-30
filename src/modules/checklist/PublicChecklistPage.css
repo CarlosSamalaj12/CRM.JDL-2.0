@@ -1,0 +1,9 @@
+/**
+ * PublicChecklistPage — Animación y padding responsivo de checklist público
+ */
+@layer modules {
+  @keyframes pcpSpin { to { transform: rotate(360deg); } }
+  @media (min-width: 640px) {
+    .pcp-card-padding-fix { padding: 28px !important; }
+  }
+}

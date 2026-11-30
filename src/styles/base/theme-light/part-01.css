@@ -1,0 +1,637 @@
+/**
+ * theme-light/part-01.css — @layer base.theme (parte 1/4)
+ */
+@layer base.theme {
+    body:not(.informes-theme) *, body:not(.informes-theme) *::before, body:not(.informes-theme) *::after {
+
+    box-sizing: border-box;
+  }
+    html:not(.informes-theme-root), body:not(.informes-theme) {
+    height: 100%;
+  }
+    body:not(.informes-theme) {
+
+    margin: 0;
+    font-family: var(--ui-font);
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    line-height: 1.45;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    overflow-y: auto;
+  }
+    /* Typography hierarchy */
+  body:not(.informes-theme) .title, body:not(.informes-theme) .modalTitle, body:not(.informes-theme) .reportSectionTitle, body:not(.informes-theme) .occupancySectionTitle, body:not(.informes-theme) .quoteCardTitle, body:not(.informes-theme) .sectionTitle {
+
+    color: var(--ui-text);
+    font-weight: 700;
+    letter-spacing: 0;
+    text-shadow: none;
+  }
+    body:not(.informes-theme) .subtitle, body:not(.informes-theme) .modalSubtitle, body:not(.informes-theme) .hint, body:not(.informes-theme) .fieldHint, body:not(.informes-theme) small, /* App shell */body:not(.informes-theme) .app {
+
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px;
+    background: var(--ui-bg);
+  }
+    body:not(.informes-theme) .topbar {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-lg);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-sm);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+    body:not(.informes-theme) .brand {
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+    body:not(.informes-theme) .logo {
+
+    width: 36px;
+    height: 36px;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-primary-soft);
+    box-shadow: none;
+  }
+    body:not(.informes-theme) .topbarLogoImg {
+
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+  }
+    body:not(.informes-theme) .brandText .title {
+
+    font-size: 16px;
+    color: var(--ui-text);
+  }
+    body:not(.informes-theme) .brandText .subtitle, body:not(.informes-theme) .welcomeUser {
+
+    color: var(--ui-text-muted);
+  }
+    /* Buttons */
+  body:not(.informes-theme) button, body:not(.informes-theme) .btn, body:not(.informes-theme) .iconBtn, body:not(.informes-theme) .btnSecondary {
+
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: var(--ui-radius-md);
+    border: 1px solid var(--ui-border-strong);
+    background: var(--ui-surface-muted);
+    color: var(--ui-text);
+    font-weight: 600;
+    box-shadow: none;
+    transition: all 0.2s ease;
+  }
+    body:not(.informes-theme) button:hover, body:not(.informes-theme) .btn:hover, body:not(.informes-theme) .iconBtn:hover {
+
+    background: #e6edf6;
+    filter: brightness(0.95);
+    transform: translateY(-1px);
+  }
+    body:not(.informes-theme) .btnPrimary, body:not(.informes-theme) button.btnPrimary, body:not(.informes-theme) button[type="submit"].btnPrimary {
+
+    background: linear-gradient(180deg, var(--ui-primary), var(--ui-primary-strong));
+    border-color: var(--ui-primary-strong);
+    color: #ffffff;
+  }
+    body:not(.informes-theme) .btnDanger {
+
+    background: var(--ui-danger-bg);
+    color: var(--ui-danger-fg);
+    border-color: #fecaca;
+  }
+    body:not(.informes-theme) button:disabled, body:not(.informes-theme) .btn:disabled {
+
+    opacity: 0.56;
+    cursor: not-allowed;
+  }
+    /* Unified Functional Buttons Design System */
+  body:not(.informes-theme) .btn-teal {
+
+    background: #0d9488;
+    color: white;
+    border: 1px solid #0d9488;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+    body:not(.informes-theme) .btn-teal:hover {
+
+    background: #0f766e;
+    border-color: #0f766e;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(15, 118, 110, 0.35);
+  }
+    body:not(.informes-theme) .btn-cancel {
+
+    background: white;
+    color: #64748b;
+    border: 1px solid #cbd5e1;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+    body:not(.informes-theme) .btn-cancel:hover {
+
+    background: #f1f5f9;
+    color: #475569;
+    border-color: #94a3b8;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(148, 163, 184, 0.08);
+  }
+    body:not(.informes-theme) .btn-mantenimiento {
+
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+    body:not(.informes-theme) .btn-mantenimiento:hover {
+
+    background: #e2e8f0;
+    color: #1e293b;
+    border-color: #94a3b8;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(148, 163, 184, 0.15);
+  }
+    body:not(.informes-theme) .btn-historial {
+
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    color: #7c3aed;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+    body:not(.informes-theme) .btn-historial:hover {
+
+    background: #ede9fe;
+    color: #6d28d9;
+    border-color: #c084fc;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.15);
+  }
+    body:not(.informes-theme) .btn-ver-citas {
+
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #16a34a;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+    body:not(.informes-theme) .btn-ver-citas:hover {
+
+    background: #dcfce7;
+    color: #15803d;
+    border-color: #86efac;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15);
+  }
+    body:not(.informes-theme) .btn-agregar-cita {
+
+    background: #10b981;
+    border: 1px solid #10b981;
+    color: white;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+    body:not(.informes-theme) .btn-agregar-cita:hover {
+
+    background: #059669;
+    color: white;
+    border-color: #059669;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+  }
+    body:not(.informes-theme) .btn-cancelar {
+
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #e11d48;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+    body:not(.informes-theme) .btn-cancelar:hover {
+
+    background: #ffe4e6;
+    color: #be123c;
+    border-color: #fda4af;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(225, 29, 72, 0.15);
+  }
+    body:not(.informes-theme) .btn-eliminar:hover {
+
+    background: #b91c1c;
+    color: white;
+    border-color: #b91c1c;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(185, 28, 28, 0.25);
+  }
+    body:not(.informes-theme) .btn-cotizar {
+
+    background: #0284c7;
+    border: 1px solid #0284c7;
+    color: white;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+    body:not(.informes-theme) .btn-cotizar:hover {
+
+    background: #0369a1;
+    color: white;
+    border-color: #0369a1;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(3, 105, 161, 0.25);
+  }
+    /* Inputs */
+  body:not(.informes-theme) input:not(.search-input-naked):not([type="checkbox"]):not([type="radio"]), body:not(.informes-theme) select, body:not(.informes-theme) .field input:not(.search-input-naked):not([type="checkbox"]):not([type="radio"]), body:not(.informes-theme) .field select {
+
+    min-height: 42px;
+  }
+    body:not(.informes-theme) textarea, body:not(.informes-theme) .field textarea {
+
+    min-height: 92px;
+    resize: vertical;
+  }
+    body:not(.informes-theme) input::placeholder, body:not(.informes-theme) textarea::placeholder {
+
+    color: #94a3b8;
+  }
+    body:not(.informes-theme) input:not(.search-input-naked):focus, body:not(.informes-theme) select:focus, body:not(.informes-theme) textarea:focus, body:not(.informes-theme) .ss-main:focus-within {
+
+    outline: none;
+    border-color: #2d6ea8;
+    box-shadow: 0 0 0 3px rgba(45, 110, 168, 0.15);
+  }
+    /* SweetAlert2 dialogs */
+  body:not(.informes-theme) .swal2-container {
+
+    z-index: 10000;
+    padding: 18px;
+  }
+    body:not(.informes-theme) .swal2-input, body:not(.informes-theme) .swal2-select, body:not(.informes-theme) .swal2-textarea {
+
+    width: min(100%, 520px);
+    max-width: 100%;
+    min-height: 54px;
+    margin: 22px auto 0;
+    padding: 12px 16px;
+    border: 1px solid #9fc0ef;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 500;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 0 0 3px rgba(59,130,246,0.08);
+    outline: none;
+  }
+    body:not(.informes-theme) .swal2-input:focus, body:not(.informes-theme) .swal2-select:focus, body:not(.informes-theme) .swal2-textarea:focus {
+
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.18);
+  }
+    body:not(.informes-theme) .swal2-input::placeholder, body:not(.informes-theme) .swal2-textarea::placeholder {
+
+    color: #94a3b8;
+  }
+    body:not(.informes-theme) .swal2-html-container .swal2-input, body:not(.informes-theme) .swal2-html-container .swal2-select, body:not(.informes-theme) .swal2-html-container .swal2-textarea {
+
+    width: 100%;
+    margin: 0;
+  }
+    body:not(.informes-theme) .swal2-toast.swal-ios-toast, body:not(.informes-theme) .swal2-popup.swal-ios-toast {
+
+    width: min(92vw, 380px);
+    min-height: 72px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: center;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon {
+
+    grid-column: 1;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    margin: 0;
+    font-size: 8px;
+  }
+    body:not(.informes-theme) .swal2-toast .swal2-title, body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-title {
+
+    grid-column: 2;
+    font-size: 14px;
+    line-height: 1.35;
+    font-weight: 800;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-timer-progress-bar-container {
+
+    grid-column: 1 / -1;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-timer-progress-bar {
+
+    height: 3px;
+  }
+    @media (max-width: 640px) {
+  body:not(.informes-theme) .swal2-container {
+
+      padding: 12px;
+    }
+
+    .swal2-popup  {
+
+      padding: 24px 18px 22px;
+    }
+
+    .swal2-icon  {
+
+      width: 4.75em;
+      height: 4.75em;
+    }
+
+    .swal2-title  {
+
+      font-size: 24px;
+    }
+
+    .swal2-actions  {
+
+      flex-direction: column-reverse;
+    }
+
+    .swal2-styled  {
+
+      width: 100%;
+    }
+  }
+    /* Global toast reset: keep SweetAlert2 notifications aligned over every module. */
+  body:not(.informes-theme) .swal2-container.swal2-top, body:not(.informes-theme) .swal2-container.swal2-top-start, body:not(.informes-theme) .swal2-container.swal2-top-end, body:not(.informes-theme) .swal2-container.swal2-center {
+
+    z-index: 22000;
+  }
+    body:not(.informes-theme) .swal2-popup.swal2-toast.swal-ios-toast, body:not(.informes-theme) .swal2-popup.swal-ios-toast {
+
+    box-sizing: border-box;
+    position: relative;
+    width: min(420px, calc(100vw - 32px));
+    min-height: 62px;
+    margin: 0 auto;
+    padding: 13px 18px 16px 68px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid #bfd2ee;
+    border-radius: 14px;
+    background: #f8fbff;
+    color: #10213b;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+    font-family: "Segoe UI", Tahoma, Verdana, Arial, sans-serif;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon {
+
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    margin: 0;
+    font-size: 7.2px;
+    transform: translateY(-50%);
+    flex: 0 0 36px;
+    grid-column: auto;
+    overflow: visible;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon.swal2-success, body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon.swal2-error, body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon.swal2-info {
+
+    display: inline-grid;
+    place-items: center;
+    border-width: 2px;
+    font-size: 22px;
+    line-height: 1;
+    font-weight: 800;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon.swal2-success {
+
+    color: #16a34a;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon.swal2-error {
+
+    color: #ef4444;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon.swal2-info {
+
+    color: #2563eb;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon .swal2-x-mark, body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon .swal2-success-ring, body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon .swal2-success-fix, body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon [class^="swal2-success-circular-line"], body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon [class^="swal2-success-line"] {
+
+    display: none;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon-content {
+
+    font-size: 24px;
+    line-height: 36px;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-title {
+
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    color: #10213b;
+    font-size: 14px;
+    line-height: 1.35;
+    font-weight: 900;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    grid-column: auto;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-timer-progress-bar-container {
+
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 0;
+    width: auto;
+    height: 3px;
+    margin: 0;
+    border-radius: 999px;
+    overflow: hidden;
+    grid-column: auto;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-timer-progress-bar {
+
+    height: 3px;
+    border-radius: 999px;
+    background: #94a3b8;
+  }
+    body:not(.informes-theme) #toast.toast {
+
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    z-index: 22001;
+    width: min(420px, calc(100vw - 32px));
+    min-height: 58px;
+    padding: 14px 18px;
+    transform: translate(-50%, -12px);
+    opacity: 0;
+    pointer-events: none;
+    border: 1px solid #bfd2ee;
+    border-radius: 14px;
+    background: #f8fbff;
+    color: #10213b;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+    font-size: 14px;
+    line-height: 1.35;
+    font-weight: 900;
+    text-align: left;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+    body:not(.informes-theme) #toast.toast.show {
+
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+    body:not(.informes-theme) .field {
+
+    display: grid;
+    gap: 6px;
+  }
+    body:not(.informes-theme) .field > span {
+
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0.01em;
+  }
+    /* Cards and panels */
+  body:not(.informes-theme) .card, body:not(.informes-theme) .panel, body:not(.informes-theme) .widget, body:not(.informes-theme) .quoteCard, body:not(.informes-theme) .dashboardCard, body:not(.informes-theme) .dashboardGoalCard, body:not(.informes-theme) .dashboardHeroCard, body:not(.informes-theme) .dashboardSellerList, body:not(.informes-theme) .institutionDetailCard, body:not(.informes-theme) .institutionSummaryCard, body:not(.informes-theme) .institutionHeadlineCard, body:not(.informes-theme) .salesSummaryCard, body:not(.informes-theme) .occupancyHeroPanel, body:not(.informes-theme) .occupancySection, body:not(.informes-theme) .occupancyCard, body:not(.informes-theme) .occupancyDayCard, body:not(.informes-theme) .occupancyEventCard, body:not(.informes-theme) .checklistProgressCard, body:not(.informes-theme) .historyPanel, body:not(.informes-theme) .historyNotebook, body:not(.informes-theme) .mmCard, body:not(.informes-theme) .companyRecordSummary {
+
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-lg);
+    color: var(--ui-text);
+    box-shadow: var(--ui-shadow-sm);
+  }
+    /* Tables */
+  body:not(.informes-theme) table, body:not(.informes-theme) .quoteTable, body:not(.informes-theme) .salesReportTable, body:not(.informes-theme) .occupancyTable, body:not(.informes-theme) .institutionEventsTable, body:not(.informes-theme) .historyTable, body:not(.informes-theme) .accountStatementTable {
+
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--ui-surface);
+  }
+    body:not(.informes-theme) table thead th, body:not(.informes-theme) .quoteTable thead th, body:not(.informes-theme) .salesReportTable thead th, body:not(.informes-theme) .occupancyTable thead th, body:not(.informes-theme) .institutionEventsTable thead th, body:not(.informes-theme) .historyTable thead th, body:not(.informes-theme) .accountStatementTable thead th {
+
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--ui-surface-muted);
+    color: var(--ui-text);
+    border-bottom: 1px solid var(--ui-border-strong);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+    body:not(.informes-theme) table tbody td, body:not(.informes-theme) .quoteTable tbody td, body:not(.informes-theme) .salesReportTable tbody td, body:not(.informes-theme) .occupancyTable tbody td, body:not(.informes-theme) .institutionEventsTable tbody td, body:not(.informes-theme) .historyTable tbody td, body:not(.informes-theme) .accountStatementTable tbody td {
+
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    border-bottom: 1px solid #e6edf5;
+  }
+    body:not(.informes-theme) table tbody tr:nth-child(even) td, body:not(.informes-theme) .quoteTable tbody tr:nth-child(even) td, body:not(.informes-theme) .salesReportTable tbody tr:nth-child(even) td, body:not(.informes-theme) .occupancyTable tbody tr:nth-child(even) td, body:not(.informes-theme) .institutionEventsTable tbody tr:nth-child(even) td, body:not(.informes-theme) .historyTable tbody tr:nth-child(even) td, body:not(.informes-theme) .accountStatementTable tbody tr:nth-child(even) td {
+
+    background: #f8fbff;
+  }
+    body:not(.informes-theme) table tbody tr:hover td, body:not(.informes-theme) .quoteTable tbody tr:hover td, body:not(.informes-theme) .salesReportTable tbody tr:hover td, body:not(.informes-theme) .occupancyTable tbody tr:hover td, body:not(.informes-theme) .institutionEventsTable tbody tr:hover td, body:not(.informes-theme) .historyTable tbody tr:hover td, body:not(.informes-theme) .accountStatementTable tbody tr:hover td {
+
+    background: #eef4fb;
+  }
+    /* Badges / status */
+  body:not(.informes-theme) #occupancyReportBackdrop .salesStatusBadge, body:not(.informes-theme) #salesReportBackdrop .salesStatusBadge, body:not(.informes-theme) #accountingReportBackdrop .salesStatusBadge, body:not(.informes-theme) #dashboardReportBackdrop .salesStatusBadge, body:not(.informes-theme) #institutionReportBackdrop .salesStatusBadge {
+
+    color: #0f172a;
+  }
+    /* Modal framework */
+  body:not(.informes-theme) .modalBackdrop, body:not(.informes-theme) .loginScreen, body:not(.informes-theme) .moduleScreen, body:not(.informes-theme) [id$="Backdrop"] {
+
+    background: rgba(15, 23, 42, 0.24);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    overflow: auto;
+    padding: 12px;
+  }
+    body:not(.informes-theme) .modal, body:not(.informes-theme) #modalBackdrop .modal, body:not(.informes-theme) #quoteBackdrop .modal, body:not(.informes-theme) #quoteAdvanceBackdrop .modal, body:not(.informes-theme) #salesReportBackdrop .modal, body:not(.informes-theme) #occupancyReportBackdrop .modal, body:not(.informes-theme) #dashboardReportBackdrop .modal, body:not(.informes-theme) #institutionReportBackdrop .modal, body:not(.informes-theme) #accountingReportBackdrop .modal {
+
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-lg);
+    box-shadow: var(--ui-shadow-md);
+    display: flex;
+    flex-direction: column;
+    max-height: 94vh;
+    overflow: hidden;
+  }
+    body:not(.informes-theme) .modalHeader {
+
+    min-height: 64px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--ui-surface);
+    border-bottom: 1px solid var(--ui-border);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) .modalTitle {
+
+    font-size: 20px;
+  }
+    body:not(.informes-theme) .modalSubtitle {
+
+    font-size: 12px;
+  }
+    body:not(.informes-theme) .modalBody {
+
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    background: var(--ui-surface-soft);
+    color: var(--ui-text);
+  }
+}

@@ -350,8 +350,7 @@ export default function ReportsOcupacionBarras({ onClose }) {
   const handleExportExcel = async () => {
     setExporting(true);
     try {
-      const XLSX = await import('xlsx');
-      const wb = XLSX.utils.book_new();
+      const { exportSheetsToExcel } = await import('../../utils/excelUtils');
 
       const resumenData = [
         ['REPORTE DE PORCENTAJE DE OCUPACIÓN DE EVENTOS'],
@@ -371,8 +370,6 @@ export default function ReportsOcupacionBarras({ onClose }) {
         ['% Cumplimiento Global', `${paxUtilPct.toFixed(1)}%`],
         ['Mes Pico', `${peakMonth.monthName} (${peakMonth.totalPax.toLocaleString()} PAX - ${peakMonth.pct.toFixed(1)}% meta)`],
       ];
-      const wsResumen = XLSX.utils.aoa_to_sheet(resumenData);
-      XLSX.utils.book_append_sheet(wb, wsResumen, 'Resumen General');
 
       const detalleData = [
         ['Mes', 'Año', 'Días', 'Eventos', 'PAX Ocupados', 'Capacidad Mensual', 'Meta (11%)', '% Cumplimiento', 'Estado'],
@@ -400,10 +397,14 @@ export default function ReportsOcupacionBarras({ onClose }) {
           paxUtilPct >= 100 ? 'Meta Global Alcanzada' : 'Por Debajo de Meta'
         ]
       ];
-      const wsDetalle = XLSX.utils.aoa_to_sheet(detalleData);
-      XLSX.utils.book_append_sheet(wb, wsDetalle, 'Desglose Mensual');
 
-      XLSX.writeFile(wb, `Reporte_Ocupacion_Eventos_${fromDate}_a_${toDate}.xlsx`);
+      await exportSheetsToExcel(
+        [
+          { name: 'Resumen General', aoa: resumenData },
+          { name: 'Desglose Mensual', aoa: detalleData },
+        ],
+        `Reporte_Ocupacion_Eventos_${fromDate}_a_${toDate}.xlsx`
+      );
     } catch (err) {
       console.error('Error exportando Excel:', err);
     } finally {
@@ -415,47 +416,6 @@ export default function ReportsOcupacionBarras({ onClose }) {
 
   return (
     <div className="reports-page-container" style={{ background: '#f8fafc' }}>
-      <style>{`
-        @keyframes tooltipFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-        .occ-card {
-          background: #ffffff;
-          border: 1px solid #e2e8f0;
-          border-radius: 16px;
-          box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 6px 16px -4px rgba(0,0,0,0.03);
-          transition: all 0.2s ease;
-        }
-        .occ-card:hover {
-          box-shadow: 0 4px 12px rgba(0,0,0,0.06), 0 12px 24px -6px rgba(0,0,0,0.04);
-        }
-        .preset-btn {
-          font-size: 11px;
-          font-weight: 700;
-          padding: 6px 12px;
-          border-radius: 8px;
-          border: 1px solid #e2e8f0;
-          background: #ffffff;
-          color: #475569;
-          cursor: pointer;
-          transition: all 0.15s ease;
-          display: inline-flex;
-          align-items: center;
-          gap: 5px;
-        }
-        .preset-btn:hover {
-          background: #f1f5f9;
-          border-color: #cbd5e1;
-          color: #0f172a;
-          transform: translateY(-1px);
-        }
-        .preset-btn.active {
-          background: #0f172a;
-          border-color: #0f172a;
-          color: #ffffff;
-        }
-        .occ-table-row:hover {
-          background: #f8fafc !important;
-        }
-      `}</style>
 
       {/* ── Header Principal ── */}
       <div className="reports-page-header" style={{

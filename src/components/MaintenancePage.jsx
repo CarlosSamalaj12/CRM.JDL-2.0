@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { CURRENT_VERSION } from '../services/versionService';
+import {
+  getMaintenanceStatusApi,
+  disableMaintenanceApi,
+  verifyMaintenanceCodeApi,
+} from '../services/maintenanceService';
 import './maintenance.css';
-
-const ADMIN_CODE = 'JDL-ADMIN-2026';
 
 export default function MaintenancePage({ onBypassSuccess }) {
   const [retrying, setRetrying] = useState(false);
@@ -14,11 +17,11 @@ export default function MaintenancePage({ onBypassSuccess }) {
   const [successMsg, setSuccessMsg] = useState('');
   const [copiedId, setCopiedId] = useState(null);
 
-  // Soportar activación/desactivación automática vía query param ?admin-code=JDL-ADMIN-2026
+  // Soportar desactivación por query param delegando la validación al backend
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('admin-code');
-    if (code && code.trim().toUpperCase() === ADMIN_CODE) {
+    if (code && code.trim()) {
       handleDisableMaintenance(code.trim().toUpperCase());
     }
   }, []);
@@ -27,8 +30,7 @@ export default function MaintenancePage({ onBypassSuccess }) {
   useEffect(() => {
     const interval = setInterval(async () => {
       try {
-        const res = await fetch('/api/maintenance-status');
-        const data = await res.json();
+        const data = await getMaintenanceStatusApi();
         if (data && data.maintenanceMode === false) {
           window.location.reload();
         }
@@ -40,8 +42,7 @@ export default function MaintenancePage({ onBypassSuccess }) {
   const handleRetry = async () => {
     setRetrying(true);
     try {
-      const res = await fetch('/api/maintenance-status');
-      const data = await res.json();
+      const data = await getMaintenanceStatusApi();
       if (data && data.maintenanceMode === false) {
         window.location.reload();
         return;
@@ -72,35 +73,11 @@ export default function MaintenancePage({ onBypassSuccess }) {
     setSuccessMsg('');
 
     try {
-      const token = localStorage.getItem('token');
-      const headers = {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {})
-      };
-
-      // 1. Llamar al endpoint dedicado del servidor
-      let res = await fetch('/api/maintenance/disable', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ code })
-      });
-
-      // 2. Fallback a PUT /api/settings/maintenanceMode si el endpoint no existiera
-      if (!res.ok && res.status === 404) {
-        res = await fetch('/api/settings/maintenanceMode', {
-          method: 'PUT',
-          headers,
-          body: JSON.stringify({ value: false })
-        });
-      }
-
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.message || 'Contraseña de administrador incorrecta.');
-      }
+      await disableMaintenanceApi(code);
 
       setSuccessMsg('✅ Modo mantenimiento desactivado. Entrando al sistema...');
       sessionStorage.setItem('crm_maintenance_bypass', 'true');
+      sessionStorage.removeItem('crm_maintenance_code');
       window.dispatchEvent(new CustomEvent('maintenanceStatusChanged', { detail: { maintenanceMode: false } }));
 
       if (onBypassSuccess) {
@@ -130,18 +107,7 @@ export default function MaintenancePage({ onBypassSuccess }) {
     setSuccessMsg('');
 
     try {
-      const res = await fetch('/api/maintenance/verify-code', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code })
-      }).catch(() => null);
-
-      let isValid = false;
-      if (res && res.ok) {
-        isValid = true;
-      } else if (code === ADMIN_CODE) {
-        isValid = true;
-      }
+      const isValid = await verifyMaintenanceCodeApi(code);
 
       if (!isValid) {
         throw new Error('Contraseña de administrador incorrecta.');
@@ -149,6 +115,7 @@ export default function MaintenancePage({ onBypassSuccess }) {
 
       setSuccessMsg('✅ Acceso de administrador verificado. Abriendo CRM...');
       sessionStorage.setItem('crm_maintenance_bypass', 'true');
+      sessionStorage.setItem('crm_maintenance_code', code);
 
       if (onBypassSuccess) {
         onBypassSuccess();

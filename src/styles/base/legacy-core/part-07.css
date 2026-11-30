@@ -1,0 +1,420 @@
+/**
+ * legacy-core/part-07.css — @layer base.legacy (parte 7/7)
+ */
+@layer base.legacy {
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogRow td {
+
+    vertical-align: top;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogEntry {
+
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogTag {
+
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,0.14);
+    white-space: nowrap;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogTag--added {
+
+    color: #dcfce7;
+    background: rgba(34,197,94,0.18);
+    border-color: rgba(34,197,94,0.42);
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogTag--edited {
+
+    color: #dbeafe;
+    background: rgba(59,130,246,0.18);
+    border-color: rgba(59,130,246,0.42);
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogTag--deleted {
+
+    color: #fee2e2;
+    background: rgba(239,68,68,0.18);
+    border-color: rgba(239,68,68,0.42);
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogTag--credit {
+
+    color: #fef3c7;
+    background: rgba(245,158,11,0.18);
+    border-color: rgba(245,158,11,0.42);
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogEmptyRow td {
+
+    color: #9fb3cb;
+    text-align: center;
+  }
+    /* === END QUOTE ADVANCE LOG LABELS === */
+  /* === GLOBAL LIGHT THEME CLEANUP === */
+  body:not(.informes-theme) {
+
+    background:
+      radial-gradient(1000px 720px at 15% 0%, rgba(14,165,233,0.10), transparent 58%),
+      radial-gradient(900px 680px at 88% 12%, rgba(56,189,248,0.08), transparent 55%),
+      linear-gradient(180deg, #f7fbff 0%, #eef4fb 100%);
+    color: #1f2a37;
+  }
+    body:not(.informes-theme) .loginScreen, body:not(.informes-theme) .moduleScreen {
+
+    background:
+      radial-gradient(960px 640px at 12% 8%, rgba(14,165,233,0.14), transparent 58%),
+      radial-gradient(920px 640px at 88% 18%, rgba(37,99,235,0.12), transparent 56%),
+      rgba(241,247,253,0.92);
+  }
+    body:not(.informes-theme) .loginCard, body:not(.informes-theme) .moduleHub, body:not(.informes-theme) .moduleHubShowcase, body:not(.informes-theme) .settingsPanelScreen, body:not(.informes-theme) #accountingReportBackdrop .salesReportModal, body:not(.informes-theme) .occupancyReportModal {
+
+    border-color: rgba(148,163,184,0.22);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.98), rgba(243,248,252,0.98));
+    box-shadow: 0 24px 60px rgba(15,23,42,0.12);
+    color: #1f2a37;
+  }
+    body:not(.informes-theme) .moduleHero, body:not(.informes-theme) .occupancyReportModal .modalHeader {
+
+    background:
+      radial-gradient(circle at 15% 20%, rgba(125,211,252,0.34), transparent 28%),
+      radial-gradient(circle at 85% 18%, rgba(103,232,249,0.26), transparent 30%),
+      linear-gradient(135deg, #f3fbff 0%, #e0f2fe 48%, #f8fafc 100%);
+  }
+    body:not(.informes-theme) .moduleHero::before, body:not(.informes-theme) .moduleHero::after, body:not(.informes-theme) .occupancyReportModal .modalHeader::before, body:not(.informes-theme) .occupancyReportModal .modalHeader::after {
+
+    opacity: .4;
+  }
+    body:not(.informes-theme) .moduleHubTitle, body:not(.informes-theme) .moduleCardTitle, body:not(.informes-theme) .actionCardLabel, body:not(.informes-theme) .settingsVisualTitle {
+
+    color: #123047;
+    text-shadow: none;
+  }
+    body:not(.informes-theme) .moduleHubSub, body:not(.informes-theme) .moduleCardText, body:not(.informes-theme) .actionCardMeta, body:not(.informes-theme) .settingsVisualText {
+
+    color: #526377;
+  }
+    body:not(.informes-theme) .moduleCard:hover, body:not(.informes-theme) .moduleActionBtn:hover, body:not(.informes-theme) .settingsHubBtn:hover, body:not(.informes-theme) .settingsVisualCard:hover, body:not(.informes-theme) .settingsVisualCard:has(input:checked) {
+
+    background:
+      linear-gradient(180deg, rgba(240,249,255,0.98), rgba(224,242,254,0.94));
+    border-color: rgba(56,189,248,0.34);
+    box-shadow: 0 18px 34px rgba(14,116,144,0.12);
+  }
+    body:not(.informes-theme) .topbarReminderBtn, body:not(.informes-theme) .topbarReminderItem, body:not(.informes-theme) #quoteBackdrop .quoteCompanyCard, body:not(.informes-theme) #quoteBackdrop .quoteCompanyEmpty, body:not(.informes-theme) #quoteBackdrop .quoteCompanyResults, body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogWrap {
+
+    border-color: rgba(148,163,184,0.20);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.98), rgba(241,245,249,0.94));
+    color: #1f2a37;
+    box-shadow: 0 12px 26px rgba(15,23,42,0.08);
+  }
+    body:not(.informes-theme) .topbarReminderItem:hover, body:not(.informes-theme) #quoteBackdrop .quoteCompanyCard:hover, body:not(.informes-theme) #quoteBackdrop .quoteCompanyCard.isActive {
+
+    background:
+      linear-gradient(180deg, rgba(239,246,255,0.98), rgba(219,234,254,0.94));
+    color: #123047;
+  }
+    body:not(.informes-theme) .topbarReminderItem, body:not(.informes-theme) .topbarReminderItemNotes, body:not(.informes-theme) .topbarReminderItemHead strong, body:not(.informes-theme) #quoteBackdrop .quoteCompanyCardTitle, body:not(.informes-theme) #quoteBackdrop .quoteCompanyCardMeta, body:not(.informes-theme) #quoteBackdrop .quoteCompanyCardSub, body:not(.informes-theme) #quoteBackdrop .quoteCompanyEmpty {
+
+    color: #334155;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCompanyResults::-webkit-scrollbar-track {
+
+    background: rgba(226,232,240,0.92);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCompanyResults::-webkit-scrollbar-thumb {
+
+    background: linear-gradient(180deg, #7dd3fc, #38bdf8);
+    border-color: rgba(241,245,249,0.98);
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogTag {
+
+    border-color: rgba(148,163,184,0.22);
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogEmptyRow td {
+
+    color: #64748b;
+  }
+    body:not(.informes-theme) .occupancyTable thead th {
+
+    background:
+      linear-gradient(180deg, rgba(226,238,248,0.98), rgba(213,226,241,0.96));
+    color: #16324a;
+    border-bottom-color: rgba(148,163,184,0.24);
+  }
+    @media (max-width: 900px) {
+  body:not(.informes-theme) .moduleGrid, body:not(.informes-theme) .moduleActionGrid, body:not(.informes-theme) .settingsVisualGrid, body:not(.informes-theme) .settingsActionGridEnhanced {
+
+      grid-template-columns: 1fr;
+    }
+  }
+    html:not(.informes-theme-root) body .loginScreen, html:not(.informes-theme-root) body .moduleScreen {
+
+    background:
+      radial-gradient(1200px 760px at 15% 10%, rgba(56,189,248,0.16), transparent 58%),
+      radial-gradient(1000px 720px at 85% 18%, rgba(14,165,233,0.12), transparent 55%),
+      linear-gradient(180deg, rgba(248,250,252,0.96), rgba(237,242,247,0.96));
+  }
+    html:not(.informes-theme-root) body .loginCard, html:not(.informes-theme-root) body .moduleHub, html:not(.informes-theme-root) body .moduleHubShowcase, html:not(.informes-theme-root) body .settingsPanelScreen {
+
+    background: linear-gradient(180deg, #ffffff 0%, #f4f8fb 100%);
+    border: 1px solid rgba(148,163,184,0.24);
+    box-shadow: 0 24px 56px rgba(15,23,42,0.12);
+    color: #1f2a37;
+  }
+    html:not(.informes-theme-root) body .loginBrandTitle, html:not(.informes-theme-root) body .loginBrandSub, html:not(.informes-theme-root) body .loginCard .field, html:not(.informes-theme-root) body .loginCard .field > span, html:not(.informes-theme-root) body .loginCard label, html:not(.informes-theme-root) body .loginCard .btn, html:not(.informes-theme-root) body .loginCard .btnPrimary, html:not(.informes-theme-root) body .loginCard .loginError, html:not(.informes-theme-root) body .moduleHubTitle, html:not(.informes-theme-root) body .moduleHubSub, html:not(.informes-theme-root) body .moduleCardTitle, html:not(.informes-theme-root) body .moduleCardText, html:not(.informes-theme-root) body .actionCardLabel, html:not(.informes-theme-root) body .actionCardMeta, html:not(.informes-theme-root) body .settingsVisualTitle, html:not(.informes-theme-root) body .settingsVisualText {
+
+    color: #1f2a37;
+    text-shadow: none;
+  }
+    html:not(.informes-theme-root) body .loginBrandSub, html:not(.informes-theme-root) body .moduleHubSub, html:not(.informes-theme-root) body .moduleCardText, html:not(.informes-theme-root) body .actionCardMeta, html:not(.informes-theme-root) body .settingsVisualText, html:not(.informes-theme-root) body .loginCard .field > span, html:not(.informes-theme-root) body .loginError {
+
+    color: #64748b;
+  }
+    html:not(.informes-theme-root) body .loginBrandBadge, html:not(.informes-theme-root) body .moduleHubBadge, html:not(.informes-theme-root) body .moduleIconTile, html:not(.informes-theme-root) body .actionCardIcon, html:not(.informes-theme-root) body .settingsVisualIcon {
+
+    background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
+    border: 1px solid rgba(125,211,252,0.34);
+    box-shadow: 0 10px 24px rgba(14,116,144,0.10);
+  }
+    html:not(.informes-theme-root) body .loginAvatar {
+
+    border-color: rgba(148,163,184,0.28);
+    background: #e2e8f0;
+  }
+    html:not(.informes-theme-root) body .loginCard input, html:not(.informes-theme-root) body .loginCard select, html:not(.informes-theme-root) body .loginCard textarea {
+
+    background: #ffffff;
+    color: #1f2937;
+    border: 1px solid rgba(148,163,184,0.28);
+    box-shadow: 0 0 0 1px rgba(148,163,184,0.10) inset;
+  }
+    html:not(.informes-theme-root) body .loginCard input::placeholder, html:not(.informes-theme-root) body .loginCard select::placeholder, html:not(.informes-theme-root) body .loginCard textarea::placeholder {
+
+    color: #94a3b8;
+  }
+    html:not(.informes-theme-root) body .loginBtn, html:not(.informes-theme-root) body .loginCard .btnPrimary {
+
+    background: linear-gradient(135deg, #0f7f89, #149cc6);
+    color: #ffffff;
+    border: 1px solid rgba(20,156,198,0.20);
+    box-shadow: 0 14px 28px rgba(20,156,198,0.22);
+  }
+    html:not(.informes-theme-root) body .loginBtn:hover, html:not(.informes-theme-root) body .loginCard .btnPrimary:hover {
+
+    filter: brightness(1.04);
+  }
+    html:not(.informes-theme-root) body .moduleHero {
+
+    background:
+      radial-gradient(circle at 20% 18%, rgba(125,211,252,0.36), transparent 24%),
+      radial-gradient(circle at 80% 16%, rgba(103,232,249,0.24), transparent 26%),
+      linear-gradient(135deg, #f3fbff 0%, #e0f2fe 48%, #f8fafc 100%);
+  }
+    html:not(.informes-theme-root) body .moduleHero::before, html:not(.informes-theme-root) body .moduleHero::after {
+
+    opacity: .18;
+  }
+    html:not(.informes-theme-root) body .moduleCard, html:not(.informes-theme-root) body .moduleActionBtn, html:not(.informes-theme-root) body .settingsVisualCard, html:not(.informes-theme-root) body .settingsHubBtn {
+
+    background: linear-gradient(180deg, #ffffff 0%, #f3f8fc 100%);
+    border: 1px solid rgba(148,163,184,0.20);
+    box-shadow: 0 14px 30px rgba(15,23,42,0.08);
+    color: #1f2a37;
+  }
+    html:not(.informes-theme-root) body .moduleCard:hover, html:not(.informes-theme-root) body .moduleActionBtn:hover, html:not(.informes-theme-root) body .settingsVisualCard:hover, html:not(.informes-theme-root) body .settingsVisualCard:has(input:checked), html:not(.informes-theme-root) body .settingsHubBtn:hover {
+
+    background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-color: rgba(56,189,248,0.32);
+  }
+    /* === END GLOBAL LIGHT THEME CLEANUP === */
+  /* === INSTITUTION REPORT LIGHT THEME REPAIR === */
+  html:not(.informes-theme-root) body #institutionReportBackdrop {
+
+    background: rgba(241,247,252,0.94);
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionReportModal {
+
+    background: linear-gradient(180deg, #fbfdff 0%, #f2f7fb 100%);
+    border: 1px solid rgba(148,163,184,0.22);
+    box-shadow: 0 30px 80px rgba(15,23,42,0.18);
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionReportBody {
+
+    background: linear-gradient(180deg, #f7fbff 0%, #eef5fb 100%);
+    color: #1f2937;
+    padding: 20px;
+    gap: 18px;
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .modalHeader {
+
+    background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(244,249,255,0.96) 100%);
+    border-bottom: 1px solid rgba(148,163,184,0.16);
+    box-shadow: 0 12px 28px rgba(15,23,42,0.05);
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .reportModalClose {
+
+    border-radius: 50%;
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionReportHeroPanel, html:not(.informes-theme-root) body #institutionReportBackdrop .reportHeroPanel {
+
+    background: linear-gradient(180deg, #ffffff 0%, #f6fbff 100%);
+    border: 1px solid rgba(148,163,184,0.18);
+    box-shadow: 0 16px 34px rgba(15,23,42,0.08);
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .dashboardReportFilters.institutionReportFilters {
+
+    background: linear-gradient(180deg, #f6faff 0%, #eef5fb 100%);
+    border: 1px solid rgba(148,163,184,0.18);
+    border-radius: 22px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 12px 28px rgba(15,23,42,0.07);
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .dashboardReportFilters.institutionReportFilters .field > span, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionSearchField > span, html:not(.informes-theme-root) body #institutionReportBackdrop .reportSectionEyebrow, html:not(.informes-theme-root) body #institutionReportBackdrop .reportSectionText, html:not(.informes-theme-root) body #institutionReportBackdrop .reportSectionIntro, html:not(.informes-theme-root) body #institutionReportBackdrop .reportFilterMeta, html:not(.informes-theme-root) body #institutionReportBackdrop .dashboardCardHead small, html:not(.informes-theme-root) body #institutionReportBackdrop .dashboardGoalMeta, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionTimelineLabel, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionStatLabel, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionHeadlineValueLabel, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionSearchCardMeta, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionSearchCardSub, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionSearchEmpty, html:not(.informes-theme-root) body #institutionReportBackdrop .dashboardEmpty {
+
+    color: #64748b;
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .reportSectionTitle, html:not(.informes-theme-root) body #institutionReportBackdrop .dashboardCardHead strong, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionHeadlineCard strong, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionSummaryCard strong, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionChartCard strong, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionMetricCard strong, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionSearchCardTitle, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionHeadlineMoney, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionStatCard strong, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionOverviewChip b, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionOverviewChip span, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionTimelineCol, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionEventsTable tbody td, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionEventsTable tbody td * {
+
+    color: #0f172a;
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop input, html:not(.informes-theme-root) body #institutionReportBackdrop select, html:not(.informes-theme-root) body #institutionReportBackdrop textarea {
+
+    background: #ffffff;
+    color: #1f2937;
+    border: 1px solid rgba(148,163,184,0.24);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.92), 0 1px 2px rgba(15,23,42,0.04);
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop input::placeholder, html:not(.informes-theme-root) body #institutionReportBackdrop textarea::placeholder {
+
+    color: #94a3b8;
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionSearchResults {
+
+    background: #ffffff;
+    border: 1px solid rgba(148,163,184,0.20);
+    box-shadow: 0 18px 34px rgba(15,23,42,0.12);
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionSearchCard {
+
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    border: 1px solid rgba(226,232,240,0.9);
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionSearchCard:hover, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionSearchCard.isActive, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionSearchCard.active {
+
+    background: linear-gradient(180deg, #eff8ff 0%, #dff3ff 100%);
+    border-color: rgba(56,189,248,0.28);
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionReportSummary, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionReportContent {
+
+    background: transparent;
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionReportNav {
+
+    background: linear-gradient(180deg, #f4f9ff 0%, #ecf4fb 100%);
+    border: 1px solid rgba(148,163,184,0.18);
+    border-radius: 20px;
+    padding: 12px;
+    gap: 10px;
+    box-shadow: 0 12px 28px rgba(15,23,42,0.08);
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionReportNav .btn, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionReportSummary .dashboardGoalCard, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionSummaryCard {
+
+    background: linear-gradient(180deg, #ffffff 0%, #f4f9ff 100%);
+    border: 1px solid rgba(148,163,184,0.18);
+    color: #0f172a;
+    box-shadow: 0 10px 22px rgba(15,23,42,0.06);
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionReportNav .btn:hover, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionReportSummary .dashboardGoalCard:hover, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionSummaryCard:hover {
+
+    background: linear-gradient(180deg, #eff8ff 0%, #dff1ff 100%);
+    border-color: rgba(56,189,248,0.30);
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionDetailCard, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionHeadlineCard, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionChartCard, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionMetricCard, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionStatCard, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionHeadlineValueBlock, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionTimelineCol, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionOverviewChip, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionHeadlineHintCard {
+
+    background: #ffffff;
+    background-image: none;
+    border: 1px solid rgba(148,163,184,0.18);
+    box-shadow: 0 14px 30px rgba(15,23,42,0.08);
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionHeadlineEmpty, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionHeadlineTop, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionHeadlineStats, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionOverviewGrid, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionChartsGrid, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionTimelineGrid {
+
+    color: #1f2937;
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionBarChart {
+
+    background: linear-gradient(180deg, #f8fbff 0%, #f1f7fd 100%);
+    border-radius: 18px;
+    padding: 16px;
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionBarCol, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionDonutWrap, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionDonutLegendItem {
+
+    color: #1f2937;
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionEventsWrap, html:not(.informes-theme-root) body #institutionReportBackdrop .salesReportTableWrap.institutionEventsWrap {
+
+    background: #ffffff;
+    border: 1px solid rgba(148,163,184,0.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.92);
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionEventsTable thead th {
+
+    background: #eff5fb;
+    color: #334155;
+    border-bottom: 1px solid rgba(148,163,184,0.24);
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionEventsTable tbody tr:nth-child(odd) td {
+
+    background: #ffffff;
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionEventsTable tbody tr:nth-child(even) td {
+
+    background: #f8fbff;
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionEventsTable tbody tr:hover td {
+
+    background: #eef6ff;
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .dashboardEmpty, html:not(.informes-theme-root) body #institutionReportBackdrop .institutionSearchEmpty {
+
+    background: #f8fbff;
+    border: 1px dashed rgba(148,163,184,0.28);
+    border-radius: 18px;
+    padding: 18px;
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionPanelEmpty {
+
+    min-height: 180px;
+    border: 1px dashed rgba(125,211,252,0.52);
+    border-radius: 22px;
+    background:
+      radial-gradient(circle at top right, rgba(186,230,253,0.55), transparent 34%),
+      linear-gradient(180deg, #ffffff 0%, #f5fbff 100%);
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 10px;
+    padding: 28px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.92), 0 16px 34px rgba(15,23,42,0.08);
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionPanelEmpty strong {
+
+    color: #0f172a;
+    font-size: 20px;
+    line-height: 1.2;
+  }
+    html:not(.informes-theme-root) body #institutionReportBackdrop .institutionPanelEmpty span {
+
+    max-width: 640px;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}

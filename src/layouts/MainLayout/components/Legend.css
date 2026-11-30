@@ -1,0 +1,6 @@
+@layer components {
+  body:not(.informes-theme) .status-legend-bar button {
+    min-height: unset;
+    box-sizing: border-box;
+  }
+}

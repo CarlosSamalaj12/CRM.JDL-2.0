@@ -42,7 +42,9 @@ test('informeService.js y informeController.js: fetchInformeWithDias prioriza sl
 test('InformeView.jsx: erradica concatenación con comas y actualiza ruta al reasignar', () => {
   const viewPath = path.join(projectRoot, 'src', 'modules', 'informes', 'pages', 'InformeView.jsx');
   assert.ok(fs.existsSync(viewPath), 'InformeView.jsx debe existir');
-  const content = fs.readFileSync(viewPath, 'utf8');
+  const viewDir = path.join(projectRoot, 'src', 'modules', 'informes', 'pages', 'informeView');
+  const content = fs.readFileSync(viewPath, 'utf8') + '\n' +
+    fs.readdirSync(viewDir).map(f => fs.readFileSync(path.join(viewDir, f), 'utf8')).join('\n');
 
   // Verificar que montajesSalones reemplazó a salonesDelDia y no concatena dia.slot_salon con montajes
   assert.ok(
@@ -118,8 +120,10 @@ test('ConstructorInforme.jsx: incluye slotId en crmDays y busca por slotId asign
 
 test('legacyStateService.js: normaliza prefijo # en la sincronización de informes_eventos con salón principal', () => {
   const legacyPath = path.join(projectRoot, 'backend', 'src', 'services', 'legacyStateService.js');
+  const legacyDir = path.join(projectRoot, 'backend', 'src', 'services', 'legacyState');
   assert.ok(fs.existsSync(legacyPath), 'legacyStateService.js debe existir');
-  const content = fs.readFileSync(legacyPath, 'utf8');
+  const content = fs.readFileSync(legacyPath, 'utf8') + '\n' +
+    fs.readdirSync(legacyDir).map(f => fs.readFileSync(path.join(legacyDir, f), 'utf8')).join('\n');
 
   assert.ok(
     content.includes("REPLACE(id_ocupacion, '#', '') NOT IN (SELECT REPLACE(id, '#', '') FROM eventos)"),

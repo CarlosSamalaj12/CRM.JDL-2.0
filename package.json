@@ -23,12 +23,15 @@
     "@fullcalendar/timegrid": "^6.1.20",
     "bcryptjs": "^3.0.3",
     "compression": "^1.8.1",
+    "dompurify": "^3.5.0",
     "dotenv": "^16.4.7",
     "exceljs": "^4.4.0",
     "express": "^4.22.1",
+    "express-rate-limit": "^8.7.5",
     "firebase": "^12.13.0",
     "flatpickr": "^4.6.13",
     "googleapis": "^171.4.0",
+    "helmet": "^8.3.0",
     "html2canvas": "^1.4.1",
     "jsonwebtoken": "^9.0.3",
     "jspdf": "^4.2.1",
@@ -47,7 +50,6 @@
     "ssh2": "^1.17.0",
     "sweetalert2": "^11.26.24",
     "web-push": "^3.6.7",
-    "xlsx": "^0.18.5",
     "zod": "^3.22.4"
   },
   "devDependencies": {

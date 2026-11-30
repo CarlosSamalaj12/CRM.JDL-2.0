@@ -9,10 +9,11 @@ const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 
 test('PosiblesVentasModule.jsx nunca muestra quien asignó el evento en Último contacto y resuelve vendedorContacto', () => {
+  const compDir = path.join(rootDir, 'src', 'modules', 'posiblesVentas', 'components');
   const fileContent = fs.readFileSync(
     path.join(rootDir, 'src', 'modules', 'posiblesVentas', 'PosiblesVentasModule.jsx'),
     'utf8'
-  );
+  ) + '\n' + fs.readdirSync(compDir).map(f => fs.readFileSync(path.join(compDir, f), 'utf8')).join('\n');
 
   // 1. Verificar definición de vendedorContacto
   assert.ok(
@@ -118,10 +119,11 @@ test('posiblesVentasService.js sincroniza ultimo_seguimiento_en en notas y mensa
 });
 
 test('eventsService.js, eventsQuoteService.js y advancesService.js sincronizan posibles_ventas al guardar reservas, anticipos y cotizaciones con servicios', () => {
+  const evDir = path.join(rootDir, 'backend', 'src', 'services', 'events');
   const eventsContent = fs.readFileSync(
     path.join(rootDir, 'backend', 'src', 'services', 'eventsService.js'),
     'utf8'
-  );
+  ) + '\n' + fs.readdirSync(evDir).map(f => fs.readFileSync(path.join(evDir, f), 'utf8')).join('\n');
   const quoteContent = fs.readFileSync(
     path.join(rootDir, 'backend', 'src', 'services', 'eventsQuoteService.js'),
     'utf8'

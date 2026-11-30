@@ -1,0 +1,9 @@
+/**
+ * Barrel CSS modular para settings-responsive.css (@layer modules).
+ * Parciales menores a 1,000 líneas conservando el orden exacto de cascada.
+ */
+@import './settings-responsive/part-01.css';
+@import './settings-responsive/part-02.css';
+@import './settings-responsive/part-03.css';
+@import './settings-responsive/part-04.css';
+@import './settings-responsive/part-05.css';

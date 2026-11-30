@@ -1,0 +1,532 @@
+/**
+ * legacy-menus-login/part-07.css — @layer base.legacy (parte 7/7)
+ */
+@layer base.legacy {
+    /* Reports Ocupacion responsive styles */
+  @media (max-width: 768px) {
+  body:not(.informes-theme) .reports-ocupacion-toolbar {
+
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .reports-ocupacion-toolbar input  {
+
+      width: 100%;
+    }
+    .reports-ocupacion-toolbar button  {
+
+      width: 100%;
+    }
+    .reports-ocupacion-toolbar .actions  {
+
+      margin-left: 0;
+      width: 100%;
+    }
+    .reports-ocupacion-toolbar .actions button  {
+
+      width: 100%;
+    }
+    .reports-ocupacion-summary-grid  {
+
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .reports-ocupacion-ops-grid  {
+
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+  }
+    @media (max-width: 480px) {
+  body:not(.informes-theme) .reports-ocupacion-summary-grid {
+
+      grid-template-columns: 1fr;
+    }
+    .reports-ocupacion-ops-grid  {
+
+      grid-template-columns: 1fr;
+    }
+  }
+    /* Modals general responsive overflow overrides */
+  @media (max-width: 768px) {
+  /* Sales report and accounting report modal width fixing */body:not(.informes-theme) #salesReportBackdrop .salesReportModal, body:not(.informes-theme) #accountingReportBackdrop .salesReportModal, body:not(.informes-theme) #institutionReportBackdrop .institutionReportModal {
+
+      width: calc(100vw - 12px);
+      margin: 6px;
+      height: 98vh;
+      max-height: 98vh;
+    }
+
+    #salesReportBackdrop .salesReportBody,
+    #accountingReportBackdrop .salesReportBody,
+    #institutionReportBackdrop .institutionReportBody  {
+
+      padding: 10px 14px 80px;
+      gap: 12px;
+    }
+
+    /* Prevent meta badge from overflowing headers */
+    #salesReportBackdrop .reportSectionIntro,
+    #accountingReportBackdrop .reportSectionIntro  {
+
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    #salesReportBackdrop .reportFilterMeta,
+    #accountingReportBackdrop .reportFilterMeta  {
+
+      align-self: flex-start;
+      text-align: left;
+    }
+  }
+    /* === MOBILE RESPONSIVE OVERRIDES FOR CUSTOMERS AND SEARCH MODULES === */
+  @media (max-width: 768px) {
+  body:not(.informes-theme) .module-container-wrapper {
+
+      padding: 8px;
+    }
+    .module-card-container  {
+
+      border-radius: 12px;
+    }
+    .module-header-container  {
+
+      padding: 12px 16px;
+    }
+    .module-filters-container  {
+
+      padding: 12px 16px 8px 16px;
+    }
+    .module-table-wrapper  {
+
+      padding: 0 16px 16px 16px;
+    }
+
+    /* Settings screen main container responsive padding */
+    #settingsScreen .moduleHub,
+    #reportsHubScreen .moduleHub  {
+
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    #settingsScreen .moduleHubHeaderRow,
+    #reportsHubScreen .moduleHubHeaderRow  {
+
+      margin: -12px -12px 12px;
+      padding: 10px 12px;
+    }
+
+    /* Generic modal styling adjustments to occupy full screen on mobile */
+    .modalBackdrop,
+    [id$="Backdrop"]  {
+
+      padding: 6px;
+    }
+
+    #reportsHubScreen,
+    #settingsScreen,
+    #salesReportBackdrop,
+    #accountingReportBackdrop,
+    #occupancyReportBackdrop,
+    #dashboardReportBackdrop,
+    #institutionReportBackdrop  {
+
+      left: 0;
+      width: 100vw;
+      max-width: 100vw;
+      padding: 6px;
+    }
+
+    .modal,
+    #modalBackdrop .modal,
+    #quoteBackdrop .modal,
+    #quoteAdvanceBackdrop .modal,
+    #salesReportBackdrop .modal,
+    #occupancyReportBackdrop .modal,
+    #dashboardReportBackdrop .modal,
+    #institutionReportBackdrop .modal,
+    #accountingReportBackdrop .modal  {
+
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      height: 98vh;
+      max-height: 98vh;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* General settings tables and forms vertical stacking */
+    .modalBody .row2,
+    .modalBody .row3,
+    .modalBody .flex-row  {
+
+      flex-direction: column;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .modalBody .field  {
+
+      width: 100%;
+      flex: none;
+    }
+
+    /* Collapse modal actions / footers */
+    .modalFooter,
+    #quoteBackdrop .quoteFooterRow  {
+
+      padding: 12px 8px;
+      flex-direction: column-reverse;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .modalFooter .leftActions, 
+    .modalFooter .rightActions,
+    #quoteBackdrop .quoteFooterRow .leftActions,
+    #quoteBackdrop .quoteFooterRow .rightActions  {
+
+      width: 100%;
+      justify-content: stretch;
+      display: flex;
+      gap: 8px;
+    }
+
+    .modalFooter .rightActions  {
+
+      flex-direction: column;
+    }
+
+    .modalFooter button,
+    #quoteBackdrop .quoteFooterRow button  {
+
+      width: 100%;
+      height: 40px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Export buttons mobile layout optimization */
+    #settingsScreen .settingsActionGridEnhanced  {
+
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    #settingsScreen .settingsActionGridEnhanced .actionCardMeta  {
+
+      display: none;
+    }
+    #settingsScreen .settingsActionGridEnhanced .actionCardLabel  {
+
+      font-size: 11px;
+      text-align: center;
+      font-weight: 700;
+    }
+    #settingsScreen .settingsActionGridEnhanced .moduleActionBtn,
+    #settingsScreen .settingsActionGridEnhanced .settingsHubBtn  {
+
+      padding: 8px 6px;
+      min-height: 44px;
+      height: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #settingsScreen .settingsActionGridEnhanced .actionCardInner,
+    #settingsScreen .settingsActionGridEnhanced .actionCardText  {
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    /* Institution Report mobile UI/UX and text size optimizations */
+    #institutionReportBackdrop .reportSectionIntro  {
+
+      display: none;
+    }
+    #institutionReportBackdrop .institutionReportHeroPanel  {
+
+      padding: 8px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    #institutionReportBackdrop .institutionReportFilters  {
+
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    #institutionReportBackdrop .institutionReportFilters .field  {
+
+      grid-column: auto;
+      width: 100%;
+      margin: 0;
+    }
+    #institutionReportBackdrop .institutionReportFilters .institutionSearchField  {
+
+      grid-column: span 2;
+    }
+    #institutionReportBackdrop .institutionReportFilters .field:nth-child(2)  {
+
+      grid-column: span 2;
+    }
+    #institutionReportBackdrop .dashboardReportActions  {
+
+      grid-column: span 2;
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+      width: 100%;
+      margin-top: 4px;
+    }
+    #institutionReportBackdrop .dashboardReportActions button  {
+
+      flex: 1 1 0;
+      width: 100%;
+      height: 32px;
+      margin: 0;
+      padding: 0;
+      font-size: 11px;
+    }
+    #institutionReportBackdrop .modalHeader  {
+
+      padding: 10px 14px;
+    }
+    #institutionReportBackdrop .reportBrandHeader  {
+
+      align-items: center;
+      gap: 8px;
+    }
+    #institutionReportBackdrop .reportBrandBadge  {
+
+      width: 32px;
+      height: 32px;
+      padding: 4px;
+    }
+    #institutionReportBackdrop .reportBrandLogo  {
+
+      height: 24px;
+    }
+    #institutionReportBackdrop .reportBrandCopy  {
+
+      min-width: 0;
+    }
+    #institutionReportBackdrop .reportBrandEyebrow  {
+
+      font-size: 8px;
+    }
+    #institutionReportBackdrop .modalTitle  {
+
+      font-size: 14px;
+    }
+    #institutionReportBackdrop .modalSubtitle  {
+
+      display: none;
+    }
+    #institutionReportBackdrop .institutionReportNav  {
+
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 8px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    #institutionReportBackdrop .institutionReportNav button  {
+
+      width: 100%;
+      height: 36px;
+      font-size: 11px;
+      padding: 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      font-weight: 700;
+    }
+    #institutionReportBackdrop .institutionReportNav button:last-child  {
+
+      grid-column: span 3;
+    }
+    #institutionReportBackdrop .institutionHeadlineCard h3  {
+
+      font-size: 18px;
+      margin: 4px 0;
+    }
+    #institutionReportBackdrop .summaryCard  {
+
+      padding: 10px;
+      border-radius: 10px;
+    }
+    #institutionReportBackdrop .summaryCard strong  {
+
+      font-size: 16px;
+      margin-top: 4px;
+    }
+    #institutionReportBackdrop .summaryCard span  {
+
+      font-size: 8.5px;
+    }
+    #institutionReportBackdrop .summaryCard small  {
+
+      font-size: 10px;
+    }
+    #institutionReportBackdrop .dashboardCardHead  {
+
+      padding: 10px 12px;
+    }
+    #institutionReportBackdrop .dashboardCardHead strong  {
+
+      font-size: 13px;
+    }
+    #institutionReportBackdrop .dashboardCardHead small  {
+
+      font-size: 10px;
+    }
+    #institutionReportBackdrop .metricRow  {
+
+      padding: 6px 10px;
+    }
+    #institutionReportBackdrop .metricRow strong  {
+
+      font-size: 11px;
+    }
+    #institutionReportBackdrop .metricRow span  {
+
+      font-size: 10.5px;
+    }
+    #institutionReportBackdrop .dashboardCard  {
+
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    #institutionReportBackdrop .institutionEventsTable th,
+    #institutionReportBackdrop .institutionEventsTable td  {
+
+      padding: 6px 8px;
+      font-size: 11px;
+    }
+  }
+    /* Custom Scrollbars for Report Table Wrappers and Scrollable Containers */
+  body:not(.informes-theme) .salesReportTableWrap, body:not(.informes-theme) .institutionEventsWrap, body:not(.informes-theme) .accountingDetailTableWrap, body:not(.informes-theme) .accountingPortfolioTable, body:not(.informes-theme) .salesReportBody, body:not(.informes-theme) .institutionReportBody, body:not(.informes-theme) .occupancyReportBody, body:not(.informes-theme) .dashboardReportBody, body:not(.informes-theme) .reports-ocupacion-toolbar, body:not(.informes-theme) .reports-dashboard-toolbar, body:not(.informes-theme) .institutionReportFilters {
+
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f1f5f9;
+  }
+    body:not(.informes-theme) .salesReportTableWrap::-webkit-scrollbar, body:not(.informes-theme) .institutionEventsWrap::-webkit-scrollbar, body:not(.informes-theme) .accountingDetailTableWrap::-webkit-scrollbar, body:not(.informes-theme) .accountingPortfolioTable::-webkit-scrollbar, body:not(.informes-theme) .salesReportBody::-webkit-scrollbar, body:not(.informes-theme) .institutionReportBody::-webkit-scrollbar, body:not(.informes-theme) .occupancyReportBody::-webkit-scrollbar, body:not(.informes-theme) .dashboardReportBody::-webkit-scrollbar, body:not(.informes-theme) .reports-ocupacion-toolbar::-webkit-scrollbar, body:not(.informes-theme) .reports-dashboard-toolbar::-webkit-scrollbar, body:not(.informes-theme) .institutionReportFilters::-webkit-scrollbar {
+
+    width: 8px;
+    height: 8px;
+  }
+    body:not(.informes-theme) .salesReportTableWrap::-webkit-scrollbar-track, body:not(.informes-theme) .institutionEventsWrap::-webkit-scrollbar-track, body:not(.informes-theme) .accountingDetailTableWrap::-webkit-scrollbar-track, body:not(.informes-theme) .accountingPortfolioTable::-webkit-scrollbar-track, body:not(.informes-theme) .salesReportBody::-webkit-scrollbar-track, body:not(.informes-theme) .institutionReportBody::-webkit-scrollbar-track, body:not(.informes-theme) .occupancyReportBody::-webkit-scrollbar-track, body:not(.informes-theme) .dashboardReportBody::-webkit-scrollbar-track, body:not(.informes-theme) .reports-ocupacion-toolbar::-webkit-scrollbar-track, body:not(.informes-theme) .reports-dashboard-toolbar::-webkit-scrollbar-track, body:not(.informes-theme) .institutionReportFilters::-webkit-scrollbar-track {
+
+    background: #f1f5f9;
+    border-radius: 999px;
+  }
+    body:not(.informes-theme) .salesReportTableWrap::-webkit-scrollbar-thumb, body:not(.informes-theme) .institutionEventsWrap::-webkit-scrollbar-thumb, body:not(.informes-theme) .accountingDetailTableWrap::-webkit-scrollbar-thumb, body:not(.informes-theme) .accountingPortfolioTable::-webkit-scrollbar-thumb, body:not(.informes-theme) .salesReportBody::-webkit-scrollbar-thumb, body:not(.informes-theme) .institutionReportBody::-webkit-scrollbar-thumb, body:not(.informes-theme) .occupancyReportBody::-webkit-scrollbar-thumb, body:not(.informes-theme) .dashboardReportBody::-webkit-scrollbar-thumb, body:not(.informes-theme) .reports-ocupacion-toolbar::-webkit-scrollbar-thumb, body:not(.informes-theme) .reports-dashboard-toolbar::-webkit-scrollbar-thumb, body:not(.informes-theme) .institutionReportFilters::-webkit-scrollbar-thumb {
+
+    background: #cbd5e1;
+    border-radius: 999px;
+    border: 2px solid #f1f5f9;
+  }
+    body:not(.informes-theme) .salesReportTableWrap::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) .institutionEventsWrap::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) .accountingDetailTableWrap::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) .accountingPortfolioTable::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) .salesReportBody::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) .institutionReportBody::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) .occupancyReportBody::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) .dashboardReportBody::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) .reports-ocupacion-toolbar::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) .reports-dashboard-toolbar::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) .institutionReportFilters::-webkit-scrollbar-thumb:hover {
+
+    background: #94a3b8;
+  }
+    /* === LOGIN MOBILE RESPONSIVE (scoped) === */
+    @media (max-width: 640px) {
+  body:not(.informes-theme) .loginScreen {
+      padding: 12px;
+    }
+  body:not(.informes-theme) .loginCard {
+      width: min(440px, 100%);
+      padding: 14px 16px 18px;
+      border-radius: 20px;
+    }
+  body:not(.informes-theme) .loginBrandBadge {
+      width: 64px;
+      height: 64px;
+      font-size: 24px;
+    }
+  body:not(.informes-theme) .loginLogoImg {
+      width: 50px;
+      height: 50px;
+    }
+  body:not(.informes-theme) .loginBrandTitle {
+      font-size: 24px;
+      letter-spacing: 0.5px;
+    }
+  body:not(.informes-theme) .loginBrandSub {
+      font-size: 12px;
+    }
+  body:not(.informes-theme) .loginAvatar {
+      width: 100px;
+      height: 100px;
+    }
+  body:not(.informes-theme) .loginInput {
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    body:not(.informes-theme) .loginGoogleBtn,
+    body:not(.informes-theme) .loginBtn {
+      height: 42px;
+      font-size: 13px;
+      padding: 10px 14px;
+    }}
+    @media (max-width: 480px) {
+  body:not(.informes-theme) .loginScreen {
+      padding: 6px;
+    }
+  body:not(.informes-theme) .loginCard {
+      width: 100%;
+      padding: 10px 12px 14px;
+      border-radius: 14px;
+    }
+  body:not(.informes-theme) .loginBrandBadge {
+      width: 52px;
+      height: 52px;
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+  body:not(.informes-theme) .loginLogoImg {
+      width: 40px;
+      height: 40px;
+    }
+  body:not(.informes-theme) .loginBrandTitle {
+      font-size: 18px;
+      letter-spacing: 0.3px;
+    }
+  body:not(.informes-theme) .loginBrandSub {
+      font-size: 11px;
+    }
+  body:not(.informes-theme) .loginAvatar {
+      width: 80px;
+      height: 80px;
+    }
+  body:not(.informes-theme) .loginInput {
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    body:not(.informes-theme) .loginGoogleBtn,
+    body:not(.informes-theme) .loginBtn {
+      height: 38px;
+      font-size: 12px;
+      padding: 8px 12px;
+    }}
+    .swal2-container.swal2-container {
+    z-index: 999999999;
+  }
+}

@@ -308,7 +308,6 @@ export default function ReportsEficenciaEventos({ onClose }) {
 
   return (
     <div className="reports-page-container">
-      <style>{`@keyframes tooltipFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }`}</style>
       {/* Header */}
       <div className="reports-page-header">
         <div className="reports-brand-header">

@@ -9,8 +9,11 @@ test('ReportInfo.jsx y reports.css blindan el botón (i) con diseño perfectamen
   const reportInfoPath = path.join(ROOT_DIR, 'src/modules/reports/components/ReportInfo.jsx');
   const reportInfoContent = fs.readFileSync(reportInfoPath, 'utf8');
 
-  const cssPath = path.join(ROOT_DIR, 'src/modules/reports/reports.css');
-  const cssContent = fs.readFileSync(cssPath, 'utf8');
+  const cssContent = fs
+    .readdirSync(path.join(ROOT_DIR, 'src/modules/reports/styles'), { recursive: true })
+    .filter((f) => String(f).endsWith('.css'))
+    .map((f) => fs.readFileSync(path.join(ROOT_DIR, 'src/modules/reports/styles', String(f)), 'utf8'))
+    .join('\n');
 
   // Verifica que ReportInfo usa la clase dedicada y renderiza un SVG vectorial en lugar de texto desfigurado
   assert.ok(reportInfoContent.includes('className="report-info-btn"'), 'ReportInfo debe tener className="report-info-btn"');
@@ -32,8 +35,11 @@ test('Todos los reportes y reports.css implementan botón de retorno estandariza
   const ventasPath = path.join(ROOT_DIR, 'src/modules/reports/ReportsVentas.jsx');
   const ventasContent = fs.readFileSync(ventasPath, 'utf8');
 
-  const cssPath = path.join(ROOT_DIR, 'src/modules/reports/reports.css');
-  const cssContent = fs.readFileSync(cssPath, 'utf8');
+  const cssContent = fs
+    .readdirSync(path.join(ROOT_DIR, 'src/modules/reports/styles'), { recursive: true })
+    .filter((f) => String(f).endsWith('.css'))
+    .map((f) => fs.readFileSync(path.join(ROOT_DIR, 'src/modules/reports/styles', String(f)), 'utf8'))
+    .join('\n');
 
   // Verifica botón en ReportsVentas
   assert.ok(ventasContent.includes('className="reports-btn-back"'), 'ReportsVentas debe usar className="reports-btn-back"');
@@ -75,8 +81,11 @@ test('ReportsModule y reports.css implementan chips de categorías con colores p
   const modulePath = path.join(ROOT_DIR, 'src/modules/reports/ReportsModule.jsx');
   const moduleContent = fs.readFileSync(modulePath, 'utf8');
 
-  const cssPath = path.join(ROOT_DIR, 'src/modules/reports/reports.css');
-  const cssContent = fs.readFileSync(cssPath, 'utf8');
+  const cssContent = fs
+    .readdirSync(path.join(ROOT_DIR, 'src/modules/reports/styles'), { recursive: true })
+    .filter((f) => String(f).endsWith('.css'))
+    .map((f) => fs.readFileSync(path.join(ROOT_DIR, 'src/modules/reports/styles', String(f)), 'utf8'))
+    .join('\n');
 
   // Chips definidos
   assert.ok(moduleContent.includes("id: 'all',       label: 'Todos'"), 'Debe definir chip Todos');
@@ -111,8 +120,11 @@ test('ReportsModule y reports.css implementan cabecera móvil sticky compacta si
   const modulePath = path.join(ROOT_DIR, 'src/modules/reports/ReportsModule.jsx');
   const moduleContent = fs.readFileSync(modulePath, 'utf8');
 
-  const cssPath = path.join(ROOT_DIR, 'src/modules/reports/reports.css');
-  const cssContent = fs.readFileSync(cssPath, 'utf8');
+  const cssContent = fs
+    .readdirSync(path.join(ROOT_DIR, 'src/modules/reports/styles'), { recursive: true })
+    .filter((f) => String(f).endsWith('.css'))
+    .map((f) => fs.readFileSync(path.join(ROOT_DIR, 'src/modules/reports/styles', String(f)), 'utf8'))
+    .join('\n');
 
   assert.ok(moduleContent.includes('reports-hub-mobile-menu-btn'), 'Debe incluir botón integrado de menú móvil');
   assert.ok(moduleContent.includes("new CustomEvent('open-mobile-drawer')"), 'El botón de menú debe abrir el drawer global');

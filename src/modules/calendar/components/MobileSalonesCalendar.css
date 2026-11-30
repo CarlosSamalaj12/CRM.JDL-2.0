@@ -1,0 +1,7 @@
+/**
+ * Barrel CSS modular para MobileSalonesCalendar.css (@layer modules).
+ * Parciales menores a 1,000 líneas conservando el orden exacto de cascada.
+ */
+@import './mobileSalones/styles/part-01.css';
+@import './mobileSalones/styles/part-02.css';
+@import './mobileSalones/styles/part-03.css';

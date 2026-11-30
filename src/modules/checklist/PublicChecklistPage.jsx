@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import './PublicChecklistPage.css';
 
 // Página PÚBLICA (sin auth) para que el cliente llene la evaluación del checklist.
 // El servidor monta esta vista detrás de GET /api/checklist-public/:token y
@@ -155,7 +156,6 @@ export default function PublicChecklistPage() {
           <div style={S.spinner} />
           <p style={{ color: '#475569', marginTop: 16 }}>Cargando evaluación…</p>
         </div>
-        <style>{PUBLIC_CSS}</style>
       </div>
     );
   }
@@ -171,7 +171,6 @@ export default function PublicChecklistPage() {
             Si el link fue compartido por WhatsApp, pídele a tu contacto que lo reenvíe.
           </p>
         </div>
-        <style>{PUBLIC_CSS}</style>
       </div>
     );
   }
@@ -184,7 +183,6 @@ export default function PublicChecklistPage() {
           <h1 style={S.h1}>Este link fue desactivado</h1>
           <p style={S.muted}>El equipo de Jardines del Lago revocó este enlace. Si crees que es un error, contacta directamente a tu asesor.</p>
         </div>
-        <style>{PUBLIC_CSS}</style>
       </div>
     );
   }
@@ -197,7 +195,6 @@ export default function PublicChecklistPage() {
           <h1 style={S.h1}>Este link ha expirado</h1>
           <p style={S.muted}>La evaluación ya no está disponible. Si necesitas responderla, contacta a tu asesor para que te envíe un nuevo enlace.</p>
         </div>
-        <style>{PUBLIC_CSS}</style>
       </div>
     );
   }
@@ -216,7 +213,6 @@ export default function PublicChecklistPage() {
             Enviada: {new Date().toLocaleString('es-GT', { dateStyle: 'long', timeStyle: 'short' })}
           </p>
         </div>
-        <style>{PUBLIC_CSS}</style>
       </div>
     );
   }
@@ -398,7 +394,6 @@ export default function PublicChecklistPage() {
         Jardines del Lago · Evaluación del cliente · Link seguro
       </footer>
 
-      <style>{PUBLIC_CSS}</style>
     </div>
   );
 }
@@ -505,10 +500,3 @@ const S = {
   fineprint: { fontSize: 11, color: '#94a3b8', textAlign: 'center', marginTop: 10, lineHeight: 1.4 },
   footer: { textAlign: 'center', padding: '14px 12px 24px', fontSize: 11, color: '#94a3b8' },
 };
-
-const PUBLIC_CSS = `
-@keyframes pcpSpin { to { transform: rotate(360deg); } }
-@media (min-width: 640px) {
-  .pcp-card-padding-fix { padding: 28px !important; }
-}
-`;

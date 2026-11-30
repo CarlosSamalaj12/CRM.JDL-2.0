@@ -1,5 +1,6 @@
 import * as salonesService from '../services/salonesService.js';
 import { emitChange } from '../helpers/socketEvents.js';
+import { devErrorDetail } from '../middlewares/errorHandler.js';
 
 export async function listSalones(req, res) {
   try {
@@ -8,7 +9,7 @@ export async function listSalones(req, res) {
     return res.json(result);
   } catch (error) {
     console.error('Error en GET /api/salones:', error);
-    return res.status(500).json({ ok: false, message: 'No se pudieron leer los salones.', detail: error.message });
+    return res.status(500).json({ ok: false, message: 'No se pudieron leer los salones.', ...devErrorDetail(error) });
   }
 }
 
@@ -34,7 +35,7 @@ export async function saveSalon(req, res) {
       return res.status(err.statusCode).json({ ok: false, code: err.code, message: err.message });
     }
     console.error('Error en POST /api/salones:', err);
-    return res.status(500).json({ ok: false, message: 'Error al guardar el salón.', detail: err.message });
+    return res.status(500).json({ ok: false, message: 'Error al guardar el salón.', ...devErrorDetail(err) });
   }
 }
 
@@ -55,7 +56,7 @@ export async function toggleSalonStatus(req, res) {
       return res.status(err.statusCode).json({ ok: false, code: err.code, message: err.message });
     }
     console.error('Error en PATCH /api/salones/:name/status:', err);
-    return res.status(500).json({ ok: false, message: 'Error al cambiar el estado del salón.', detail: err.message });
+    return res.status(500).json({ ok: false, message: 'Error al cambiar el estado del salón.', ...devErrorDetail(err) });
   }
 }
 
@@ -87,6 +88,6 @@ export async function deleteSalon(req, res) {
       });
     }
     console.error('Error en DELETE /api/salones/:name:', err);
-    return res.status(500).json({ ok: false, message: 'Error al eliminar el salón.', detail: err.message });
+    return res.status(500).json({ ok: false, message: 'Error al eliminar el salón.', ...devErrorDetail(err) });
   }
 }

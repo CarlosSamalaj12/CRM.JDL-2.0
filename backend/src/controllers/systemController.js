@@ -1,4 +1,5 @@
 import * as systemService from '../services/systemService.js';
+import { devErrorDetail } from '../middlewares/errorHandler.js';
 
 const PRINT_CSP =
   "default-src 'none'; script-src 'unsafe-inline' 'self' 'unsafe-eval'; style-src 'unsafe-inline' https: http:; img-src 'self' data: blob: https: http:; font-src 'self' data: https: http:; connect-src 'self' https: http: ws: wss:;";
@@ -79,7 +80,7 @@ export async function disableMaintenance(req, res) {
     return res.status(500).json({
       ok: false,
       message: 'Error interno al desactivar modo mantenimiento.',
-      detail: error.message,
+      ...devErrorDetail(error),
     });
   }
 }

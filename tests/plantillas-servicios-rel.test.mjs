@@ -67,8 +67,9 @@ test('SettingsPlantillas.jsx resuelve ítems dinámicamente contra el catálogo 
 });
 
 test('QuoteModal.jsx resuelve ítems de plantilla dinámicamente con catalogServices', () => {
-  const quoteModalPath = path.join(projectRoot, 'src', 'modules', 'calendar', 'components', 'QuoteModal.jsx');
-  const quoteModalCode = fs.readFileSync(quoteModalPath, 'utf8');
+  const hookPath = path.join(projectRoot, 'src', 'modules', 'calendar', 'components', 'quoteModal', 'hooks', 'useQuoteCatalogAndBackup.js');
+  const quoteModalCode = fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'calendar', 'components', 'QuoteModal.jsx'), 'utf8') + '\n' +
+    fs.readFileSync(hookPath, 'utf8');
 
   assert.ok(quoteModalCode.includes('handleApplyTemplate'), 'Debe contener handleApplyTemplate');
   assert.ok(quoteModalCode.includes('catalogServices.find'), 'Debe resolver dinámicamente contra catalogServices al aplicar');

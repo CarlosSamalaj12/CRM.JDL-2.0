@@ -396,7 +396,6 @@ export default function SettingsSalones({ inline, onBack }) {
   /* ── MODAL MODE (legacy) ── */
   return (
     <>
-      <style>{`#salonesBackdrop{display:none;}`}</style>
       <div className="modalBackdrop" id="salonesBackdrop" hidden onClick={(e) => { if (salonesModalRef.current && !salonesModalRef.current.contains(e.target)) handleClose(); }}>
         <div ref={salonesModalRef} className="modal" role="dialog" aria-modal="true" aria-labelledby="salonesTitle">
           <div className="modalHeader">

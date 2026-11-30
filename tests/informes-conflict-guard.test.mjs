@@ -57,8 +57,10 @@ test('informeRoutes.js registra POST /resolve-conflicts para resolución de conf
 
 test('eventsService.js ejecuta blindaje antidesfase retornando HTTP 409 Conflict si hay desfasamiento no resuelto', () => {
   const eventsSvcPath = path.join(projectRoot, 'backend', 'src', 'services', 'eventsService.js');
+  const eventsDir = path.join(projectRoot, 'backend', 'src', 'services', 'events');
   assert.ok(fs.existsSync(eventsSvcPath), 'eventsService.js debe existir');
-  const content = fs.readFileSync(eventsSvcPath, 'utf8');
+  const content = fs.readFileSync(eventsSvcPath, 'utf8') + '\n' +
+    fs.readdirSync(eventsDir).map(f => fs.readFileSync(path.join(eventsDir, f), 'utf8')).join('\n');
 
   assert.ok(content.includes('applyInformeResolutionsInternal'), 'eventsService debe importar applyInformeResolutionsInternal');
   assert.ok(content.includes('INFORMES_DESYNC_BLOCKED'), 'Debe emitir código INFORMES_DESYNC_BLOCKED ante desfasamiento');

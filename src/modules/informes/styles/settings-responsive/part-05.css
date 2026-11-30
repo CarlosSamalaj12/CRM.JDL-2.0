@@ -1,0 +1,263 @@
+/**
+ * settings-responsive/part-05.css — @layer modules (parte 5/5)
+ */
+@layer modules {
+    /* ═══════════════════════════════════════════════════
+     POS CONSTRUCTOR — VIEWPORT CALIBRATION & DESKTOP LOCK
+     ═══════════════════════════════════════════════════ */
+    @media (min-width: 768px) {
+    .informes-shell.is-pos-view {
+      height: 100vh !important;
+      height: 100dvh !important;
+      max-height: 100vh !important;
+      max-height: 100dvh !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+      padding: 0.5rem 1.25rem 0 !important;
+      margin: 0 auto !important;
+      box-sizing: border-box !important;
+      max-width: 1560px !important;
+    }
+
+    .informes-shell.is-pos-view .app-header {
+      margin-bottom: 0.35rem !important;
+      padding: 0.45rem 1rem !important;
+      flex-shrink: 0 !important;
+      position: static !important;
+    }
+
+    .informes-shell.is-pos-view > main {
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+
+    .informes-shell.is-pos-view .pos-page {
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
+      height: 100% !important;
+      max-height: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+      gap: 0.35rem !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .informes-shell.is-pos-view .pos-topbar {
+      padding: 0.35rem 0.75rem !important;
+      flex-shrink: 0 !important;
+    }
+
+    .informes-shell.is-pos-view .pos-tabs {
+      padding-top: 0 !important;
+      flex-shrink: 0 !important;
+    }
+
+    .informes-shell.is-pos-view .pos-body-3col {
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
+      display: grid !important;
+      grid-template-columns: 290px 105px 1fr !important;
+      gap: 0.5rem !important;
+      overflow: hidden !important;
+    }
+
+    .informes-shell.is-pos-view .pos-ticket {
+      display: flex !important;
+      flex-direction: column !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+    }
+
+    .informes-shell.is-pos-view .pos-ticket-body {
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      padding: 0.4rem !important;
+    }
+
+    .informes-shell.is-pos-view .pos-categorias {
+      height: 100% !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+    }
+
+    .informes-shell.is-pos-view .pos-elementos {
+      height: 100% !important;
+      min-height: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+
+    .informes-shell.is-pos-view .pos-elem-grid {
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+    }
+
+    .informes-shell.is-pos-view .pos-bottom-actions {
+      flex-shrink: 0 !important;
+      position: sticky !important;
+      bottom: 0 !important;
+      z-index: 100 !important;
+      margin-top: auto !important;
+      padding: 0.5rem 1rem !important;
+      box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.08) !important;
+      background: var(--bg-card) !important;
+    }
+  }
+    @media (max-width: 767px) {
+    .informes-shell.is-pos-view {
+      height: auto !important;
+      max-height: none !important;
+      overflow-y: auto !important;
+      padding-bottom: 70px !important;
+    }
+
+    .informes-shell.is-pos-view > main,
+    .informes-shell.is-pos-view .pos-page,
+    .informes-shell.is-pos-view .pos-body-3col {
+      overflow: visible !important;
+      height: auto !important;
+      max-height: none !important;
+    }
+
+    .informes-shell.is-pos-view .pos-bottom-actions {
+      position: fixed !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 9999 !important;
+      padding: 0.5rem 0.75rem !important;
+    }
+
+    .informes-shell.is-pos-view .mobile-hamburger-btn {
+      display: none !important;
+    }
+  }
+    /* ============================================
+     ESTILOS COMPLEMENTARIOS MIGRADOS DE styles.scss
+     ============================================ */
+    .reports-root .btn-exit {
+    background: transparent;
+    color: var(--text-muted);
+    border: none;
+    padding: 0.4rem 0.5rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: all var(--duration-fast) var(--ease);
+    position: relative;
+    overflow: visible;
+    outline: none;
+  }
+    .reports-root .btn-exit:hover {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+    .reports-root .btn-exit:focus-visible {
+    outline: 2px solid var(--danger);
+    outline-offset: 2px;
+  }
+    .reports-root .btn-exit:active {
+    transform: scale(0.88);
+  }
+    .reports-root .btn-exit svg {
+    transition: transform 0.2s var(--ease-bounce);
+  }
+    .reports-root .btn-exit:hover svg {
+    transform: scale(1.2);
+  }
+    .reports-root .btn-exit:hover .crm-icon-x {
+    transform: rotate(90deg) scale(1.2);
+  }
+    .reports-root .btn-exit:hover .crm-icon-logout {
+    transform: translateX(2px) scale(1.2);
+  }
+    .reports-root .pos-ticket-item-nombre {
+    flex: 1;
+    font-weight: 600;
+    color: var(--text-main);
+    font-size: 0.72rem;
+  }
+    .reports-root .crm-icon {
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.2s ease, stroke-width 0.2s ease;
+  }
+    .reports-root button:hover .crm-icon-settings,
+  .reports-root a:hover .crm-icon-settings,
+  .reports-root .crm-icon-settings:hover {
+    transform: rotate(60deg);
+  }
+    .reports-root button:hover .crm-icon-download,
+  .reports-root a:hover .crm-icon-download,
+  .reports-root .crm-icon-download:hover {
+    animation: crm-icon-bounce 1s ease infinite;
+  }
+    @keyframes crm-icon-bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(3px); }
+  }
+    .reports-root button:hover .crm-icon-bell,
+  .reports-root a:hover .crm-icon-bell,
+  .reports-root .crm-icon-bell:hover,
+  .reports-root .crm-icon-alertcircle:hover {
+    animation: crm-icon-wiggle 0.5s ease;
+  }
+    @keyframes crm-icon-wiggle {
+    0%, 100% { transform: rotate(0); }
+    20% { transform: rotate(-10deg); }
+    40% { transform: rotate(10deg); }
+    60% { transform: rotate(-6deg); }
+    80% { transform: rotate(6deg); }
+  }
+    .reports-root button:hover .crm-icon-trash,
+  .reports-root a:hover .crm-icon-trash,
+  .reports-root .crm-icon-trash:hover {
+    animation: crm-icon-shake 0.4s ease;
+  }
+    @keyframes crm-icon-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-1.5px) rotate(-1deg); }
+    75% { transform: translateX(1.5px) rotate(1deg); }
+  }
+    .reports-root button:hover .crm-icon-send,
+  .reports-root a:hover .crm-icon-send,
+  .reports-root .crm-icon-send:hover {
+    transform: translate(2px, -2px) scale(1.05);
+  }
+    .reports-root button:hover .crm-icon-arrowleft,
+  .reports-root a:hover .crm-icon-arrowleft,
+  .reports-root .crm-icon-arrowleft:hover {
+    transform: translateX(-3px);
+  }
+    .reports-root .crm-icon-sun:hover {
+    transform: rotate(30deg) scale(1.1);
+  }
+    .reports-root .crm-icon-moon:hover {
+    transform: rotate(-15deg) scale(1.1);
+  }
+    .reports-root .search-input-wrapper:focus-within .crm-icon-search,
+  .reports-root button:hover .crm-icon-search {
+    transform: scale(1.12);
+  }
+    @media print {
+    .reports-root .mobile-drawer-backdrop {
+      display: none !important;
+    }
+  }
+}

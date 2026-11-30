@@ -5,10 +5,16 @@ import path from 'node:path';
 
 const projectRoot = process.cwd();
 
+const readEventsBackendBundle = () => {
+  const evDir = path.join(projectRoot, 'backend', 'src', 'services', 'events');
+  return fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'eventsService.js'), 'utf8') + '\n' +
+    fs.readdirSync(evDir).map(f => fs.readFileSync(path.join(evDir, f), 'utf8')).join('\n');
+};
+
 test('eventsService.js implementa toIsoDate, DATE_FORMAT y filtrado por última versión activa de informes', () => {
   const filePath = path.join(projectRoot, 'backend', 'src', 'services', 'eventsService.js');
   assert.ok(fs.existsSync(filePath), 'eventsService.js debe existir');
-  const content = fs.readFileSync(filePath, 'utf8');
+  const content = readEventsBackendBundle();
 
   // toIsoDate helper
   assert.ok(content.includes('export const toIsoDate = (val) =>'), 'Debe definir toIsoDate');
@@ -56,8 +62,7 @@ test('ReservationForm.jsx guarda cotizaciones atómicamente sin gatillar handleA
 });
 
 test('eventsService.js protege actualizaciones parciales con hasExplicitMultiSlots y slotsForCoverageCheck', () => {
-  const filePath = path.join(projectRoot, 'backend', 'src', 'services', 'eventsService.js');
-  const content = fs.readFileSync(filePath, 'utf8');
+  const content = readEventsBackendBundle();
 
   assert.ok(content.includes('const hasExplicitMultiSlots ='), 'Debe detectar si es una actualización multi-slot explícita');
   assert.ok(content.includes('let slotsForCoverageCheck = expanded;'), 'Debe inicializar slotsForCoverageCheck');
@@ -83,8 +88,7 @@ test('db/migrations registra ensureQuotePropinasStructure en MIGRATIONS y CANONI
 });
 
 test('eventsService.js, eventsQuoteService.js y eventService.js protegen guardado de cotizaciones con isQuoteOnly y auto-migración de propinas', () => {
-  const evSvcPathBackend = path.join(projectRoot, 'backend', 'src', 'services', 'eventsService.js');
-  const evSvcCodeBackend = fs.readFileSync(evSvcPathBackend, 'utf8');
+  const evSvcCodeBackend = readEventsBackendBundle();
   const evQuoteSvcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'eventsQuoteService.js'), 'utf8');
 
   assert.ok(evSvcCodeBackend.includes('const isQuoteOnly = !!(body?.isQuoteOnly || eventData?.isQuoteOnly || body?.quoteOnly);'), 'updateEvent debe detectar isQuoteOnly');
@@ -99,13 +103,19 @@ test('eventsService.js, eventsQuoteService.js y eventService.js protegen guardad
 });
 
 test('eventsService.js, eventsQuoteService.js y QuoteModal.jsx blindan guardado ante 503/409 y permiten descargar/restaurar respaldo JSON', () => {
-  const evSvcCodeBackend = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'eventsService.js'), 'utf8');
+  const evSvcCodeBackend = readEventsBackendBundle();
   const evQuoteSvcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'eventsQuoteService.js'), 'utf8');
   assert.ok(evSvcCodeBackend.includes('hasScheduleOrSalonFields'), 'updateEvent debe detectar si el payload incluye cambios de fechas o salones');
   assert.ok(evSvcCodeBackend.includes('await saveEventQuote(rawId,'), 'updateEvent debe delegar payloads solo-cotización sin fechas ni salones a saveEventQuote');
   assert.ok(evQuoteSvcCode.includes('const hasIncomingItems = items.length > 0;'), 'saveEventQuote debe evaluar hasIncomingItems en Node para evitar pasar quoteJson 5 veces a MariaDB');
 
-  const quoteModalCode = fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'calendar', 'components', 'QuoteModal.jsx'), 'utf8');
+  const quoteModalDir = path.join(projectRoot, 'src', 'modules', 'calendar', 'components', 'quoteModal');
+  const quoteModalCode = [
+    fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'calendar', 'components', 'QuoteModal.jsx'), 'utf8'),
+    fs.readFileSync(path.join(quoteModalDir, 'hooks', 'useQuoteCatalogAndBackup.js'), 'utf8'),
+    fs.readFileSync(path.join(quoteModalDir, 'hooks', 'useQuoteSaveAndPrint.js'), 'utf8'),
+    fs.readFileSync(path.join(quoteModalDir, 'QuoteSubModals.jsx'), 'utf8'),
+  ].join('\n');
   assert.ok(quoteModalCode.includes('downloadQuoteJsonBackup'), 'QuoteModal debe incluir descarga de respaldo .json');
   assert.ok(quoteModalCode.includes('handleApplyJsonBackup'), 'QuoteModal debe incluir restauración desde respaldo JSON');
   assert.ok(quoteModalCode.includes('qav-btn-download-json'), 'Alerta de error debe permitir descargar .json sin cerrar el modal');
@@ -124,7 +134,7 @@ test('Bloque 1: Reservas y Calendario operan con endpoints atómicos sin loadSta
   assert.ok(routesCode.includes("'/:id/reminders/:reminderId'") && routesCode.includes('updateEventReminder'), 'Debe exponer PUT /api/events/:id/reminders/:reminderId');
 
   const ctrlCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'controllers', 'eventsController.js'), 'utf8');
-  const backendSvcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'eventsService.js'), 'utf8');
+  const backendSvcCode = readEventsBackendBundle();
   const valCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'validators', 'eventsValidators.js'), 'utf8');
   assert.ok(ctrlCode.includes('export async function checkEventConflicts'), 'eventsController debe exportar checkEventConflicts');
   assert.ok(ctrlCode.includes('export async function getEventReservation'), 'eventsController debe exportar getEventReservation');
@@ -722,10 +732,12 @@ test('Dominio 11 (advances): 4 capas ESM, transacciones, JWT en /api/anticipos/*
   assert.ok(!serverCode.includes('app.get("/api/anticipos/historial/:eventId"'), 'server.cjs no debe registrar historial_anticipos inline');
   assert.ok(!serverCode.includes('app.get("/api/events/:eventId/anticipos"'), 'server.cjs no debe registrar CRUD de anticipos inline');
 
-  const quoteModalCode = fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'calendar', 'components', 'QuoteModal.jsx'), 'utf8');
-  assert.ok(quoteModalCode.includes('withAuthTokenUrl(previewVoucher.evidenceDataUrl)'), 'QuoteModal debe autenticar URLs de evidencia');
+  const quoteAdvancesCode = fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'calendar', 'components', 'quoteModal', 'QuoteAdvancesPanel.jsx'), 'utf8');
+  assert.ok(quoteAdvancesCode.includes('withAuthTokenUrl(previewVoucher.evidenceDataUrl)'), 'QuoteAdvancesPanel debe autenticar URLs de evidencia');
 
-  const contabCode = fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsContabilidad.jsx'), 'utf8');
+  const contabDir = path.join(projectRoot, 'src', 'modules', 'reports', 'contabilidad');
+  const contabCode = fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsContabilidad.jsx'), 'utf8') + '\n' +
+    fs.readdirSync(contabDir).map(f => fs.readFileSync(path.join(contabDir, f), 'utf8')).join('\n');
   assert.ok(contabCode.includes('withAuthTokenUrl(previewVoucher.evidenceDataUrl)'), 'ReportsContabilidad debe autenticar URLs de evidencia');
   assert.ok(!contabCode.includes('setPreviewVoucher(adv.evidenceDataUrl)'), 'ReportsContabilidad debe pasar el objeto adv a setPreviewVoucher');
 });
@@ -1097,8 +1109,8 @@ test('Ola 4.4 (events): 4 capas ESM, validación Zod, cálculo financiero de cot
   assert.equal(validators.saveEventChecklistSchema.safeParse({ checklist: { ok: true } }).success, true);
   assert.equal(validators.saveEventChecklistSchema.safeParse({}).success, false);
 
-  const svcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'eventsService.js'), 'utf8');
-  assert.ok(svcCode.includes("from './informeService.js'"), 'eventsService debe importar applyInformeResolutionsInternal desde informeService.js');
+  const svcCode = readEventsBackendBundle();
+  assert.ok(/from ['"]\.\.?\/informeService\.js['"]/.test(svcCode), 'eventsService debe importar applyInformeResolutionsInternal desde informeService.js');
 
   const ctrlCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'controllers', 'eventsController.js'), 'utf8');
   assert.ok(!ctrlCode.includes("from '../config/db.js'"), 'eventsController ya no debe importar pool directamente');

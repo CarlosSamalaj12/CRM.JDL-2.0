@@ -1,0 +1,628 @@
+/**
+ * quoteMobile/part-04.css — @layer modules (parte 4/5)
+ */
+@layer modules {
+    .qsave-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 18px;
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    outline: none;
+    user-select: none;
+    min-height: 72px;
+    box-sizing: border-box;
+  }
+    .qsave-card:focus-visible {
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.4);
+  }
+    .qsave-card-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+    .qsave-card-icon-box.is-blue {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    color: #0284c7;
+    border: 1px solid #bfdbfe;
+  }
+    .qsave-card-icon-box.is-emerald {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    color: #059669;
+    border: 1px solid #a7f3d0;
+  }
+    .qsave-card-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+    .qsave-card-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 3px;
+    line-height: 1.2;
+  }
+    .qsave-card-title {
+    font-size: 15px !important;
+    font-weight: 750 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.015em !important;
+    white-space: nowrap !important;
+    line-height: 1.2 !important;
+  }
+    .qsave-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2.5px 8px !important;
+    border-radius: 6px;
+    font-size: 10.5px !important;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    line-height: 1.2 !important;
+  }
+    .qsave-pill.is-blue {
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+    .qsave-pill.is-emerald {
+    background: #dcfce7;
+    color: #15803d;
+  }
+    .qsave-card-desc {
+    font-size: 13px !important;
+    color: #334155 !important;
+    line-height: 1.4 !important;
+    font-weight: 500 !important;
+    letter-spacing: -0.005em !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+    .qsave-card:hover .qsave-card-desc {
+    color: #0f172a !important;
+  }
+    .qsave-card-arrow {
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+  }
+    /* Card hover animations */
+    .qsave-card.is-print:hover {
+    border-color: #38bdf8;
+    background: #f8fafc;
+    box-shadow: 0 8px 22px -4px rgba(2, 132, 199, 0.15), 0 0 0 1px rgba(2, 132, 199, 0.35);
+    transform: translateY(-2px);
+  }
+    .qsave-card.is-print:hover .qsave-card-arrow {
+    color: #0284c7;
+    transform: translateX(4px);
+  }
+    .qsave-card.is-print:hover .qsave-card-icon-box {
+    transform: scale(1.06);
+  }
+    .qsave-card.is-whatsapp:hover {
+    border-color: #34d399;
+    background: #f8fafc;
+    box-shadow: 0 8px 22px -4px rgba(5, 150, 105, 0.15), 0 0 0 1px rgba(5, 150, 105, 0.35);
+    transform: translateY(-2px);
+  }
+    .qsave-card.is-whatsapp:hover .qsave-card-arrow {
+    color: #059669;
+    transform: translateX(4px);
+  }
+    .qsave-card.is-whatsapp:hover .qsave-card-icon-box {
+    transform: scale(1.06);
+  }
+    .qsave-card:active {
+    transform: scale(0.985) translateY(0);
+  }
+    /* Botón Cancelar/Cerrar */
+    body .swal2-cancel.qsave-cancel-btn {
+    background: #f8fafc !important;
+    color: #64748b !important;
+    border: 1.5px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    padding: 8px 26px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    transition: all 0.15s ease !important;
+  }
+    body .swal2-cancel.qsave-cancel-btn:hover {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    transform: translateY(-1px) !important;
+  }
+    /* ==========================================================================
+     MODAL EJECUTIVO: CONFIRMACIÓN DE PLANTILLA APLICADA (STITCH MCP REDESIGN)
+     ========================================================================== */
+    body:not(.informes-theme) div.swal2-container div.swal2-popup.qtemplate-applied-popup,
+  div.swal2-container div.swal2-popup.qtemplate-applied-popup,
+  #qp-root div.swal2-container div.swal2-popup.qtemplate-applied-popup {
+    width: 490px !important;
+    max-width: 95vw !important;
+    border-radius: 20px !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(15, 23, 42, 0.05) !important;
+    border: 1px solid rgba(226, 232, 240, 0.9) !important;
+    font-family: inherit !important;
+  }
+    body:not(.informes-theme) div.swal2-container div.swal2-popup.qtemplate-applied-popup .swal2-title,
+  #qp-root div.swal2-container div.swal2-popup.qtemplate-applied-popup .swal2-title {
+    display: none !important;
+  }
+    body:not(.informes-theme) div.swal2-container div.swal2-popup.qtemplate-applied-popup .swal2-html-container,
+  #qp-root div.swal2-container div.swal2-popup.qtemplate-applied-popup .swal2-html-container {
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+    .qtemplate-modal-wrapper {
+    position: relative;
+    text-align: left;
+    user-select: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Plus Jakarta Sans", Inter, sans-serif;
+    color: #1e293b;
+  }
+    .qtemplate-accent-bar {
+    height: 5px;
+    width: 100%;
+    background: linear-gradient(90deg, #10b981 0%, #0d9488 50%, #059669 100%);
+  }
+    .qtemplate-accent-bar.is-amber {
+    background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+  }
+    .qtemplate-close-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    z-index: 2;
+  }
+    .qtemplate-close-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+    border-color: #cbd5e1;
+    transform: rotate(90deg);
+  }
+    .qtemplate-content-body {
+    padding: 24px 26px 20px 26px;
+  }
+    .qtemplate-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+    .qtemplate-icon-wrapper {
+    position: relative;
+    flex-shrink: 0;
+  }
+    .qtemplate-icon-box {
+    width: 50px;
+    height: 50px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border: 1px solid #a7f3d0;
+    color: #059669;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6);
+  }
+    .qtemplate-icon-box.is-amber {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: #fde68a;
+    color: #d97706;
+  }
+    .qtemplate-icon-badge {
+    position: absolute;
+    bottom: -3px;
+    right: -3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #059669;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 2px #ffffff;
+  }
+    .qtemplate-header-text {
+    flex: 1;
+    padding-top: 2px;
+    padding-right: 28px;
+  }
+    .qtemplate-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+    margin-bottom: 6px;
+  }
+    .qtemplate-status-pill.is-amber {
+    background: #fffbeb;
+    color: #b45309;
+    border-color: #fde68a;
+  }
+    .qtemplate-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #22c55e;
+    animation: pulse-dot 1.8s infinite;
+  }
+    @keyframes pulse-dot {
+    0% { transform: scale(0.95); opacity: 0.7; }
+    50% { transform: scale(1.3); opacity: 1; }
+    100% { transform: scale(0.95); opacity: 0.7; }
+  }
+    .qtemplate-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.25;
+  }
+    .qtemplate-summary-card {
+    margin-top: 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+    .qtemplate-summary-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+    .qtemplate-summary-label {
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748b;
+  }
+    .qtemplate-summary-sub {
+    font-size: 11px;
+    color: #94a3b8;
+  }
+    .qtemplate-chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+    .qtemplate-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+    .qtemplate-chip.is-template {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+  }
+    .qtemplate-chip-muted {
+    color: #64748b;
+    font-weight: 500;
+  }
+    .qtemplate-chip-val {
+    color: #0f172a;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+    .qtemplate-chip-indicator {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #6366f1;
+  }
+    .qtemplate-chip.is-count {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    font-weight: 700;
+  }
+    .qtemplate-badge-ready {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: #047857;
+    background: #d1fae5;
+    padding: 4px 9px;
+    border-radius: 6px;
+  }
+    .qtemplate-preview-container {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+  }
+    .qtemplate-preview-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    margin-bottom: 6px;
+  }
+    .qtemplate-preview-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+    .qtemplate-preview-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid #f1f5f9;
+  }
+    .qtemplate-preview-item-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 65%;
+  }
+    .qtemplate-preview-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #10b981;
+    flex-shrink: 0;
+  }
+    .qtemplate-preview-name {
+    color: #1e293b;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+    .qtemplate-preview-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+    .qtemplate-preview-qty {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+    .qtemplate-preview-price {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+    .qtemplate-preview-more {
+    font-size: 11px;
+    color: #64748b;
+    text-align: center;
+    padding-top: 4px;
+    font-weight: 600;
+  }
+    .qtemplate-desc {
+    margin: 14px 0 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #475569;
+  }
+    .qtemplate-sync-footer {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+    .qtemplate-sync-text {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #047857;
+    font-weight: 650;
+  }
+    .qtemplate-sync-total {
+    font-size: 12px;
+    color: #0f172a;
+    font-weight: 750;
+  }
+    .qtemplate-actions {
+    margin-top: 18px;
+    display: flex;
+    gap: 10px;
+  }
+    .qtemplate-btn-confirm {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 750;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    transition: all 0.2s ease;
+  }
+    .qtemplate-btn-confirm:hover {
+    background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.35);
+    transform: translateY(-1px);
+  }
+    .qtemplate-btn-confirm.is-amber {
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25);
+  }
+    .qtemplate-btn-confirm.is-amber:hover {
+    background: linear-gradient(135deg, #b45309 0%, #92400e 100%);
+  }
+    .qtemplate-timer-wrap {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+  }
+    .qtemplate-timer-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: #94a3b8;
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+    .qtemplate-timer-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+    .qtemplate-timer-sec {
+    font-family: monospace;
+    color: #64748b;
+    font-weight: 700;
+  }
+    .qtemplate-timer-track {
+    width: 100%;
+    height: 4px;
+    background: #f1f5f9;
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+    .qtemplate-timer-bar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #10b981, #0d9488);
+    border-radius: 9999px;
+    animation: qtemplate-progress 4s linear forwards;
+  }
+    @keyframes qtemplate-progress {
+    from { width: 100%; }
+    to { width: 0%; }
+  }
+    /* ==========================================================================
+     MODAL EJECUTIVO: GUÍA DE WHATSAPP
+     ========================================================================== */
+    body div.swal2-container div.swal2-popup.qwa-swal-popup {
+    width: 490px !important;
+    max-width: 95vw !important;
+    border-radius: 22px !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.28) !important;
+    padding: 26px 24px 20px 24px !important;
+    font-family: inherit !important;
+  }
+    body div.swal2-container div.swal2-popup.qwa-swal-popup .swal2-title {
+    display: none !important;
+  }
+    body div.swal2-container div.swal2-popup.qwa-swal-popup .swal2-html-container {
+    margin: 0 !important;
+    padding: 0 !important;
+    color: inherit !important;
+    overflow: visible !important;
+  }
+    body div.swal2-container div.swal2-popup.qwa-swal-popup .swal2-actions {
+    margin-top: 18px !important;
+    gap: 10px !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+  }
+    .qwa-dialog-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: left;
+  }
+    .qwa-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 16px;
+    width: 100%;
+  }
+    .qwa-header-icon-box {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border: 1.5px solid #a7f3d0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #059669;
+    margin-bottom: 10px;
+    box-shadow: 0 6px 16px -2px rgba(16, 185, 129, 0.2);
+  }
+    .qwa-title {
+    margin: 0 0 4px 0;
+    font-size: 19px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+}

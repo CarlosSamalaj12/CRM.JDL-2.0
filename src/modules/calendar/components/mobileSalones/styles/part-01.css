@@ -1,0 +1,641 @@
+/**
+ * mobileSalones/styles/part-01.css — @layer modules (parte 1/3)
+ */
+@layer modules {
+    .mobile-salones-root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #0f172a;
+    padding-bottom: 20px;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+    /* ─── TOPBAR ─── */
+    .ms-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    padding: 10px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+    .ms-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+    .ms-brand-info {
+    display: flex;
+    flex-direction: column;
+  }
+    .ms-brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1e1b4b;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+    .ms-brand-sub {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 500;
+  }
+    .ms-online-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    display: inline-block;
+  }
+    .ms-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+    .ms-icon-btn {
+    position: relative;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border-radius: 8px;
+    color: #475569;
+  }
+    .ms-notif-dot {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 8px;
+    height: 8px;
+    background: #ef4444;
+    border-radius: 50%;
+    border: 1.5px solid #ffffff;
+  }
+    .ms-avatar-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #e0e7ff;
+    color: #4338ca;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #c7d2fe;
+  }
+    /* Anular de forma radical cualquier pseudo-elemento button::after / button::before global que intercepte clics */
+    .mobile-salones-root button::after,
+  .mobile-salones-root button::before,
+  .mobile-salones-root *::after,
+  .ms-month-modal-backdrop button::after,
+  .ms-month-modal-backdrop button::before,
+  .ms-month-modal-backdrop *::after {
+    display: none !important;
+    content: none !important;
+    pointer-events: none !important;
+  }
+    /* ─── FECHA & TIRA SEMANAL PREMIUM ─── */
+    .ms-date-control-card {
+    background: linear-gradient(180deg, #ffffff 0%, #fcfdfe 100%) !important;
+    margin: 12px 14px 14px !important;
+    padding: 13px 12px 14px !important;
+    border-radius: 18px !important;
+    border: 1px solid rgba(226, 232, 240, 0.9) !important;
+    box-shadow: 0 4px 14px -3px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+    position: relative !important;
+    z-index: 10 !important;
+  }
+    .ms-date-picker-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 12px !important;
+    width: 100% !important;
+    position: relative !important;
+    z-index: 10 !important;
+  }
+    .ms-date-nav-group {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    position: relative !important;
+    z-index: 10 !important;
+  }
+    .ms-date-arrow {
+    all: unset !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    color: #334155 !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+    flex-shrink: 0 !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+    user-select: none !important;
+    position: relative !important;
+    z-index: 25 !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+    .ms-date-arrow:hover {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+  }
+    .ms-date-arrow:active {
+    transform: scale(0.9) !important;
+    background: #e2e8f0 !important;
+  }
+    .ms-date-arrow svg {
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    min-height: 18px !important;
+    display: block !important;
+    stroke: currentColor !important;
+    stroke-width: 2.4px !important;
+    pointer-events: none !important;
+  }
+    .ms-date-display {
+    all: unset !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    padding: 6px 14px 6px 11px !important;
+    border-radius: 9999px !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    transition: all 0.15s ease !important;
+    z-index: 25 !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+    .ms-date-display:hover {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+  }
+    .ms-date-display:active {
+    transform: scale(0.97) !important;
+    background: #e2e8f0 !important;
+  }
+    .ms-date-display svg,
+  .ms-date-display span {
+    pointer-events: none !important;
+  }
+    .ms-date-text {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.015em !important;
+    white-space: nowrap !important;
+    pointer-events: none !important;
+  }
+    .ms-date-caret {
+    color: #94a3b8 !important;
+    transition: transform 0.15s ease, color 0.15s ease !important;
+    flex-shrink: 0 !important;
+    pointer-events: none !important;
+  }
+    .ms-date-display:hover .ms-date-caret {
+    color: #475569 !important;
+    transform: translateY(1px) !important;
+  }
+    .ms-today-btn {
+    all: unset !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    padding: 0 14px !important;
+    margin: 0 !important;
+    border-radius: 9999px !important;
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    border: 1px solid #e2e8f0 !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+    flex-shrink: 0 !important;
+    user-select: none !important;
+    position: relative !important;
+    z-index: 25 !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+    .ms-today-btn:hover {
+    background: #e2e8f0 !important;
+    color: #0f172a !important;
+  }
+    .ms-today-btn:active {
+    transform: scale(0.93) !important;
+  }
+    .ms-today-btn.ms-today-active {
+    background: #eff6ff !important;
+    border-color: #bfdbfe !important;
+    color: #2563eb !important;
+  }
+    /* ─── MODAL DEDICADO PARA BUSCAR MES Y AÑO (PORTAL AL BODY) ─── */
+    .ms-month-modal-backdrop {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background: rgba(15, 23, 42, 0.6) !important;
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+    z-index: 999999 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 16px !important;
+    box-sizing: border-box !important;
+    animation: msFadeIn 0.18s ease-out !important;
+  }
+    .ms-month-modal-card {
+    background: #ffffff !important;
+    border-radius: 20px !important;
+    width: 100% !important;
+    max-width: 360px !important;
+    padding: 20px !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+    border: 1px solid #e2e8f0 !important;
+    box-sizing: border-box !important;
+    animation: msScaleIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    position: relative !important;
+  }
+    @keyframes msFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+    @keyframes msScaleIn {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+    .ms-month-modal-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 14px !important;
+  }
+    .ms-month-modal-title-wrap {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+    .ms-modal-icon-badge {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 10px !important;
+    background: #eef2ff !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    color: #4f46e5 !important;
+  }
+    .ms-month-modal-title-box {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+    .ms-month-modal-title {
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    line-height: 1.2 !important;
+  }
+    .ms-month-modal-sub {
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    color: #64748b !important;
+    margin-top: 2px !important;
+  }
+    .ms-month-modal-close {
+    all: unset !important;
+    box-sizing: border-box !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    color: #64748b !important;
+    background: #f1f5f9 !important;
+    transition: all 0.15s ease !important;
+  }
+    .ms-month-modal-close:hover {
+    background: #e2e8f0 !important;
+    color: #0f172a !important;
+  }
+    /* Stepper de Año */
+    .ms-year-stepper {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    padding: 6px 12px !important;
+    margin-bottom: 14px !important;
+  }
+    .ms-year-btn {
+    all: unset !important;
+    box-sizing: border-box !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    color: #1e293b !important;
+    cursor: pointer !important;
+    transition: all 0.12s ease !important;
+  }
+    .ms-year-btn:hover {
+    background: #f1f5f9 !important;
+  }
+    .ms-year-btn:active {
+    transform: scale(0.92) !important;
+  }
+    .ms-year-center-box {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 2px !important;
+  }
+    .ms-year-text {
+    font-size: 17px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    letter-spacing: 0.02em !important;
+  }
+    .ms-year-today-shortcut {
+    all: unset !important;
+    cursor: pointer !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    color: #4f46e5 !important;
+    background: #eef2ff !important;
+    padding: 1px 6px !important;
+    border-radius: 4px !important;
+  }
+    /* Grid de Meses */
+    .ms-month-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+    margin-bottom: 14px !important;
+  }
+    .ms-month-item-btn {
+    all: unset !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 10px 4px !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+    text-align: center !important;
+    position: relative !important;
+    touch-action: manipulation !important;
+  }
+    .ms-month-item-btn span {
+    pointer-events: none !important;
+  }
+    .ms-month-item-btn:hover:not(.ms-month-item-active) {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04) !important;
+  }
+    .ms-month-item-btn:active:not(.ms-month-item-active) {
+    transform: scale(0.95) !important;
+  }
+    .ms-month-short {
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    line-height: 1.2 !important;
+  }
+    .ms-month-full {
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    color: #64748b !important;
+    margin-top: 2px !important;
+  }
+    /* Mes seleccionado */
+    .ms-month-item-btn.ms-month-item-active {
+    background: linear-gradient(145deg, #4f46e5 0%, #4338ca 100%) !important;
+    border-color: #3730a3 !important;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35) !important;
+    transform: scale(1.02) !important;
+  }
+    .ms-month-item-btn.ms-month-item-active .ms-month-short {
+    color: #ffffff !important;
+  }
+    .ms-month-item-btn.ms-month-item-active .ms-month-full {
+    color: #c7d2fe !important;
+  }
+    /* Tarjeta de Fecha Exacta */
+    .ms-month-exact-date-box {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    padding: 10px 12px !important;
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    margin-bottom: 14px !important;
+  }
+    .ms-month-exact-label-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+    .ms-month-exact-label {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #475569 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+  }
+    .ms-month-exact-controls-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+    .ms-month-exact-input {
+    all: unset !important;
+    box-sizing: border-box !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    border: 1.5px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    border-radius: 9px !important;
+    padding: 0 10px !important;
+    height: 38px !important;
+    cursor: pointer !important;
+    flex: 1 !important;
+    min-width: 0 !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+  }
+    .ms-month-exact-input:focus {
+    border-color: #4f46e5 !important;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+  }
+    .ms-month-exact-input::-webkit-calendar-picker-indicator {
+    cursor: pointer !important;
+    opacity: 0.65 !important;
+    padding: 0 2px !important;
+    margin-left: 6px !important;
+    transition: opacity 0.15s ease !important;
+  }
+    .ms-month-exact-input::-webkit-calendar-picker-indicator:hover {
+    opacity: 1 !important;
+  }
+    .ms-month-exact-apply-btn {
+    all: unset !important;
+    box-sizing: border-box !important;
+    background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%) !important;
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    height: 38px !important;
+    padding: 0 18px !important;
+    border-radius: 9px !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 2px 4px rgba(79, 70, 229, 0.25) !important;
+    touch-action: manipulation !important;
+  }
+    .ms-month-exact-apply-btn:hover {
+    background: linear-gradient(135deg, #4338ca 0%, #3730a3 100%) !important;
+    box-shadow: 0 4px 8px rgba(79, 70, 229, 0.35) !important;
+  }
+    .ms-month-exact-apply-btn:active {
+    transform: scale(0.95) !important;
+  }
+    .ms-month-modal-footer {
+    display: flex !important;
+    gap: 8px !important;
+  }
+    .ms-month-today-btn {
+    all: unset !important;
+    box-sizing: border-box !important;
+    flex: 1 !important;
+    padding: 10px !important;
+    background: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    color: #1d4ed8 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    border-radius: 12px !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    transition: all 0.12s ease !important;
+  }
+    .ms-month-today-btn:hover {
+    background: #dbeafe !important;
+  }
+    .ms-month-cancel-btn {
+    all: unset !important;
+    box-sizing: border-box !important;
+    flex: 1 !important;
+    padding: 10px !important;
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #475569 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    border-radius: 12px !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    transition: all 0.12s ease !important;
+  }
+    .ms-month-cancel-btn:hover {
+    background: #e2e8f0 !important;
+    color: #0f172a !important;
+  }
+    .ms-week-strip {
+    display: grid !important;
+    grid-template-columns: repeat(7, 1fr) !important;
+    gap: 6px !important;
+  }
+    .ms-week-day-pill {
+    all: unset !important;
+    box-sizing: border-box !important;
+    background: #f8fafc !important;
+    border: 1px solid #eef2f6 !important;
+    border-radius: 14px !important;
+    padding: 8px 2px 7px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    cursor: pointer !important;
+    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    user-select: none !important;
+    position: relative !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02) !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+    .ms-week-day-pill:hover:not(.ms-day-selected) {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 3px 6px -1px rgba(15, 23, 42, 0.06) !important;
+  }
+}

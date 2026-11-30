@@ -3,6 +3,7 @@ const fs = require("fs");
 const http = require("http");
 const express = require("express");
 const compression = require("compression");
+const helmet = require("helmet");
 const jwt = require("jsonwebtoken");
 const { Server } = require("socket.io");
 require("dotenv").config();
@@ -26,16 +27,61 @@ const DB_PORT = Number(process.env.DB_PORT || 3306);
 const DB_USER = process.env.DB_USER || "root";
 const DB_NAME = process.env.DB_NAME || "crm_jdl";
 
+const EXTRA_CORS_ORIGINS = new Set(
+  String(process.env.CORS_ORIGINS || "")
+    .split(",")
+    .map((o) => o.trim().replace(/\/+$/, ""))
+    .filter(Boolean)
+);
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  const normalized = String(origin).trim().replace(/\/+$/, "");
+  if (EXTRA_CORS_ORIGINS.has(normalized)) return true;
+
+  try {
+    const parsed = new URL(normalized);
+    if (!["http:", "https:"].includes(parsed.protocol)) return false;
+    const host = parsed.hostname.toLowerCase();
+
+    if (host === "localhost" || host === "127.0.0.1") return true;
+    if (host === "jardinesdellago.com" || host.endsWith(".jardinesdellago.com")) return true;
+
+    // Permitir acceso desde red local LAN (dev/tablets internas)
+    if (
+      /^192\.168\.\d{1,3}\.\d{1,3}$/.test(host) ||
+      /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host) ||
+      /^172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}$/.test(host)
+    ) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
 const app = express();
+app.set("trust proxy", 1);
+
+// Cabeceras HTTP de seguridad compatibles con Firebase Auth popup, CDNs y visor de impresión
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+    strictTransportSecurity: process.env.NODE_ENV === "production" ? undefined : false,
+  })
+);
 
 // CORS y control de caché para /api/*
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin) {
+  const allowed = isAllowedOrigin(origin);
+
+  if (origin && allowed) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
-  } else {
-    res.setHeader("Access-Control-Allow-Origin", "*");
   }
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,PATCH,OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, Cache-Control, Pragma");
@@ -47,7 +93,7 @@ app.use((req, res, next) => {
   }
 
   if (req.method === "OPTIONS") {
-    return res.sendStatus(204);
+    return res.sendStatus(allowed ? 204 : 403);
   }
   return next();
 });
@@ -84,17 +130,7 @@ async function start() {
     const server = http.createServer(app);
     const io = new Server(server, {
       cors: {
-        origin: (origin, callback) => {
-          if (!origin) return callback(null, true);
-          if (
-            origin.startsWith("http://localhost") ||
-            origin.startsWith("http://127.0.0.1") ||
-            origin.includes("jardinesdellago.com")
-          ) {
-            return callback(null, true);
-          }
-          return callback(null, false);
-        },
+        origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
         methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
         credentials: true,
       },

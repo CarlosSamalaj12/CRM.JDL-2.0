@@ -1,0 +1,79 @@
+/**
+ * HistoryPanel — Panel lateral de historial de cambios del evento
+ */
+@layer modules {
+  .btn-exit-modal {
+    background: rgba(255,255,255,0.1) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 50% !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+    position: relative !important;
+    overflow: visible !important;
+    outline: none !important;
+  }
+  .btn-exit-modal:hover {
+    background: rgba(239, 68, 68, 0.3) !important;
+    color: #fca5a5 !important;
+  }
+  .btn-exit-modal:active {
+    transform: scale(0.88) !important;
+  }
+  .btn-exit-modal svg {
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  }
+  .btn-exit-modal:hover svg {
+    transform: rotate(90deg) scale(1.2) !important;
+  }
+  @media (max-width: 600px) {
+    .hist-modal-container {
+      max-width: calc(100vw - 32px) !important;
+      width: 100% !important;
+      border-radius: 16px !important;
+      max-height: calc(100dvh - 32px) !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    .hist-modal-header {
+      padding: 14px 16px !important;
+    }
+    .hist-modal-header h2 {
+      font-size: 17px !important;
+    }
+    .hist-modal-header p {
+      font-size: 12px !important;
+    }
+    .hist-modal-body {
+      padding: 16px !important;
+      max-height: calc(100dvh - 200px) !important;
+    }
+    .hist-modal-footer {
+      padding: 12px 16px !important;
+    }
+    .hist-modal-footer button {
+      width: 100% !important;
+    }
+  }
+  @media (max-width: 380px) {
+    .hist-modal-container {
+      max-width: calc(100vw - 16px) !important;
+      max-height: calc(100dvh - 16px) !important;
+    }
+    .hist-modal-header {
+      padding: 10px 12px !important;
+    }
+    .hist-modal-body {
+      padding: 12px !important;
+    }
+    .hist-modal-footer {
+      padding: 10px 12px !important;
+    }
+  }
+}

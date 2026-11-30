@@ -42,7 +42,12 @@ test('ReportsComisiones.jsx integra venta de habitaciones individuales y conmuta
 });
 
 test('reports.css define estilos del conmutador segmentado de comisiones y alineación del toolbar', () => {
-  const css = fs.readFileSync(path.join(projectRoot, 'src/modules/reports/reports.css'), 'utf8');
+  const stylesDir = path.join(projectRoot, 'src/modules/reports/styles');
+  const css = fs
+    .readdirSync(stylesDir, { recursive: true })
+    .filter((f) => String(f).endsWith('.css'))
+    .map((f) => fs.readFileSync(path.join(stylesDir, String(f)), 'utf8'))
+    .join('\n');
 
   assert.ok(css.includes('.comisiones-segmented-container'), 'reports.css debe tener .comisiones-segmented-container');
   assert.ok(css.includes('.comisiones-segmented-btn'), 'reports.css debe tener .comisiones-segmented-btn');

@@ -1,0 +1,596 @@
+/**
+ * settings-responsive/part-01.css — @layer modules (parte 1/5)
+ */
+@layer modules {
+    /* ============================================
+     CONFIGURACIÓN — PAGE
+     ============================================ */
+    .config-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+    .config-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 3rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+    .config-loading-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+    @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+    .config-page-header {
+    margin-bottom: 0.5rem;
+  }
+    .config-page-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+    .config-page-title h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 0;
+  }
+    .config-page-sub {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+  }
+    .config-tabs {
+    display: flex;
+    gap: 0.35rem;
+    margin-bottom: 0.5rem;
+  }
+    .config-tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--ease);
+    overflow: visible !important;
+  }
+    .config-tab-btn::after { display: none !important; }
+    .config-tab-btn:hover {
+    border-color: var(--border-light);
+    color: var(--text-secondary);
+    background: var(--bg-card-hover);
+  }
+    .config-tab-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    box-shadow: 0 2px 8px var(--primary-glow);
+  }
+    .config-tab-btn-icon { font-size: 1rem; line-height: 1; }
+    .config-tab-btn-label { font-weight: 600; }
+    .config-tab-btn-count {
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    padding: 0.05rem 0.4rem;
+    border-radius: var(--radius-full);
+    font-size: 0.65rem;
+    font-weight: 700;
+    margin-left: 0.15rem;
+  }
+    .config-tab-btn.active .config-tab-btn-count {
+    background: rgba(255,255,255,0.2);
+    color: white;
+  }
+    .config-tab {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    animation: fadeSlideIn 0.2s var(--ease);
+  }
+    .config-tab-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+    .config-tab-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text-main);
+  }
+    .config-tab-icon { font-size: 1.1rem; }
+    .config-tab-count {
+    background: var(--primary-bg);
+    color: var(--primary);
+    padding: 0.05rem 0.45rem;
+    border-radius: var(--radius-full);
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+    .config-tab-inactive-count {
+    background: var(--danger-bg);
+    color: var(--danger);
+    padding: 0.05rem 0.45rem;
+    border-radius: var(--radius-full);
+    font-size: 0.65rem;
+    font-weight: 700;
+  }
+    .config-tab-search {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.6rem;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    min-width: 180px;
+    transition: border-color var(--duration-fast) var(--ease);
+  }
+    .config-tab-search:focus-within {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 2px var(--primary-glow);
+  }
+    .config-tab-search input {
+    border: none; padding: 0; background: transparent;
+    box-shadow: none !important; flex: 1; font-size: 0.78rem; min-width: 0;
+  }
+    .config-tab-search input:focus { box-shadow: none !important; }
+    .config-tab-search-clear {
+    background: none; border: none; color: var(--text-muted);
+    cursor: pointer; padding: 2px; display: flex; align-items: center; border-radius: 4px;
+  }
+    .config-tab-search-clear:hover { color: var(--text-main); background: var(--bg-elevated); }
+    .config-create-form {
+    display: flex; gap: 0.5rem; align-items: center;
+    margin-bottom: 1rem; padding: 0.75rem;
+    background: var(--bg-app); border: 1px dashed var(--border); border-radius: var(--radius-sm);
+  }
+    .config-create-form input { flex: 1; padding: 0.45rem 0.7rem; font-size: 0.85rem; }
+    .config-create-form button { flex-shrink: 0; }
+    .config-create-form-users { flex-direction: column; }
+    .config-create-row {
+    display: flex; gap: 0.5rem; align-items: flex-end; flex-wrap: wrap; width: 100%;
+  }
+    .config-create-field {
+    display: flex; flex-direction: column; gap: 0.2rem; flex: 1; min-width: 120px;
+  }
+    .config-create-field label {
+    font-size: 0.68rem; font-weight: 600; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+    .config-create-field input,
+  .config-create-field select { padding: 0.4rem 0.6rem; font-size: 0.82rem; }
+    .config-create-field-btn { flex-shrink: 0; min-width: auto; }
+    .config-create-field-btn button { white-space: nowrap; }
+    .config-list {
+    display: flex; flex-direction: column; gap: 0.35rem;
+  }
+    .config-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.5rem 0.75rem; background: var(--bg-input);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    transition: all var(--duration-fast) var(--ease);
+    animation: fadeSlideIn 0.15s var(--ease);
+  }
+    .config-item:hover { border-color: var(--border-light); box-shadow: var(--shadow-sm); }
+    .config-item-inactive { opacity: 0.55; background: var(--bg-elevated); }
+    .config-item-inactive:hover { opacity: 0.75; }
+    .config-item-info {
+    display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 0;
+  }
+    .config-item-name {
+    font-weight: 600; font-size: 0.88rem; color: var(--text-main);
+    cursor: pointer; padding: 0.1rem 0;
+    border-bottom: 1px dashed transparent;
+    transition: border-color var(--duration-fast) var(--ease);
+  }
+    .config-item-name:hover { border-bottom-color: var(--text-muted); }
+    .config-item-badge {
+    font-size: 0.6rem; font-weight: 700; padding: 0.08rem 0.4rem;
+    border-radius: var(--radius-full); text-transform: uppercase;
+    letter-spacing: 0.03em; white-space: nowrap;
+  }
+    .config-badge-active { background: var(--success-bg); color: var(--success-color); }
+    .config-badge-inactive { background: var(--danger-bg); color: var(--danger); }
+    .config-item-actions {
+    display: flex; gap: 0.2rem; flex-shrink: 0; margin-left: 0.5rem;
+  }
+    .config-action-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: var(--radius-sm);
+    background: transparent; color: var(--text-muted);
+    border: none; cursor: pointer; font-size: 0.7rem; padding: 0;
+    transition: all var(--duration-fast) var(--ease);
+    overflow: visible !important;
+  }
+    .config-action-btn::after { display: none !important; }
+    .config-action-btn:hover { background: var(--bg-elevated); color: var(--text-secondary); transform: scale(1.1); }
+    .config-action-edit:hover { background: var(--primary-bg); color: var(--primary); }
+    .config-action-disable:hover { background: var(--danger-bg); color: var(--danger); }
+    .config-action-enable:hover { background: var(--success-bg); color: var(--success-color); }
+    .config-action-delete:hover { background: var(--danger-bg); color: var(--danger); }
+    .config-item-edit {
+    display: flex; gap: 0.35rem; align-items: center; width: 100%;
+  }
+    .config-item-edit input,
+  .config-item-edit select { padding: 0.35rem 0.5rem; font-size: 0.82rem; }
+    .config-item-edit-users input,
+  .config-item-edit-users select { flex: 1; min-width: 0; }
+    .config-item-edit-users input:first-child { flex: 1.5; }
+    .config-empty {
+    color: var(--text-muted); font-style: italic; font-size: 0.85rem;
+    text-align: center; padding: 2rem 1rem;
+    border: 1px dashed var(--border); border-radius: var(--radius-sm);
+  }
+    .config-user-info {
+    display: flex; align-items: center; gap: 0.6rem; flex: 1; overflow: hidden;
+  }
+    .config-user-avatar {
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; color: white; font-size: 0.75rem;
+    font-weight: 700; flex-shrink: 0;
+  }
+    .config-user-details {
+    display: flex; flex-direction: column; gap: 0.05rem; min-width: 120px;
+  }
+    .config-user-details .config-item-name { font-size: 0.85rem; line-height: 1.3; }
+    .config-user-email {
+    font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+    .config-user-rol {
+    font-size: 0.62rem; font-weight: 700; padding: 0.08rem 0.45rem; border-radius: var(--radius-full); text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; flex-shrink: 0;
+  }
+    .config-user-rol.admin { background: var(--primary-bg); color: var(--primary); }
+    .config-user-rol.vendedor { background: var(--success-bg); color: var(--success-color); }
+    .config-user-rol.coordinador { background: var(--warning-bg); color: var(--warning); }
+    .config-user-rol.frontoffice { background: rgba(6, 182, 212, 0.1); color: var(--info); }
+    /* Input de texto sincronizado con botones toggle */
+    .pos-montaje-config-input {
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.78rem;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    transition: all var(--duration-fast) var(--ease);
+  }
+    .pos-montaje-config-input:focus {
+    border-style: solid;
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px var(--primary-glow);
+  }
+    .pos-montaje-config-input-row {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+    margin-top: 0.35rem;
+  }
+    .pos-montaje-config-input-row .pos-montaje-config-input {
+    margin-top: 0;
+    flex: 1;
+  }
+    .pos-montaje-config-clear {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: var(--radius-sm);
+    font-size: 0.65rem;
+    padding: 0;
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--ease);
+    overflow: visible !important;
+  }
+    .pos-montaje-config-clear::after { display: none !important; }
+    .pos-montaje-config-clear:hover {
+    background: var(--danger);
+    color: white;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+  }
+    .pos-montaje-config-clear:active {
+    transform: scale(0.9);
+  }
+    /* ============================================
+     MONTAJE — MULTI-SALÓN (Constructor)
+     ============================================ */
+    .pos-montaje-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+    .pos-montaje-list-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.6rem;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: all var(--duration-fast) var(--ease);
+    cursor: pointer;
+  }
+    .pos-montaje-list-item:hover {
+    border-color: var(--primary-light);
+    background: var(--primary-bg);
+  }
+    .pos-montaje-list-item.active {
+    border-color: var(--primary);
+    background: var(--primary-bg);
+  }
+    .pos-montaje-list-info {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: 1;
+    min-width: 0;
+  }
+    .pos-montaje-list-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+    .pos-montaje-list-name {
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--text-main);
+  }
+    .pos-montaje-list-meta {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    margin-top: 0.05rem;
+  }
+    .pos-montaje-list-del {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: var(--text-muted);
+    border: none;
+    border-radius: 4px;
+    font-size: 0.6rem;
+    padding: 0;
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--ease);
+    overflow: visible !important;
+  }
+    .pos-montaje-list-del::after { display: none !important; }
+    .pos-montaje-list-del:hover {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+    .pos-montaje-form-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem;
+  }
+    .pos-montaje-form-header {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px dotted var(--border);
+  }
+    /* ============================================
+     MONTAJE — VISTA INFORME (multi-salón)
+     ============================================ */
+    .iv-montaje-multi {
+    margin-bottom: 0.75rem;
+  }
+    .iv-montaje-multi:last-child {
+    margin-bottom: 0;
+  }
+    .iv-montaje-multi-header {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.6rem;
+    margin-bottom: 0.4rem;
+    background: var(--primary-bg);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--primary-dark);
+  }
+    .iv-montaje-multi-salon {
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+    .iv-montaje-value-salon {
+    font-size: 0.95rem;
+    color: var(--primary-dark);
+    font-weight: 700;
+  }
+    /* ============================================
+     ALERTAS / RESTRICCIONES
+     ============================================ */
+    /* ─── Constructor ─── */
+    .pos-alertas-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+    .pos-alertas-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+    .pos-alertas-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+    .pos-alerta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: all var(--duration-fast) var(--ease);
+    overflow: visible !important;
+  }
+    .pos-alerta-btn::after { display: none !important; }
+    .pos-alerta-btn:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: var(--danger-bg);
+  }
+    .pos-alerta-btn.active {
+    background: var(--danger-bg) !important;
+    color: var(--danger) !important;
+    border-color: rgba(239, 68, 68, 0.4) !important;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.15);
+  }
+    .pos-alerta-emoji {
+    font-size: 1rem;
+    line-height: 1;
+  }
+    .pos-alerta-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+    .pos-alerta-custom {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+    .pos-alerta-custom label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+    .pos-alerta-custom-row input {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.82rem;
+  }
+    /* ─── Informe View ─── */
+    .iv-alertas-banner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.5rem 0.6rem;
+    margin-bottom: 0.6rem;
+    background: rgba(254, 226, 226, 0.4);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-left: 4px solid var(--danger);
+    border-radius: var(--radius-sm);
+  }
+    .iv-alerta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--danger-bg);
+    color: #dc2626;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: var(--radius-full);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+    .iv-alerta-chip-custom {
+    background: rgba(245, 158, 11, 0.1);
+    color: #d97706;
+    border-color: rgba(245, 158, 11, 0.3);
+  }
+    @media print {
+    .iv-alertas-banner {
+      background: #fef2f2 !important;
+      border: 1px solid #fca5a5 !important;
+      border-left: 4px solid #dc2626 !important;
+    }
+    .iv-alerta-chip {
+      background: #fef2f2 !important;
+      color: #dc2626 !important;
+      border: 1px solid #fca5a5 !important;
+    }
+    .iv-alerta-chip-custom {
+      background: #fffbeb !important;
+      color: #d97706 !important;
+      border-color: #fde68a !important;
+    }
+  }
+    /* POS/Constructor topbar inside main app-header actions bar */
+    .informe-actions-bar .pos-topbar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+    .informe-actions-bar .pos-topbar-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    min-width: 0;
+  }
+    .informe-actions-bar .pos-topbar-inst {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+    .informe-actions-bar .pos-topbar-meta {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+}

@@ -9,8 +9,9 @@ const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, '..');
 
 test('Optimización y Carga Atómica de Checklists de Eventos', async (t) => {
-  const checklistPath = path.join(projectRoot, 'src/modules/settings/SettingsChecklist.jsx');
-  const checklistContent = fs.readFileSync(checklistPath, 'utf8');
+  const checklistDir = path.join(projectRoot, 'src/modules/settings/checklist');
+  const checklistContent = fs.readFileSync(path.join(projectRoot, 'src/modules/settings/SettingsChecklist.jsx'), 'utf8') + '\n' +
+    fs.readdirSync(checklistDir).map(f => fs.readFileSync(path.join(checklistDir, f), 'utf8')).join('\n');
 
   const appEventsPath = path.join(projectRoot, 'src/utils/appEvents.js');
   const appEventsContent = fs.readFileSync(appEventsPath, 'utf8');

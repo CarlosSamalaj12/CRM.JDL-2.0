@@ -1,0 +1,186 @@
+/* ==========================================================================
+   UTILIDADES TRANSVERSALES Y BLINDAJE DE VISIBILIDAD — CRM JDL
+   ========================================================================== */
+@layer utilities {
+  /* Reglas críticas de modales de checklist (migradas de global.css huérfano) */
+  #checklistTemplateBackdrop[hidden],
+  #eventChecklistBackdrop[hidden] {
+    display: none !important;
+  }
+
+  #checklistTemplateBackdrop:not([hidden]),
+  #eventChecklistBackdrop:not([hidden]) {
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  #checklistTemplateBackdrop .modal,
+  #eventChecklistBackdrop .modal {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    max-height: 92vh !important;
+    min-height: 0 !important;
+  }
+
+  #checklistTemplateBackdrop .modalBody,
+  #eventChecklistBackdrop .modalBody {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  #checklistTemplateBackdrop .modalFooter,
+  #eventChecklistBackdrop .modalFooter {
+    flex-shrink: 0 !important;
+    margin-top: 0 !important;
+  }
+
+  /* SweetAlert2 siempre por encima de modales y portales */
+  .swal2-container {
+    z-index: 9999999 !important;
+  }
+
+  /* Utilidad de accesibilidad */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ============================================================================
+     ESTADOS [hidden] Y RESET DE BUSCADORES COMPUESTOS (migrado en Ola S2)
+     ============================================================================ */
+  body:not(.informes-theme) .loginScreen[hidden] {
+    display: none !important;
+  }
+
+  body:not(.informes-theme) .moduleScreen[hidden] {
+    display: none !important;
+  }
+
+  body:not(.informes-theme) .topbarReminderCount[hidden] {
+    display: none !important;
+  }
+
+  body:not(.informes-theme) .settingsPanel[hidden] {
+    display: none !important;
+  }
+
+  body:not(.informes-theme) .settingsGroupBody[hidden] {
+    display: none !important;
+  }
+
+  body:not(.informes-theme) .modalBackdrop[hidden] {
+    display: none !important;
+  }
+
+  body:not(.informes-theme) #reportsHubScreen[hidden],
+  body:not(.informes-theme) #settingsScreen[hidden] {
+    display: none !important;
+  }
+
+  body:not(.informes-theme) #salesReportBackdrop[hidden],
+  body:not(.informes-theme) #accountingReportBackdrop[hidden],
+  body:not(.informes-theme) #occupancyReportBackdrop[hidden],
+  body:not(.informes-theme) #dashboardReportBackdrop[hidden],
+  body:not(.informes-theme) #institutionReportBackdrop[hidden] {
+    display: none !important;
+  }
+
+  body:not(.informes-theme) body.quoteModeOpen #quoteBackdrop[hidden] {
+    display: none !important;
+  }
+
+  body:not(.informes-theme) #appShell.lum-calendar .lum-helpCard[hidden] {
+    display: none !important;
+  }
+
+  body:not(.informes-theme) #modalBackdrop #historyPanel[hidden],
+  body:not(.informes-theme) #modalBackdrop #appointmentPanel[hidden] {
+    display: none !important;
+  }
+
+  body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteDocPanelCard[hidden] {
+    display: none !important;
+  }
+
+  /*=== RESET UNIVERSAL PARA INPUTS EN BUSCADORES COMPUESTOS (CALENDARIO, BÚSQUEDA, ETC.) ===*/
+  body:not(.informes-theme) input.search-input-naked,
+  body:not(.informes-theme) .search-input-naked,
+  body:not(.informes-theme) .topbar-search input,
+  body:not(.informes-theme) .topbar-search .search-input-naked,
+  body:not(.informes-theme) .topbar-search-box input,
+  body:not(.informes-theme) .topbar-search-box .search-input-naked,
+  body:not(.informes-theme) .search-input-wrap input,
+  body:not(.informes-theme) .search-input-wrap .search-input-naked {
+    border: none !important;
+    border-width: 0 !important;
+    border-style: none !important;
+    border-color: transparent !important;
+    outline: none !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 4px !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    height: 100% !important;
+    line-height: normal !important;
+  }
+
+  body:not(.informes-theme) input.search-input-naked:hover,
+  body:not(.informes-theme) input.search-input-naked:focus,
+  body:not(.informes-theme) input.search-input-naked:focus-visible,
+  body:not(.informes-theme) input.search-input-naked:active,
+  body:not(.informes-theme) .search-input-naked:hover,
+  body:not(.informes-theme) .search-input-naked:focus,
+  body:not(.informes-theme) .search-input-naked:focus-visible,
+  body:not(.informes-theme) .search-input-naked:active,
+  body:not(.informes-theme) .topbar-search input:hover,
+  body:not(.informes-theme) .topbar-search input:focus,
+  body:not(.informes-theme) .topbar-search input:focus-visible,
+  body:not(.informes-theme) .topbar-search input:active,
+  body:not(.informes-theme) .topbar-search-box input:hover,
+  body:not(.informes-theme) .topbar-search-box input:focus,
+  body:not(.informes-theme) .topbar-search-box input:focus-visible,
+  body:not(.informes-theme) .topbar-search-box input:active,
+  body:not(.informes-theme) .search-input-wrap input:hover,
+  body:not(.informes-theme) .search-input-wrap input:focus,
+  body:not(.informes-theme) .search-input-wrap input:focus-visible,
+  body:not(.informes-theme) .search-input-wrap input:active {
+    border: none !important;
+    border-width: 0 !important;
+    border-style: none !important;
+    border-color: transparent !important;
+    outline: none !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 4px !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+  }
+
+  body:not(.informes-theme) .topbar-search-box:focus-within,
+  body:not(.informes-theme) .topbar-search label:focus-within {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
+  }
+}

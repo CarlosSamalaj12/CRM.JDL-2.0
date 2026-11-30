@@ -4,6 +4,7 @@ import test from 'node:test';
 
 const settingsServiciosPath = new URL('../src/modules/settings/SettingsServicios.jsx', import.meta.url);
 const quoteModalPath = new URL('../src/modules/calendar/components/QuoteModal.jsx', import.meta.url);
+const quoteCatalogHookPath = new URL('../src/modules/calendar/components/quoteModal/hooks/useQuoteCatalogAndBackup.js', import.meta.url);
 const stateServicePath = new URL('../src/services/stateService.js', import.meta.url);
 const serverPath = new URL('../server.cjs', import.meta.url);
 const swPath = new URL('../public/sw.js', import.meta.url);
@@ -35,7 +36,10 @@ test('Los modales en SettingsServicios no se cierran al hacer clic en el backdro
 });
 
 test('QuoteModal usa saveServiceApi para guardar servicios de catálogo de forma atómica', async () => {
-  const source = await readFile(quoteModalPath, 'utf8');
+  const source = [
+    await readFile(quoteModalPath, 'utf8'),
+    await readFile(quoteCatalogHookPath, 'utf8'),
+  ].join('\n');
 
   assert.match(source, /saveServiceApi\(savedService\)/);
   assert.doesNotMatch(source, /await saveCrmState\(\{\s*\.\.\.currentState,\s*services:\s*nextServices\s*\}\)/);

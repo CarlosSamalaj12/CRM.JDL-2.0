@@ -4,10 +4,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const projectRoot = process.cwd();
+const readCssWithImports = (entryPath) => {
+  const code = fs.readFileSync(entryPath, 'utf8');
+  const dir = path.dirname(entryPath);
+  const imports = [...code.matchAll(/@import\s+['"]\.\/([^'"]+)['"]\s*;/g)].map((m) =>
+    readCssWithImports(path.join(dir, m[1]))
+  );
+  return imports.length ? `${code}\n${imports.join('\n')}` : code;
+};
+const readSearchBundle = () => {
+  const dir = path.join(projectRoot, 'src', 'modules', 'search', 'components');
+  return fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'search', 'SearchModule.jsx'), 'utf8') + '\n' +
+    fs.readdirSync(dir).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+};
 
 test('SearchModule.jsx implementa la arquitectura Data Grid moderna según la imagen de referencia', () => {
-  const compPath = path.join(projectRoot, 'src', 'modules', 'search', 'SearchModule.jsx');
-  const code = fs.readFileSync(compPath, 'utf8');
+  const code = readSearchBundle();
 
   // 1. Barra Superior con Buscador, Atajo Ctrl+K, Año y Botones de Herramienta
   assert.ok(code.includes('className="datagrid-topbar"'), 'Debe incluir la barra superior datagrid-topbar');
@@ -59,7 +71,7 @@ test('SearchModule.jsx implementa la arquitectura Data Grid moderna según la im
 
 test('search.css define estilos del Data Grid y blindaje de especificidad contra botones inflados', () => {
   const cssPath = path.join(projectRoot, 'src', 'modules', 'search', 'search.css');
-  const css = fs.readFileSync(cssPath, 'utf8');
+  const css = readCssWithImports(cssPath);
 
   // Clases principales del contenedor y barra superior
   assert.ok(css.includes('.datagrid-wrapper'), 'Debe definir .datagrid-wrapper');
@@ -97,9 +109,8 @@ test('search.css define estilos del Data Grid y blindaje de especificidad contra
   assert.ok(css.includes('body:not(.informes-theme) button.datagrid-goto-btn'), 'Debe blindar button.datagrid-goto-btn');
 });
 
-test('SearchModule.jsx incluye exportación ejecutiva a Excel con ExcelJS y fallback a XLSX', () => {
-  const compPath = path.join(projectRoot, 'src', 'modules', 'search', 'SearchModule.jsx');
-  const code = fs.readFileSync(compPath, 'utf8');
+test('SearchModule.jsx incluye exportación ejecutiva a Excel con ExcelJS y respaldo unificado', () => {
+  const code = readSearchBundle();
 
   // Importación para navegador
   assert.ok(code.includes("await import('exceljs/dist/exceljs.min.js')"), 'Debe importar ExcelJS con versión para navegador');
@@ -110,16 +121,14 @@ test('SearchModule.jsx incluye exportación ejecutiva a Excel con ExcelJS y fall
   assert.ok(code.includes('TOTAL GENERAL:'), 'Debe incluir fila de TOTAL GENERAL');
   assert.ok(code.includes("formula: `SUM(K5:K${totalRowIndex - 1})`"), 'Debe incluir fórmula SUM para el total en Excel');
 
-  // Fallback con XLSX
-  assert.ok(code.includes("XLSX.writeFile"), 'Debe proveer fallback de respaldo con XLSX.writeFile');
-  assert.ok(code.includes("XLSX.utils"), 'Debe utilizar utilidades de XLSX en el fallback');
+  // Respaldo con ExcelJS sin dependencia xlsx
+  assert.ok(code.includes('exportSheetsToExcel'), 'Debe proveer respaldo mediante exportSheetsToExcel (ExcelJS)');
 });
 
 test('SearchModule.jsx y search.css garantizan ancho completo al 100% y encabezados en azul real', () => {
   const cssPath = path.join(projectRoot, 'src', 'modules', 'search', 'search.css');
-  const css = fs.readFileSync(cssPath, 'utf8');
-  const compPath = path.join(projectRoot, 'src', 'modules', 'search', 'SearchModule.jsx');
-  const jsx = fs.readFileSync(compPath, 'utf8');
+  const css = readCssWithImports(cssPath);
+  const jsx = readSearchBundle();
 
   // Ancho completo sin márgenes laterales desperdiciados
   assert.ok(css.includes('max-width: 100% !important'), 'search-saas-container debe usar max-width: 100% !important');
@@ -133,10 +142,9 @@ test('SearchModule.jsx y search.css garantizan ancho completo al 100% y encabeza
 });
 
 test('SearchModule.jsx y search.css consolidan reservas multi-día/multi-salón en un único registro', () => {
-  const compPath = path.join(projectRoot, 'src', 'modules', 'search', 'SearchModule.jsx');
-  const jsx = fs.readFileSync(compPath, 'utf8');
+  const jsx = readSearchBundle();
   const cssPath = path.join(projectRoot, 'src', 'modules', 'search', 'search.css');
-  const css = fs.readFileSync(cssPath, 'utf8');
+  const css = readCssWithImports(cssPath);
 
   // Lógica de consolidación por groupId, quote.code y parentId
   assert.ok(jsx.includes('getReservationKey'), 'Debe definir getReservationKey para consolidar series');

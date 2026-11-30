@@ -1,0 +1,8 @@
+/**
+ * Barrel CSS modular para legacy-quotes-reports.css (@layer base.legacy).
+ * Divide el archivo en parciales < 1,000 líneas conservando el orden exacto de cascada.
+ */
+@import './legacy-quotes-reports/part-01.css';
+@import './legacy-quotes-reports/part-02.css';
+@import './legacy-quotes-reports/part-03.css';
+@import './legacy-quotes-reports/part-04.css';

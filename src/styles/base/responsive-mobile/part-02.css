@@ -1,0 +1,662 @@
+/**
+ * responsive-mobile/part-02.css — @layer base.responsive (parte 2/2)
+ */
+@layer base.responsive {
+    /* ==========================================================================
+     16. COTIZACIÓN (QUOTE MODAL) — Adaptación completa para móvil
+     ========================================================================== */
+    /* ─── Backdrop: modal ocupa toda la pantalla ─── */
+    @media (max-width: 768px) {
+    body:not(.informes-theme) #quoteBackdrop {
+      padding: 0;
+      align-items: stretch;
+    }
+
+    body:not(.informes-theme) #quoteBackdrop .modal {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: 100vh;
+      height: 100vh;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Modal body ocupa todo el espacio disponible */
+    body:not(.informes-theme) #quoteBackdrop .modalBody {
+      flex: 1;
+      max-height: none;
+      height: auto;
+      overflow: auto;
+      padding: 6px 8px;
+    }
+
+    /* Header más compacto */
+    body:not(.informes-theme) #quoteBackdrop .modalHeader {
+      padding: 10px 12px 10px 46px;
+      min-height: 48px;
+      flex-shrink: 0;
+    }
+
+    body:not(.informes-theme) #quoteBackdrop .modalHeader::before {
+      left: 12px;
+      width: 26px;
+      height: 26px;
+      background-size: 16px 16px;
+    }
+
+    body:not(.informes-theme) #quoteBackdrop .modalTitle {
+      font-size: 16px;
+    }
+
+    body:not(.informes-theme) #quoteBackdrop .modalSubtitle {
+      font-size: 10px;
+    }
+
+    body:not(.informes-theme) #quoteBackdrop .iconBtn {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+    }
+  }
+    /* ─── #quoteForm: de grid a columna única ─── */
+    @media (max-width: 768px) {
+
+    /* Todas las cards del quote ocupan ancho completo */
+
+    /* Cards internas */
+  }
+    /* ─── Panel de documentos (quoteDocGrid) ─── */
+    /* ─── Company search ─── */
+    /* ─── Service Adder / Version Adder ─── */
+    /* ─── Payment picker ─── */
+    /* ─── Items Panel (Quote Table) ─── */
+    /* ─── Expanded Items Panel ─── */
+    /* ─── Footer ─── */
+    /* ─── Botones y acciones generales del quote ─── */
+    /* ==========================================================================
+     17. MODAL DE ANTICIPOS (quoteAdvanceBackdrop) — Adaptación móvil
+     ========================================================================== */
+    @media (max-width: 768px) {
+    body:not(.informes-theme) #quoteAdvanceBackdrop {
+      padding: 0;
+      align-items: flex-end;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .modal.quoteAdvanceModal {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: 96vh;
+      border-radius: 16px 16px 0 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .modalHeader {
+      padding: 10px 14px;
+      flex-shrink: 0;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .modalTitle {
+      font-size: 18px;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .modalSubtitle {
+      font-size: 11px;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceBody {
+      flex: 1;
+      overflow: auto;
+      padding: 8px 10px;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceFormGrid {
+      grid-template-columns: 1fr 1fr;
+      padding: 8px;
+      gap: 6px;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceField--amount,
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceField--type,
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceField--date,
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceField--voucher {
+      grid-column: span 1;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceDescriptionField,
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceField--evidence {
+      grid-column: span 2;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceAddAction {
+      grid-column: span 2;
+      justify-content: stretch;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceAddAction .btnPrimary {
+      flex: 1;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceSummary {
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceMetric {
+      min-height: 44px;
+      padding: 8px 10px;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceMetric strong {
+      font-size: 16px;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceMetric span {
+      font-size: 9px;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop input,
+    body:not(.informes-theme) #quoteAdvanceBackdrop select,
+    body:not(.informes-theme) #quoteAdvanceBackdrop textarea {
+      min-height: 40px;
+      font-size: 14px;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerHead {
+      display: none;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerBody {
+      min-width: 0;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerRow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-width: 0;
+      padding: 8px;
+      gap: 4px 8px;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerCell {
+      padding: 4px;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerLabel {
+      display: block;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerEmpty {
+      min-width: 0;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .modalFooter {
+      flex-direction: row;
+      padding: 10px 14px;
+      flex-shrink: 0;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .modalFooter .rightActions .btn,
+    body:not(.informes-theme) #quoteAdvanceBackdrop .modalFooter .rightActions .btnPrimary {
+      flex: 1;
+    }
+  }
+    @media (max-width: 480px) {
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceFormGrid {
+      grid-template-columns: 1fr;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceDescriptionField,
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceField--evidence,
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceAddAction {
+      grid-column: auto;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceSummary {
+      grid-template-columns: 1fr;
+    }
+
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerRow {
+      grid-template-columns: 1fr;
+    }
+  }
+    /* ==========================================================================
+     18. MODAL DE MENÚ Y MONTAJE (menuMontajeSelectableBackdrop) — Móvil
+     ========================================================================== */
+    @media (max-width: 768px) {
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop {
+      padding: 0;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .menuMontajeModal {
+      width: 100vw;
+      max-width: 100vw;
+      max-height: 100vh;
+      height: 100vh;
+      border-radius: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .modalHeader {
+      min-height: 52px;
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .modalTitle {
+      font-size: 18px;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .modalSubtitle {
+      font-size: 11px;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .iconBtn {
+      min-width: 60px;
+      height: 34px;
+      font-size: 10px;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .menuMontajeBody {
+      flex: 1;
+      overflow: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsReactPanel {
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      gap: 10px;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsReactPanel::before,
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsReactPanel::after {
+      display: none;
+      content: none;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsFlatContextCard {
+      grid-template-columns: 1fr;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsFlatPosLayout {
+      grid-template-columns: 1fr;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsStageTabs {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      padding: 6px;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsStageTab {
+      min-height: 36px;
+      font-size: 10px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsSectionHead {
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsSectionHead h3 {
+      font-size: 16px;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsTopActions {
+      justify-content: flex-start;
+      width: 100%;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsStepNav {
+      width: 100%;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsStepNav button {
+      flex: 1;
+      min-height: 32px;
+      font-size: 10px;
+      padding: 4px 6px;
+      text-align: center;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsCard {
+      padding: 12px;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmCard,
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .quoteCard {
+      padding: 12px;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickButtons {
+      grid-template-columns: 1fr;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickBtn {
+      min-height: 40px;
+      font-size: 12px;
+      padding: 8px 10px;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsDataGrid {
+      grid-template-columns: 1fr;
+    }
+
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop input,
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop select,
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop textarea {
+      min-height: 40px;
+      font-size: 14px;
+    }
+
+    html body:not(.informes-theme) #menuMontajeSelectableBackdrop .modalFooter {
+      position: static;
+      padding: 8px 12px;
+      flex-shrink: 0;
+      left: auto;
+      right: auto;
+      bottom: auto;
+    }
+
+    html body:not(.informes-theme) #menuMontajeSelectableBackdrop .modalFooter .rightActions .btnPrimary {
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* Footer buttons stack vertically on mobile */
+    html body:not(.informes-theme) #menuMontajeSelectableBackdrop .modalFooter .leftActions,
+    html body:not(.informes-theme) #menuMontajeSelectableBackdrop .modalFooter .rightActions {
+      width: 100%;
+    }
+
+    html body:not(.informes-theme) #menuMontajeSelectableBackdrop .modalFooter .leftActions {
+      flex-wrap: wrap;
+    }
+  }
+    /* ─── Quote: breakpoint extra para móviles muy pequeños (≤480px) ─── */
+    /* ==========================================================================
+     19. STICKY BOTTOM ACTION BUTTON — Footer de cotización pegado abajo
+     ========================================================================== */
+    @media (max-width: 768px) {
+    /* El footer se vuelve fixed en la parte inferior */
+
+    /* Padding inferior en el body del modal para que el contenido no quede detrás del footer */
+    html body:not(.informes-theme) #quoteBackdrop .modalBody {
+      padding-bottom: 64px;
+    }
+
+    /* El botón Guardar cotización se vuelve más prominente (efecto FAB) */
+
+    /* El botón Imprimir va a la izquierda más compacto */
+  }
+    /* ==========================================================================
+     20. BOTTOM SHEET MENU — Dropdowns y selectores desde abajo en móvil
+     ========================================================================== */
+    /* ─── Custom select dropdowns (cselectMenu) como bottom sheet ─── */
+    @media (max-width: 768px) {
+    html body:not(.informes-theme) .cselect.open .cselectMenu {
+      position: fixed;
+      top: auto;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100vw;
+      max-width: 100vw;
+      max-height: 60vh;
+      min-width: 0;
+      border-radius: 16px 16px 0 0;
+      border: none;
+      border-top: 1px solid rgba(148,163,184,0.2);
+      background: #0f172a;
+      box-shadow: 0 -8px 40px rgba(0,0,0,0.4);
+      z-index: 99999;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 8px 0;
+      animation: bottomSheetIn 0.25s ease-out;
+    }
+
+    /* Overlay oscuro detrás del bottom sheet */
+    html body:not(.informes-theme) .cselect.open .cselectMenu::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: rgba(2,6,23,0.6);
+      z-index: -1;
+      pointer-events: auto;
+    }
+
+    /* Items del dropdown más grandes para touch */
+    html body:not(.informes-theme) .cselect.open .cselectMenu .cselectItem {
+      padding: 14px 18px;
+      font-size: 15px;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid rgba(148,163,184,0.08);
+    }
+
+    /* Handle visual (barra) en la parte superior del bottom sheet */
+    html body:not(.informes-theme) .cselect.open .cselectMenu::after {
+      content: '';
+      position: sticky;
+      top: 6px;
+      display: block;
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148,163,184,0.35);
+      margin: 0 auto 4px;
+      flex-shrink: 0;
+    }
+  }
+    /* ─── QP Company Drop ─── */
+    @media (max-width: 768px) {
+    html body:not(.informes-theme) #qp-root .qp-company-drop,
+    html body:not(.informes-theme) .qp-company-drop {
+      position: fixed;
+      top: auto;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100vw;
+      max-width: 100vw;
+      max-height: 50vh;
+      border-radius: 16px 16px 0 0;
+      border: none;
+      border-top: 1px solid rgba(148,163,184,0.2);
+      background: #ffffff;
+      box-shadow: 0 -8px 40px rgba(0,0,0,0.3);
+      z-index: 99999;
+      animation: bottomSheetIn 0.25s ease-out;
+      padding-top: 12px;
+    }
+
+    html body:not(.informes-theme) #qp-root .qp-company-drop div,
+    html body:not(.informes-theme) .qp-company-drop div {
+      padding: 14px 18px;
+      font-size: 15px;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+    }
+
+    html body:not(.informes-theme) #qp-root .qp-company-drop::before,
+    html body:not(.informes-theme) .qp-company-drop::before {
+      content: '';
+      display: block;
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148,163,184,0.35);
+      margin: 0 auto 8px;
+    }
+  }
+    /* ─── Animación para bottom sheets ─── */
+    @keyframes bottomSheetIn {
+    from {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+    /* ─── Native selects - mejor presentación táctil ─── */
+    @media (max-width: 768px) {
+    html body:not(.informes-theme) select:focus,
+    html body:not(.informes-theme) select:active {
+      font-size: 16px; /* Evita zoom en iOS */
+    }
+
+    /* Slim Select dropdowns como bottom sheet */
+    html body:not(.informes-theme) .ss-content {
+      position: fixed;
+      top: auto;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100vw;
+      max-width: 100vw;
+      max-height: 60vh;
+      border-radius: 16px 16px 0 0;
+      border: none;
+      border-top: 1px solid rgba(148,163,184,0.2);
+      background: #ffffff;
+      box-shadow: 0 -8px 40px rgba(0,0,0,0.3);
+      z-index: 99999;
+      animation: bottomSheetIn 0.25s ease-out;
+    }
+
+    html body:not(.informes-theme) .ss-content .ss-option {
+      padding: 14px 18px;
+      font-size: 15px;
+      min-height: 50px;
+      border-bottom: 1px solid rgba(148,163,184,0.08);
+      color: #0f172a;
+    }
+
+    html body:not(.informes-theme) .ss-content .ss-option:last-child {
+      border-bottom: none;
+    }
+
+    /* Drag handle (barra) en la parte superior del bottom sheet */
+    html body:not(.informes-theme) .ss-content::before {
+      content: '';
+      display: block;
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148,163,184,0.35);
+      margin: 8px auto 4px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 8px;
+      z-index: 1;
+    }
+  }
+    /* No se necesita FAB global. El efecto FAB está en los estilos inline de QuoteModal.jsx
+     (.qp-floating-footer-inner button:last-child::after con qpFabGlow) */
+    /* ==========================================================================
+     KANBAN MOBILE — Header compacto + no overflow
+     ========================================================================== */
+    @media (max-width: 767px) {
+    /* Contenedor principal sin overflow horizontal */
+    .kanban-shell {
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+
+    /* Header: reducir padding y permitir wrap */
+    .kanban-header {
+      padding: 8px 10px 6px;
+      gap: 4px;
+      flex-wrap: wrap;
+      overflow: hidden;
+    }
+
+    /* Título más compacto */
+    .kanban-title {
+      margin-bottom: 2px;
+    }
+    .kanban-title h2 {
+      font-size: 1rem;
+      gap: 5px;
+      margin: 0;
+      padding: 0;
+    }
+    .kanban-title p {
+      font-size: 0.7rem;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    /* Fila de filtros: wrap, compacta, sin overflow */
+    .kanban-filter {
+      width: 100%;
+      overflow: hidden;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 0;
+    }
+
+    /* Input de fecha: sin borde ni fondo visible, tamaño ajustado */
+    #week-filter {
+      border: none;
+      background: transparent;
+      padding: 3px 2px;
+      font-size: 0.78rem;
+      width: auto;
+      max-width: 130px;
+      min-width: 0;
+      color: inherit;
+    }
+
+    /* Botones de filtro: más pequeños */
+    .kanban-filter .btn-ghost.btn-sm,
+    .kanban-filter .view-toggle-btn {
+      font-size: 0.72rem;
+      padding: 3px 7px;
+    }
+
+    /* Ocultar texto largo del botón push en móvil */
+    .pwa-btn-text {
+      display: none;
+    }
+
+    /* Ajustes para prevenir desborde del header y buscador en móvil */
+    .informes-shell .app-header {
+      box-sizing: border-box;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .informes-shell .header-search-container,
+    .informes-shell .header-search-container > div,
+    .informes-shell .header-search-container input {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+    }
+
+  }
+}

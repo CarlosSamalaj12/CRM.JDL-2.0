@@ -1,0 +1,536 @@
+/**
+ * legacy-core/part-03.css — @layer base.legacy (parte 3/7)
+ */
+@layer base.legacy {
+    body:not(.informes-theme) .occupancyCard strong {
+    font-size: 18px;  line-height: 1.1;}
+    body:not(.informes-theme) .occupancyCard.occupancyConfirmed {
+    border-color: rgba(34,197,94,0.45);  background: rgba(34,197,94,0.13);}
+    body:not(.informes-theme) .occupancyCard.occupancyPre {
+    border-color: rgba(56,189,248,0.45);  background: rgba(56,189,248,0.12);}
+    body:not(.informes-theme) .occupancyDaysStrip {
+    display: grid;  grid-template-columns: repeat(7, minmax(116px, 1fr));  gap: 8px;}
+    body:not(.informes-theme) .occupancyDayCard {
+    border: 1px solid rgba(255,255,255,0.16);  background: rgba(2,6,23,0.45);  color: rgba(255,255,255,0.95);  border-radius: 12px;  padding: 10px;  display: grid;  gap: 2px;  cursor: pointer;  text-align: left;}
+    body:not(.informes-theme) .occupancyDayCard small {
+    color: var(--muted);  font-size: 11px;}
+    body:not(.informes-theme) .occupancyDayCard strong {
+    font-size: 18px;}
+    body:not(.informes-theme) .occupancyDayCard span {
+    font-size: 11px;  color: rgba(255,255,255,0.8);}
+    body:not(.informes-theme) .occupancyDayCard:hover {
+    border-color: rgba(59,130,246,0.55);}
+    body:not(.informes-theme) .occupancyDayCard.active {
+    border-color: rgba(59,130,246,0.82);  background: rgba(37,99,235,0.24);  box-shadow: 0 0 0 1px rgba(59,130,246,0.35) inset;}
+    body:not(.informes-theme) .occupancyDayDetail {
+    border: 1px solid rgba(255,255,255,0.14);  border-radius: 12px;  background: rgba(2,6,23,0.36);  padding: 10px;}
+    body:not(.informes-theme) .occupancyDayDetailTitle {
+    font-size: 13px;  font-weight: 800;  margin-bottom: 8px;}
+    body:not(.informes-theme) .occupancyDayDetailEmpty {
+    color: var(--muted);  font-size: 12px;}
+    body:not(.informes-theme) .occupancyEventCards {
+    display: grid;  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));  gap: 8px;}
+    body:not(.informes-theme) .occupancyEventCard {
+    border: 1px solid rgba(255,255,255,0.12);  border-radius: 10px;  padding: 12px;  background: rgba(15,23,42,0.45);}
+    body:not(.informes-theme) .occupancyEventHead {
+    display: flex;  align-items: center;  justify-content: space-between;  gap: 8px;  margin-bottom: 10px;}
+    body:not(.informes-theme) .occupancyEventBody {
+    display: grid;  gap: 10px;}
+    body:not(.informes-theme) .occupancyInfoGrid {
+    display: grid;  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));  gap: 8px;}
+    body:not(.informes-theme) .occupancyInfoItem, body:not(.informes-theme) .occupancyMetricItem, body:not(.informes-theme) .occupancyActionItem {
+    border: 1px solid rgba(255,255,255,0.10);  border-radius: 10px;  background: rgba(2,6,23,0.34);  padding: 8px 10px;  min-width: 0;}
+    body:not(.informes-theme) .occupancyInfoItem small, body:not(.informes-theme) .occupancyMetricItem small, body:not(.informes-theme) .occupancyActionItem small {
+    display: block;  color: rgba(191,219,254,0.78);  font-size: 10px;  font-weight: 800;  letter-spacing: .25px;  text-transform: uppercase;  margin-bottom: 4px;}
+    body:not(.informes-theme) .occupancyInfoItem strong, body:not(.informes-theme) .occupancyMetricItem strong {
+    display: block;  color: rgba(255,255,255,0.96);  font-size: 12px;  line-height: 1.35;  font-weight: 700;  overflow-wrap: anywhere;  word-break: break-word;}
+    body:not(.informes-theme) .occupancyMetricsGrid {
+    display: grid;  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));  gap: 8px;}
+    body:not(.informes-theme) .occupancyMetricItem strong {
+    font-size: 13px;}
+    body:not(.informes-theme) .occupancyActionGrid {
+    display: grid;  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));  gap: 8px;}
+    body:not(.informes-theme) .occupancyActionItem > div {
+    min-height: 30px;  display: flex;  align-items: center;}
+    body:not(.informes-theme) .occupancyQuoteLinkBtn {
+    border: 1px solid rgba(56,189,248,0.45);  background: rgba(56,189,248,0.16);  color: #dbeafe;  border-radius: 999px;  min-width: 92px;  min-height: 30px;  padding: 6px 10px;  font-size: 11px;  font-weight: 700;  cursor: pointer;  display: inline-flex;  align-items: center;  justify-content: center;  text-align: center;  line-height: 1.1;}
+    body:not(.informes-theme) .occupancyQuoteLinkBtn:hover {
+    border-color: rgba(59,130,246,0.8);  background: rgba(59,130,246,0.25);}
+    body:not(.informes-theme) .occupancyChecklistLinkBtn {
+    border: 1px solid rgba(148,163,184,0.42);  border-radius: 14px;  min-width: 118px;  min-height: 38px;  padding: 8px 12px 8px 14px;  font-size: 11px;  font-weight: 800;  letter-spacing: 0.02em;  cursor: pointer;  display: inline-flex;  align-items: center;  justify-content: space-between;  gap: 10px;  text-align: left;  line-height: 1.1;  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 10px 18px rgba(2,6,23,0.16);  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease, filter .16s ease;}
+    body:not(.informes-theme) .occupancyChecklistLinkBtn:hover {
+    transform: translateY(-1px);  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 14px 24px rgba(2,6,23,0.22);}
+    body:not(.informes-theme) .occupancyChecklistLinkBtn:active {
+    transform: translateY(0);}
+    body:not(.informes-theme) .occupancyChecklistLinkBtn:focus-visible {
+    outline: 2px solid rgba(191,219,254,0.9);  outline-offset: 2px;}
+    body:not(.informes-theme) .occupancyChecklistActionLabel {
+    display: inline-flex;  align-items: center;}
+    body:not(.informes-theme) .occupancyChecklistActionIcon {
+    width: 20px;  height: 20px;  border-radius: 999px;  display: inline-grid;  place-items: center;  flex: 0 0 auto;  font-size: 12px;  font-weight: 900;  background: rgba(255,255,255,0.14);  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);}
+    body:not(.informes-theme) .occupancyChecklistLinkBtn--has {
+    border-color: rgba(34,197,94,0.44);  background: linear-gradient(180deg, rgba(22,163,74,0.24), rgba(21,128,61,0.14));  color: #ecfdf5;}
+    body:not(.informes-theme) .occupancyChecklistLinkBtn--has .occupancyChecklistActionIcon {
+    background: rgba(255,255,255,0.16);  color: #dcfce7;}
+    body:not(.informes-theme) .occupancyChecklistLinkBtn--has:hover {
+    border-color: rgba(74,222,128,0.56);  background: linear-gradient(180deg, rgba(22,163,74,0.3), rgba(21,128,61,0.18));}
+    body:not(.informes-theme) .occupancyChecklistLinkBtn--missing {
+    border-color: rgba(251,113,133,0.55);  background: linear-gradient(180deg, rgba(190,24,93,0.22), rgba(159,18,57,0.12));  color: #fff1f2;}
+    body:not(.informes-theme) .occupancyChecklistLinkBtn--missing .occupancyChecklistActionIcon {
+    background: rgba(255,255,255,0.16);  color: #ffe4e6;}
+    body:not(.informes-theme) .occupancyChecklistLinkBtn--missing:hover {
+    border-color: rgba(251,146,60,0.62);  background: linear-gradient(180deg, rgba(244,63,94,0.26), rgba(190,24,93,0.16));}
+    body:not(.informes-theme) .checklistStateBtn {
+    border: 1px solid rgba(148,163,184,0.45);  border-radius: 10px;  min-width: 132px;  min-height: 40px;  padding: 8px 12px;  font-size: 11px;  font-weight: 800;  cursor: pointer;  display: inline-flex;  align-items: center;  justify-content: center;  text-align: center;  line-height: 1.15;}
+    body:not(.informes-theme) .checklistStateBtn--pending {
+    background: rgba(100,116,139,0.18);  color: #e2e8f0;}
+    body:not(.informes-theme) .checklistStateBtn--ok {
+    border-color: rgba(16,185,129,0.7);  background: rgba(16,185,129,0.2);  color: #d1fae5;}
+    body:not(.informes-theme) .checklistStateBtn--x {
+    border-color: rgba(239,68,68,0.7);  background: rgba(239,68,68,0.2);  color: #fee2e2;}
+    body:not(.informes-theme) .checklistStateBtn--na {
+    border-color: rgba(245,158,11,0.72);  background: rgba(245,158,11,0.22);  color: #ffedd5;}
+    body:not(.informes-theme) .checklistSectionRow td {
+    background: rgba(59,130,246,0.14);  border-top: 1px solid rgba(59,130,246,0.35);  border-bottom: 1px solid rgba(59,130,246,0.22);  color: #dbeafe;  font-weight: 800;  text-transform: uppercase;  letter-spacing: .3px;}
+    body:not(.informes-theme) .checklistProgressCard {
+    margin: 4px 0 8px;  padding: 14px 16px;  border-radius: 18px;  border: 1px solid rgba(255,255,255,0.12);  background:    linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04)),    linear-gradient(135deg, rgba(15,23,42,0.92), rgba(8,47,73,0.82));  box-shadow:    inset 0 1px 0 rgba(255,255,255,0.12),    0 14px 28px rgba(2,6,23,0.20);}
+    body:not(.informes-theme) .checklistProgressHead {
+    display: flex;  align-items: center;  justify-content: space-between;  gap: 12px;  margin-bottom: 10px;  flex-wrap: wrap;}
+    body:not(.informes-theme) .checklistProgressHead strong {
+    font-size: 22px;  font-weight: 900;  color: #f8fafc;  letter-spacing: .2px;}
+    body:not(.informes-theme) .checklistProgressHead span {
+    font-size: 12px;  color: rgba(191,219,254,0.9);  font-weight: 700;}
+    body:not(.informes-theme) .checklistProgressTrack {
+    width: 100%;  height: 12px;  border-radius: 999px;  background: rgba(15,23,42,0.6);  overflow: hidden;  border: 1px solid rgba(255,255,255,0.08);  box-shadow: inset 0 2px 6px rgba(0,0,0,0.22);}
+    body:not(.informes-theme) .checklistProgressFill {
+    width: 0%;  height: 100%;  border-radius: inherit;  background: linear-gradient(90deg, #10b981, #34d399);  transition: width .25s ease, background .25s ease;  box-shadow: 0 0 18px rgba(52,211,153,0.25);}
+    body:not(.informes-theme) .occupancyQuoteEmpty {
+    color: var(--muted);}
+    body:not(.informes-theme) .occupancyTableWrap {
+    border: 1px solid rgba(255,255,255,0.14);  border-radius: 12px;  overflow-x: auto;  overflow-y: auto;  flex: 1 1 auto;  min-height: 0;  scrollbar-gutter: stable both-edges;  scrollbar-width: thin;  scrollbar-color: rgba(96,165,250,0.88) rgba(15,23,42,0.68);}
+    body:not(.informes-theme) .occupancyTableWrap::-webkit-scrollbar {
+    width: 11px;  height: 11px;}
+    body:not(.informes-theme) .occupancyTableWrap::-webkit-scrollbar-track {
+    background: rgba(15,23,42,0.68);  border-radius: 999px;}
+    body:not(.informes-theme) .occupancyTableWrap::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, rgba(56,189,248,0.9), rgba(37,99,235,0.9));  border-radius: 999px;  border: 2px solid rgba(15,23,42,0.75);}
+    body:not(.informes-theme) .occupancyTableWrap::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(90deg, rgba(125,211,252,0.96), rgba(59,130,246,0.96));}
+    body:not(.informes-theme) .occupancyTable {
+    min-width: 2200px;}
+    body:not(.informes-theme) .occupancyTable th, body:not(.informes-theme) .occupancyTable td {
+    white-space: nowrap;}
+    body:not(.informes-theme) .occupancyTable th:nth-child(2), body:not(.informes-theme) .occupancyTable td:nth-child(2) {
+    width: 72px;  min-width: 72px;  max-width: 72px;  text-align: center;}
+    body:not(.informes-theme) .salesStatusBadge {
+    display: inline-flex;  align-items: center;  justify-content: center;  min-width: 96px;  min-height: 28px;  padding: 5px 10px;  border: 1px solid rgba(255,255,255,0.25);  border-radius: 999px;  font-size: 11px;  font-weight: 700;  text-align: center;  line-height: 1.1;}
+    @media (max-width: 1280px) {
+  body:not(.informes-theme) .salesReportFilters {
+      grid-template-columns: repeat(4, minmax(130px, 1fr));  }
+    .dashboardReportFilters {
+      grid-template-columns: repeat(3, minmax(140px, 1fr));  }
+    .institutionReportFilters {
+      grid-template-columns: repeat(2, minmax(180px, 1fr));  }
+    .dashboardGoalsGrid {
+      grid-template-columns: repeat(2, minmax(180px, 1fr));  }
+    .dashboardSellerPerfHead {
+      flex-direction: column;    align-items: flex-start;  }
+    .dashboardHeroHead {
+      flex-direction: column;    align-items: flex-start;  }
+    .dashboardHeroPct {
+      padding-left: 0;  }
+    .dashboardHeroPct b {
+      font-size: 34px;  }
+    .dashboardHeroBar {
+      min-height: 96px;  }
+    .dashboardHeroLegend {
+      justify-content: flex-start;    gap: 10px;  }
+    .institutionReportSummary {
+      grid-template-columns: repeat(2, minmax(180px, 1fr));  }
+    .institutionOverviewGrid {
+      grid-template-columns: repeat(2, minmax(120px, 1fr));  }
+    .institutionReportContent {
+      grid-template-columns: 1fr;  }
+    .dashboardChartsGrid {
+      grid-template-columns: 1fr;  }
+    .dashboardStatusGrid {
+      grid-template-columns: repeat(3, minmax(120px, 1fr));  }
+    .occupancySummary {
+      grid-template-columns: repeat(3, minmax(130px, 1fr));  }
+    .occupancyDaysStrip {
+      grid-template-columns: repeat(4, minmax(116px, 1fr));  }}
+    @media (max-width: 760px) {
+  body:not(.informes-theme) .salesReportModal {
+      width: 100%;    max-height: 100vh;    border-radius: 0;  }
+    .salesReportBody {
+      height: calc(100vh - 86px);    max-height: calc(100vh - 86px);  }
+    .salesReportFilters {
+      grid-template-columns: 1fr 1fr;  }
+    .occupancyReportModal {
+      width: 100%;    max-height: 100vh;    border-radius: 0;  }
+    .dashboardReportModal {
+      width: 100%;    max-height: 100vh;    border-radius: 0;  }
+    .dashboardReportBody {
+      height: calc(100vh - 86px);    max-height: calc(100vh - 86px);  }
+    .dashboardReportFilters {
+      grid-template-columns: 1fr 1fr;  }
+    .institutionReportFilters {
+      grid-template-columns: 1fr;  }
+    .dashboardGoalsGrid {
+      grid-template-columns: 1fr;  }
+    .dashboardSellerPerfHead {
+      flex-direction: column;    align-items: flex-start;  }
+    .dashboardHeroPct b {
+      font-size: 30px;  }
+    .dashboardHeroBar {
+      min-height: 82px;  }
+    .institutionReportSummary {
+      grid-template-columns: 1fr;  }
+    .institutionHeadlineTop {
+      flex-direction: column;    align-items: flex-start;  }
+    .institutionTimelineGrid {
+      grid-template-columns: 1fr;  }
+    .institutionOverviewGrid {
+      grid-template-columns: 1fr;  }
+    .dashboardStatusGrid {
+      grid-template-columns: 1fr 1fr;  }
+    .dashboardBarRow {
+      grid-template-columns: 72px 1fr auto;  }
+    .occupancyReportBody {
+      height: calc(100vh - 86px);    max-height: calc(100vh - 86px);  }
+    .occupancySummary {
+      grid-template-columns: 1fr 1fr;  }
+    .occupancyDaysStrip {
+      grid-template-columns: 1fr 1fr;  }
+    .occupancyInfoGrid,  .occupancyMetricsGrid,  .occupancyActionGrid {
+      grid-template-columns: 1fr;  }}
+    body:not(.informes-theme) .quoteInput {
+    width: 100%;  min-width: 90px;  padding: 8px;}
+    body:not(.informes-theme) .quoteMoney {
+    white-space: nowrap;  font-weight: 800;}
+    body:not(.informes-theme) .quoteSubtotalRow td {
+    background: rgba(59,130,246,0.12);  border-top: 1px solid rgba(59,130,246,0.28);  font-weight: 800;}
+    body:not(.informes-theme) .quoteRemoveBtn {
+    padding: 6px 8px;}
+    body:not(.informes-theme) .quoteTotalRow {
+    display:flex;  justify-content: space-between;  align-items: center;  gap: 16px;  padding: 12px 14px;  border: 1px solid rgba(56,189,248,0.24);  border-radius: 14px;  font-weight: 800;  line-height: 1.35;}
+    body:not(.informes-theme) .quoteTotalRow > div {
+    min-width: 0;}
+    body:not(.informes-theme) .quoteTotalRow > div:first-child {
+    display: grid;  gap: 2px;}
+    body:not(.informes-theme) .quoteTotalRow > div:last-child {
+    text-align: right;  font-size: 15px;  white-space: nowrap;}
+    body:not(.informes-theme) .quoteTotalRow strong, body:not(.informes-theme) #quoteTotal {
+    color: #f8fcff;  font-weight: 900;  letter-spacing: 0.1px;}
+    body:not(.informes-theme) #quoteTotal {
+    font-size: 18px;  color: #bae6fd;  text-shadow: 0 1px 0 rgba(2,6,23,0.35);}
+    body:not(.informes-theme) .quoteDiscountRow {
+    display:grid;  grid-template-columns: 1fr 1fr;  gap: 10px;  margin-top: 10px;}
+    body:not(.informes-theme) .tokenGrid {
+    display: grid;  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));  gap: 8px;}
+    body:not(.informes-theme) .tokenBtn {
+    border: 1px solid rgba(255,255,255,0.14);  background: rgba(255,255,255,0.06);  color: rgba(255,255,255,0.94);  border-radius: 10px;  padding: 8px 10px;  text-align: left;  font-size: 12px;  cursor: pointer;}
+    body:not(.informes-theme) .tokenBtn:hover {
+    border-color: rgba(59,130,246,0.55);  background: rgba(59,130,246,0.30);}
+    body:not(.informes-theme) .formulaRowActions {
+    display: flex;  justify-content: center;}
+    body:not(.informes-theme) .toast {
+    position: fixed;  bottom: 14px;  left: 50%;  transform: translateX(-50%);  background: rgba(15, 23, 42, 0.92);  border: 1px solid rgba(255,255,255,0.12);  color: rgba(255,255,255,0.92);  padding: 10px 12px;  border-radius: 999px;  box-shadow: 0 16px 40px rgba(0,0,0,0.4);  opacity: 0;  pointer-events:none;  transition: opacity .2s ease, transform .2s ease;  z-index: 30;}
+    body:not(.informes-theme) .toast.show {
+    opacity: 1;  transform: translateX(-50%) translateY(-2px);}
+    /* Validation guide styles */
+  body:not(.informes-theme) .req-missing {
+    border-color: rgba(248,113,113,0.78);  box-shadow: 0 0 0 3px rgba(248,113,113,0.18);}
+    body:not(.informes-theme) .req-ok {
+    border-color: rgba(34,197,94,0.62);  box-shadow: 0 0 0 2px rgba(34,197,94,0.14);}
+    /* SweetAlert above modals + iOS-like toast */
+  body:not(.informes-theme) .swal2-container {
+    z-index: 5000;}
+    body:not(.informes-theme) .swal-ios-toast {
+    background: rgba(15,23,42,0.92);  color: #f8fafc;  border: 1px solid rgba(255,255,255,0.16);  border-radius: 16px;  box-shadow: 0 18px 48px rgba(0,0,0,0.38);  -webkit-backdrop-filter: blur(10px);  backdrop-filter: blur(10px);}
+    /* Hide scrollbars but keep scrolling functional */
+  body:not(.informes-theme) .grid, body:not(.informes-theme) .timeCol, body:not(.informes-theme) .daysHeader, body:not(.informes-theme) .quoteTableWrap, body:not(.informes-theme) .historyGrid, body:not(.informes-theme) .gridWrap, body:not(.informes-theme) .modalBody {
+    -ms-overflow-style: none; /* IE/Edge */  scrollbar-width: none;    /* Firefox */}
+    body:not(.informes-theme) .grid::-webkit-scrollbar, body:not(.informes-theme) .timeCol::-webkit-scrollbar, body:not(.informes-theme) .daysHeader::-webkit-scrollbar, body:not(.informes-theme) .quoteTableWrap::-webkit-scrollbar, body:not(.informes-theme) .historyGrid::-webkit-scrollbar, body:not(.informes-theme) .gridWrap::-webkit-scrollbar, body:not(.informes-theme) .modalBody::-webkit-scrollbar {
+    width: 0;  height: 0;  display: none;}
+    body:not(.informes-theme) .flatpickr-calendar {
+    background: linear-gradient(180deg, rgba(9,18,39,0.98), rgba(4,12,28,0.98));  border: 1px solid rgba(56,189,248,0.28);  box-shadow: 0 24px 60px rgba(2,6,23,0.58);  border-radius: 18px;  color: rgba(241,245,249,0.96);  padding: 8px 8px 10px;}
+    body:not(.informes-theme) .flatpickr-months {
+    align-items: center;  padding: 4px 4px 8px;  margin-bottom: 4px;  border-bottom: 1px solid rgba(96,165,250,0.12);}
+    body:not(.informes-theme) .flatpickr-current-month {
+    display: flex;  align-items: center;  justify-content: center;  color: rgba(241,245,249,0.96);  font-size: 15px;  font-weight: 800;  letter-spacing: 0.15px;}
+    body:not(.informes-theme) .flatpickr-current-month .flatpickr-monthDropdown-months, body:not(.informes-theme) .flatpickr-current-month input.cur-year {
+    color: rgba(241,245,249,0.96);  font-weight: 800;  font-size: 15px;}
+    body:not(.informes-theme) .flatpickr-months .flatpickr-prev-month, body:not(.informes-theme) .flatpickr-months .flatpickr-next-month {
+    top: 4px;  width: 36px;  height: 36px;  padding: 0;  display: grid;  place-items: center;  border-radius: 12px;  border: 1px solid rgba(125,211,252,0.18);  color: #e0f2fe;  fill: currentColor;  background: linear-gradient(180deg, #1e3a8a, #1d4ed8);  box-shadow: 0 8px 18px rgba(30,64,175,0.28);  transition: transform .14s ease, background .14s ease, border-color .14s ease, box-shadow .14s ease;}
+    body:not(.informes-theme) .flatpickr-months .flatpickr-prev-month span, body:not(.informes-theme) .flatpickr-months .flatpickr-next-month span {
+    display: block;  font-size: 16px;  line-height: 1;  font-weight: 900;  transform: translateY(-1px);}
+    body:not(.informes-theme) .flatpickr-months .flatpickr-prev-month:hover, body:not(.informes-theme) .flatpickr-months .flatpickr-next-month:hover {
+    background: linear-gradient(180deg, #38bdf8, #2563eb);  border-color: rgba(186,230,253,0.56);  color: #f8fafc;  box-shadow: 0 10px 24px rgba(37,99,235,0.36);  transform: translateY(-1px);}
+    body:not(.informes-theme) .flatpickr-weekdays {
+    background: rgba(37,99,235,0.10);  border-radius: 12px;  margin-bottom: 6px;}
+    body:not(.informes-theme) span.flatpickr-weekday {
+    color: rgba(186,230,253,0.88);  font-weight: 700;  font-size: 11px;  letter-spacing: 0.2px;}
+    body:not(.informes-theme) .flatpickr-days {
+    width: 100%;}
+    body:not(.informes-theme) .dayContainer {
+    min-width: 100%;  max-width: 100%;}
+    body:not(.informes-theme) .flatpickr-day {
+    color: rgba(226,232,240,0.94);  border-radius: 12px;  border: 1px solid transparent;  font-weight: 600;}
+    body:not(.informes-theme) .flatpickr-day:hover {
+    background: rgba(56,189,248,0.16);  border-color: rgba(56,189,248,0.24);}
+    body:not(.informes-theme) .flatpickr-day.today {
+    border-color: rgba(56,189,248,0.48);  color: #e0f2fe;  background: rgba(56,189,248,0.06);}
+    body:not(.informes-theme) .flatpickr-day.selected, body:not(.informes-theme) .flatpickr-day.startRange, body:not(.informes-theme) .flatpickr-day.endRange {
+    background: linear-gradient(180deg, #0ea5e9, #2563eb);  border-color: #38bdf8;  color: #f8fafc;  box-shadow: 0 8px 18px rgba(37,99,235,0.22);}
+    body:not(.informes-theme) .flatpickr-day.inRange {
+    background: rgba(37,99,235,0.18);  border-color: rgba(37,99,235,0.08);  box-shadow: none;}
+    body:not(.informes-theme) .flatpickr-rContainer {
+    padding: 0 2px 2px;}
+    body:not(.informes-theme) .flatpickr-day.flatpickr-disabled, body:not(.informes-theme) .flatpickr-day.flatpickr-disabled:hover {
+    color: rgba(148,163,184,0.32);}
+    @media (max-width: 1280px) {
+  body:not(.informes-theme) .institutionChartsGrid {
+      grid-template-columns: 1fr;  }}
+    @media (max-width: 760px) {
+  body:not(.informes-theme) .institutionDonutWrap {
+      grid-template-columns: 1fr;    justify-items: center;  }
+    .institutionBarChart {
+      grid-template-columns: repeat(4, minmax(58px, 1fr));  }}
+    /* === UI SYSTEM V2 === */
+  :root:not(.informes-theme-root) {
+    --ui-font: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+    --ui-bg-0: #0f172a;
+    --ui-bg-1: #1e293b;
+    --ui-bg-2: #0f172a;
+    --ui-surface: rgba(30, 41, 59, 0.7);
+    --ui-surface-strong: rgba(30, 41, 59, 0.9);
+    --ui-stroke: rgba(148, 163, 184, 0.22);
+    --ui-stroke-soft: rgba(148, 163, 184, 0.12);
+    --ui-text: #f1f5f9;
+    --ui-text-soft: #cbd5e1;
+    --ui-muted: #94a3b8;
+    --ui-accent: #818cf8;
+    --ui-accent-2: #6366f1;
+    --ui-success: #34d399;
+    --ui-danger: #f87171;
+    --ui-warning: #fbbf24;
+    --ui-radius-sm: 8px;
+    --ui-radius-md: 12px;
+    --ui-radius-lg: 16px;
+    --ui-control-h: 40px;
+    --ui-shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    --ui-shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.15), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  }
+    body:not(.informes-theme) {
+    font-family: var(--ui-font);  color: var(--ui-text);}
+    body:not(.informes-theme) h1, body:not(.informes-theme) h2, body:not(.informes-theme) h3, body:not(.informes-theme) h4, body:not(.informes-theme) h5, body:not(.informes-theme) h6 {
+    letter-spacing: 0.01em;  margin: 0;}
+    body:not(.informes-theme) .modalTitle {
+    font-size: 17px;  font-weight: 800;}
+    body:not(.informes-theme) .modalSubtitle {
+    margin-top: 4px;  color: var(--ui-muted);}
+    body:not(.informes-theme) .field {
+    gap: 7px;  min-width: 0;}
+    body:not(.informes-theme) .field > span, body:not(.informes-theme) .field > label, body:not(.informes-theme) .fieldLabel {
+    font-size: 12px;  font-weight: 700;  color: var(--ui-text-soft);  letter-spacing: 0.01em;}
+    body:not(.informes-theme) input:not(.search-input-naked):not([type="checkbox"]):not([type="radio"]), body:not(.informes-theme) select, body:not(.informes-theme) textarea {
+    width: 100%;  min-height: var(--ui-control-h);  border-radius: var(--ui-radius-sm);  border: 1px solid var(--ui-stroke);  background: linear-gradient(180deg, rgba(30, 41, 59, 0.78), rgba(15, 23, 42, 0.72));  color: var(--ui-text);  font-size: 13px;  line-height: 1.3;  padding: 9px 12px;}
+    body:not(.informes-theme) textarea {
+    min-height: 96px;  resize: vertical;}
+    body:not(.informes-theme) input::placeholder, body:not(.informes-theme) textarea::placeholder {
+    color: rgba(148, 163, 184, 0.78);}
+    body:not(.informes-theme) input:hover, body:not(.informes-theme) select:hover, body:not(.informes-theme) textarea:hover {
+    border-color: rgba(148, 163, 184, 0.42);}
+    body:not(.informes-theme) input:not(.search-input-naked):focus, body:not(.informes-theme) select:focus, body:not(.informes-theme) textarea:focus, body:not(.informes-theme) input:not(.search-input-naked):focus-visible, body:not(.informes-theme) select:focus-visible, body:not(.informes-theme) textarea:focus-visible {
+    outline: none;  border-color: rgba(96, 165, 250, 0.9);  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24);}
+    body:not(.informes-theme) .fieldInvalid, body:not(.informes-theme) input.fieldInvalid, body:not(.informes-theme) select.fieldInvalid, body:not(.informes-theme) textarea.fieldInvalid {
+    border-color: rgba(248, 113, 113, 0.95);  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.25);}
+    body:not(.informes-theme) .btn, body:not(.informes-theme) .btnPrimary, body:not(.informes-theme) .btnDanger, body:not(.informes-theme) .iconBtn {
+    min-height: var(--ui-control-h);  padding: 9px 14px;  border-radius: 11px;  border: 1px solid var(--ui-stroke);  font-size: 13px;  font-weight: 700;  letter-spacing: 0.01em;  box-shadow: var(--ui-shadow-sm);}
+    body:not(.informes-theme) .btn {
+    background: linear-gradient(180deg, rgba(71, 85, 105, 0.96), rgba(51, 65, 85, 0.92));  color: var(--ui-text);}
+    body:not(.informes-theme) .btn:hover {
+    background: linear-gradient(180deg, rgba(59, 130, 246, 0.95), rgba(37, 99, 235, 0.92));  border-color: rgba(125, 211, 252, 0.86);}
+    body:not(.informes-theme) .btnPrimary {
+    border-color: rgba(96, 165, 250, 0.9);  background: linear-gradient(135deg, rgba(14, 165, 233, 0.98), rgba(37, 99, 235, 0.94));  color: #f8fafc;}
+    body:not(.informes-theme) .btnPrimary:hover {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.98), rgba(29, 78, 216, 0.96));}
+    body:not(.informes-theme) .btnDanger {
+    border-color: rgba(248, 113, 113, 0.86);  background: linear-gradient(135deg, rgba(239, 68, 68, 0.98), rgba(185, 28, 28, 0.96));  color: #fff;}
+    body:not(.informes-theme) .btnDanger:hover {
+    background: linear-gradient(135deg, rgba(248, 113, 113, 0.98), rgba(220, 38, 38, 0.96));}
+    body:not(.informes-theme) .btn:disabled, body:not(.informes-theme) .btnPrimary:disabled, body:not(.informes-theme) .btnDanger:disabled, body:not(.informes-theme) .iconBtn:disabled {
+    opacity: 0.55;  cursor: not-allowed;  box-shadow: none;  filter: grayscale(0.18);}
+    body:not(.informes-theme) .btn:focus-visible, body:not(.informes-theme) .btnPrimary:focus-visible, body:not(.informes-theme) .btnDanger:focus-visible, body:not(.informes-theme) .iconBtn:focus-visible {
+    outline: 2px solid rgba(125, 211, 252, 0.92);  outline-offset: 1px;}
+    body:not(.informes-theme) .modal {
+    border-radius: var(--ui-radius-lg);  border: 1px solid var(--ui-stroke);  background: linear-gradient(180deg, rgba(10, 18, 36, 0.98), rgba(7, 14, 28, 0.98));  box-shadow: 0 24px 64px rgba(2, 6, 23, 0.58);}
+    body:not(.informes-theme) .modalHeader {
+    padding: 14px 16px 14px 58px;  border-bottom: 1px solid var(--ui-stroke-soft);}
+    body:not(.informes-theme) .modalBody {
+    padding: 14px 16px 16px;  gap: 12px;}
+    body:not(.informes-theme) .modalFooter {
+    gap: 10px;  padding-top: 10px;  border-top: 1px solid var(--ui-stroke-soft);}
+    body:not(.informes-theme) .row2, body:not(.informes-theme) .dashboardReportFilters, body:not(.informes-theme) .salesReportFilters, body:not(.informes-theme) .institutionReportFilters, body:not(.informes-theme) .quoteAdvanceFormGrid {
+    gap: 12px;}
+    body:not(.informes-theme) .dashboardCard, body:not(.informes-theme) .institutionDetailCard, body:not(.informes-theme) .dashboardHeroCard, body:not(.informes-theme) .historyPanel, body:not(.informes-theme) .conflictsBox, body:not(.informes-theme) .settingsVisualCard, body:not(.informes-theme) .moduleActionBtn, body:not(.informes-theme) .moduleCard {
+    border-radius: var(--ui-radius-md);  border-color: var(--ui-stroke-soft);  box-shadow: var(--ui-shadow-sm);}
+    body:not(.informes-theme) .dashboardCardHead strong, body:not(.informes-theme) .dashboardCardHead small, body:not(.informes-theme) .hint {
+    color: var(--ui-muted);}
+    body:not(.informes-theme) .quoteTableWrap, body:not(.informes-theme) .salesReportTableWrap, body:not(.informes-theme) .institutionEventsWrap, body:not(.informes-theme) .historyGrid {
+    border: 1px solid var(--ui-stroke-soft);  border-radius: 12px;  background: linear-gradient(180deg, rgba(10, 18, 34, 0.96), rgba(8, 14, 28, 0.94));}
+    body:not(.informes-theme) .quoteTable th, body:not(.informes-theme) .quoteTable td, body:not(.informes-theme) .salesReportTable th, body:not(.informes-theme) .salesReportTable td, body:not(.informes-theme) .historyTable th, body:not(.informes-theme) .historyTable td {
+    padding: 10px 10px;}
+    body:not(.informes-theme) .quoteTable th, body:not(.informes-theme) .salesReportTable th, body:not(.informes-theme) .historyTable th {
+    font-size: 11px;  font-weight: 700;  letter-spacing: 0.04em;  color: rgba(226, 232, 240, 0.92);}
+    body:not(.informes-theme) .quoteTable tbody td, body:not(.informes-theme) .salesReportTable tbody td, body:not(.informes-theme) .historyTable tbody td {
+    color: rgba(226, 232, 240, 0.94);}
+    body:not(.informes-theme) .salesStatusBadge, body:not(.informes-theme) .eventMiniBadge, body:not(.informes-theme) .pill {
+    border-radius: 999px;  font-weight: 700;}
+    body:not(.informes-theme) .leftActions, body:not(.informes-theme) .rightActions, body:not(.informes-theme) .dashboardReportActions, body:not(.informes-theme) .salesReportActions {
+    gap: 8px;  align-items: center;}
+    body:not(.informes-theme) .rightActions .btn, body:not(.informes-theme) .rightActions .btnPrimary, body:not(.informes-theme) .rightActions .btnDanger {
+    min-width: 118px;}
+    @media (max-width: 1024px) {
+  body:not(.informes-theme) .row2 {
+      grid-template-columns: 1fr;  }
+    .rightActions .btn,  .rightActions .btnPrimary,  .rightActions .btnDanger {
+      min-width: 104px;  }}
+    @media (max-width: 760px) {
+  body:not(.informes-theme) .modalHeader {
+      padding-left: 50px;  }
+    .modalBody {
+      padding: 12px;    gap: 10px;  }
+    .leftActions,  .rightActions,  .dashboardReportActions,  .salesReportActions {
+      width: 100%;    justify-content: flex-start;  }
+    .rightActions .btn,  .rightActions .btnPrimary,  .rightActions .btnDanger {
+      min-width: 0;    flex: 1 1 auto;  }}
+    /* === END UI SYSTEM V2 === */
+  /* === UI PHASE 2 MODULE LAYOUT === */
+  body:not(.informes-theme) .app {
+    gap: 12px;  padding: 14px;}
+    body:not(.informes-theme) .topbar {
+    gap: 12px;  align-items: flex-start;  padding: 12px 14px;  border-radius: 16px;}
+    body:not(.informes-theme) .brand {
+    min-width: 320px;  align-items: center;  gap: 12px;}
+    body:not(.informes-theme) .brandText .title {
+    font-size: 17px;  font-weight: 800;}
+    body:not(.informes-theme) .toolbar {
+    flex: 1 1 auto;  min-width: 520px;  gap: 8px;  justify-content: flex-end;}
+    body:not(.informes-theme) .toolbar > .btn, body:not(.informes-theme) .toolbar > .btnPrimary, body:not(.informes-theme) .toolbar > .iconBtn, body:not(.informes-theme) .toolbar > .nav, body:not(.informes-theme) .toolbar > .select, body:not(.informes-theme) .toolbar > .topbarReminderWrap {
+    flex: 0 0 auto;}
+    body:not(.informes-theme) .nav {
+    min-height: 42px;  padding: 4px 8px;  border-radius: 12px;}
+    body:not(.informes-theme) .weekLabel {
+    min-width: 210px;  font-size: 13px;  font-weight: 800;}
+    body:not(.informes-theme) .calendar {
+    gap: 12px;}
+    body:not(.informes-theme) .timeCol, body:not(.informes-theme) .gridWrap {
+    border-radius: 16px;  border-color: rgba(148, 163, 184, 0.24);}
+    body:not(.informes-theme) .daysHeader {
+    background: linear-gradient(180deg, rgba(30,41,59,0.52), rgba(15,23,42,0.35));}
+    body:not(.informes-theme) .dayHead {
+    padding: 11px 12px;}
+    body:not(.informes-theme) .dayName {
+    font-size: 11px;  font-weight: 700;  text-transform: uppercase;  letter-spacing: 0.05em;}
+    body:not(.informes-theme) .dayDate {
+    font-size: 15px;}
+    body:not(.informes-theme) #modalBackdrop .modal {
+    width: min(1380px, 98vw);}
+    body:not(.informes-theme) #quoteBackdrop .modal {
+    width: min(1700px, 99vw);}
+    @media (max-width: 1320px) {
+  body:not(.informes-theme) .topbar {
+      align-items: stretch;  }
+    .toolbar {
+      min-width: 0;    justify-content: flex-start;  }
+    .toolbar > .nav {
+      order: 1;  }
+    .toolbar > .select {
+      order: 2;  }}
+    @media (max-width: 1100px) {
+  body:not(.informes-theme) .calendar {
+      grid-template-columns: 86px 1fr;  }}
+    @media (max-width: 760px) {
+  body:not(.informes-theme) .app {
+      padding: 10px;    gap: 10px;  }
+    .topbar {
+      padding: 10px;    gap: 10px;  }
+    .brand {
+      min-width: 0;    width: 100%;  }
+    .toolbar {
+      width: 100%;    gap: 8px;  }
+    .toolbar > .btn,  .toolbar > .btnPrimary,  .toolbar > .select,  .toolbar > .nav {
+      width: 100%;  }
+    .weekLabel {
+      min-width: 0;    width: 100%;  }
+    .calendar {
+      grid-template-columns: 72px 1fr;    gap: 8px;  }
+    .moduleActionGrid,  .settingsVisualGrid {
+      grid-template-columns: 1fr;  }}
+    /* === END UI PHASE 2 MODULE LAYOUT === */
+  /* === UI PHASE 3 INTERACTION & READABILITY === */
+  :root:not(.informes-theme-root) {
+    --phase3-filter-top: 0px;  --phase3-sticky-offset: 102px;  --phase3-surface: rgba(15, 23, 42, 0.8);}
+    body:not(.informes-theme) .salesReportBody, body:not(.informes-theme) .dashboardReportBody, body:not(.informes-theme) .institutionReportBody {
+    scroll-padding-top: calc(var(--phase3-sticky-offset) + 14px);}
+    body:not(.informes-theme) .salesReportFilters, body:not(.informes-theme) .dashboardReportFilters, body:not(.informes-theme) .institutionReportFilters {
+    position: sticky;  top: var(--phase3-filter-top);  z-index: 30;  padding: 12px;  border: 1px solid rgba(148, 163, 184, 0.26);  border-radius: 14px;  background:    linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.78));  box-shadow: 0 16px 34px rgba(2, 6, 23, 0.34);  -webkit-backdrop-filter: blur(7px);  backdrop-filter: blur(7px);}
+    body:not(.informes-theme) .salesReportFilters .field > span, body:not(.informes-theme) .dashboardReportFilters .field > span, body:not(.informes-theme) .institutionReportFilters .field > span {
+    letter-spacing: 0.015em;  font-weight: 800;}
+    body:not(.informes-theme) .institutionReportNav {
+    position: sticky;  top: calc(var(--phase3-sticky-offset) - 6px);  z-index: 24;  padding: 5px 0 3px;  background: linear-gradient(180deg, rgba(7, 13, 36, 0.94), rgba(7, 13, 36, 0));}
+    body:not(.informes-theme) .institutionDetailCard {
+    scroll-margin-top: calc(var(--phase3-sticky-offset) + 54px);}
+    body:not(.informes-theme) .salesReportTable thead th, body:not(.informes-theme) .institutionEventsTable thead th {
+    position: sticky;  top: 0;  z-index: 4;  background: linear-gradient(180deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.96));  box-shadow: inset 0 -1px 0 rgba(148, 163, 184, 0.24);}
+    body:not(.informes-theme) .salesReportTable tbody tr:hover td, body:not(.informes-theme) .institutionEventsTable tbody tr:hover td {
+    background: rgba(59, 130, 246, 0.09);}
+    body:not(.informes-theme) .dashboardMonthBarCol:hover .dashboardMonthBar, body:not(.informes-theme) .dashboardSellerPerfCard:hover .dashboardSellerPerfBar, body:not(.informes-theme) .institutionBarCol:hover .institutionBarFill {
+    filter: saturate(1.12) brightness(1.07);  transform: translateY(-2px);}
+    @media (max-width: 1200px) {
+  :root:not(.informes-theme-root) {
+      --phase3-sticky-offset: 122px;  }
+    .institutionReportNav {
+      top: calc(var(--phase3-sticky-offset) - 14px);  }}
+    @media (max-width: 760px) {
+  :root:not(.informes-theme-root) {
+      --phase3-sticky-offset: 164px;  }
+    .salesReportBody,  .dashboardReportBody,  .institutionReportBody {
+      padding-right: 0;  }
+    .institutionReportNav {
+      position: static;    padding: 0;    background: transparent;  }}
+    /* === END UI PHASE 3 INTERACTION & READABILITY === */
+  /* === UI PHASE 3.1 RESOLUTION SPACING CALIBRATION === */
+  /* 1366x768 profile: compact without crowding */
+  @media (min-width: 1330px) and (max-width: 1460px) and (min-height: 730px) and (max-height: 820px) {
+  :root:not(.informes-theme-root) {
+      --phase3-sticky-offset: 92px;  }
+    .app {
+      padding: 10px;    gap: 10px;  }
+    .topbar {
+      padding: 10px 12px;    gap: 10px;  }
+    .calendar {
+      gap: 9px;  }
+    .daysHeader .dayHead {
+      padding: 8px 9px;  }
+    .event {
+      border-radius: 12px;  }
+    #modalBackdrop .modal,  #quoteBackdrop .modal,  .salesReportModal,  .dashboardReportModal,  .institutionReportModal {
+      max-height: 97vh;  }
+    .eventModalMain {
+      gap: 10px;  }
+    .salesReportBody,  .dashboardReportBody,  .institutionReportBody {
+      gap: 9px;    height: calc(97vh - 80px);    max-height: calc(97vh - 80px);  }
+    .salesReportFilters,  .dashboardReportFilters,  .institutionReportFilters {
+      padding: 10px;    gap: 8px;  }
+    .institutionReportSummary,  .institutionReportContent,  .dashboardGoalsGrid,  .dashboardChartsGrid {
+      gap: 10px;  }
+    .institutionHeadlineCard {
+      padding: 10px 12px;  }
+    .institutionHeadlineTop strong {
+      font-size: 28px;  }
+    .institutionHeadlineMoney {
+      font-size: 34px;  }}
+}

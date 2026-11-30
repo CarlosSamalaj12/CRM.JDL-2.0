@@ -1,0 +1,640 @@
+/**
+ * legacy-quotes-reports/part-03.css — @layer base.legacy (parte 3/4)
+ */
+@layer base.legacy {
+    body:not(.informes-theme) #salesReportBackdrop .reportBrandLogo, body:not(.informes-theme) #salesReportBackdrop .salesReportBrandLogo, body:not(.informes-theme) #accountingReportBackdrop .reportBrandLogo, body:not(.informes-theme) #accountingReportBackdrop .salesReportBrandLogo, body:not(.informes-theme) #occupancyReportBackdrop .reportBrandLogo, body:not(.informes-theme) #dashboardReportBackdrop .reportBrandLogo, body:not(.informes-theme) #institutionReportBackdrop .reportBrandLogo {
+
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    max-width: 40px;
+    max-height: 40px;
+    object-fit: contain;
+    display: block;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .reportBrandCopy, body:not(.informes-theme) #accountingReportBackdrop .reportBrandCopy, body:not(.informes-theme) #occupancyReportBackdrop .reportBrandCopy, body:not(.informes-theme) #dashboardReportBackdrop .reportBrandCopy, body:not(.informes-theme) #institutionReportBackdrop .reportBrandCopy {
+
+    min-width: 0;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .reportBrandCopy .modalTitle, body:not(.informes-theme) #accountingReportBackdrop .reportBrandCopy .modalTitle, body:not(.informes-theme) #occupancyReportBackdrop .reportBrandCopy .modalTitle, body:not(.informes-theme) #dashboardReportBackdrop .reportBrandCopy .modalTitle, body:not(.informes-theme) #institutionReportBackdrop .reportBrandCopy .modalTitle {
+
+    margin: 0;
+    font-size: clamp(1.6rem, 1vw + 1rem, 2rem);
+  }
+    body:not(.informes-theme) #salesReportBackdrop .reportBrandCopy .modalSubtitle, body:not(.informes-theme) #accountingReportBackdrop .reportBrandCopy .modalSubtitle, body:not(.informes-theme) #occupancyReportBackdrop .reportBrandCopy .modalSubtitle, body:not(.informes-theme) #dashboardReportBackdrop .reportBrandCopy .modalSubtitle, body:not(.informes-theme) #institutionReportBackdrop .reportBrandCopy .modalSubtitle {
+
+    margin-top: 4px;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .iconBtn, body:not(.informes-theme) #accountingReportBackdrop .iconBtn, body:not(.informes-theme) #occupancyReportBackdrop .iconBtn, body:not(.informes-theme) #dashboardReportBackdrop .iconBtn, body:not(.informes-theme) #institutionReportBackdrop .iconBtn {
+
+    flex: 0 0 auto;
+    align-self: flex-start;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportDataSection, body:not(.informes-theme) #accountingReportBackdrop .salesReportDataSection, body:not(.informes-theme) #dashboardReportBackdrop .dashboardGoalsSection, body:not(.informes-theme) #dashboardReportBackdrop .dashboardChartsSection, body:not(.informes-theme) #dashboardReportBackdrop .dashboardSellerSection, body:not(.informes-theme) #institutionReportBackdrop .reportDataSection {
+
+    overflow: visible;
+    background: #f4f8ff;
+    border: 1px solid #c7d8ec;
+    border-radius: 14px;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportFiltersInline, body:not(.informes-theme) #accountingReportBackdrop .salesReportFiltersInline, body:not(.informes-theme) #dashboardReportBackdrop .dashboardReportFilters, body:not(.informes-theme) #institutionReportBackdrop .dashboardReportFilters {
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    align-items: end;
+    width: 100%;
+    max-width: 100%;
+    padding: 12px;
+    border: 1px solid #c7d8ec;
+    border-radius: 12px;
+    background: #eef4ff;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportFiltersInline .field, body:not(.informes-theme) #accountingReportBackdrop .salesReportFiltersInline .field, body:not(.informes-theme) #dashboardReportBackdrop .dashboardReportFilters .field, body:not(.informes-theme) #institutionReportBackdrop .dashboardReportFilters .field {
+
+    grid-column: auto;
+    min-width: 0;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportFiltersInline .field > span, body:not(.informes-theme) #accountingReportBackdrop .salesReportFiltersInline .field > span, body:not(.informes-theme) #dashboardReportBackdrop .dashboardReportFilters .field > span, body:not(.informes-theme) #institutionReportBackdrop .dashboardReportFilters .field > span {
+
+    color: #506884;
+    font-size: 12px;
+    font-weight: 700;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportFiltersInline input, body:not(.informes-theme) #salesReportBackdrop .salesReportFiltersInline select, body:not(.informes-theme) #accountingReportBackdrop .salesReportFiltersInline input, body:not(.informes-theme) #accountingReportBackdrop .salesReportFiltersInline select, body:not(.informes-theme) #dashboardReportBackdrop .dashboardReportFilters input, body:not(.informes-theme) #dashboardReportBackdrop .dashboardReportFilters select, body:not(.informes-theme) #institutionReportBackdrop .dashboardReportFilters input, body:not(.informes-theme) #institutionReportBackdrop .dashboardReportFilters select {
+
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    background: #ffffff;
+    border: 1px solid #b8cce3;
+    color: #10243d;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportActions, body:not(.informes-theme) #accountingReportBackdrop .salesReportActions, body:not(.informes-theme) #dashboardReportBackdrop .dashboardReportActions, body:not(.informes-theme) #institutionReportBackdrop .dashboardReportActions {
+
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportActions .btn, body:not(.informes-theme) #salesReportBackdrop .salesReportActions .btnPrimary, body:not(.informes-theme) #accountingReportBackdrop .salesReportActions .btn, body:not(.informes-theme) #accountingReportBackdrop .salesReportActions .btnPrimary, body:not(.informes-theme) #dashboardReportBackdrop .dashboardReportActions .btn, body:not(.informes-theme) #dashboardReportBackdrop .dashboardReportActions .btnPrimary, body:not(.informes-theme) #institutionReportBackdrop .dashboardReportActions .btn, body:not(.informes-theme) #institutionReportBackdrop .dashboardReportActions .btnPrimary {
+
+    min-width: 132px;
+    max-width: 100%;
+    flex: 0 1 auto;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportTableWrap, body:not(.informes-theme) #accountingReportBackdrop .salesReportTableWrap, body:not(.informes-theme) #institutionReportBackdrop .salesReportTableWrap, body:not(.informes-theme) #dashboardReportBackdrop .dashboardSellerTableWrap {
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: auto;
+    border-radius: 12px;
+    border: 1px solid #c7d8ec;
+    background: #ffffff;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportTable, body:not(.informes-theme) #accountingReportBackdrop .salesReportTable, body:not(.informes-theme) #institutionReportBackdrop .institutionEventsTable, body:not(.informes-theme) #dashboardReportBackdrop .dashboardSellerTable {
+
+    width: max-content;
+    min-width: 1200px;
+  }
+    body:not(.informes-theme) #reportsHubScreen, body:not(.informes-theme) #settingsScreen {
+
+    overflow: auto;
+  }
+    body:not(.informes-theme) #reportsHubScreen .moduleGrid, body:not(.informes-theme) #settingsScreen .settingsVisualGrid, body:not(.informes-theme) #settingsScreen .moduleActionGrid {
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+    body:not(.informes-theme) #reportsHubScreen .moduleCard, body:not(.informes-theme) #settingsScreen .settingsVisualCard, body:not(.informes-theme) #settingsScreen .moduleActionBtn, body:not(.informes-theme) #settingsScreen .settingsHubBtn {
+
+    transform: none;
+    box-shadow: none;
+    background: #f7fbff;
+    border: 1px solid #c7d8ec;
+  }
+    body:not(.informes-theme) #reportsHubScreen .moduleCard:hover, body:not(.informes-theme) #settingsScreen .settingsVisualCard:hover, body:not(.informes-theme) #settingsScreen .moduleActionBtn:hover, body:not(.informes-theme) #settingsScreen .settingsHubBtn:hover {
+
+    transform: none;
+    box-shadow: none;
+    background: #eef5ff;
+    border-color: #9cc0e5;
+  }
+    @media (max-width: 1280px) {
+  body:not(.informes-theme) #salesReportBackdrop .salesReportFiltersInline, body:not(.informes-theme) #accountingReportBackdrop .salesReportFiltersInline, body:not(.informes-theme) #dashboardReportBackdrop .dashboardReportFilters, body:not(.informes-theme) #institutionReportBackdrop .dashboardReportFilters {
+
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+    @media (max-width: 980px) {
+  body:not(.informes-theme) #salesReportBackdrop .reportBrandHeader, body:not(.informes-theme) #accountingReportBackdrop .reportBrandHeader, body:not(.informes-theme) #occupancyReportBackdrop .reportBrandHeader, body:not(.informes-theme) #dashboardReportBackdrop .reportBrandHeader, body:not(.informes-theme) #institutionReportBackdrop .reportBrandHeader {
+
+      align-items: flex-start;
+    }
+
+    #salesReportBackdrop .reportBrandBadge,
+    #salesReportBackdrop .salesReportBrandBadge,
+    #accountingReportBackdrop .reportBrandBadge,
+    #accountingReportBackdrop .salesReportBrandBadge,
+    #occupancyReportBackdrop .reportBrandBadge,
+    #dashboardReportBackdrop .reportBrandBadge,
+    #institutionReportBackdrop .reportBrandBadge {
+
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      min-height: 48px;
+      max-width: 48px;
+      max-height: 48px;
+      flex-basis: 48px;
+    }
+
+    #salesReportBackdrop .reportBrandLogo,
+    #salesReportBackdrop .salesReportBrandLogo,
+    #accountingReportBackdrop .reportBrandLogo,
+    #accountingReportBackdrop .salesReportBrandLogo,
+    #occupancyReportBackdrop .reportBrandLogo,
+    #dashboardReportBackdrop .reportBrandLogo,
+    #institutionReportBackdrop .reportBrandLogo {
+
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      min-height: 34px;
+      max-width: 34px;
+      max-height: 34px;
+    }
+
+    #salesReportBackdrop .salesReportFiltersInline,
+    #accountingReportBackdrop .salesReportFiltersInline,
+    #dashboardReportBackdrop .dashboardReportFilters,
+    #institutionReportBackdrop .dashboardReportFilters {
+
+      grid-template-columns: 1fr;
+    }
+
+    #salesReportBackdrop .salesReportActions,
+    #accountingReportBackdrop .salesReportActions,
+    #dashboardReportBackdrop .dashboardReportActions,
+    #institutionReportBackdrop .dashboardReportActions {
+
+      justify-content: stretch;
+    }
+
+    #salesReportBackdrop .salesReportActions .btn,
+    #salesReportBackdrop .salesReportActions .btnPrimary,
+    #accountingReportBackdrop .salesReportActions .btn,
+    #accountingReportBackdrop .salesReportActions .btnPrimary,
+    #dashboardReportBackdrop .dashboardReportActions .btn,
+    #dashboardReportBackdrop .dashboardReportActions .btnPrimary,
+    #institutionReportBackdrop .dashboardReportActions .btn,
+    #institutionReportBackdrop .dashboardReportActions .btnPrimary {
+
+      flex: 1 1 100%;
+    }
+  }
+    /* === END UNIFIED FLAT + RESPONSIVE REPORTS/SETTINGS OVERRIDE === */
+  /* === ACTIVE REPORTS MODERN CARD SYSTEM === */
+  body:not(.informes-theme) #salesReportBackdrop, body:not(.informes-theme) #accountingReportBackdrop, body:not(.informes-theme) #occupancyReportBackdrop, body:not(.informes-theme) #dashboardReportBackdrop, body:not(.informes-theme) #institutionReportBackdrop {
+
+    background:
+      linear-gradient(180deg, rgba(241,245,249,0.96), rgba(226,232,240,0.96));
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportModal, body:not(.informes-theme) #accountingReportBackdrop .salesReportModal, body:not(.informes-theme) #occupancyReportBackdrop .occupancyReportModal, body:not(.informes-theme) #dashboardReportBackdrop .dashboardReportModal, body:not(.informes-theme) #institutionReportBackdrop .institutionReportModal {
+
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 18px;
+    box-shadow: 0 18px 40px rgba(15,23,42,0.10);
+  }
+    body:not(.informes-theme) #salesReportBackdrop .modalHeader, body:not(.informes-theme) #accountingReportBackdrop .modalHeader, body:not(.informes-theme) #occupancyReportBackdrop .modalHeader, body:not(.informes-theme) #dashboardReportBackdrop .modalHeader, body:not(.informes-theme) #institutionReportBackdrop .modalHeader {
+
+    padding: 18px 22px;
+    background: #ffffff;
+    border-bottom: 1px solid #dbe3ef;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .reportBrandBadge, body:not(.informes-theme) #salesReportBackdrop .salesReportBrandBadge, body:not(.informes-theme) #accountingReportBackdrop .reportBrandBadge, body:not(.informes-theme) #accountingReportBackdrop .salesReportBrandBadge, body:not(.informes-theme) #occupancyReportBackdrop .reportBrandBadge, body:not(.informes-theme) #dashboardReportBackdrop .reportBrandBadge, body:not(.informes-theme) #institutionReportBackdrop .reportBrandBadge {
+
+    width: 58px;
+    height: 58px;
+    flex-basis: 58px;
+    border-radius: 14px;
+    background: #f8fbff;
+    border: 1px solid #bfdbfe;
+    box-shadow: 0 8px 18px rgba(37,99,235,0.10);
+  }
+    body:not(.informes-theme) #salesReportBackdrop .modalTitle, body:not(.informes-theme) #accountingReportBackdrop .modalTitle, body:not(.informes-theme) #occupancyReportBackdrop .modalTitle, body:not(.informes-theme) #dashboardReportBackdrop .modalTitle, body:not(.informes-theme) #institutionReportBackdrop .modalTitle {
+
+    color: #0f172a;
+    font-size: clamp(1.7rem, 1.2vw + 1.2rem, 2.25rem);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: 0;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .modalSubtitle, body:not(.informes-theme) #accountingReportBackdrop .modalSubtitle, body:not(.informes-theme) #occupancyReportBackdrop .modalSubtitle, body:not(.informes-theme) #dashboardReportBackdrop .modalSubtitle, body:not(.informes-theme) #institutionReportBackdrop .modalSubtitle, body:not(.informes-theme) #salesReportBackdrop .reportBrandEyebrow, body:not(.informes-theme) #accountingReportBackdrop .reportBrandEyebrow, body:not(.informes-theme) #occupancyReportBackdrop .reportBrandEyebrow, body:not(.informes-theme) #dashboardReportBackdrop .reportBrandEyebrow, body:not(.informes-theme) #institutionReportBackdrop .reportBrandEyebrow {
+
+    color: #475569;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportBody, body:not(.informes-theme) #accountingReportBackdrop .salesReportBody, body:not(.informes-theme) #occupancyReportBackdrop .occupancyReportBody, body:not(.informes-theme) #dashboardReportBackdrop .dashboardReportBody, body:not(.informes-theme) #institutionReportBackdrop .institutionReportBody {
+
+    padding: 18px;
+    gap: 18px;
+    background: #f8fafc;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .reportHeroPanel, body:not(.informes-theme) #accountingReportBackdrop .reportHeroPanel, body:not(.informes-theme) #occupancyReportBackdrop .occupancyHeroPanel, body:not(.informes-theme) #dashboardReportBackdrop .reportHeroPanel, body:not(.informes-theme) #institutionReportBackdrop .reportHeroPanel {
+
+    padding: 18px;
+    border: 1px solid #dbe7f5;
+    border-radius: 18px;
+    background:
+      linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+    box-shadow: 0 12px 28px rgba(15,23,42,0.06);
+  }
+    body:not(.informes-theme) #salesReportBackdrop .reportSectionIntro, body:not(.informes-theme) #accountingReportBackdrop .reportSectionIntro, body:not(.informes-theme) #dashboardReportBackdrop .reportSectionIntro, body:not(.informes-theme) #institutionReportBackdrop .reportSectionIntro, body:not(.informes-theme) #occupancyReportBackdrop .occupancySectionIntro {
+
+    margin-bottom: 14px;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .reportSectionEyebrow, body:not(.informes-theme) #accountingReportBackdrop .reportSectionEyebrow, body:not(.informes-theme) #dashboardReportBackdrop .reportSectionEyebrow, body:not(.informes-theme) #institutionReportBackdrop .reportSectionEyebrow, body:not(.informes-theme) #occupancyReportBackdrop .occupancySectionEyebrow {
+
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    color: #2563eb;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    padding: 5px 9px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .reportSectionTitle, body:not(.informes-theme) #accountingReportBackdrop .reportSectionTitle, body:not(.informes-theme) #dashboardReportBackdrop .reportSectionTitle, body:not(.informes-theme) #institutionReportBackdrop .reportSectionTitle, body:not(.informes-theme) #occupancyReportBackdrop .occupancySectionTitle {
+
+    margin-top: 8px;
+    color: #0f172a;
+    font-size: clamp(1.05rem, .55vw + .95rem, 1.35rem);
+    line-height: 1.25;
+    font-weight: 850;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .reportSectionText, body:not(.informes-theme) #accountingReportBackdrop .reportSectionText, body:not(.informes-theme) #dashboardReportBackdrop .reportSectionText, body:not(.informes-theme) #institutionReportBackdrop .reportSectionText, body:not(.informes-theme) #occupancyReportBackdrop .occupancySectionText {
+
+    margin-top: 4px;
+    color: #475569;
+    line-height: 1.5;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .reportFilterMeta, body:not(.informes-theme) #accountingReportBackdrop .reportFilterMeta {
+
+    align-self: flex-start;
+    background: #f1f5f9;
+    border: 1px solid #dbe3ef;
+    border-radius: 999px;
+    color: #475569;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportSummary, body:not(.informes-theme) #accountingReportBackdrop .salesReportSummary, body:not(.informes-theme) #occupancyReportBackdrop .occupancySummary, body:not(.informes-theme) #dashboardReportBackdrop .dashboardGoalsGrid, body:not(.informes-theme) #institutionReportBackdrop .institutionReportSummary {
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryCard, body:not(.informes-theme) #accountingReportBackdrop .salesSummaryCard, body:not(.informes-theme) #occupancyReportBackdrop .occupancySummaryCard, body:not(.informes-theme) #dashboardReportBackdrop .dashboardGoalCard, body:not(.informes-theme) #institutionReportBackdrop .institutionSummaryCard {
+
+    position: relative;
+    min-height: 142px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow: hidden;
+    border: 1px solid #dbe7f5;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 10px 24px rgba(15,23,42,0.06);
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryCard::before, body:not(.informes-theme) #accountingReportBackdrop .salesSummaryCard::before, body:not(.informes-theme) #occupancyReportBackdrop .occupancySummaryCard::before, body:not(.informes-theme) #dashboardReportBackdrop .dashboardGoalCard::before, body:not(.informes-theme) #institutionReportBackdrop .institutionSummaryCard::before {
+
+    content: "";
+    display: block;
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: #2563eb;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryCard--success::before, body:not(.informes-theme) #accountingReportBackdrop .salesSummaryCard--success::before {
+
+    background: #16a34a;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryCard--info::before, body:not(.informes-theme) #accountingReportBackdrop .salesSummaryCard--info::before {
+
+    background: #0891b2;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryCard--accent::before, body:not(.informes-theme) #accountingReportBackdrop .salesSummaryCard--accent::before {
+
+    background: #d97706;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryEyebrow, body:not(.informes-theme) #accountingReportBackdrop .salesSummaryEyebrow {
+
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryCard small, body:not(.informes-theme) #accountingReportBackdrop .salesSummaryCard small {
+
+    color: #334155;
+    font-size: 13px;
+    line-height: 1.3;
+    font-weight: 700;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryCard strong, body:not(.informes-theme) #accountingReportBackdrop .salesSummaryCard strong {
+
+    color: #07172c;
+    font-size: clamp(1.75rem, 1.15vw + 1.35rem, 2.7rem);
+    line-height: 1.05;
+    letter-spacing: 0;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesSummaryMeta, body:not(.informes-theme) #accountingReportBackdrop .salesSummaryMeta {
+
+    margin-top: auto;
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px 10px;
+    border: 1px solid #dbe3ef;
+    border-radius: 999px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportDataSection, body:not(.informes-theme) #accountingReportBackdrop .salesReportDataSection, body:not(.informes-theme) #dashboardReportBackdrop .reportDataSection, body:not(.informes-theme) #institutionReportBackdrop .institutionDetailCard, body:not(.informes-theme) #occupancyReportBackdrop .occupancySection {
+
+    padding: 16px;
+    border: 1px solid #dbe7f5;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 10px 24px rgba(15,23,42,0.05);
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportFiltersInline, body:not(.informes-theme) #accountingReportBackdrop .salesReportFiltersInline, body:not(.informes-theme) #dashboardReportBackdrop .dashboardReportFilters, body:not(.informes-theme) #institutionReportBackdrop .dashboardReportFilters, body:not(.informes-theme) #occupancyReportBackdrop .occupancyToolbar {
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    align-items: end;
+    padding: 14px;
+    border: 1px solid #dbe7f5;
+    border-radius: 16px;
+    background: #f1f6fd;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.90);
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportFiltersInline .field > span, body:not(.informes-theme) #accountingReportBackdrop .salesReportFiltersInline .field > span, body:not(.informes-theme) #dashboardReportBackdrop .dashboardReportFilters .field > span, body:not(.informes-theme) #institutionReportBackdrop .dashboardReportFilters .field > span, body:not(.informes-theme) #occupancyReportBackdrop .occupancyField > span {
+
+    color: #334155;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+    body:not(.informes-theme) #salesReportBackdrop input, body:not(.informes-theme) #salesReportBackdrop select, body:not(.informes-theme) #accountingReportBackdrop input, body:not(.informes-theme) #accountingReportBackdrop select, body:not(.informes-theme) #dashboardReportBackdrop input, body:not(.informes-theme) #dashboardReportBackdrop select, body:not(.informes-theme) #institutionReportBackdrop input, body:not(.informes-theme) #institutionReportBackdrop select, body:not(.informes-theme) #occupancyReportBackdrop input, body:not(.informes-theme) #occupancyReportBackdrop select {
+
+    height: 42px;
+    border-radius: 12px;
+    border: 1px solid #bfdbfe;
+    background: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+  }
+    body:not(.informes-theme) #salesReportBackdrop input:focus, body:not(.informes-theme) #salesReportBackdrop select:focus, body:not(.informes-theme) #accountingReportBackdrop input:focus, body:not(.informes-theme) #accountingReportBackdrop select:focus, body:not(.informes-theme) #dashboardReportBackdrop input:focus, body:not(.informes-theme) #dashboardReportBackdrop select:focus, body:not(.informes-theme) #institutionReportBackdrop input:focus, body:not(.informes-theme) #institutionReportBackdrop select:focus, body:not(.informes-theme) #occupancyReportBackdrop input:focus, body:not(.informes-theme) #occupancyReportBackdrop select:focus {
+
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportActions, body:not(.informes-theme) #accountingReportBackdrop .salesReportActions, body:not(.informes-theme) #dashboardReportBackdrop .dashboardReportActions, body:not(.informes-theme) #institutionReportBackdrop .dashboardReportActions, body:not(.informes-theme) #occupancyReportBackdrop .occupancyHeroActions {
+
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .btn, body:not(.informes-theme) #accountingReportBackdrop .btn, body:not(.informes-theme) #dashboardReportBackdrop .btn, body:not(.informes-theme) #institutionReportBackdrop .btn, body:not(.informes-theme) #occupancyReportBackdrop .btn, body:not(.informes-theme) #reportsHubScreen .btn {
+
+    min-height: 40px;
+    border-radius: 12px;
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-weight: 800;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .btnPrimary, body:not(.informes-theme) #accountingReportBackdrop .btnPrimary, body:not(.informes-theme) #dashboardReportBackdrop .btnPrimary, body:not(.informes-theme) #institutionReportBackdrop .btnPrimary, body:not(.informes-theme) #occupancyReportBackdrop .btnPrimary {
+
+    min-height: 40px;
+    border-radius: 12px;
+    border: 1px solid #1d4ed8;
+    background: #1d4ed8;
+    color: #ffffff;
+    font-weight: 850;
+    box-shadow: 0 8px 18px rgba(29,78,216,0.20);
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportTableWrap, body:not(.informes-theme) #accountingReportBackdrop .salesReportTableWrap, body:not(.informes-theme) #occupancyReportBackdrop .occupancyTableWrap, body:not(.informes-theme) #dashboardReportBackdrop .dashboardSellerTableWrap, body:not(.informes-theme) #institutionReportBackdrop .institutionEventsWrap {
+
+    overflow: auto;
+    border: 1px solid #dbe7f5;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 10px 24px rgba(15,23,42,0.05);
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportTable, body:not(.informes-theme) #accountingReportBackdrop .salesReportTable, body:not(.informes-theme) #occupancyReportBackdrop .occupancyTable, body:not(.informes-theme) #dashboardReportBackdrop .dashboardSellerTable, body:not(.informes-theme) #institutionReportBackdrop .institutionEventsTable {
+
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportTable thead th, body:not(.informes-theme) #accountingReportBackdrop .salesReportTable thead th, body:not(.informes-theme) #occupancyReportBackdrop .occupancyTable thead th, body:not(.informes-theme) #dashboardReportBackdrop .dashboardSellerTable thead th, body:not(.informes-theme) #institutionReportBackdrop .institutionEventsTable thead th {
+
+    background: #eaf1fb;
+    color: #0f2744;
+    border-bottom: 1px solid #cbd5e1;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportTable tbody td, body:not(.informes-theme) #accountingReportBackdrop .salesReportTable tbody td, body:not(.informes-theme) #occupancyReportBackdrop .occupancyTable tbody td, body:not(.informes-theme) #dashboardReportBackdrop .dashboardSellerTable tbody td, body:not(.informes-theme) #institutionReportBackdrop .institutionEventsTable tbody td {
+
+    background: #ffffff;
+    color: #0f172a;
+    border-bottom: 1px solid #e5edf7;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportTable tbody tr:nth-child(even) td, body:not(.informes-theme) #accountingReportBackdrop .salesReportTable tbody tr:nth-child(even) td, body:not(.informes-theme) #occupancyReportBackdrop .occupancyTable tbody tr:nth-child(even) td, body:not(.informes-theme) #dashboardReportBackdrop .dashboardSellerTable tbody tr:nth-child(even) td, body:not(.informes-theme) #institutionReportBackdrop .institutionEventsTable tbody tr:nth-child(even) td {
+
+    background: #f8fbff;
+  }
+    body:not(.informes-theme) #salesReportBackdrop .salesReportTable tbody tr:hover td, body:not(.informes-theme) #accountingReportBackdrop .salesReportTable tbody tr:hover td, body:not(.informes-theme) #occupancyReportBackdrop .occupancyTable tbody tr:hover td, body:not(.informes-theme) #dashboardReportBackdrop .dashboardSellerTable tbody tr:hover td, body:not(.informes-theme) #institutionReportBackdrop .institutionEventsTable tbody tr:hover td {
+
+    background: #eff6ff;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingIndicator {
+
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingIndicator--overdue {
+
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #991b1b;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingIndicator--due {
+
+    background: #fef3c7;
+    border-color: #fbbf24;
+    color: #92400e;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingIndicator--ok {
+
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #166534;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingIndicator--credit {
+
+    background: #ccfbf1;
+    border-color: #5eead4;
+    color: #115e59;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingIndicator--neutral {
+
+    background: #e0f2fe;
+    border-color: #7dd3fc;
+    color: #075985;
+  }
+    body:not(.informes-theme) #reportsHubScreen .moduleActionGrid {
+
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+    body:not(.informes-theme) #reportsHubScreen .moduleActionBtn {
+
+    min-height: 96px;
+    border-radius: 16px;
+    border: 1px solid #dbe7f5;
+    background: #ffffff;
+    box-shadow: 0 10px 24px rgba(15,23,42,0.06);
+  }
+    body:not(.informes-theme) #reportsHubScreen .moduleActionBtn:hover {
+
+    transform: translateY(-2px);
+    border-color: #bfdbfe;
+    background: #f8fbff;
+    box-shadow: 0 14px 28px rgba(15,23,42,0.08);
+  }
+    @media (max-width: 1400px) {
+  body:not(.informes-theme) #salesReportBackdrop .salesReportSummary, body:not(.informes-theme) #accountingReportBackdrop .salesReportSummary, body:not(.informes-theme) #occupancyReportBackdrop .occupancySummary, body:not(.informes-theme) #dashboardReportBackdrop .dashboardGoalsGrid, body:not(.informes-theme) #institutionReportBackdrop .institutionReportSummary {
+
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+    @media (max-width: 760px) {
+  body:not(.informes-theme) #salesReportBackdrop .salesReportSummary, body:not(.informes-theme) #accountingReportBackdrop .salesReportSummary, body:not(.informes-theme) #occupancyReportBackdrop .occupancySummary, body:not(.informes-theme) #dashboardReportBackdrop .dashboardGoalsGrid, body:not(.informes-theme) #institutionReportBackdrop .institutionReportSummary {
+
+      grid-template-columns: 1fr;
+    }
+  }
+    /* === END ACTIVE REPORTS MODERN CARD SYSTEM === */
+  /* === INSTITUTION REPORT LAYOUT REPAIR === */
+  body:not(.informes-theme) #institutionReportBackdrop .institutionReportModal {
+
+    overflow: hidden;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionReportBody {
+
+    height: auto;
+    max-height: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 20px 22px 28px;
+    gap: 16px;
+    scroll-padding-top: 86px;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionReportHeroPanel {
+
+    overflow: visible;
+    min-height: 0;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .dashboardReportFilters.institutionReportFilters {
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(260px, 1.2fr) minmax(240px, 1fr) minmax(160px, .7fr) minmax(160px, .7fr) auto;
+    align-items: end;
+    gap: 12px;
+    min-height: 0;
+    overflow: visible;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionSearchField {
+
+    position: relative;
+    min-width: 0;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionSearchResults {
+
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: auto;
+    width: min(420px, 88vw);
+    max-height: 260px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 40;
+    border-radius: 14px;
+    box-shadow: 0 18px 34px rgba(15,23,42,0.14);
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionSearchCard {
+
+    min-height: 0;
+    padding: 12px 14px;
+    display: grid;
+    gap: 4px;
+    overflow: hidden;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionSearchCardTitle, body:not(.informes-theme) #institutionReportBackdrop .institutionSearchCardMeta, body:not(.informes-theme) #institutionReportBackdrop .institutionSearchCardSub {
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionReportNav {
+
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(241,246,253,0.96);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 22px rgba(15,23,42,0.08);
+  }
+}

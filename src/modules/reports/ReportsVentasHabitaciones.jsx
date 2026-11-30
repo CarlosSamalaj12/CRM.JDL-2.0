@@ -487,9 +487,9 @@ export default function ReportsVentasHabitaciones({ onClose }) {
       window.URL.revokeObjectURL(downloadUrl);
       toast.success('Reporte exportado exitosamente a Excel');
     } catch (err) {
-      console.warn('Error al exportar con ExcelJS, ejecutando fallback XLSX:', err);
+      console.warn('Error al exportar con formato completo, ejecutando respaldo simplificado con ExcelJS:', err);
       try {
-        const XLSX = await import('xlsx');
+        const { exportSheetsToExcel } = await import('../../utils/excelUtils');
         const wsData = reservas.map((r, i) => ({
           '#': i + 1,
           'No. Folio': r.no_folio ? `#${r.no_folio}` : 'S/N',
@@ -506,11 +506,11 @@ export default function ReportsVentasHabitaciones({ onClose }) {
           'Forma de Pago': r.forma_pago_nombre || '—',
           'Total Facturado (GTQ)': Number(r.monto_total || 0)
         }));
-        const ws = XLSX.utils.json_to_sheet(wsData);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Ventas de Habitaciones');
         const fileRangeSuffix = fechaInicio && fechaFin ? `${fechaInicio}_al_${fechaFin}` : (fechaInicio || fechaFin || nowStr);
-        XLSX.writeFile(wb, `Reporte_Ventas_Habitaciones_${fileRangeSuffix}.xlsx`);
+        await exportSheetsToExcel(
+          [{ name: 'Ventas de Habitaciones', rows: wsData }],
+          `Reporte_Ventas_Habitaciones_${fileRangeSuffix}.xlsx`
+        );
         toast.success('Reporte exportado exitosamente a Excel');
       } catch (fallbackErr) {
         console.error('Error generando archivo Excel fallback:', fallbackErr);

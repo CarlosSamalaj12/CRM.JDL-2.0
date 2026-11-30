@@ -1,3 +1,5 @@
+import './ConfirmModal.css';
+
 export default function ConfirmModal({ isOpen, title, message, onConfirm, onCancel, confirmText = "Confirmar", cancelText = "Cancelar", isDanger = false }) {
   if (!isOpen) return null;
 
@@ -82,47 +84,6 @@ export default function ConfirmModal({ isOpen, title, message, onConfirm, onCanc
           </button>
         </div>
       </div>
-      <style>{`
-        @keyframes scaleIn {
-          from { transform: scale(0.95); opacity: 0; }
-          to { transform: scale(1); opacity: 1; }
-        }
-        @media (max-width: 540px) {
-          .confirm-modal-card {
-            border-radius: 12px !important;
-            width: calc(100vw - 32px) !important;
-          }
-          .confirm-modal-body {
-            padding: 18px !important;
-          }
-          .confirm-modal-body h2 {
-            font-size: 17px !important;
-          }
-          .confirm-modal-body p {
-            font-size: 13px !important;
-          }
-          .confirm-modal-actions {
-            padding: 12px 18px !important;
-            flex-direction: column !important;
-            gap: 8px !important;
-          }
-          .confirm-modal-actions button {
-            width: 100% !important;
-            justify-content: center !important;
-          }
-        }
-        @media (max-width: 380px) {
-          .confirm-modal-card {
-            width: calc(100vw - 16px) !important;
-          }
-          .confirm-modal-body {
-            padding: 14px !important;
-          }
-          .confirm-modal-actions {
-            padding: 10px 14px !important;
-          }
-        }
-      `}</style>
     </div>
   );
 }

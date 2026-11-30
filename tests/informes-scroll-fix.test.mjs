@@ -8,7 +8,8 @@ const projectRoot = process.cwd();
 test('Verificación de corrección de scroll, portal de checklist y layout de ConstructorInforme', async (t) => {
   await t.test('SettingsChecklist.jsx protege el portal y el ciclo de vida del scroll', () => {
     const filePath = path.join(projectRoot, 'src/modules/settings/SettingsChecklist.jsx');
-    const content = fs.readFileSync(filePath, 'utf8');
+    const modalPath = path.join(projectRoot, 'src/modules/settings/checklist/ChecklistModalContent.jsx');
+    const content = fs.readFileSync(filePath, 'utf8') + '\n' + fs.readFileSync(modalPath, 'utf8');
 
     // 1. El portal de modalContent solo se monta si isOpen es true
     assert.match(
@@ -39,14 +40,14 @@ test('Verificación de corrección de scroll, portal de checklist y layout de Co
     );
   });
 
-  await t.test('global.css blinda los backdrops ocultos con display: none !important', () => {
-    const filePath = path.join(projectRoot, 'src/styles/global.css');
+  await t.test('utilities.css blinda los backdrops ocultos con display: none !important', () => {
+    const filePath = path.join(projectRoot, 'src/styles/utilities.css');
     const content = fs.readFileSync(filePath, 'utf8');
 
     assert.match(
       content,
       /#checklistTemplateBackdrop\[hidden\],\s*#eventChecklistBackdrop\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/,
-      'global.css debe forzar display: none !important cuando el backdrop tiene [hidden]'
+      'utilities.css debe forzar display: none !important cuando el backdrop tiene [hidden]'
     );
   });
 
@@ -90,14 +91,15 @@ test('Verificación de corrección de scroll, portal de checklist y layout de Co
     );
   });
 
-  await t.test('ReportsLayout.jsx contiene CSS perfectamente balanceado y arquitectura de header 2-tier', () => {
-    const filePath = path.join(projectRoot, 'src/modules/informes/components/ReportsLayout.jsx');
-    const content = fs.readFileSync(filePath, 'utf8');
+  await t.test('ReportsLayout.css contiene CSS perfectamente balanceado en @layer modules y arquitectura de header 2-tier', () => {
+    const jsxPath = path.join(projectRoot, 'src/modules/informes/components/ReportsLayout.jsx');
+    const cssPath = path.join(projectRoot, 'src/modules/informes/components/ReportsLayout.css');
+    const jsx = fs.readFileSync(jsxPath, 'utf8');
+    assert.ok(jsx.includes("import './ReportsLayout.css';"), 'ReportsLayout.jsx debe importar ReportsLayout.css');
+    assert.equal(/<style[\s>]/i.test(jsx), false, 'ReportsLayout.jsx no debe contener bloques <style> inline');
 
-    // 1. Balance de llaves en el bloque <style>
-    const styleMatch = content.match(/<style>\{`([\s\S]*?)`\}<\/style>/);
-    assert.ok(styleMatch, 'ReportsLayout debe contener un bloque <style>');
-    const css = styleMatch[1];
+    const css = fs.readFileSync(cssPath, 'utf8');
+    assert.ok(css.includes('@layer modules'), 'ReportsLayout.css debe encapsular estilos en @layer modules');
     let depth = 0;
     let minDepth = 0;
     for (let i = 0; i < css.length; i++) {
@@ -107,14 +109,14 @@ test('Verificación de corrección de scroll, portal de checklist y layout de Co
         if (depth < minDepth) minDepth = depth;
       }
     }
-    assert.strictEqual(depth, 0, 'El bloque CSS de ReportsLayout debe tener balance de llaves perfecto (depth = 0)');
-    assert.strictEqual(minDepth, 0, 'El bloque CSS de ReportsLayout nunca debe cerrar más llaves de las abiertas (minDepth = 0)');
+    assert.strictEqual(depth, 0, 'ReportsLayout.css debe tener balance de llaves perfecto (depth = 0)');
+    assert.strictEqual(minDepth, 0, 'ReportsLayout.css nunca debe cerrar más llaves de las abiertas (minDepth = 0)');
 
     // 2. Arquitectura de cabecera de 2 niveles (2-tier)
     assert.match(
       css,
       /\.informes-shell\s+\.app-header\s*\{[^}]*flex-direction:\s*column\s*!important;/,
-      'ReportsLayout debe forzar flex-direction: column en .app-header'
+      'ReportsLayout.css debe forzar flex-direction: column en .app-header'
     );
   });
 
@@ -129,63 +131,66 @@ test('Verificación de corrección de scroll, portal de checklist y layout de Co
     );
   });
 
-  await t.test('styles.css y styles.scss calibran la vista POS a 100vh en desktop y desbloquean kanban-board', () => {
-    const cssPath = path.join(projectRoot, 'src/modules/informes/styles.css');
+  await t.test('parciales CSS de Informes calibran la vista POS a 100vh en desktop y desbloquean kanban-board sin styles.scss', () => {
     const scssPath = path.join(projectRoot, 'src/modules/informes/styles.scss');
-    const cssContent = fs.readFileSync(cssPath, 'utf8');
-    const scssContent = fs.readFileSync(scssPath, 'utf8');
+    assert.equal(fs.existsSync(scssPath), false, 'styles.scss redundante debe haber sido eliminado en Ola S3');
+
+    const readCssBarrel = (relPath) => {
+      const abs = path.join(projectRoot, relPath);
+      const code = fs.readFileSync(abs, 'utf8');
+      const dir = path.dirname(abs);
+      const parts = [...code.matchAll(/@import\s+['"]\.\/([^'"]+)['"]\s*;/g)].map((m) =>
+        fs.readFileSync(path.join(dir, m[1]), 'utf8')
+      );
+      return parts.length ? `${code}\n${parts.join('\n')}` : code;
+    };
+    const tokensCss = readCssBarrel('src/modules/informes/styles/tokens-base.css');
+    const posCss = readCssBarrel('src/modules/informes/styles/pos-constructor.css');
+    const kanbanCss = readCssBarrel('src/modules/informes/styles/dashboard-kanban.css');
+    const settingsCss = readCssBarrel('src/modules/informes/styles/settings-responsive.css');
+    const layoutCss = fs.readFileSync(path.join(projectRoot, 'src/modules/informes/components/ReportsLayout.css'), 'utf8');
 
     // 1. .pos-ticket-body permite scroll interno y no expande el viewport
     assert.match(
-      cssContent,
+      posCss,
       /\.pos-ticket-body\s*\{[^}]*overflow-y:\s*auto;/,
-      'styles.css debe definir overflow-y: auto en pos-ticket-body'
+      'pos-constructor.css debe definir overflow-y: auto en pos-ticket-body'
     );
     assert.match(
-      cssContent,
+      posCss,
       /\.pos-ticket-body\s*\{[^}]*min-height:\s*0;/,
-      'styles.css debe definir min-height: 0 en pos-ticket-body'
-    );
-    assert.match(
-      scssContent,
-      /\.pos-ticket-body\s*\{[^}]*overflow-y:\s*auto;/,
-      'styles.scss debe definir overflow-y: auto en pos-ticket-body'
+      'pos-constructor.css debe definir min-height: 0 en pos-ticket-body'
     );
 
     // 2. .kanban-board no debe tener overflow-y: hidden que atrape el scroll de la rueda
     assert.doesNotMatch(
-      cssContent,
+      kanbanCss,
       /\.kanban-board\s*\{[^}]*overflow-y:\s*hidden;/,
-      'styles.css no debe contener overflow-y: hidden en kanban-board'
+      'dashboard-kanban.css no debe contener overflow-y: hidden en kanban-board'
     );
 
     // 3. .informes-shell.is-pos-view calibra el viewport desktop
     assert.match(
-      cssContent,
+      settingsCss,
       /\.informes-shell\.is-pos-view\s*\{[^}]*height:\s*100vh\s*!important;/,
-      'styles.css debe fijar 100vh en desktop para is-pos-view'
+      'settings-responsive.css debe fijar 100vh en desktop para is-pos-view'
     );
     assert.match(
-      cssContent,
+      settingsCss,
       /\.informes-shell\.is-pos-view\s*\{[^}]*overflow:\s*hidden\s*!important;/,
-      'styles.css debe evitar scroll de ventana en desktop para is-pos-view'
-    );
-    assert.match(
-      scssContent,
-      /\.informes-shell\.is-pos-view\s*\{[^}]*height:\s*100vh\s*!important;/,
-      'styles.scss debe fijar 100vh en desktop para is-pos-view'
+      'settings-responsive.css debe evitar scroll de ventana en desktop para is-pos-view'
     );
 
-    // 4. Arquitectura 2-tier en styles.css y styles.scss
+    // 4. Arquitectura 2-tier en styles/tokens-base.css y ReportsLayout.css
     assert.match(
-      cssContent,
+      tokensCss,
       /\.informes-shell\s+\.app-header\s*\{[^}]*flex-direction:\s*column\s*!important;/,
-      'styles.css debe blindar flex-direction: column en .app-header'
+      'tokens-base.css debe blindar flex-direction: column en .app-header'
     );
     assert.match(
-      scssContent,
+      layoutCss,
       /\.informes-shell\s+\.app-header\s*\{[^}]*flex-direction:\s*column\s*!important;/,
-      'styles.scss debe blindar flex-direction: column en .app-header'
+      'ReportsLayout.css debe blindar flex-direction: column en .app-header'
     );
   });
 });

@@ -18,6 +18,8 @@ const TYPE_CONFIG = {
   tarea_completada: { icon: IconCheckCircle, label: 'Tarea completada', color: '#16a34a', bg: 'rgba(22,163,74,0.1)' },
   posible_venta: { icon: IconFileText, label: 'Evento asignado', color: '#14b8a6', bg: 'rgba(20,184,166,0.1)' },
   recordatorio_seguimiento: { icon: IconMessageCircle, label: 'Recordatorio', color: '#7c3aed', bg: 'rgba(124,58,237,0.1)' },
+  autorizacion_descuento: { icon: IconAlertCircle, label: 'Autorización descuento', color: '#d97706', bg: 'rgba(217,119,6,0.1)' },
+  autorizacion_respuesta: { icon: IconCheckCircle, label: 'Respuesta descuento', color: '#0ea5e9', bg: 'rgba(14,165,233,0.1)' },
 };
 
 const DEFAULT_TYPE = { icon: IconFileText, label: 'Notificación', color: '#64748b', bg: 'rgba(100,116,139,0.1)' };
@@ -216,6 +218,10 @@ export default function NotificationBell() {
       if (n.idocupacion) q.set('highlightEvento', String(n.idocupacion));
       if (tareaId) q.set('highlightTarea', String(tareaId));
       navigate(`/kanban?${q.toString()}`);
+    } else if (n.tipo === 'autorizacion_descuento') {
+      navigate('/autorizaciones');
+    } else if (n.tipo === 'autorizacion_respuesta') {
+      navigate(n.idocupacion ? `/reserva/${n.idocupacion}` : '/calendar');
     } else if (n.idocupacion) {
       // Para otros tipos de notificaciones con idocupacion, intentar ir al informe
       try {

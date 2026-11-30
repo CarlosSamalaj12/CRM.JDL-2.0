@@ -73,7 +73,9 @@ test('Algoritmo resolveRateForEvent resuelve la tasa por fecha cronológica sin 
 test('db/migrations, exchangeRateRoutes.js y legacyStateService.js implementan tabla tipo_cambio_historial y endpoints dedicados', () => {
   const migCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'db', 'migrations', '02_catalogAndRates.js'), 'utf8');
   const routesCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'routes', 'exchangeRateRoutes.js'), 'utf8');
-  const legacyCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'legacyStateService.js'), 'utf8');
+  const legacyDir = path.join(projectRoot, 'backend', 'src', 'services', 'legacyState');
+  const legacyCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'legacyStateService.js'), 'utf8') + '\n' +
+    fs.readdirSync(legacyDir).map(f => fs.readFileSync(path.join(legacyDir, f), 'utf8')).join('\n');
 
   assert.ok(migCode.includes('CREATE TABLE IF NOT EXISTS tipo_cambio_historial'), 'Debe crear tabla tipo_cambio_historial');
   assert.ok(migCode.includes('ensureExchangeRateHistoryStructure'), 'Debe definir helper de estructura tipo_cambio_historial');

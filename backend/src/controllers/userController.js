@@ -1,5 +1,6 @@
 import * as userService from '../services/userService.js';
 import { emitChange } from '../helpers/socketEvents.js';
+import { devErrorDetail } from '../middlewares/errorHandler.js';
 
 function getIo(req) {
   return req.io || req.app?.get?.('io') || null;
@@ -10,7 +11,7 @@ function handleError(res, error, fallbackMessage) {
     return res.status(error.status).json({ ok: false, message: error.message });
   }
   console.error(`[Users] ${fallbackMessage}:`, error);
-  return res.status(500).json({ ok: false, message: fallbackMessage, detail: error?.message });
+  return res.status(500).json({ ok: false, message: fallbackMessage, ...devErrorDetail(error) });
 }
 
 export async function getUsers(_req, res, next) {

@@ -1,3 +1,13 @@
+/**
+ * Incluye el detalle técnico solo fuera de producción para evitar fugas de esquema/SQL.
+ */
+export function devErrorDetail(error) {
+  if (process.env.NODE_ENV === 'production' || !error?.message) {
+    return {};
+  }
+  return { detail: error.message };
+}
+
 export class AppError extends Error {
   constructor(message, statusCode = 500, code = 'INTERNAL_ERROR', details = null) {
     super(message);

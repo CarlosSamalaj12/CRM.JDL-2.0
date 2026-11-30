@@ -1,0 +1,637 @@
+/**
+ * legacy-menus-login/part-05.css — @layer base.legacy (parte 5/7)
+ */
+@layer base.legacy {
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEvents {
+
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    min-height:330px;
+    padding-top:4px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEmpty {
+
+    min-height:120px;
+    display:grid;
+    place-items:center;
+    border:1px dashed #cbd9e8;
+    border-radius:14px;
+    background:#f8fafc;
+    color:#64748b;
+    font-size:12px;
+    font-weight:800;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEvent {
+
+    position:relative;
+    width:100%;
+    min-height:112px;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:5px;
+    padding:12px 12px 12px 14px;
+    border:1px solid color-mix(in srgb, var(--occupancy-event-color, #2563eb) 34%, #cddcec);
+    border-left-width:4px;
+    border-radius:12px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.90), rgba(255,255,255,.74)),
+      linear-gradient(135deg, var(--occupancy-event-soft, rgba(37,99,235,.13)), var(--occupancy-event-softer, rgba(37,99,235,.07)));
+    color:#0f172a;
+    text-align:left;
+    cursor:pointer;
+    box-shadow:0 8px 16px rgba(15,23,42,.06), inset 0 1px 0 rgba(255,255,255,.85);
+    overflow:hidden;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEvent::before {
+
+    content:"";
+    position:absolute;
+    inset:0 auto 0 0;
+    width:4px;
+    background:var(--occupancy-event-color, #2563eb);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEvent::after {
+
+    content:"";
+    position:absolute;
+    inset:auto -28px -42px auto;
+    width:96px;
+    height:96px;
+    border-radius:999px;
+    background:var(--occupancy-event-soft, rgba(37,99,235,.13));
+    pointer-events:none;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEvent:hover {
+
+    transform:translateY(-1px);
+    border-color:color-mix(in srgb, var(--occupancy-event-color, #2563eb) 58%, #93b7df);
+    box-shadow:0 14px 26px rgba(15,23,42,.10), inset 0 1px 0 rgba(255,255,255,.92);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEvent.selected {
+
+    outline:2px solid color-mix(in srgb, var(--occupancy-event-color, #2563eb) 62%, transparent);
+    outline-offset:2px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.66)),
+      linear-gradient(135deg, var(--occupancy-event-soft, rgba(37,99,235,.13)), var(--occupancy-event-softer, rgba(37,99,235,.07)));
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEvent--confirmed {
+
+    border-left-color:var(--occupancy-event-color, #22c55e);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEvent--pre {
+
+    border-left-color:var(--occupancy-event-color, #ff2bbd);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEventTop {
+
+    position:relative;
+    z-index:1;
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEventTime {
+
+    color:var(--occupancy-event-color, #2563eb);
+    font-size:11px;
+    font-weight:900;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEventStatus {
+
+    max-width:92px;
+    padding:4px 7px;
+    border:1px solid color-mix(in srgb, var(--occupancy-event-color, #2563eb) 34%, transparent);
+    border-radius:999px;
+    background:var(--occupancy-event-soft, rgba(37,99,235,.13));
+    color:#0f172a;
+    font-size:9px;
+    line-height:1;
+    font-weight:950;
+    text-transform:uppercase;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEvent strong {
+
+    position:relative;
+    z-index:1;
+    color:#0f172a;
+    font-size:13px;
+    line-height:1.2;
+    font-weight:950;
+    overflow-wrap:anywhere;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEvent span:not(.occupancyWeekEventTime):not(.occupancyWeekEventStatus):not(.occupancyWeekEventTop), body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEvent small {
+
+    position:relative;
+    z-index:1;
+    color:#475569;
+    font-size:11px;
+    line-height:1.25;
+    font-weight:750;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyDetailEventTabs {
+
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:14px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyDetailEventTabs button {
+
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:34px;
+    padding:8px 12px;
+    border:1px solid #cbd9e8;
+    border-radius:999px;
+    background:#ffffff;
+    color:#334155;
+    cursor:pointer;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyDetailEventTabs button.active {
+
+    border-color:#93c5fd;
+    background:#eff6ff;
+    color:#1d4ed8;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyDetailEventTabs span {
+
+    font-size:11px;
+    font-weight:900;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyDetailEventTabs strong {
+
+    max-width:220px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-size:12px;
+    font-weight:850;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyEventCard--selected {
+
+    box-shadow:0 16px 32px rgba(15,23,42,.10);
+  }
+    @media (max-width: 1200px) {
+  body:not(.informes-theme) #occupancyReportBackdrop .occupancyDaysStrip {
+
+      grid-template-columns:repeat(7, minmax(190px, 1fr));
+    }
+  }
+    @media (max-width: 760px) {
+  body:not(.informes-theme) #occupancyReportBackdrop .occupancyDaysStrip {
+
+      grid-template-columns:1fr;
+      overflow-x:hidden;
+    }
+    #occupancyReportBackdrop .occupancyWeekColumn {
+
+      min-height:0;
+      border-right:0;
+      border-bottom:1px solid #e0e8f2;
+    }
+    #occupancyReportBackdrop .occupancyWeekDayHead {
+
+      position:relative;
+    }
+    #occupancyReportBackdrop .occupancyWeekEvents {
+
+      min-height:0;
+    }
+  }
+    /* === END OCCUPANCY WEEK CALENDAR VIEW === */
+  /* === QUOTE ADVANCE READABILITY FIX === */
+  body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceSummary {
+
+    border: 1px solid rgba(96,165,250,0.28);
+    background: linear-gradient(180deg, #eef5ff, #dfeafe);
+    color: #0f172a;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceMetric span {
+
+    color: #334155;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceMetric strong {
+
+    color: #0f172a;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceTableWrap, body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogWrap {
+
+    border: 1px solid rgba(148,163,184,0.24);
+    background: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 12px 26px rgba(15,23,42,0.08);
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerHead, body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerRow {
+
+    display: grid;
+    grid-template-columns: 1fr .95fr 1.1fr minmax(180px, 1.6fr) 1fr .9fr .9fr;
+    min-width: 920px;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerHead {
+
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, #eaf2ff, #dbeafe);
+    border-bottom: 1px solid rgba(96,165,250,0.26);
+    color: #123047;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerHead span, body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerCell {
+
+    padding: 12px 14px;
+    min-width: 0;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerRow {
+
+    border-bottom: 1px solid rgba(226,232,240,0.95);
+    background: #ffffff;
+    color: #1f2937;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerRow:nth-child(even) {
+
+    background: #f8fbff;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerCell {
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerCell strong {
+
+    color: #0f172a;
+    font-size: 14px;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerLabel {
+
+    display: none;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerEmpty {
+
+    min-width: 920px;
+    padding: 20px 16px;
+    background: #f8fbff;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogCard .quoteCardTitle {
+
+    color: #0f172a;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogWrap .quoteTable {
+
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogWrap .quoteTable thead th {
+
+    background: linear-gradient(180deg, #eaf2ff, #dbeafe);
+    color: #123047;
+    border-bottom: 1px solid rgba(96,165,250,0.26);
+    font-size: 11px;
+    font-weight: 900;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogWrap .quoteTable tbody td {
+
+    background: #ffffff;
+    border-top: 1px solid rgba(226,232,240,0.95);
+    color: #1f2937;
+    font-size: 12px;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogWrap .quoteTable tbody tr:nth-child(even) td {
+
+    background: #f8fbff;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogEntry > span:last-child {
+
+    color: #1f2937;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogTag {
+
+    min-width: 88px;
+    justify-content: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.72);
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogTag--added {
+
+    color: #166534;
+    background: #dcfce7;
+    border-color: #86efac;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogTag--edited {
+
+    color: #1e40af;
+    background: #dbeafe;
+    border-color: #93c5fd;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogTag--deleted {
+
+    color: #991b1b;
+    background: #fee2e2;
+    border-color: #fca5a5;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogTag--credit {
+
+    color: #92400e;
+    background: #fef3c7;
+    border-color: #fcd34d;
+  }
+    @media (max-width: 720px) {
+  body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLedgerHead {
+
+      display: none;
+    }
+
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerRow {
+
+      grid-template-columns: 1fr;
+      min-width: 0;
+      padding: 8px 0;
+    }
+
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerLabel {
+
+      display: inline-flex;
+    }
+
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerEmpty {
+
+      min-width: 0;
+    }
+  }
+    /* === END QUOTE ADVANCE READABILITY FIX === */
+  /* === MENU MONTAJE SELECTED CHECK FIX === */
+  body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickBtn.isSelected::before {
+
+    content:"";
+    display:block;
+    background-color:#0b63ce;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:center;
+    background-size:18px 18px;
+    color:transparent;
+    font-size:0;
+  }
+    /* === END MENU MONTAJE SELECTED CHECK FIX === */
+  /* === MENU MONTAJE CSS ACCENT ENCODING FIX === */
+  body:not(.informes-theme) #menuMontajeSelectableBackdrop .menuMontajeBody::after {
+
+    content:"Usa las categor\00ed as del constructor para avanzar paso a paso.";
+  }
+    @media (min-width: 721px) {
+  body:not(.informes-theme) #menuMontajeSelectableBackdrop .menuMontajeBody::after {
+
+      content:"Elige el modo y luego avanza por cada categor\00ed a.";
+    }
+
+    #menuMontajeSelectableBackdrop .mmsStageTabs::before {
+
+      content:"Categor\00ed as";
+    }
+  }
+    /* === END MENU MONTAJE CSS ACCENT ENCODING FIX === */
+  /* === QUOTE IN-CONTEXT LAYER FIX === */
+  body:not(.informes-theme) body.quoteModeOpen {
+
+    overflow: hidden;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #quoteBackdrop {
+
+    position: fixed;
+    inset: 0;  z-index: 30000;
+  }
+    /* === END QUOTE IN-CONTEXT LAYER FIX === */
+  /* === MENU MONTAJE OVERFLOW SAFETY === */
+  body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsPosLeft > .field {
+
+    overflow:hidden;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsStageBoard, body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsStageOptions {
+
+    min-width:0;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickBtn {
+
+    max-width:100%;
+    overflow:hidden;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickBtn::after {
+
+    max-width:118px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+    /* === END MENU MONTAJE OVERFLOW SAFETY === */
+  /* === MENU MONTAJE ACTIONS FIT FIX === */
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickQtyField {
+
+    min-width:132px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickBtn::after {
+
+    right:12px;
+    max-width:98px;
+  }
+    /* === END MENU MONTAJE ACTIONS FIT FIX === */
+  /* === MENU MONTAJE ACTIONS WRAP STABILITY === */
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickQtyField {
+
+    flex:0 0 132px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickBtn::after {
+
+    white-space:nowrap;
+    text-overflow:ellipsis;
+    overflow:hidden;
+  }
+    /* === END MENU MONTAJE ACTIONS WRAP STABILITY === */
+  /* === MENU MONTAJE FULLSCREEN UTILIZATION === */
+  body:not(.informes-theme) #menuMontajeSelectableBackdrop {
+
+    padding:8px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .menuMontajeModal {
+
+    width:calc(100vw - 16px);
+    max-width:none;
+    height:calc(100vh - 16px);
+    max-height:none;
+    margin:0;
+    border-radius:14px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .menuMontajeBody {
+
+    height:calc(100vh - 16px - 76px - 64px);
+    max-height:none;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsFlatPosLayout {
+
+    grid-template-columns:minmax(0,1fr) minmax(360px,30vw);
+  }
+    @media (max-width:980px) {
+  body:not(.informes-theme) #menuMontajeSelectableBackdrop {
+
+      padding:0;
+    }
+    #menuMontajeSelectableBackdrop .menuMontajeModal {
+
+      width:100vw;
+      height:100vh;
+      border-radius:0;
+    }
+    #menuMontajeSelectableBackdrop .menuMontajeBody {
+
+      height:calc(100vh - 76px - 64px);
+    }
+  }
+    /* === END MENU MONTAJE FULLSCREEN UTILIZATION === */
+  /* === MENU MONTAJE QTY OVERLAP FIX === */
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickQtyField {
+
+    order:2;
+    flex:0 0 150px;
+    min-width:150px;
+    max-width:150px;
+  }
+    /* === END MENU MONTAJE QTY OVERLAP FIX === */
+  /* === EVENT MODAL VERTICAL SCROLL FIX (EDITAR RESERVA) === */
+  body:not(.informes-theme) #modalBackdrop {
+
+    overflow: auto;
+    place-items: start center;
+    padding: 12px;
+  }
+    body:not(.informes-theme) #modalBackdrop .modal {
+
+    width: min(1280px, 98vw);
+    max-height: 94vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+    body:not(.informes-theme) #modalBackdrop .eventModalMain {
+
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+  }
+    @media (max-width: 920px) {
+  body:not(.informes-theme) #modalBackdrop {
+
+      padding: 0;
+    }
+    #modalBackdrop .modal {
+
+      width: 100vw;
+      max-height: 100vh;
+      border-radius: 0;
+    }
+  }
+    /* === END EVENT MODAL VERTICAL SCROLL FIX (EDITAR RESERVA) === */
+  /* === EVENT MODAL COMPACT + FULL HEIGHT TUNING === */
+  body:not(.informes-theme) #modalBackdrop .modal {
+
+    width: min(1500px, 99vw);
+    max-height: 98vh;
+  }
+    @media (max-width: 920px) {
+  body:not(.informes-theme) #modalBackdrop .modal {
+
+      max-height: 100vh;
+    }
+  }
+    /* === END EVENT MODAL COMPACT + FULL HEIGHT TUNING === */
+  /* === EVENT MODAL SPACE UTILIZATION LAYOUT === */
+    /* === END EVENT MODAL SPACE UTILIZATION LAYOUT === */
+  /* === EVENT MODAL FULL CANVAS UTILIZATION (DESKTOP) === */
+  @media (min-width: 921px) {
+  body:not(.informes-theme) #modalBackdrop {
+
+      padding: 8px;
+    }
+    #modalBackdrop .modal {
+
+      width: calc(100vw - 16px);
+      max-width: none;
+      height: calc(100vh - 16px);
+      max-height: none;
+    }
+    #modalBackdrop .eventModalMain {
+
+      min-height: 0;
+      flex: 1 1 auto;
+    }
+  }
+    /* === END EVENT MODAL FULL CANVAS UTILIZATION (DESKTOP) === */
+  /* === EVENT MODAL RIGHT COLUMN COMPACT TUNING === */
+    /* === END EVENT MODAL RIGHT COLUMN COMPACT TUNING === */
+  /* === EVENT MODAL RESTORE + FULL WIDTH USE (DESKTOP) === */
+  @media (min-width: 921px) {
+  body:not(.informes-theme) #modalBackdrop {
+
+      padding: 8px;
+    }
+    #modalBackdrop .modal {
+
+      width: calc(100vw - 16px);
+      max-width: none;
+      height: calc(100vh - 16px);
+      max-height: none;
+    }
+  }
+    /* === END EVENT MODAL RESTORE + FULL WIDTH USE (DESKTOP) === */
+  /* === EVENT MODAL FINAL HARD FIX (FULL RIGHT USAGE) === */
+  @media (min-width: 921px) {
+  body:not(.informes-theme) #modalBackdrop:not([hidden]) {
+
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      padding: 8px;
+      display: block;
+      overflow: hidden;
+    }
+    #modalBackdrop:not([hidden]) .modal {
+
+      width: calc(100vw - 16px);
+      max-width: none;
+      height: calc(100vh - 16px);
+      max-height: none;
+      margin: 0;
+    }
+    #modalBackdrop:not([hidden]) .eventModalMain {
+
+      height: 100%;
+      min-height: 0;
+    }
+  }
+}

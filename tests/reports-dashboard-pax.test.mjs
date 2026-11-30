@@ -5,6 +5,14 @@ import path from 'node:path';
 
 const projectRoot = process.cwd();
 
+function readDashboardSources() {
+  const dashDir = path.join(projectRoot, 'src/modules/reports/dashboard');
+  return [
+    fs.readFileSync(path.join(projectRoot, 'src/modules/reports/ReportsDashboard.jsx'), 'utf8'),
+    ...fs.readdirSync(dashDir).map(f => fs.readFileSync(path.join(dashDir, f), 'utf8')),
+  ].join('\n');
+}
+
 test('Reporte Dashboard: Unificación de título a "Dashboard"', () => {
   const dashboardFile = fs.readFileSync(path.join(projectRoot, 'src/modules/reports/ReportsDashboard.jsx'), 'utf8');
   const reportInfoFile = fs.readFileSync(path.join(projectRoot, 'src/modules/reports/components/ReportInfo.jsx'), 'utf8');
@@ -27,7 +35,7 @@ test('Reporte Dashboard: Unificación de título a "Dashboard"', () => {
 });
 
 test('Gráfico PAX por Día: Margen superior (headroom) y visibilidad de valores máximos sin truncamiento', () => {
-  const dashboardFile = fs.readFileSync(path.join(projectRoot, 'src/modules/reports/ReportsDashboard.jsx'), 'utf8');
+  const dashboardFile = readDashboardSources();
 
   // Cálculo de yAxisMax con 20% de margen superior para evitar recorte en el techo del contenedor
   assert.ok(
@@ -55,7 +63,7 @@ test('Gráfico PAX por Día: Margen superior (headroom) y visibilidad de valores
 });
 
 test('Gráfico PAX por Día: Muestra "0" en días sin PAX en lugar de ocultar la etiqueta', () => {
-  const dashboardFile = fs.readFileSync(path.join(projectRoot, 'src/modules/reports/ReportsDashboard.jsx'), 'utf8');
+  const dashboardFile = readDashboardSources();
 
   // Debe renderizar {pax} incondicionalmente
   assert.ok(

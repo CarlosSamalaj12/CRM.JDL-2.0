@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import * as legacyStateService from '../services/legacyStateService.js';
+import { devErrorDetail } from '../middlewares/errorHandler.js';
 
 function getIo(req) {
   return req.io || req.app?.get?.('io') || null;
@@ -25,7 +26,7 @@ export async function getState(req, res) {
     console.error('[LegacyState] Error en GET /api/state:', error);
     return res.status(500).json({
       message: 'No se pudo leer el estado desde tablas.',
-      detail: error.message,
+      ...devErrorDetail(error),
     });
   }
 }
@@ -48,7 +49,7 @@ export async function putState(req, res) {
     );
     return res.status(500).json({
       message: 'No se pudo guardar en tablas reales.',
-      detail: error.message,
+      ...devErrorDetail(error),
     });
   }
 }

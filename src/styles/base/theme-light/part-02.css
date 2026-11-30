@@ -1,0 +1,623 @@
+/**
+ * theme-light/part-02.css — @layer base.theme (parte 2/4)
+ */
+@layer base.theme {
+    body:not(.informes-theme) .modalFooter, body:not(.informes-theme) #quoteBackdrop .quoteFooterRow {
+
+    position: static;
+    bottom: auto;
+    z-index: auto;
+    margin-top: 10px;
+    padding: 12px 0 0;
+    background: transparent;
+    border-top: 1px solid var(--ui-border);
+  }
+    /* Reservation (Agregar reserva) */
+  body:not(.informes-theme) #modalBackdrop .modal {
+
+    width: min(1320px, 96vw);
+  }
+    body:not(.informes-theme) #modalBackdrop .conflictsTitle {
+
+    color: var(--ui-danger-fg);
+  }
+    /* Quote (Cotizar evento) - Full page view */
+  body:not(.informes-theme) #quoteBackdrop {
+
+    position: fixed;
+    inset: 0;
+    padding: 0;
+    background: var(--ui-bg);
+    z-index: 2600;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quotePageModal {
+
+    width: 100vw;
+    height: 100vh;
+    max-height: 100vh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--ui-bg);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quotePageHeader {
+
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    min-height: 74px;
+    padding: 12px 18px;
+    background: var(--ui-surface);
+    border-bottom: 1px solid var(--ui-border);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quotePageHeading {
+
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteBreadcrumb {
+
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ui-text-soft);
+    text-transform: uppercase;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quotePageHeaderActions {
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quotePageBody {
+
+    padding: 16px 18px 18px;
+    overflow: auto;
+    background: var(--ui-bg);
+    display: grid;
+    gap: 14px;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quotePageTopStrip, body:not(.informes-theme) #quoteBackdrop .quotePageDataSection {
+
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-lg);
+    box-shadow: var(--ui-shadow-sm);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteDocFold {
+
+    border-radius: var(--ui-radius-lg);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteDocFold > summary {
+
+    background: var(--ui-surface-muted);
+    color: var(--ui-text);
+    border-bottom: 1px solid var(--ui-border);
+    font-size: 14px;
+    font-weight: 700;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteDocGrid {
+
+    background: var(--ui-surface);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quotePageMainGrid {
+
+    display: grid;
+    gap: 14px;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteWorkbenchStrip {
+
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.85fr);
+    gap: 14px;
+    align-items: start;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteWorkbenchTools {
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteSidebarCard, body:not(.informes-theme) #quoteBackdrop .quoteSidebarSummaryCard, body:not(.informes-theme) #quoteBackdrop .quoteItemsShell, body:not(.informes-theme) #quoteBackdrop .quoteAccountPanel, body:not(.informes-theme) #quoteBackdrop .quoteDiscountRow, body:not(.informes-theme) #quoteBackdrop .quoteTotalRow, body:not(.informes-theme) #quoteBackdrop .quoteSidebarSummaryMeta, body:not(.informes-theme) #quoteBackdrop .quoteSidebarBreakdownRow, body:not(.informes-theme) #quoteBackdrop .quoteSidebarTotals, body:not(.informes-theme) #quoteBackdrop .quoteItemsEmptyState, body:not(.informes-theme) #quoteBackdrop .quoteTableWrap, body:not(.informes-theme) #quoteBackdrop .quoteItemsTableWrap, body:not(.informes-theme) #quoteBackdrop .quoteAccountMeta {
+
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-lg);
+    box-shadow: none;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quotePanelEyebrow, body:not(.informes-theme) #quoteBackdrop .quoteSidebarLiveBadge {
+
+    background: var(--ui-primary-soft);
+    color: var(--ui-primary);
+    border: 1px solid #cfe0f2;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCardTitle, body:not(.informes-theme) #quoteBackdrop .quoteItemsPanelText, body:not(.informes-theme) #quoteBackdrop .quoteSidebarMetaLabel, body:not(.informes-theme) #quoteBackdrop .quoteSidebarMetaValue, body:not(.informes-theme) #quoteBackdrop .quoteSidebarMetaSub, body:not(.informes-theme) #quoteBackdrop .quoteSidebarBreakdownRow span, body:not(.informes-theme) #quoteBackdrop .quoteSidebarBreakdownRow strong, body:not(.informes-theme) #quoteBackdrop .quoteSidebarTotalRow, body:not(.informes-theme) #quoteBackdrop .quoteSidebarTotalRow strong, body:not(.informes-theme) #quoteBackdrop .quoteAccountDocument, body:not(.informes-theme) #quoteBackdrop .quoteAccountEvent, body:not(.informes-theme) #quoteBackdrop .quoteAccountRange, body:not(.informes-theme) #quoteBackdrop .quoteAccountMeta, body:not(.informes-theme) #quoteBackdrop .quoteTotalsStack, body:not(.informes-theme) #quoteBackdrop .quoteGrandTotalBlock, body:not(.informes-theme) #quoteBackdrop #quoteTotal, body:not(.informes-theme) #quoteBackdrop .field > span, body:not(.informes-theme) #quoteBackdrop .hint, body:not(.informes-theme) #quoteBackdrop small {
+
+    color: var(--ui-text);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteItemsPanelText, body:not(.informes-theme) #quoteBackdrop .quoteSidebarMetaSub, body:not(.informes-theme) #quoteBackdrop .hint, body:not(.informes-theme) #quoteBackdrop small {
+
+    color: var(--ui-text-muted);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteGrandTotalBlock strong, body:not(.informes-theme) #quoteBackdrop #quoteTotal {
+
+    color: var(--ui-success-fg);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCurrencyPicker {
+
+    background: var(--ui-surface-muted);
+    border: 1px solid var(--ui-border-strong);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCurrencyBtn {
+
+    color: var(--ui-text-muted);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCurrencyBtn.isActive {
+
+    background: var(--ui-surface);
+    color: var(--ui-text);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quotePageFooter {
+
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ui-border);
+    background: transparent;
+  }
+    body:not(.informes-theme) #quoteBackdrop.docFloatOpen .quoteDocPanelCard {
+
+    position: static;
+    inset: auto;
+    transform: none;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteItemsTable {
+
+    min-width: 1020px;
+  }
+    /* Quote hardening pass (contrast + anti-overlap) */
+  body:not(.informes-theme) #quoteBackdrop .modalTitle {
+
+    color: var(--ui-text);
+    font-size: clamp(32px, 2.8vw, 40px);
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    font-weight: 800;
+  }
+    body:not(.informes-theme) #quoteBackdrop .modalSubtitle {
+
+    color: var(--ui-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quotePageHeader {
+
+    align-items: flex-start;
+    gap: 12px;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteWorkbenchStrip {
+
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteWorkbenchTools, body:not(.informes-theme) #quoteBackdrop .quoteWorkbenchPanel, body:not(.informes-theme) #quoteBackdrop .quoteWorkbenchSummary, body:not(.informes-theme) #quoteBackdrop .quoteSidebarSummaryCard, body:not(.informes-theme) #quoteBackdrop .quoteSidebarSummaryMeta, body:not(.informes-theme) #quoteBackdrop .quoteSidebarBreakdown, body:not(.informes-theme) #quoteBackdrop .quoteSidebarTotals {
+
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteSidebarBreakdownRow, body:not(.informes-theme) #quoteBackdrop .quoteSidebarBreakdownEmpty, body:not(.informes-theme) #quoteBackdrop .quoteSidebarTotals > * {
+
+    position: static;
+    inset: auto;
+    transform: none;
+    max-width: 100%;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteSidebarSummaryCard .ss-main, body:not(.informes-theme) #quoteBackdrop .quoteSidebarSummaryCard .cselect {
+
+    display: none;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteSidebarBreakdownRow span, body:not(.informes-theme) #quoteBackdrop .quoteSidebarBreakdownRow strong, body:not(.informes-theme) #quoteBackdrop .quoteSidebarBreakdownEmpty, body:not(.informes-theme) #quoteBackdrop .quoteSidebarTotalRow span, body:not(.informes-theme) #quoteBackdrop .quoteSidebarTotalRow strong {
+
+    color: var(--ui-text);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteSidebarTotalRow.isGrand strong {
+
+    color: var(--ui-success-fg);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quotePageBody select, body:not(.informes-theme) #quoteBackdrop .quotePageBody input, body:not(.informes-theme) #quoteBackdrop .quotePageBody textarea {
+
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    border: 1px solid var(--ui-border-strong);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quotePageBody select:focus, body:not(.informes-theme) #quoteBackdrop .quotePageBody input:focus, body:not(.informes-theme) #quoteBackdrop .quotePageBody textarea:focus {
+
+    border-color: var(--ui-primary);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quotePageBody .ss-main {
+
+    min-height: 42px;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border-strong);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quotePageBody .ss-main .ss-values, body:not(.informes-theme) #quoteBackdrop .quotePageBody .ss-main .ss-single {
+
+    color: var(--ui-text);
+  }
+    /* Dashboard/report pages */
+  body:not(.informes-theme) .salesReportBody, body:not(.informes-theme) .dashboardReportBody, body:not(.informes-theme) .institutionReportBody, body:not(.informes-theme) .occupancyReportBody, body:not(.informes-theme) .accountStatementBodyShell {
+
+    background: var(--ui-surface-soft);
+  }
+    body:not(.informes-theme) .reportHeroPanel, body:not(.informes-theme) .reportDataSection, body:not(.informes-theme) .occupancySummarySection, body:not(.informes-theme) .occupancyWeekSection, body:not(.informes-theme) .occupancyDetailSection, body:not(.informes-theme) .accountStatementPaper {
+
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-lg);
+    box-shadow: var(--ui-shadow-sm);
+  }
+    /* Login / module chooser */
+  body:not(.informes-theme) .loginCard, body:not(.informes-theme) .moduleHub, body:not(.informes-theme) .moduleHubShowcase, body:not(.informes-theme) .moduleHero, body:not(.informes-theme) .moduleCard, body:not(.informes-theme) .moduleActionBtn, body:not(.informes-theme) .settingsPanelScreen, body:not(.informes-theme) .settingsVisualCard, body:not(.informes-theme) .settingsHubBtn {
+
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    box-shadow: var(--ui-shadow-sm);
+    color: var(--ui-text);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+    body:not(.informes-theme) .loginBrandTitle, body:not(.informes-theme) .moduleHubTitle {
+
+    color: var(--ui-text);
+    text-shadow: none;
+  }
+    body:not(.informes-theme) .loginBrandSub, body:not(.informes-theme) .moduleHubSub, body:not(.informes-theme) .moduleCardText, body:not(.informes-theme) .actionCardMeta, body:not(.informes-theme) .settingsVisualText {
+
+    color: var(--ui-text-muted);
+  }
+    body:not(.informes-theme) .moduleCard::before, body:not(.informes-theme) .moduleCard::after, body:not(.informes-theme) .moduleHero::before, body:not(.informes-theme) .moduleHero::after {
+
+    display: none;
+  }
+    /* Calendar */
+  body:not(.informes-theme) .lum-calendar {
+
+    background: var(--ui-bg);
+  }
+    body:not(.informes-theme) .lum-calendar .topbar {
+
+    position: static;
+    box-shadow: var(--ui-shadow-sm);
+  }
+    body:not(.informes-theme) .lum-calendar .calendar, body:not(.informes-theme) .lum-calendar .legend, body:not(.informes-theme) .lum-calendar .daysHeader, body:not(.informes-theme) .lum-calendar .gridWrap, body:not(.informes-theme) .lum-calendar .dayCol, body:not(.informes-theme) .lum-calendar .timeCol {
+
+    background: var(--ui-surface);
+    border-color: var(--ui-border);
+    box-shadow: none;
+  }
+    body:not(.informes-theme) .lum-calendar .event {
+
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    border: 1px solid var(--ui-border-strong);
+  }
+    /* Scrollbars */
+  body:not(.informes-theme) *::-webkit-scrollbar {
+
+    width: 10px;
+    height: 10px;
+  }
+    body:not(.informes-theme) *::-webkit-scrollbar-track {
+
+    background: #e9eef5;
+  }
+    body:not(.informes-theme) *::-webkit-scrollbar-thumb {
+
+    background: #b8c6d8;
+    border-radius: 999px;
+  }
+    body:not(.informes-theme) *::-webkit-scrollbar-thumb:hover {
+
+    background: #9fb0c7;
+  }
+    /* Responsive */
+  @media (max-width: 1280px) {
+  body:not(.informes-theme) #quoteBackdrop .quoteWorkbenchStrip {
+
+      grid-template-columns: 1fr;
+    }
+
+    #quoteBackdrop .quotePageBody  {
+
+      padding: 12px;
+    }
+  }
+    @media (max-width: 980px) {
+  body:not(.informes-theme) .app {
+
+      padding: 8px;
+    }
+
+    [id$="Backdrop"]  {
+
+      padding: 0;
+    }
+
+    [id$="Backdrop"] .modal  {
+
+      width: 100vw;
+      max-height: 100vh;
+      border-radius: 0;
+    }
+
+    [id$="Backdrop"] .modalBody  {
+
+      padding: 10px;
+    }
+
+    #quoteBackdrop .quotePageHeader  {
+
+      padding: 10px 12px;
+    }
+
+    #quoteBackdrop .quoteBreadcrumb  {
+
+      font-size: 10px;
+    }
+
+    #quoteBackdrop .quoteWorkbenchTools,
+    #quoteBackdrop .quoteItemsFooterGrid,
+    #quoteBackdrop .quoteDiscountRow,
+    #quoteBackdrop .quoteTotalRow,
+    .row2,
+    .row3  {
+
+      grid-template-columns: 1fr;
+    }
+  }
+    /* === LUM REBRAND (NAVY + TURQUOISE) === */
+  :root:not(.informes-theme-root) {
+
+    --ui-font: "Manrope", "Plus Jakarta Sans", "Segoe UI", sans-serif;
+    --ui-bg: #f1f4fa;
+    --ui-surface: #ffffff;
+    --ui-surface-soft: #f7f9fd;
+    --ui-surface-muted: #eaf0f8;
+    --ui-text: #0d1b2a;
+    --ui-text-muted: #5a6a81;
+    --ui-text-soft: #7c8aa1;
+    --ui-primary: #0f4a7e;
+    --ui-primary-strong: #09365b;
+    --ui-primary-soft: #e5f2ff;
+    --ui-border: #d6e0ec;
+    --ui-border-strong: #bfcede;
+    --ui-radius-md: 12px;
+    --ui-radius-lg: 16px;
+    --ui-shadow-sm: 0 8px 20px rgba(12, 26, 52, 0.07);
+    --ui-shadow-md: 0 20px 42px rgba(12, 26, 52, 0.12);
+  }
+    body:not(.informes-theme) {
+
+    background:
+      radial-gradient(1100px 620px at 8% -10%, rgba(18, 190, 178, 0.14), transparent 58%),
+      radial-gradient(1100px 620px at 92% -12%, rgba(30, 113, 196, 0.13), transparent 58%),
+      var(--ui-bg);
+    color: var(--ui-text);
+  }
+    body:not(.informes-theme) .lum-calendar {
+
+    gap: 14px;
+  }
+    body:not(.informes-theme) .lum-calendar .topbar {
+
+    border-radius: 18px;
+    border: 1px solid #d2ddea;
+    box-shadow: var(--ui-shadow-sm);
+    background: #ffffff;
+  }
+    body:not(.informes-theme) .lum-calendar .brand {
+
+    background: linear-gradient(140deg, #0b1b38 0%, #132748 100%);
+    border: 1px solid rgba(23, 193, 181, 0.22);
+    border-radius: 16px;
+    padding: 10px 14px;
+    min-height: 72px;
+  }
+    body:not(.informes-theme) .lum-calendar .logo {
+
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #18c5bc, #0ea6a2);
+    box-shadow: 0 10px 22px rgba(24, 197, 188, 0.32);
+  }
+    body:not(.informes-theme) .lum-calendar .brandText .title {
+
+    color: #f8fbff;
+    letter-spacing: 0.015em;
+  }
+    body:not(.informes-theme) .lum-calendar .brandText .subtitle, body:not(.informes-theme) .lum-calendar .welcomeUser {
+
+    color: #b8c7da;
+  }
+    body:not(.informes-theme) .lum-calendar .lum-navlinks {
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 2px;
+    flex-wrap: wrap;
+  }
+    body:not(.informes-theme) .lum-calendar .lum-navlinks a {
+
+    text-decoration: none;
+    color: #bed0e7;
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+    body:not(.informes-theme) .lum-calendar .lum-navlinks a:hover, body:not(.informes-theme) .lum-calendar .lum-navlinks a.isActive {
+
+    color: #f5fdff;
+    border-color: rgba(24, 197, 188, 0.35);
+    background: rgba(24, 197, 188, 0.2);
+  }
+    body:not(.informes-theme) .lum-calendar .btnPrimary {
+
+    background: linear-gradient(180deg, #102744, #091730);
+    border-color: #0a203f;
+    border-radius: 12px;
+    color: #f3f8ff;
+    box-shadow: 0 12px 24px rgba(12, 26, 52, 0.22);
+  }
+    body:not(.informes-theme) .lum-calendar .btnPrimary:hover {
+
+    background: linear-gradient(180deg, #153157, #0b1d37);
+  }
+    body:not(.informes-theme) .lum-calendar .btn, body:not(.informes-theme) .lum-calendar .iconBtn, body:not(.informes-theme) .lum-calendar .select select, body:not(.informes-theme) .lum-calendar .lum-search, body:not(.informes-theme) .lum-calendar .lum-search input {
+
+    border-radius: 12px;
+  }
+    body:not(.informes-theme) .lum-calendar .legend {
+
+    border-radius: 14px;
+    border: 1px solid var(--ui-border);
+    box-shadow: var(--ui-shadow-sm);
+    background: #ffffff;
+  }
+    body:not(.informes-theme) .lum-calendar .legend .pill {
+
+    border-radius: 999px;
+    font-weight: 700;
+  }
+    body:not(.informes-theme) .lum-calendar .calendar {
+
+    border-radius: 18px;
+    border: 1px solid var(--ui-border);
+    overflow: hidden;
+    box-shadow: var(--ui-shadow-md);
+  }
+    body:not(.informes-theme) .lum-calendar .daysHeader {
+
+    background: linear-gradient(180deg, #f8fafe, #edf2f9);
+    border-bottom: 1px solid #d9e3ef;
+  }
+    body:not(.informes-theme) .lum-calendar .dayCol {
+
+    border-right: 1px solid #e1e8f2;
+  }
+    body:not(.informes-theme) .lum-calendar .timeCol {
+
+    background: #f8fbff;
+    border-right: 1px solid #dfe7f1;
+  }
+    body:not(.informes-theme) .lum-calendar .gridWrap, body:not(.informes-theme) .lum-calendar .grid {
+
+    background: #ffffff;
+  }
+    body:not(.informes-theme) .lum-calendar .event {
+
+    border-radius: 12px;
+    border: 1px solid #cfdded;
+    background: linear-gradient(180deg, #f7fbff, #edf4fb);
+    box-shadow: 0 10px 20px rgba(15, 40, 72, 0.08);
+  }
+    body:not(.informes-theme) .lum-calendar .event::before {
+
+    background: var(--status-color, #16b8b0);
+  }
+    body:not(.informes-theme) .lum-calendar .event[data-status="confirmado"]::before {
+
+    background: var(--status-color, #16a34a);
+  }
+    body:not(.informes-theme) .lum-calendar .event[data-status*="pre"]::before {
+
+    background: var(--status-color, #0ea5e9);
+  }
+    body:not(.informes-theme) .lum-calendar .event[data-status*="cancel"]::before {
+
+    background: var(--status-color, #ef4444);
+  }
+    body:not(.informes-theme) #modalBackdrop {
+
+    background: rgba(7, 17, 35, 0.48);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+    body:not(.informes-theme) #modalBackdrop .modal {
+
+    border-radius: 20px;
+    border: 1px solid #c9d8e8;
+    background: linear-gradient(180deg, #f9fbff, #f2f6fc);
+    box-shadow: 0 28px 70px rgba(7, 17, 35, 0.28);
+  }
+    body:not(.informes-theme) #modalBackdrop .modalHeader {
+
+    background: #ffffff;
+    border-bottom: 1px solid #d5e0ed;
+    border-radius: 20px 20px 0 0;
+  }
+    body:not(.informes-theme) #modalBackdrop .quoteTable thead th {
+
+    background: #eef3f9;
+    color: #25364d;
+    border-bottom: 1px solid #d5e0ed;
+  }
+    body:not(.informes-theme) #modalBackdrop .modalFooter {
+
+    background: linear-gradient(180deg, rgba(243, 248, 255, 0.25), rgba(226, 236, 249, 0.9));
+    border-top: 1px solid #d4deeb;
+  }
+    @media (max-width: 1080px) {
+  body:not(.informes-theme) .lum-calendar .topbar {
+
+      gap: 12px;
+    }
+
+    .lum-calendar .brand  {
+
+      width: 100%;
+    }
+  }
+    @media (max-width: 820px) {
+  body:not(.informes-theme) .lum-calendar .lum-navlinks {
+
+      display: none;
+    }
+  }
+    /* === LEFT SIDEBAR CALENDAR (MATCH REFERENCE) === */
+  body:not(.informes-theme) #appShell.lum-calendar {
+
+    display: flex;
+    flex-direction: row;
+    gap: 0;
+    height: 100vh;
+    max-height: 100vh;
+    padding: 0;
+    background: #f8f9ff;
+    overflow: hidden;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-sidebar {
+
+    width: 256px;
+    min-width: 256px;
+    height: 100vh;
+    background: #1e293b;
+    border-right: 1px solid #1f334e;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 12px;
+    gap: 12px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-sidebarBrand {
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    margin-bottom: 12px;
+  }
+}

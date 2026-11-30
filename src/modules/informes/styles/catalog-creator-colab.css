@@ -1,0 +1,7 @@
+/**
+ * Barrel CSS modular para catalog-creator-colab.css (@layer modules).
+ * Parciales menores a 1,000 líneas conservando el orden exacto de cascada.
+ */
+@import './catalog-creator-colab/part-01.css';
+@import './catalog-creator-colab/part-02.css';
+@import './catalog-creator-colab/part-03.css';

@@ -1,0 +1,590 @@
+/**
+ * legacy-quotes-reports/part-04.css — @layer base.legacy (parte 4/4)
+ */
+@layer base.legacy {
+    body:not(.informes-theme) #institutionReportBackdrop .institutionReportNav .btn {
+
+    flex: 0 1 auto;
+    min-width: 92px;
+    white-space: nowrap;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionHeadlineCard {
+
+    overflow: visible;
+    padding: 18px;
+    min-height: 0;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionHeadlineTop {
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
+    gap: 18px;
+    align-items: stretch;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionHeadlineIdentity, body:not(.informes-theme) #institutionReportBackdrop .institutionHeadlineValueBlock {
+
+    min-width: 0;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionHeadlineIdentity strong, body:not(.informes-theme) #institutionReportBackdrop .institutionHeadlineMoney {
+
+    overflow-wrap: anywhere;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionHeadlineStats {
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionStatCard {
+
+    min-height: 98px;
+    padding: 16px;
+    overflow: visible;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionStatCard strong {
+
+    display: block;
+    margin-top: 10px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionReportSummary {
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionSummaryCard {
+
+    min-height: 128px;
+    overflow: visible;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionSummaryCard strong {
+
+    display: block;
+    line-height: 1.18;
+    overflow-wrap: anywhere;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionReportContent {
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+    overflow: visible;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionDetailCard {
+
+    min-height: 280px;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .dashboardCardHead {
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .dashboardCardHead strong, body:not(.informes-theme) #institutionReportBackdrop .dashboardCardHead small {
+
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionOverviewGrid {
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionOverviewChip {
+
+    min-width: 0;
+    min-height: 86px;
+    padding: 14px;
+    overflow: visible;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionOverviewChip b, body:not(.informes-theme) #institutionReportBackdrop .institutionOverviewChip span {
+
+    display: block;
+    overflow-wrap: anywhere;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionChartsGrid {
+
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionChartCard {
+
+    min-height: 280px;
+    overflow: visible;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionMetricList {
+
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    min-height: 0;
+    overflow: visible;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionMetricCard {
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 12px 14px;
+    overflow: visible;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionMetricCard strong, body:not(.informes-theme) #institutionReportBackdrop .institutionMetricCard span {
+
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionTimelineGrid {
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    min-height: 0;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionTimelineCol {
+
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionEventsWrap {
+
+    width: 100%;
+    max-height: none;
+    overflow: auto;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionEventsTable {
+
+    width: 100%;
+    min-width: 1200px;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionEventsTable th, body:not(.informes-theme) #institutionReportBackdrop .institutionEventsTable td {
+
+    white-space: nowrap;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .salesStatusBadge {
+
+    color: #0f172a;
+    font-weight: 900;
+  }
+    @media (max-width: 1280px) {
+  body:not(.informes-theme) #institutionReportBackdrop .dashboardReportFilters.institutionReportFilters {
+
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #institutionReportBackdrop .institutionReportContent {
+
+      grid-template-columns: 1fr;
+    }
+
+    #institutionReportBackdrop .institutionHeadlineTop,
+    #institutionReportBackdrop .institutionTimelineGrid {
+
+      grid-template-columns: 1fr;
+    }
+
+    #institutionReportBackdrop .institutionHeadlineStats,
+    #institutionReportBackdrop .institutionOverviewGrid,
+    #institutionReportBackdrop .institutionReportSummary {
+
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+    @media (max-width: 760px) {
+  body:not(.informes-theme) #institutionReportBackdrop .institutionReportBody {
+
+      height: auto;
+      padding: 14px 14px 80px;
+    }
+
+    #institutionReportBackdrop .dashboardReportFilters.institutionReportFilters,
+    #institutionReportBackdrop .institutionHeadlineStats,
+    #institutionReportBackdrop .institutionOverviewGrid,
+    #institutionReportBackdrop .institutionReportSummary {
+
+      grid-template-columns: 1fr;
+    }
+
+    #institutionReportBackdrop .institutionSearchResults {
+
+      width: min(100%, 88vw);
+    }
+
+    #institutionReportBackdrop .institutionMetricCard {
+
+      grid-template-columns: 1fr;
+    }
+  }
+    /* === END INSTITUTION REPORT LAYOUT REPAIR === */
+  /* === INSTITUTION REPORT SEARCH/NAV STACK FIX === */
+  body:not(.informes-theme) #institutionReportBackdrop .institutionReportHeroPanel {
+
+    z-index: 2;
+    margin-bottom: 0;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .dashboardReportFilters.institutionReportFilters {
+
+    align-items: start;
+    overflow: visible;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionSearchField {
+
+    align-self: start;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionSearchResults {
+
+    position: static;
+    width: 100%;
+    max-width: none;
+    max-height: 190px;
+    margin-top: 8px;
+    overflow: auto;
+    z-index: auto;
+    box-shadow: 0 10px 22px rgba(15,23,42,0.10);
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionSearchResults:empty, body:not(.informes-theme) #institutionReportBackdrop .institutionSearchResults[hidden] {
+
+    display: none;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionSearchCard {
+
+    border-radius: 12px;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionReportNav {
+
+    position: relative;
+    top: auto;
+    z-index: 1;
+    margin: 4px 0 0;
+    transform: none;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionReportContent, body:not(.informes-theme) #institutionReportBackdrop .institutionHeadlineCard, body:not(.informes-theme) #institutionReportBackdrop .institutionReportSummary {
+
+    position: relative;
+    z-index: 0;
+  }
+    @media (max-width: 1280px) {
+  body:not(.informes-theme) #institutionReportBackdrop .dashboardReportFilters.institutionReportFilters {
+
+      grid-template-columns: 1fr 1fr;
+    }
+
+    #institutionReportBackdrop .institutionSearchField {
+
+      grid-column: 1 / -1;
+    }
+  }
+    @media (max-width: 760px) {
+  body:not(.informes-theme) #institutionReportBackdrop .dashboardReportFilters.institutionReportFilters {
+
+      grid-template-columns: 1fr;
+    }
+
+    #institutionReportBackdrop .institutionReportNav {
+
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #institutionReportBackdrop .institutionReportNav .btn {
+
+      width: 100%;
+      min-width: 0;
+    }
+  }
+    /* === END INSTITUTION REPORT SEARCH/NAV STACK FIX === */
+  /* === INSTITUTION REPORT FINAL POLISH === */
+  body:not(.informes-theme) #institutionReportBackdrop .institutionReportBody {
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-x: hidden;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionReportBody > * {
+
+    flex: 0 0 auto;
+    width: 100%;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionReportHeroPanel {
+
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 0;
+    padding: 18px;
+    overflow: visible;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionReportHeroPanel .reportSectionIntro {
+
+    display: block;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionReportHeroPanel .reportSectionTitle {
+
+    position: relative;
+    z-index: 1;
+    display: block;
+    margin: 10px 0 6px;
+    max-width: 920px;
+    line-height: 1.15;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionReportHeroPanel .reportSectionText {
+
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0;
+    line-height: 1.55;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionReportSummary {
+
+    position: relative;
+    top: auto;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    transform: none;
+    clear: both;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionSummaryCard {
+
+    position: relative;
+    top: auto;
+    min-height: 112px;
+    padding: 18px;
+    overflow: hidden;
+    transform: none;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .dashboardReportFilters.institutionReportFilters, body:not(.informes-theme) #institutionReportBackdrop .institutionReportFilters {
+
+    position: relative;
+    z-index: 8;
+    display: grid;
+    grid-template-columns: minmax(260px, 1.2fr) minmax(260px, 1fr) minmax(160px, .7fr) minmax(160px, .7fr) auto;
+    gap: 12px;
+    align-items: end;
+    min-height: 0;
+    margin: 0;
+    padding: 18px;
+    overflow: visible;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionSearchField {
+
+    position: relative;
+    z-index: 10;
+    min-width: 0;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionSearchResults {
+
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: grid;
+    gap: 8px;
+    max-height: 160px;
+    overflow: auto;
+    padding: 8px;
+    background: rgba(255, 255, 255, .98);
+    border: 1px solid #cfe0f3;
+    border-radius: 14px;
+    box-shadow: 0 18px 36px rgba(15, 23, 42, .16);
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionSearchField:has(.institutionSearchResults:not(:empty)) {
+
+    margin-bottom: 170px;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionSearchCard {
+
+    min-height: 0;
+    padding: 12px 14px;
+    border: 1px solid #d8e5f4;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionSearchCard.is-active, body:not(.informes-theme) #institutionReportBackdrop .institutionSearchCard.isActive, body:not(.informes-theme) #institutionReportBackdrop .institutionSearchCard.active, body:not(.informes-theme) #institutionReportBackdrop .institutionSearchCard:hover {
+
+    border-color: #38bdf8;
+    background: #e8f7ff;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionReportNav {
+
+    position: relative;
+    top: auto;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 0;
+    margin: 0;
+    padding: 14px 16px;
+    transform: none;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionHeadlineTop {
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
+    gap: 18px;
+    align-items: center;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionHeroEyebrow {
+
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    padding: 7px 14px;
+    color: #075985;
+    background: #e0f2fe;
+    border: 1px solid #7dd3fc;
+    border-radius: 999px;
+    font-weight: 900;
+    letter-spacing: .04em;
+    text-shadow: none;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionMetricCard {
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 14px;
+    align-items: center;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionMetricCard span, body:not(.informes-theme) #institutionReportBackdrop .institutionSummaryCard .dashboardGoalMeta {
+
+    color: #1d4ed8;
+    font-weight: 800;
+    text-shadow: none;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionMetricCard span {
+
+    display: inline-flex;
+    justify-self: end;
+    max-width: 100%;
+    padding: 5px 10px;
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    background: #eff6ff;
+    white-space: nowrap;
+  }
+    body:not(.informes-theme) #institutionReportBackdrop .institutionHeadlineValueLabel, body:not(.informes-theme) #institutionReportBackdrop .institutionStatCard span, body:not(.informes-theme) #institutionReportBackdrop .institutionSearchCardMeta, body:not(.informes-theme) #institutionReportBackdrop .institutionSearchCardSub {
+
+    color: #475569;
+    text-shadow: none;
+  }
+    @media (max-width: 1100px) {
+  body:not(.informes-theme) #institutionReportBackdrop .institutionReportSummary, body:not(.informes-theme) #institutionReportBackdrop .institutionHeadlineTop {
+
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #institutionReportBackdrop .dashboardReportFilters.institutionReportFilters,
+    #institutionReportBackdrop .institutionReportFilters  {
+
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #institutionReportBackdrop .dashboardReportFilters.institutionReportFilters .dashboardReportActions,
+    #institutionReportBackdrop .institutionReportFilters .dashboardReportActions  {
+
+      grid-column: 1 / -1;
+    }
+  }
+    @media (max-width: 720px) {
+  body:not(.informes-theme) #institutionReportBackdrop .institutionReportHeroPanel, body:not(.informes-theme) #institutionReportBackdrop .dashboardReportFilters.institutionReportFilters, body:not(.informes-theme) #institutionReportBackdrop .institutionReportFilters {
+
+      padding: 14px;
+    }
+
+    #institutionReportBackdrop .institutionReportSummary,
+    #institutionReportBackdrop .institutionHeadlineTop,
+    #institutionReportBackdrop .institutionReportFilters  {
+
+      grid-template-columns: 1fr;
+    }
+
+    #institutionReportBackdrop .institutionSearchField:has(.institutionSearchResults:not(:empty))  {
+
+      margin-bottom: 160px;
+    }
+
+    #institutionReportBackdrop .institutionMetricCard  {
+
+      grid-template-columns: 1fr;
+    }
+
+    #institutionReportBackdrop .institutionMetricCard span  {
+
+      justify-self: start;
+      white-space: normal;
+    }
+  }
+    /* === EVENT ROOM DATE RANGE FIELDS === */
+    body:not(.informes-theme) .statusDecoratedSelect + .cselect .cselectBtn, body:not(.informes-theme) .statusCselectItem {
+
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+    body:not(.informes-theme) .statusDecoratedSelect + .cselect .cselectBtn {
+
+    width: 100%;
+    border-color: color-mix(in srgb, var(--status-select-color, #94a3b8) 58%, rgba(148,163,184,0.34));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--status-select-color, #94a3b8) 20%, #ffffff), #ffffff);
+    color: #0f172a;
+    font-weight: 800;
+  }
+    body:not(.informes-theme) .statusSelectDot {
+
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    flex: 0 0 11px;
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.92), 0 0 0 4px rgba(15,23,42,0.12);
+  }
+    body:not(.informes-theme) .statusCselectItem {
+
+    width: 100%;
+    text-align: left;
+  }
+    body:not(.informes-theme) .statusCselectItem:disabled {
+
+    opacity: .55;
+  }
+    body:not(.informes-theme) .cselectMenu.cselectMenuFloating {
+
+    position: fixed;
+    z-index: 10050;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.34);
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 18px 42px rgba(15,23,42,0.22);
+  }
+}

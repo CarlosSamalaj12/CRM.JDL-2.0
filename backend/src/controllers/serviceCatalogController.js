@@ -1,5 +1,6 @@
 import * as svc from '../services/serviceCatalogService.js';
 import { emitChange } from '../helpers/socketEvents.js';
+import { devErrorDetail } from '../middlewares/errorHandler.js';
 
 function emitSideEvents(req, events = []) {
   for (const ev of events) {
@@ -12,7 +13,7 @@ export async function nextDocCode(_req, res) {
     const code = await svc.reserveNextDocCode('COT');
     return res.json({ ok: true, code });
   } catch (error) {
-    return res.status(500).json({ ok: false, message: 'No se pudo generar codigo de documento.', detail: error.message });
+    return res.status(500).json({ ok: false, message: 'No se pudo generar codigo de documento.', ...devErrorDetail(error) });
   }
 }
 
@@ -21,7 +22,7 @@ export async function listCategorias(_req, res) {
     const categorias = await svc.listCategorias();
     return res.json({ categorias });
   } catch (error) {
-    return res.status(500).json({ message: 'No se pudieron leer las categorias.', detail: error.message });
+    return res.status(500).json({ message: 'No se pudieron leer las categorias.', ...devErrorDetail(error) });
   }
 }
 
@@ -30,7 +31,7 @@ export async function listCategoriasFull(_req, res) {
     const categorias = await svc.listCategoriasFull();
     return res.json({ categorias });
   } catch (error) {
-    return res.status(500).json({ message: 'Error al leer categorias.', detail: error.message });
+    return res.status(500).json({ message: 'Error al leer categorias.', ...devErrorDetail(error) });
   }
 }
 
@@ -40,7 +41,7 @@ export async function createCategoria(req, res) {
     emitChange(req, 'categoria_servicio', 'created', { id: categoria.id });
     return res.json({ ok: true, categoria });
   } catch (error) {
-    return res.status(400).json({ message: 'No se pudo crear la categoria.', detail: error.message });
+    return res.status(400).json({ message: 'No se pudo crear la categoria.', ...devErrorDetail(error) });
   }
 }
 
@@ -50,7 +51,7 @@ export async function updateCategoria(req, res) {
     emitChange(req, 'categoria_servicio', 'updated', { id: categoria.id });
     return res.json({ ok: true, categoria });
   } catch (error) {
-    return res.status(400).json({ message: 'No se pudo actualizar la categoria.', detail: error.message });
+    return res.status(400).json({ message: 'No se pudo actualizar la categoria.', ...devErrorDetail(error) });
   }
 }
 
@@ -60,7 +61,7 @@ export async function setCategoriaActivo(req, res) {
     emitChange(req, 'categoria_servicio', 'updated', { id: categoria.id });
     return res.json({ ok: true, categoria });
   } catch (error) {
-    return res.status(400).json({ message: 'No se pudo actualizar el estado de la categoria.', detail: error.message });
+    return res.status(400).json({ message: 'No se pudo actualizar el estado de la categoria.', ...devErrorDetail(error) });
   }
 }
 
@@ -70,7 +71,7 @@ export async function deleteCategoria(req, res) {
     emitChange(req, 'categoria_servicio', 'deleted', { id: Number(req.params.id) });
     return res.json({ ok: true, message: 'Categoria eliminada correctamente.' });
   } catch (error) {
-    return res.status(500).json({ message: 'Error al eliminar categoria.', detail: error.message });
+    return res.status(500).json({ message: 'Error al eliminar categoria.', ...devErrorDetail(error) });
   }
 }
 
@@ -79,7 +80,7 @@ export async function listSubcategorias(req, res) {
     const subcategorias = await svc.listSubcategorias(req.query.categoria_id);
     return res.json({ subcategorias });
   } catch (error) {
-    return res.status(500).json({ message: 'No se pudieron leer las subcategorias.', detail: error.message });
+    return res.status(500).json({ message: 'No se pudieron leer las subcategorias.', ...devErrorDetail(error) });
   }
 }
 
@@ -89,7 +90,7 @@ export async function createSubcategoria(req, res) {
     emitChange(req, 'subcategoria_servicio', 'created', { id: subcategoria.id, id_categoria: subcategoria.id_categoria });
     return res.json({ ok: true, subcategoria });
   } catch (error) {
-    return res.status(400).json({ message: 'No se pudo crear la subcategoria.', detail: error.message });
+    return res.status(400).json({ message: 'No se pudo crear la subcategoria.', ...devErrorDetail(error) });
   }
 }
 
@@ -99,7 +100,7 @@ export async function updateSubcategoria(req, res) {
     emitChange(req, 'subcategoria_servicio', 'updated', { id: subcategoria.id });
     return res.json({ ok: true, subcategoria });
   } catch (error) {
-    return res.status(400).json({ message: 'No se pudo actualizar la subcategoria.', detail: error.message });
+    return res.status(400).json({ message: 'No se pudo actualizar la subcategoria.', ...devErrorDetail(error) });
   }
 }
 
@@ -109,7 +110,7 @@ export async function setSubcategoriaActivo(req, res) {
     emitChange(req, 'subcategoria_servicio', 'updated', { id: subcategoria.id });
     return res.json({ ok: true, subcategoria });
   } catch (error) {
-    return res.status(400).json({ message: 'No se pudo actualizar el estado de la subcategoria.', detail: error.message });
+    return res.status(400).json({ message: 'No se pudo actualizar el estado de la subcategoria.', ...devErrorDetail(error) });
   }
 }
 
@@ -119,7 +120,7 @@ export async function deleteSubcategoria(req, res) {
     emitChange(req, 'subcategoria_servicio', 'deleted', { id: Number(req.params.id) });
     return res.json({ ok: true, message: 'Subcategoria eliminada correctamente.' });
   } catch (error) {
-    return res.status(500).json({ message: 'Error al eliminar subcategoria.', detail: error.message });
+    return res.status(500).json({ message: 'Error al eliminar subcategoria.', ...devErrorDetail(error) });
   }
 }
 
@@ -129,7 +130,7 @@ export async function deleteSubcategoriaFromCategoria(req, res) {
     emitChange(req, 'subcategoria_servicio', 'deleted', { id: result.id });
     return res.json({ ok: true });
   } catch (error) {
-    return res.status(500).json({ message: 'Error al eliminar subcategoria.', detail: error.message });
+    return res.status(500).json({ message: 'Error al eliminar subcategoria.', ...devErrorDetail(error) });
   }
 }
 
@@ -138,7 +139,7 @@ export async function listServicios(_req, res) {
     const servicios = await svc.listServicios();
     return res.json({ servicios });
   } catch (error) {
-    return res.status(500).json({ message: 'No se pudieron leer los servicios.', detail: error.message });
+    return res.status(500).json({ message: 'No se pudieron leer los servicios.', ...devErrorDetail(error) });
   }
 }
 
@@ -152,7 +153,7 @@ export async function createServicio(req, res) {
     if (error.isOperational) {
       return res.status(error.statusCode).json({ ok: false, code: error.code, message: error.message });
     }
-    return res.status(400).json({ message: 'No se pudo crear el servicio.', detail: error.message });
+    return res.status(400).json({ message: 'No se pudo crear el servicio.', ...devErrorDetail(error) });
   }
 }
 
@@ -169,7 +170,7 @@ export async function updateServicio(req, res) {
     if (error.isOperational) {
       return res.status(error.statusCode).json({ ok: false, code: error.code, message: error.message });
     }
-    return res.status(400).json({ message: 'No se pudo actualizar el servicio.', detail: error.message });
+    return res.status(400).json({ message: 'No se pudo actualizar el servicio.', ...devErrorDetail(error) });
   }
 }
 
@@ -188,7 +189,7 @@ export async function deleteServicio(req, res) {
         message: error.message,
       });
     }
-    return res.status(500).json({ message: 'Error al eliminar servicio.', detail: error.message });
+    return res.status(500).json({ message: 'Error al eliminar servicio.', ...devErrorDetail(error) });
   }
 }
 
@@ -199,7 +200,7 @@ export async function batchImportServicios(req, res) {
     emitChange(req, 'servicio', 'batch', { count: result.count });
     return res.json({ ok: true, count: result.count, servicios: result.servicios });
   } catch (error) {
-    return res.status(500).json({ message: 'Error al importar servicios en lote.', detail: error.message });
+    return res.status(500).json({ message: 'Error al importar servicios en lote.', ...devErrorDetail(error) });
   }
 }
 
@@ -208,7 +209,7 @@ export async function listPlantillas(_req, res) {
     const plantillas = await svc.listPlantillas();
     return res.json({ ok: true, plantillas });
   } catch (error) {
-    return res.status(500).json({ message: 'Error al obtener plantillas.', detail: error.message });
+    return res.status(500).json({ message: 'Error al obtener plantillas.', ...devErrorDetail(error) });
   }
 }
 
@@ -218,7 +219,7 @@ export async function savePlantilla(req, res) {
     emitChange(req, 'plantilla', 'updated', { id: plantilla.id });
     return res.json({ ok: true, plantilla });
   } catch (error) {
-    return res.status(500).json({ message: 'Error al guardar plantilla.', detail: error.message });
+    return res.status(500).json({ message: 'Error al guardar plantilla.', ...devErrorDetail(error) });
   }
 }
 
@@ -228,7 +229,7 @@ export async function deletePlantilla(req, res) {
     emitChange(req, 'plantilla', 'deleted', { id: result.id });
     return res.json(result);
   } catch (error) {
-    return res.status(500).json({ message: 'Error al eliminar plantilla.', detail: error.message });
+    return res.status(500).json({ message: 'Error al eliminar plantilla.', ...devErrorDetail(error) });
   }
 }
 
@@ -237,6 +238,6 @@ export async function recoverServiceCatalog(_req, res) {
     const result = await svc.recoverServiceCatalog();
     return res.json(result);
   } catch (error) {
-    return res.status(400).json({ message: 'No se pudo recuperar el catalogo de servicios.', detail: error.message });
+    return res.status(400).json({ message: 'No se pudo recuperar el catalogo de servicios.', ...devErrorDetail(error) });
   }
 }

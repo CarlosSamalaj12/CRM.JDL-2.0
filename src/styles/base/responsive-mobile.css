@@ -1,0 +1,6 @@
+/**
+ * Barrel CSS modular para responsive-mobile.css (@layer base.responsive).
+ * Divide el archivo en parciales < 1,000 líneas conservando el orden exacto de cascada.
+ */
+@import './responsive-mobile/part-01.css';
+@import './responsive-mobile/part-02.css';

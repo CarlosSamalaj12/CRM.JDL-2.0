@@ -14,8 +14,12 @@ test('MobileCollapsibleFilters.jsx y reports.css implementan el sistema móvil u
   assert.ok(compCode.includes('reports-mobile-filter-trigger'), 'Debe renderizar botón colapsable de filtros');
   assert.ok(compCode.includes('max-width: 768px'), 'Debe detectar breakpoint móvil <= 768px');
 
-  const cssPath = path.join(ROOT_DIR, 'src/modules/reports/reports.css');
-  const cssCode = fs.readFileSync(cssPath, 'utf8');
+  const stylesDir = path.join(ROOT_DIR, 'src/modules/reports/styles');
+  const cssCode = fs
+    .readdirSync(stylesDir, { recursive: true })
+    .filter((f) => String(f).endsWith('.css'))
+    .map((f) => fs.readFileSync(path.join(stylesDir, String(f)), 'utf8'))
+    .join('\n');
   assert.ok(cssCode.includes('.reports-mobile-filter-shell'), 'reports.css debe definir .reports-mobile-filter-shell');
   assert.ok(cssCode.includes('.reports-mobile-cards'), 'reports.css debe definir .reports-mobile-cards');
   assert.ok(cssCode.includes('.reports-desktop-table-wrap'), 'reports.css debe definir .reports-desktop-table-wrap');
@@ -48,15 +52,23 @@ test('Los 15 sub-reportes adoptan controles responsivos móviles y tarjetas/desl
   ];
 
   for (const fileName of reportsWithCollapsible) {
-    const content = fs.readFileSync(path.join(ROOT_DIR, 'src/modules/reports', fileName), 'utf8');
+    let content = fs.readFileSync(path.join(ROOT_DIR, 'src/modules/reports', fileName), 'utf8');
+    if (fileName === 'ReportsVentas.jsx') {
+      const ventasDir = path.join(ROOT_DIR, 'src/modules/reports/ventas');
+      content += '\n' + fs.readdirSync(ventasDir).map(f => fs.readFileSync(path.join(ventasDir, f), 'utf8')).join('\n');
+    }
     assert.ok(content.includes('MobileCollapsibleFilters'), `${fileName} debe integrar MobileCollapsibleFilters`);
   }
 
-  const contabilidad = fs.readFileSync(path.join(ROOT_DIR, 'src/modules/reports/ReportsContabilidad.jsx'), 'utf8');
+  const contabDir = path.join(ROOT_DIR, 'src/modules/reports/contabilidad');
+  const contabilidad = fs.readFileSync(path.join(ROOT_DIR, 'src/modules/reports/ReportsContabilidad.jsx'), 'utf8') + '\n' +
+    fs.readdirSync(contabDir).map(f => fs.readFileSync(path.join(contabDir, f), 'utf8')).join('\n');
   assert.ok(contabilidad.includes('reports-page-header'), 'ReportsContabilidad debe usar reports-page-header');
   assert.ok(contabilidad.includes('acct-mobile-carousel-header'), 'ReportsContabilidad debe mantener vista móvil dedicada');
 
-  const eventosAsignados = fs.readFileSync(path.join(ROOT_DIR, 'src/modules/reports/ReportsEventosAsignados.jsx'), 'utf8');
+  const evAsigDir = path.join(ROOT_DIR, 'src/modules/reports/eventosAsignados');
+  const eventosAsignados = fs.readFileSync(path.join(ROOT_DIR, 'src/modules/reports/ReportsEventosAsignados.jsx'), 'utf8') + '\n' +
+    fs.readdirSync(evAsigDir).map(f => fs.readFileSync(path.join(evAsigDir, f), 'utf8')).join('\n');
   assert.ok(eventosAsignados.includes('reports-section-search'), 'ReportsEventosAsignados debe usar reports-section-search');
   assert.ok(eventosAsignados.includes('reports-pax-buckets-grid'), 'ReportsEventosAsignados debe usar reports-pax-buckets-grid');
 
@@ -69,8 +81,8 @@ test('Los 15 sub-reportes adoptan controles responsivos móviles y tarjetas/desl
   assert.ok(!satisfaccion.includes('loadState({ cacheBust: true })'), 'ReportsSatisfaccion no debe forzar recarga de 17MB vía loadState({ cacheBust: true })');
   assert.ok(satisfaccion.includes('eventsById'), 'ReportsSatisfaccion debe indexar eventos en Map O(1)');
 
-  const serverCjs = fs.readFileSync(path.join(ROOT_DIR, 'server.cjs'), 'utf8');
-  assert.ok(serverCjs.includes('"/api/reportes/satisfaccion-data"'), 'server.cjs debe exponer /api/reportes/satisfaccion-data');
+  const reportsRoutes = fs.readFileSync(path.join(ROOT_DIR, 'backend/src/routes/reportsRoutes.js'), 'utf8');
+  assert.ok(reportsRoutes.includes('/satisfaccion-data'), 'reportsRoutes.js debe exponer /satisfaccion-data');
 
   const reportsWithMobileCards = [
     'ReportsVentasHabitaciones.jsx',
@@ -81,8 +93,20 @@ test('Los 15 sub-reportes adoptan controles responsivos móviles y tarjetas/desl
     'ReportsInstitucion.jsx',
   ];
 
+  const subDirsByReport = {
+    'ReportsVentas.jsx': 'ventas',
+    'ReportsInstitucion.jsx': 'institucion',
+    'ReportsProyeccionMetas.jsx': 'proyeccionMetas',
+    'ReportsEventosAsignados.jsx': 'eventosAsignados',
+  };
+
   for (const fileName of reportsWithMobileCards) {
-    const content = fs.readFileSync(path.join(ROOT_DIR, 'src/modules/reports', fileName), 'utf8');
+    let content = fs.readFileSync(path.join(ROOT_DIR, 'src/modules/reports', fileName), 'utf8');
+    const subDirName = subDirsByReport[fileName];
+    if (subDirName) {
+      const subDir = path.join(ROOT_DIR, 'src/modules/reports', subDirName);
+      content += '\n' + fs.readdirSync(subDir).map(f => fs.readFileSync(path.join(subDir, f), 'utf8')).join('\n');
+    }
     assert.ok(content.includes('reports-mobile-cards'), `${fileName} debe renderizar vista de tarjetas apiladas en móvil`);
     assert.ok(content.includes('reports-desktop-table-wrap'), `${fileName} debe ocultar tabla ancha en móvil`);
   }

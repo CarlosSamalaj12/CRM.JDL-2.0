@@ -1,5 +1,6 @@
 import * as settingsService from '../services/settingsService.js';
 import { emitChange } from '../helpers/socketEvents.js';
+import { devErrorDetail } from '../middlewares/errorHandler.js';
 
 export async function getTipConfig(_req, res) {
   try {
@@ -7,7 +8,7 @@ export async function getTipConfig(_req, res) {
     return res.json(data);
   } catch (error) {
     console.error('Error al obtener configuración de propinas:', error);
-    return res.status(500).json({ ok: false, message: 'Error al obtener configuración de propinas.', detail: error.message });
+    return res.status(500).json({ ok: false, message: 'Error al obtener configuración de propinas.', ...devErrorDetail(error) });
   }
 }
 
@@ -24,7 +25,7 @@ export async function saveTipConfig(req, res) {
       return res.status(error.statusCode).json({ ok: false, code: error.code, message: error.message });
     }
     console.error('Error al guardar configuración de propinas:', error);
-    return res.status(500).json({ ok: false, message: 'Error al guardar configuración de propinas.', detail: error.message });
+    return res.status(500).json({ ok: false, message: 'Error al guardar configuración de propinas.', ...devErrorDetail(error) });
   }
 }
 
@@ -38,7 +39,7 @@ export async function getSetting(req, res) {
       return res.status(error.statusCode).json({ ok: false, code: error.code, message: error.message });
     }
     console.error(`Error al obtener configuración '${key}':`, error);
-    return res.status(500).json({ ok: false, message: `Error al obtener configuración '${key}'.`, detail: error.message });
+    return res.status(500).json({ ok: false, message: `Error al obtener configuración '${key}'.`, ...devErrorDetail(error) });
   }
 }
 
@@ -81,6 +82,6 @@ export async function saveSetting(req, res) {
       return res.status(error.statusCode).json({ ok: false, code: error.code, message: error.message });
     }
     console.error(`Error al guardar configuración '${key}':`, error);
-    return res.status(500).json({ ok: false, message: `Error al guardar configuración '${key}'.`, detail: error.message });
+    return res.status(500).json({ ok: false, message: `Error al guardar configuración '${key}'.`, ...devErrorDetail(error) });
   }
 }

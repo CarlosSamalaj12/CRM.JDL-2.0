@@ -1,0 +1,708 @@
+/**
+ * contabilidad-estados/part-03.css — @layer modules (parte 3/3)
+ */
+@layer modules {
+    body:not(.informes-theme) button.acct-mobile-sheet-btn.is-reset,
+  .acct-mobile-sheet-btn.is-reset {
+    flex: 1 !important;
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    color: #475569 !important;
+  }
+    body:not(.informes-theme) button.acct-mobile-sheet-btn.is-reset:hover,
+  .acct-mobile-sheet-btn.is-reset:hover {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+    body:not(.informes-theme) button.acct-mobile-sheet-btn.is-apply,
+  .acct-mobile-sheet-btn.is-apply {
+    flex: 2 !important;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3) !important;
+  }
+    body:not(.informes-theme) button.acct-mobile-sheet-btn.is-apply:hover,
+  .acct-mobile-sheet-btn.is-apply:hover {
+    background: linear-gradient(135deg, #1d4ed8, #1e40af) !important;
+  }
+    /* ── Contenedores de Vista Responsive (Desktop vs Móvil) ── */
+    .acct-desktop-view {
+    display: block;
+  }
+    .acct-mobile-view {
+    display: none;
+  }
+    @media (max-width: 850px) {
+    .acct-desktop-view {
+      display: none !important;
+    }
+
+    .acct-mobile-view {
+      display: flex !important;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 24px;
+    }
+
+    .reports-page-wrapper {
+      padding: 12px 14px !important;
+    }
+
+    /* 1. Diagnóstico de Cartera Móvil */
+    .acct-mobile-diagnostic-card {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 0 1px 3px rgba(2, 132, 199, 0.06);
+    }
+
+    .acct-mobile-diagnostic-icon {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 8px;
+      background: #e0f2fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .acct-mobile-diagnostic-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .acct-mobile-diagnostic-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0369a1;
+      margin-bottom: 2px;
+    }
+
+    .acct-mobile-diagnostic-text {
+      font-size: 11.5px;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .acct-overdue-pill-highlight {
+      background: #fee2e2;
+      color: #dc2626;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 800;
+      display: inline-block;
+    }
+
+    /* 2. Resumen Financiero QTZ Carousel */
+    .acct-mobile-carousel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2px;
+      margin-top: 2px;
+    }
+
+    .acct-mobile-carousel-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+      letter-spacing: 0.05em;
+    }
+
+    .acct-mobile-carousel-hint {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0284c7;
+    }
+
+    .acct-mobile-kpi-carousel {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 6px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .acct-mobile-kpi-carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .acct-mobile-kpi-slide {
+      flex: 0 0 84%;
+      scroll-snap-align: start;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      padding: 14px 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .acct-mobile-kpi-slide.is-pending {
+      border-top: 4px solid #e11d48;
+    }
+
+    .acct-mobile-kpi-slide.is-net {
+      border-top: 4px solid #0284c7;
+    }
+
+    .acct-mobile-kpi-slide.is-collected {
+      border-top: 4px solid #16a34a;
+    }
+
+    .acct-mobile-kpi-slide.is-credit {
+      border-top: 4px solid #9333ea;
+    }
+
+    .acct-mobile-kpi-slide.is-institutions {
+      border-top: 4px solid #475569;
+    }
+
+    .acct-mobile-kpi-slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .acct-mobile-kpi-slide-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .acct-mobile-kpi-slide-pill.is-mora {
+      background: #ffe4e6;
+      color: #e11d48;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    .acct-mobile-kpi-slide-pill.is-success {
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    .acct-mobile-kpi-slide-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .acct-mobile-kpi-slide-amount {
+      font-size: 24px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+      line-height: 1.1;
+    }
+
+    .acct-mobile-kpi-slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      margin-top: 4px;
+    }
+
+    .acct-mobile-kpi-slide-bar {
+      width: 100%;
+      height: 4px;
+      background: #f1f5f9;
+      border-radius: 2px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .acct-mobile-kpi-slide-fill.is-pending {
+      height: 100%;
+      background: linear-gradient(90deg, #f43f5e, #e11d48);
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    .acct-mobile-kpi-slide-fill.is-collected {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    /* 3. Buscador Móvil + Drawer */
+    .acct-mobile-search-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .acct-mobile-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 6px 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+
+    .acct-mobile-search-input {
+      border: none !important;
+      outline: none !important;
+      flex: 1;
+      font-size: 13px !important;
+      color: #0f172a !important;
+      min-height: auto !important;
+      padding: 4px 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    .acct-mobile-clear-btn {
+      background: none !important;
+      border: none !important;
+      color: #94a3b8 !important;
+      cursor: pointer !important;
+      padding: 4px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: auto !important;
+    }
+
+    body:not(.informes-theme) button.acct-mobile-filter-btn,
+    .acct-mobile-filter-btn {
+      width: 34px !important;
+      height: 34px !important;
+      min-height: 34px !important;
+      border-radius: 8px !important;
+      border: 1px solid #cbd5e1 !important;
+      background: #f8fafc !important;
+      color: #475569 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+      position: relative !important;
+      padding: 0 !important;
+    }
+
+    body:not(.informes-theme) button.acct-mobile-filter-btn.has-active,
+    .acct-mobile-filter-btn.has-active {
+      background: #eff6ff !important;
+      color: #2563eb !important;
+      border-color: #93c5fd !important;
+    }
+
+    .acct-mobile-filter-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(37, 99, 235, 0.4);
+      border: 1.5px solid #ffffff;
+    }
+
+    /* Tira de Chips de Filtros Activos */
+    .acct-mobile-active-chips-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 2px 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .acct-mobile-active-chips-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .acct-mobile-active-chips-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .acct-mobile-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .acct-mobile-chip button {
+      background: none !important;
+      border: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      min-height: auto !important;
+      color: #3b82f6 !important;
+      cursor: pointer !important;
+      display: inline-flex !important;
+      align-items: center !important;
+    }
+
+    .acct-mobile-chip button:hover {
+      color: #1d4ed8 !important;
+    }
+
+    .acct-mobile-clear-all-chip {
+      background: none !important;
+      border: none !important;
+      padding: 2px 6px !important;
+      margin: 0 !important;
+      min-height: auto !important;
+      color: #ef4444 !important;
+      font-size: 11px !important;
+      font-weight: 800 !important;
+      cursor: pointer !important;
+      text-decoration: underline !important;
+      flex-shrink: 0 !important;
+    }
+
+    /* 4. Pestañas de Estado Móvil (Sin compresión, scroll horizontal fluido e idénticas a la maqueta) */
+    .acct-mobile-status-scroll {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      overflow-x: auto !important;
+      scrollbar-width: none !important;
+      padding: 4px 2px 6px !important;
+      margin: 2px 0 0 0 !important;
+      -webkit-overflow-scrolling: touch !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    .acct-mobile-status-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    body:not(.informes-theme) button.acct-mobile-pill,
+    .acct-mobile-pill {
+      flex: 0 0 auto !important;
+      flex-shrink: 0 !important;
+      min-width: max-content !important;
+      box-sizing: border-box !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      padding: 0 14px !important;
+      height: 35px !important;
+      min-height: 35px !important;
+      max-height: 35px !important;
+      border-radius: 999px !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      white-space: nowrap !important;
+      cursor: pointer !important;
+      transition: all 0.18s ease !important;
+      line-height: 1 !important;
+      user-select: none !important;
+    }
+
+    /* Pill All */
+    body:not(.informes-theme) button.acct-mobile-pill.is-pill-all,
+    .acct-mobile-pill.is-pill-all {
+      background: #f8fafc !important;
+      border: 1.5px solid #cbd5e1 !important;
+      color: #475569 !important;
+    }
+    body:not(.informes-theme) button.acct-mobile-pill.is-pill-all.is-active,
+    .acct-mobile-pill.is-pill-all.is-active {
+      background: #0f172a !important;
+      color: #ffffff !important;
+      border-color: #0f172a !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25) !important;
+    }
+
+    /* Pill Overdue */
+    body:not(.informes-theme) button.acct-mobile-pill.is-pill-overdue,
+    .acct-mobile-pill.is-pill-overdue {
+      background: #fff1f2 !important;
+      border: 1.5px solid #fecdd3 !important;
+      color: #9f1239 !important;
+    }
+    body:not(.informes-theme) button.acct-mobile-pill.is-pill-overdue.is-active,
+    .acct-mobile-pill.is-pill-overdue.is-active {
+      background: #fee2e2 !important;
+      border: 2px solid #ef4444 !important;
+      color: #991b1b !important;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.25) !important;
+    }
+
+    /* Pill Due */
+    body:not(.informes-theme) button.acct-mobile-pill.is-pill-due,
+    .acct-mobile-pill.is-pill-due {
+      background: #fffbeb !important;
+      border: 1.5px solid #fef3c7 !important;
+      color: #92400e !important;
+    }
+    body:not(.informes-theme) button.acct-mobile-pill.is-pill-due.is-active,
+    .acct-mobile-pill.is-pill-due.is-active {
+      background: #fef3c7 !important;
+      border: 2px solid #f59e0b !important;
+      color: #78350f !important;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25) !important;
+    }
+
+    /* Pill Ok */
+    body:not(.informes-theme) button.acct-mobile-pill.is-pill-ok,
+    .acct-mobile-pill.is-pill-ok {
+      background: #f0fdf4 !important;
+      border: 1.5px solid #bbf7d0 !important;
+      color: #166534 !important;
+    }
+    body:not(.informes-theme) button.acct-mobile-pill.is-pill-ok.is-active,
+    .acct-mobile-pill.is-pill-ok.is-active {
+      background: #dcfce7 !important;
+      border: 2px solid #10b981 !important;
+      color: #14532d !important;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25) !important;
+    }
+
+    /* Pill Credit */
+    body:not(.informes-theme) button.acct-mobile-pill.is-pill-credit,
+    .acct-mobile-pill.is-pill-credit {
+      background: #faf5ff !important;
+      border: 1.5px solid #e9d5ff !important;
+      color: #6b21a8 !important;
+    }
+    body:not(.informes-theme) button.acct-mobile-pill.is-pill-credit.is-active,
+    .acct-mobile-pill.is-pill-credit.is-active {
+      background: #f3e8ff !important;
+      border: 2px solid #8b5cf6 !important;
+      color: #581c87 !important;
+      box-shadow: 0 2px 8px rgba(139, 92, 246, 0.25) !important;
+    }
+
+    /* Pill Dots */
+    .acct-pill-dot {
+      width: 7px;
+      height: 7px;
+      min-width: 7px;
+      min-height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .acct-pill-dot.is-dot-overdue { background-color: #dc2626; }
+    .acct-pill-dot.is-dot-due { background-color: #f59e0b; }
+    .acct-pill-dot.is-dot-ok { background-color: #16a34a; }
+    .acct-pill-dot.is-dot-credit { background-color: #8b5cf6; }
+
+    .acct-mobile-pill-count {
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-left: 2px;
+    }
+
+    /* 5. Subbar de Contador y Orden Móvil */
+    .acct-mobile-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: #64748b;
+      padding: 6px 2px 2px;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .acct-mobile-meta-count {
+      font-size: 11.5px;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    .acct-mobile-sort-container {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .acct-mobile-sort-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    body:not(.informes-theme) select.acct-mobile-sort-select,
+    .acct-mobile-sort-select {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 8px !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      color: #0f172a !important;
+      cursor: pointer !important;
+      outline: none !important;
+      padding: 4px 8px !important;
+      height: 32px !important;
+      min-height: 32px !important;
+      box-sizing: border-box !important;
+    }
+
+    /* 6. Tarjetas Ejecutivas Móviles */
+    .acct-mobile-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .acct-mobile-empty-state {
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 32px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body:not(.informes-theme) button.acct-mobile-empty-reset-btn,
+    .acct-mobile-empty-reset-btn {
+      margin-top: 12px !important;
+      padding: 6px 14px !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      border-radius: 8px !important;
+      background: #eff6ff !important;
+      color: #2563eb !important;
+      border: 1px solid #bfdbfe !important;
+      cursor: pointer !important;
+    }
+
+    .acct-mobile-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .acct-mobile-card-header {
+      padding: 12px 14px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .acct-mobile-avatar {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    .acct-mobile-card-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.25;
+      text-transform: uppercase;
+    }
+
+    .acct-mobile-event-count-badge {
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .acct-mobile-card-executive {
+      font-size: 11px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+    }
+
+    .acct-mobile-status-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    /* Inner Financial Box */
+    .acct-mobile-inner-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      margin: 0 12px 10px;
+      padding: 10px 12px;
+    }
+  }
+    @media (max-width: 850px) {
+
+    .acct-mobile-inner-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+  }
+}

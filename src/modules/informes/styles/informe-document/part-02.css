@@ -1,0 +1,680 @@
+/**
+ * informe-document/part-02.css — @layer modules (parte 2/3)
+ */
+@layer modules {
+    .iv-item-tc-badge {
+    font-size: 0.65rem; padding: 0.05rem 0.3rem; border-radius: var(--radius-full);
+    background: var(--primary-bg); color: var(--primary); border: 1px solid transparent;
+    white-space: nowrap; display: inline-flex; align-items: center; gap: 0.1rem;
+    font-weight: 600;
+  }
+    .iv-day-tc-badge {
+    font-size: 0.75rem;
+    padding: 0.2rem 0.7rem;
+    border-radius: var(--radius-sm);
+    background: var(--tc-bg);
+    color: #0f172a;
+    border: 1.5px solid var(--tc-color);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    font-weight: 800;
+    margin-left: auto;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: 'Georgia', 'Times New Roman', serif;
+  }
+    /* ─── IMÁGENES ─── */
+    .iv-imagenes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+    .iv-imagen-item {
+    width: 250px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--bg-elevated, #f5f5f5);
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+    .iv-imagen-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    border-color: #38bdf8;
+  }
+    .iv-imagen-thumb {
+    width: 250px;
+    height: 250px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+    /* Cuadrado fijo — imagen completa sin recorte */
+    .iv-imagen-thumb img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    display: block;
+  }
+    .iv-imagen-desc {
+    padding: 0.4rem;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-align: center;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.4;
+    background: var(--bg-card);
+  }
+    /* ─── ITEMS ─── */
+    .iv-items-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+    .iv-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+    .iv-grupo-label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #0f172a;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.35rem 0;
+    margin: 0.4rem 0 0.15rem;
+    border-bottom: 2px solid var(--tc-color);
+    display: block;
+    width: 100%;
+    font-family: 'Georgia', 'Times New Roman', serif;
+  }
+    .iv-grupo-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.08rem;
+    padding-left: 0.6rem;
+  }
+    .iv-item-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    line-height: 1.3;
+    padding: 0.02rem 0;
+  }
+    .iv-item-nombre {
+    font-weight: 700;
+    color: var(--text-main);
+    font-size: 0.85rem;
+    min-width: 100px;
+  }
+    .iv-item-prep {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 0.75rem;
+  }
+    .iv-item-opc {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-style: italic;
+  }
+    .iv-item-qty {
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    background: var(--bg-elevated);
+    padding: 0.02rem 0.3rem;
+    border-radius: var(--radius-full);
+  }
+    .iv-empty-msg {
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 0.82rem;
+    padding: 0.3rem 0;
+  }
+    /* ─── FOOTER ─── */
+    .iv-footer {
+    margin-top: 1.5rem;
+    text-align: center;
+  }
+    .iv-footer-line {
+    height: 1px;
+    background: var(--border);
+    margin-bottom: 0.4rem;
+  }
+    .iv-footer p {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin: 0.1rem 0;
+    line-height: 1.3;
+  }
+    .iv-footer-ref {
+    font-weight: 500;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+  }
+    /* ═══════════════════════════════════════════════
+     PRINT  (impresión)
+     ═══════════════════════════════════════════════ */
+    @media print {
+    @page {
+      margin: 0;
+      size: A4;
+    }
+
+    /* Reset completo de la cadena de ancestros. Este CSS es "defensa en
+       profundidad": el \3c style media="print"> inline en InformeView.jsx ya
+       hace este reset y tiene precedencia, pero lo replicamos acá para
+       cubrir el caso de export PDF (html2canvas clona el DOM y copia este
+       stylesheet, pero el \3c style> inline queda en el original, no en el
+       clon — así que este reset es el que efectivamente controla el PDF). */
+    html, body, body.informes-theme, #root, .reports-root, .app-shell, .informes-shell, main, .informe-view-layout, .informe-print-container {
+      display: block !important;
+      background: #ffffff !important;
+      background-color: #ffffff !important;
+      background-image: none !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+    }
+
+    body {
+      color: black !important;
+      font-size: 10pt;
+    }
+
+    .no-print, .app-header, .app-nav, .btn-primary, .btn-secondary, .btn-success, .btn-danger, .btn-ghost,
+    .colab-sidebar, .colab-panel, .colab-tabs, .colab-content, .colab-actions,
+    .pos-bottom-actions, .pos-modal-overlay, .toast-container,
+    .notif-bell-wrapper, .notif-dropdown,
+    .notas-popover,
+    button, .actions-bar {
+      display: none !important;
+    }
+
+    .informe-view-layout.colab-open .informe-print-container {
+      max-width: 100% !important;
+    }
+
+    .iv-documento {
+      box-shadow: none !important;
+      /* FIX CORRECTO: position absolute + top:0 ancla el documento al
+         origen de la página, eliminando el margen residual del navegador.
+         Para la paginación multi-página usamos padding-top en el primer
+         .iv-day-block y dejamos que el navegador fluya el resto. */
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      padding: 0 0.5cm 0.5cm 0.5cm !important;
+      margin: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto !important;
+      min-height: 0 !important;
+      border: none !important;
+      background: white !important;
+      background-color: white !important;
+      font-family: 'Georgia', 'Times New Roman', serif !important;
+      overflow: visible !important;
+    }
+    /* Padding-top del primer día para que tenga espacio arriba. */
+    .iv-day-block:first-of-type {
+      padding-top: 1cm !important;
+      margin-top: 0 !important;
+    }
+
+    .iv-title {
+      color: #1e3a8a !important;
+    }
+
+    .iv-header-top {
+      border-bottom: 2px solid #1e3a8a !important;
+      padding-bottom: 0.5rem;
+    }
+
+    .iv-info-grid {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: none !important;
+    }
+
+    .iv-day-header {
+      border-bottom-color: #1e3a8a !important;
+    }
+
+    .iv-day-num {
+      color: #1e3a8a !important;
+    }
+
+    .iv-platillo-block {
+      background: #eef2ff !important;
+      border-left-color: #4f46e5 !important;
+    }
+
+    .iv-montaje-grid {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+
+    .iv-montaje-label {
+      color: #64748b !important;
+    }
+
+    .iv-montaje-value {
+      color: #0f172a !important;
+    }
+
+    .iv-section-divider::before,
+    .iv-section-divider::after {
+      border-bottom: 1px solid #1e3a8a !important;
+      background: none !important;
+    }
+
+    .iv-section-label {
+      color: #1e3a8a !important;
+    }
+
+    .iv-item-prep {
+      color: #4f46e5 !important;
+    }
+
+    .iv-day-block {
+      /* IMPORTANTE: NO usar break-inside: avoid aquí. Si un día es más alto
+         que una página, `avoid` impide que Chrome lo fragmente limpio e
+         inserta una banda en blanco al inicio de cada página resultante.
+         SCSS ya lo tenía como `auto`; este override lo revertía a `avoid`. */
+      page-break-inside: auto !important;
+      break-inside: auto !important;
+    }
+
+    .iv-day-block + .iv-day-block {
+      page-break-before: always !important;
+      break-before: page !important;
+      border-top: none !important;
+      padding-top: 0 !important;
+    }
+
+    .iv-grupo {
+      page-break-inside: avoid;
+    }
+
+    .iv-imagenes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.5rem 0;
+    }
+
+    .iv-imagen-item {
+      width: 200px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #f8f8f8 !important;
+    }
+
+    .iv-imagen-thumb {
+      width: 200px !important;
+      height: 200px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      overflow: hidden;
+      flex-shrink: 0 !important;
+    }
+
+    /* Cuadrado 200x200 al imprimir — imagen completa sin recorte */
+    .iv-imagen-thumb img {
+      max-width: 100% !important;
+      max-height: 100% !important;
+      width: auto !important;
+      height: auto !important;
+      display: block !important;
+    }
+
+    .iv-imagen-desc {
+      padding: 0.25rem 0.4rem;
+      font-size: 8pt;
+      color: #666;
+      text-align: center;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.3;
+      background: #fff;
+    }
+  }
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+    .app-shell { padding: 0.75rem; }
+    /* En mobile fijamos el header arriba del todo (position: fixed) en vez
+       de sticky, porque algunos navegadores/scroll-containers rompen sticky
+       si un ancestro tiene overflow. Fixed garantiza que NO se mueva. */
+    .app-header {
+      position: fixed !important;
+      top: 0.5rem !important;
+      left: 0.5rem !important;
+      right: 0.5rem !important;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 0.6rem 0.85rem;
+      z-index: 100 !important;
+      width: auto !important;
+      max-width: none !important;
+    }
+    /* El padding-top del contenedor se setea dinámicamente desde JS
+       midiendo la altura real del header + actions-bar. NO hardcodear acá
+       para no sumar espacios. */
+    .header-left { width: 100%; }
+    .app-nav {
+      width: auto !important;
+      overflow-x: visible !important;
+      flex-wrap: nowrap !important;
+      gap: 0.5rem !important;
+      display: flex !important;
+    }
+    .nav-link {
+      font-size: 0.8rem !important;
+      padding: 0.45rem 0.65rem !important;
+      flex-shrink: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border-radius: var(--radius-md) !important;
+      border: 1px solid var(--border) !important;
+      background: var(--bg-card) !important;
+    }
+    .nav-link.active {
+      border-color: var(--primary-light) !important;
+      background: var(--primary-bg) !important;
+    }
+    .nav-link svg {
+      display: inline-block !important;
+      width: 18px !important;
+      height: 18px !important;
+    }
+    .nav-link .nav-text {
+      display: none !important;
+    }
+    .catalog-grid { grid-template-columns: 1fr; }
+    .builder-layout { grid-template-columns: 1fr; }
+    .kanban-board {
+      grid-template-columns: repeat(7, 1fr);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      gap: 0.75rem;
+      padding-bottom: 0.5rem;
+    }
+    .kanban-column {
+      scroll-snap-align: start;
+      min-width: 280px;
+    }
+    .kanban-header { flex-direction: column; }
+    .tabs { width: 100%; }
+    .tabs button { flex: 1; text-align: center; font-size: 0.78rem; padding: 0.5rem 0.6rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .informe-document { padding: 1.5rem; }
+    .no-print { flex-direction: column; }
+    .no-print button { width: 100%; }
+    .actions-bar.no-print {
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      justify-content: space-between !important;
+      gap: 0.35rem !important;
+      position: fixed !important;
+      top: 9.5rem !important;        /* ~152px: debajo del app-header en mobile */
+      left: 0.5rem !important;
+      right: 0.5rem !important;
+      background: var(--bg-card) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid var(--border) !important;
+      border-radius: var(--radius-md) !important;
+      padding: 0.5rem 0.6rem !important;
+      margin: 0 !important;
+      box-shadow: var(--shadow-md, var(--shadow-sm)) !important;
+      z-index: 95 !important;
+    }
+    /* Padding-top del contenedor para que el iv-documento quede 2px debajo
+       de la barra. Bar top (152) + bar height (~56) = 208 + 2px = 210 ≈ 13.1rem */
+    .informe-view-layout .informe-print-container {
+      padding-top: 13.1rem !important;
+    }
+    .actions-bar.no-print button {
+      width: auto !important;
+      flex: 1 1 0% !important;
+      padding: 0.6rem 0.25rem !important;
+      min-height: 44px !important;
+    }
+    .actions-bar.no-print button .btn-text {
+      display: none !important;
+    }
+    /* Filas de datos del informe (div-based) */
+    .iv-ht-row {
+      padding: 0.3rem 0.25rem !important;
+      gap: 0.35rem !important;
+      align-items: flex-start !important;
+      border-bottom: 1px dashed var(--border) !important;
+    }
+    .iv-ht-label {
+      flex: 0 0 90px !important;
+      width: 90px !important;
+      font-size: 0.53rem !important;
+    }
+    .iv-ht-value {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      font-size: 0.8rem !important;
+      word-break: break-word !important;
+      overflow-wrap: break-word !important;
+    }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .dashboard-header { flex-direction: column; }
+  }
+    @media (max-width: 480px) {
+    html.informes-theme-root { font-size: 14px; }
+    .form-group { flex-direction: column; }
+    .kanban-filter {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 0.75rem;
+      align-items: stretch;
+    }
+    .kanban-filter .view-toggle {
+      grid-column: 1;
+    }
+    .kanban-filter .view-toggle-btn {
+      min-height: 40px; font-size: 0.75rem; padding: 0.3rem 0.5rem;
+    }
+    .kanban-filter button.btn-ghost {
+      min-height: 40px; font-size: 0.72rem; padding: 0.3rem 0.5rem;
+      justify-content: center;
+      white-space: nowrap;
+      border: 1px solid var(--border) !important;
+      border-radius: var(--radius-sm) !important;
+      background: var(--bg-card) !important;
+    }
+    .kanban-filter .week-filter-container {
+      grid-column: 1 / -1;
+      width: 100% !important;
+      max-width: none !important;
+      gap: 0.35rem !important;
+      display: flex !important;
+      justify-content: flex-start !important;
+    }
+    .kanban-filter .week-filter-container button {
+      min-height: 40px !important;
+      padding: 0.3rem 0.8rem !important;
+    }
+    .kanban-filter .week-filter-input-wrap {
+      width: 145px !important;
+      max-width: 145px !important;
+      min-height: 40px !important;
+      padding: 0 8px !important;
+      display: flex !important;
+      align-items: center !important;
+    }
+    .kanban-filter .week-filter-input-wrap input[type="date"] {
+      font-size: 16px !important;
+      padding: 8px 4px !important;
+      width: 100% !important;
+      min-height: auto !important;
+    }
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kanban-column-body { gap: 0.4rem; }
+    .event-card { padding: 0.75rem; gap: 0.4rem; }
+    .event-card h3 { font-size: 0.9rem; }
+    .event-meta { font-size: 0.75rem; gap: 0.3rem; }
+    .event-details { font-size: 0.75rem; }
+    .event-actions { gap: 0.3rem; }
+    .event-actions button {
+      flex: 1 !important;
+      min-height: 40px;
+      font-size: 0.65rem;
+      padding: 0.3rem 0.25rem;
+      justify-content: center;
+      gap: 0.15rem;
+      min-width: 0 !important;
+      width: auto !important;
+    }
+    .event-actions .notas-btn,
+    .event-actions .tareas-btn {
+      min-width: 0 !important;
+    }
+    .kanban-filter label { display: none; }
+  }
+    /* Mobile responsive: Informe View */
+    @media (max-width: 768px) {
+    .informe-view-layout {
+      overflow-x: hidden !important;
+      width: 100% !important;
+      max-width: 100vw !important;
+      box-sizing: border-box !important;
+    }
+    .informe-print-container {
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+      box-sizing: border-box !important;
+    }
+    .iv-documento {
+      padding: 0.5rem !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      overflow-x: hidden !important;
+      border-radius: var(--radius-md) !important;
+    }
+    /* Galería de imágenes: en mobile cada imagen ocupa casi todo el ancho
+       y se apilan verticalmente. Antes mantenía width: 250px que no entraba
+       y se cortaban las imágenes a la derecha. */
+    .iv-imagenes {
+      flex-direction: column !important;
+      gap: 0.75rem !important;
+    }
+    .iv-imagen-item {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    .iv-imagen-thumb {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto !important;
+      aspect-ratio: 1 / 1 !important;
+    }
+    .iv-imagen-thumb img {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+    }
+    .iv-documento table {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      table-layout: fixed !important;
+    }
+    .iv-info-grid { grid-template-columns: repeat(2, 1fr); }
+    .iv-header-top { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    .iv-header-right { align-items: flex-start; text-align: left; }
+    .iv-title { font-size: 1.1rem; }
+    .iv-event-name { font-size: 1rem; }
+    .iv-montaje-grid { grid-template-columns: 1fr; }
+    .no-print { flex-direction: column; }
+    .no-print button { width: 100%; justify-content: center; }
+  }
+    @media (max-width: 480px) {
+    .iv-info-grid { grid-template-columns: 1fr; }
+    .iv-header-left img { display: none; }
+  }
+    /* Mobile responsive: Constructor POS */
+    @media (max-width: 900px) {
+    .pos-body-3col {
+      grid-template-columns: 1fr;
+    }
+    .pos-cat-grid {
+      flex-direction: row;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+    .pos-cat-btn {
+      min-width: 70px;
+      flex-shrink: 0;
+    }
+    .pos-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .pos-topbar > button:first-child {
+      flex-shrink: 0;
+    }
+    .pos-topbar-info {
+      flex: 1 1 calc(100% - 48px);
+      min-width: 0;
+    }
+    .pos-topbar-right {
+      width: 100%;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .pos-topbar-meta {
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .pos-page { height: auto; }
+    .pos-bottom-actions { overflow-x: auto; flex-wrap: nowrap; }
+    .pos-bottom-actions button { flex-shrink: 0; font-size: 0.72rem; padding: 0.45rem 0.7rem; }
+    .pos-elem-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
+  }
+    @media (max-width: 480px) {
+    .pos-tab { padding: 0.35rem 0.6rem; font-size: 0.72rem; }
+    .pos-tab-sub { display: none; }
+    .pos-topbar-user { display: none; }
+    .pos-elem-grid { grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); }
+    .pos-elem-name { font-size: 0.62rem; }
+    .pos-elem-icon { font-size: 0.9rem; }
+  }
+}

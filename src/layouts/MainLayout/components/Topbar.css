@@ -1,0 +1,60 @@
+@layer components {
+  @keyframes calPulsePing {
+    0% {
+      transform: scale(0.95);
+      opacity: 0.8;
+    }
+    50% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(0.95);
+      opacity: 0;
+    }
+  }
+
+  .cal-pulse-ring {
+    animation: calPulsePing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  body:not(.informes-theme) .topbar-executive button {
+    min-height: unset;
+    box-sizing: border-box;
+  }
+
+  body:not(.informes-theme) .topbar-executive select {
+    min-height: unset;
+    box-sizing: border-box;
+    background: rgba(248, 250, 252, 0.8);
+    background-color: rgba(248, 250, 252, 0.8);
+    color: #334155;
+    border: 1px solid #e2e8f0;
+  }
+
+  body:not(.informes-theme) .topbar-executive input {
+    min-height: unset;
+    box-sizing: border-box;
+    background: rgba(248, 250, 252, 0.8);
+    background-color: rgba(248, 250, 252, 0.8);
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+  }
+
+  body:not(.informes-theme) .topbar-executive input:focus {
+    background: #ffffff;
+    background-color: #ffffff;
+    border-color: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+  }
+
+  body:not(.informes-theme) .topbar-executive input::placeholder {
+    color: #94a3b8;
+  }
+
+  body:not(.informes-theme) .topbar-executive .topbar-search-pill-container:focus-within {
+    background-color: #ffffff;
+    border-color: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
+  }
+}

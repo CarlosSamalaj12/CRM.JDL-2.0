@@ -208,25 +208,6 @@ export default function SettingsUsers() {
 
   return (
     <div style={{ marginBottom: '32px' }}>
-      <style>{`
-        .usr-table { width: 100%; border-collapse: collapse; }
-        .usr-table th { background: #f1f5f9; color: #475569; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 14px; text-align: left; border-bottom: 2px solid #e2e8f0; }
-        .usr-table td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-        .usr-table tr:last-child td { border-bottom: none; }
-        .usr-table tr:hover td { background: #f8fafc; }
-        .role-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; border: 1px solid; }
-        .usr-icon-btn { background: none; border: none; cursor: pointer; padding: 6px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; transition: background 0.15s; }
-        .usr-switch { position: relative; display: inline-block; width: 38px; height: 22px; }
-        .usr-switch input { opacity: 0; width: 0; height: 0; }
-        .usr-slider { position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; border-radius: 22px; transition: 0.25s; }
-        .usr-slider:before { content: ''; position: absolute; height: 16px; width: 16px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.25s; }
-        input:checked + .usr-slider { background: #10b981; }
-        input:checked + .usr-slider:before { transform: translateX(16px); }
-        .usr-hide-phone { }
-        @media (max-width: 640px) { .usr-hide-phone { display: none; } }
-        .usr-table { min-width: 600px; width: 100%; border-collapse: separate; border-spacing: 0; }
-        .usr-table-wrapper { flex: 1; min-height: 0; overflow-y: auto; }
-      `}</style>
 
       {/* Buscador + Acción */}
       <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>

@@ -1,0 +1,508 @@
+/**
+ * legacy-menus-login/part-02.css — @layer base.legacy (parte 2/7)
+ */
+@layer base.legacy {
+    @media (max-width:980px) {
+  body:not(.informes-theme) #menuMontajeSelectableBackdrop .menuMontajeModal {
+
+      grid-template-rows:auto minmax(0,1fr) auto;
+    }
+    #menuMontajeSelectableBackdrop .modalHeader,
+    #menuMontajeSelectableBackdrop .modalHeader > div,
+    #menuMontajeSelectableBackdrop .mmsFlatSectionHead,
+    #menuMontajeSelectableBackdrop .modalFooter,
+    #menuMontajeSelectableBackdrop .modalFooter .leftActions,
+    #menuMontajeSelectableBackdrop .modalFooter .rightActions {
+
+      flex-direction:column;
+      align-items:stretch;
+    }
+    #menuMontajeSelectableBackdrop .modalHeader {
+
+      padding:18px;
+      gap:14px;
+    }
+    #menuMontajeSelectableBackdrop .menuMontajeBody {
+
+      padding:18px;
+    }
+    #menuMontajeSelectableBackdrop .menuMontajeBody::before,
+    #menuMontajeSelectableBackdrop .menuMontajeBody::after {
+
+      display:none;
+    }
+    #menuMontajeSelectableBackdrop .mmsFlatContextGrid,
+    #menuMontajeSelectableBackdrop .mmsFlatPosLayout {
+
+      grid-template-columns:1fr;
+    }
+    #menuMontajeSelectableBackdrop .mmsStageTabs {
+
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+    #menuMontajeSelectableBackdrop .mmsQuickBtn {
+
+      padding-right:18px;
+    }
+    #menuMontajeSelectableBackdrop .mmsQuickBtn::after {
+
+      position:static;
+      transform:none;
+      margin-left:auto;
+    }
+  }
+    @media (max-width:620px) {
+  body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmCard, body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsPosLeft > .field, body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsPosRight > .field, body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsPosRight > label.field {
+
+      padding:16px;
+    }
+    #menuMontajeSelectableBackdrop .mmsStageTabs,
+    #menuMontajeSelectableBackdrop .mmsPrimaryTabs {
+
+      grid-template-columns:1fr;
+    }
+    #menuMontajeSelectableBackdrop .mmsQuickBtn {
+
+      min-height:64px;
+      padding-left:60px;
+    }
+    #menuMontajeSelectableBackdrop .mmsQuickBtn::before {
+
+      left:16px;
+      width:32px;
+      height:32px;
+    }
+  }
+    /* === END MENU Y MONTAJE FLAT REDESIGN === */
+  /* === MENU Y MONTAJE COMPACT OVERRIDE === */
+  body:not(.informes-theme) #menuMontajeSelectableBackdrop .menuMontajeModal {
+
+    grid-template-rows:56px minmax(0,1fr) 58px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .modalHeader {
+
+    min-height:56px;
+    padding:0 20px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .modalHeader > div {
+
+    gap:34px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .modalTitle {
+
+    font-size:25px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .modalSubtitle {
+
+    font-size:13px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .iconBtn {
+
+    width:40px;
+    height:40px;
+    border-radius:10px;
+    background:#eef5ff;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .menuMontajeBody {
+
+    padding:22px 20px 22px 332px;
+    gap:16px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .menuMontajeBody::before {
+
+    top:56px;
+    width:290px;
+    padding:24px 28px;
+    font-size:24px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .menuMontajeBody::after {
+
+    left:28px;
+    bottom:76px;
+    width:250px;
+    font-size:12px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmCard {
+
+    border-radius:12px;
+    padding:16px 20px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsFlatContextCard {
+
+    padding:16px 20px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsFlatSectionHead {
+
+    margin-bottom:12px;
+    align-items:center;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .quoteCardTitle {
+
+    font-size:22px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsSectionLead, body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsFlowHint, body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsSummaryLead, body:not(.informes-theme) #menuMontajeSelectableBackdrop .hint {
+
+    font-size:12px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsFlatFlowStrip span, body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsFlatLegend span {
+
+    min-height:26px;
+    padding:5px 9px;
+    font-size:11px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop input, body:not(.informes-theme) #menuMontajeSelectableBackdrop select {
+
+    min-height:40px;
+    padding:8px 12px;
+    font-size:14px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop textarea {
+
+    min-height:70px;
+    padding:10px 12px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsFlatPosLayout {
+
+    grid-template-columns:minmax(0,1fr) 380px;
+    gap:16px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsPosLeft > .field, body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsPosRight > .field, body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsPosRight > label.field {
+
+    padding:16px;
+    border-radius:12px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .field > span {
+
+    font-size:11px;
+    letter-spacing:.08em;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsPrimaryTabs {
+
+    gap:6px;
+    padding:3px;
+    border-radius:10px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsPrimaryTab {
+
+    min-height:36px;
+    padding:7px 10px;
+    font-size:13px;
+    letter-spacing:.04em;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsPrimaryTab.isActive {
+
+    background:#0b63ce;
+    color:#fff;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsStageTabs {
+
+    grid-template-columns:repeat(4,minmax(120px,1fr));
+    gap:8px;
+    margin:12px 0;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsStageTab {
+
+    min-height:40px;
+    padding:7px 10px;
+    border:1px solid #cfe0f7;
+    background:#eef5ff;
+    font-size:13px;
+    font-weight:900;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsStageTab::before {
+
+    width:24px;
+    height:24px;
+    flex-basis:24px;
+    margin-right:7px;
+    border-radius:7px;
+    font-size:12px;
+    background:#dfeafa;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsStageTab.isActive {
+
+    background:#0f172a;
+    color:#fff;
+    border-color:#0f172a;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .quoteServiceActions {
+
+    gap:6px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .btn, body:not(.informes-theme) #menuMontajeSelectableBackdrop .btnPrimary, body:not(.informes-theme) #menuMontajeSelectableBackdrop .btnDanger {
+
+    min-height:38px;
+    padding:8px 12px;
+    border-radius:8px;
+    font-size:13px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .btnCatalogAccent {
+
+    background:#eef6ff;
+    border-color:#b9d2f8;
+    color:#173d75;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsStageBoard {
+
+    padding:14px;
+    border-radius:12px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsStageTitle {
+
+    margin-bottom:10px;
+    font-size:20px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickButtons {
+
+    gap:8px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickBtn {
+
+    min-height:54px;
+    padding:10px 118px 10px 58px;
+    border-radius:9px;
+    font-size:15px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickBtn::before {
+
+    left:16px;
+    width:30px;
+    height:30px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickBtn::after {
+
+    right:16px;
+    min-width:100px;
+    padding:7px 10px;
+    border-radius:8px;
+    font-size:13px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickBtn.isSelected {
+
+    border-width:1px;
+    background:#e7f0ff;
+    box-shadow:inset 4px 0 0 #0b63ce;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickBtn.isSelected::before {
+
+    content:"?";
+    display:grid;
+    place-items:center;
+    background:#0b63ce;
+    color:#fff;
+    font-size:16px;
+    font-weight:900;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickBtn.isSelected::after {
+
+    content:"Seleccionado";
+    min-width:auto;
+    color:#075cca;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsPosLiveTitle {
+
+    font-size:17px;
+    line-height:1.2;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsActivePlateHint {
+
+    padding:10px 12px;
+    font-size:12px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsComanda {
+
+    gap:10px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsComandaBlock {
+
+    padding:13px 14px;
+    border-radius:9px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsComandaTitle {
+
+    font-size:12px;
+    letter-spacing:.12em;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsComandaItems {
+
+    margin-top:7px;
+    gap:6px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsComandaTag {
+
+    padding:7px 9px;
+    border-radius:7px;
+    font-size:12px;
+    line-height:1.25;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsComandaTag.isPlateSelector, body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsComandaTag.isActiveLine {
+
+    background:#eaf2ff;
+    border-color:#0b63ce;
+    color:#075cca;
+    box-shadow:inset 3px 0 0 #0b63ce;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsComandaTag button {
+
+    min-width:18px;
+    height:20px;
+    padding:0 4px;
+    margin-left:5px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsFlatSavedCard .mmsFlatSectionHead {
+
+    padding:16px 20px 12px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .quoteTable thead th {
+
+    padding:13px 20px;
+    font-size:12px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .quoteTable tbody td {
+
+    padding:14px 20px;
+    font-size:13px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .modalFooter {
+
+    min-height:58px;
+    padding:10px 20px;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .modalFooter .btnPrimary {
+
+    min-width:190px;
+  }
+    @media (max-width:1280px) {
+  body:not(.informes-theme) #menuMontajeSelectableBackdrop .menuMontajeBody {
+
+      padding-left:240px;
+    }
+    #menuMontajeSelectableBackdrop .menuMontajeBody::before {
+
+      width:218px;
+      padding-inline:20px;
+      font-size:21px;
+    }
+    #menuMontajeSelectableBackdrop .menuMontajeBody::after {
+
+      left:20px;
+      width:180px;
+    }
+    #menuMontajeSelectableBackdrop .mmsFlatPosLayout {
+
+      grid-template-columns:minmax(0,1fr) 340px;
+    }
+    #menuMontajeSelectableBackdrop .mmsStageTabs {
+
+      grid-template-columns:repeat(3,minmax(120px,1fr));
+    }
+  }
+    @media (max-width:980px) {
+  body:not(.informes-theme) #menuMontajeSelectableBackdrop .menuMontajeBody {
+
+      padding:14px;
+    }
+    #menuMontajeSelectableBackdrop .mmsFlatPosLayout {
+
+      grid-template-columns:1fr;
+    }
+    #menuMontajeSelectableBackdrop .mmsStageTabs {
+
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+    /* === END MENU Y MONTAJE COMPACT OVERRIDE === */
+  /* === MENU Y MONTAJE LEFT NAV + TOAST FIX === */
+  body:not(.informes-theme) .swal2-popup.swal-ios-toast, body:not(.informes-theme) .swal2-popup.swal2-toast {
+
+    width:min(420px, calc(100vw - 32px));
+    min-height:58px;
+    padding:12px 18px 12px 68px;
+    border:1px solid #bfd2ee;
+    border-radius:14px;
+    background:#f8fbff;
+    color:#0f1b33;
+    box-shadow:0 14px 34px rgba(15,23,42,.14);
+    overflow:visible;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon, body:not(.informes-theme) .swal2-popup.swal2-toast .swal2-icon {
+
+    position:absolute;
+    left:18px;
+    top:50%;
+    width:36px;
+    height:36px;
+    min-width:36px;
+    min-height:36px;
+    margin:0;
+    font-size:7.2px;
+    transform:translateY(-50%);
+    overflow:visible;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon.swal2-success, body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon.swal2-error, body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon.swal2-info, body:not(.informes-theme) .swal2-popup.swal2-toast .swal2-icon.swal2-success, body:not(.informes-theme) .swal2-popup.swal2-toast .swal2-icon.swal2-error, body:not(.informes-theme) .swal2-popup.swal2-toast .swal2-icon.swal2-info {
+
+    display:inline-grid;
+    place-items:center;
+    border-width:2px;
+    font-size:22px;
+    line-height:1;
+    font-weight:800;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon.swal2-success, body:not(.informes-theme) .swal2-popup.swal2-toast .swal2-icon.swal2-success {
+
+    color:#16a34a;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon.swal2-error, body:not(.informes-theme) .swal2-popup.swal2-toast .swal2-icon.swal2-error {
+
+    color:#ef4444;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon.swal2-info, body:not(.informes-theme) .swal2-popup.swal2-toast .swal2-icon.swal2-info {
+
+    color:#2563eb;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon .swal2-x-mark, body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon .swal2-success-ring, body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon .swal2-success-fix, body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon [class^="swal2-success-circular-line"], body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon [class^="swal2-success-line"], body:not(.informes-theme) .swal2-popup.swal2-toast .swal2-icon .swal2-x-mark, body:not(.informes-theme) .swal2-popup.swal2-toast .swal2-icon .swal2-success-ring, body:not(.informes-theme) .swal2-popup.swal2-toast .swal2-icon .swal2-success-fix, body:not(.informes-theme) .swal2-popup.swal2-toast .swal2-icon [class^="swal2-success-circular-line"], body:not(.informes-theme) .swal2-popup.swal2-toast .swal2-icon [class^="swal2-success-line"] {
+
+    display:none;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-icon-content, body:not(.informes-theme) .swal2-popup.swal2-toast .swal2-icon-content {
+
+    font-size:24px;
+    line-height:36px;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-title, body:not(.informes-theme) .swal2-popup.swal2-toast .swal2-title {
+
+    margin:0;
+    padding:0;
+    color:#10213b;
+    font-size:14px;
+    line-height:1.35;
+    font-weight:900;
+    text-align:left;
+    white-space:normal;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-timer-progress-bar-container, body:not(.informes-theme) .swal2-popup.swal2-toast .swal2-timer-progress-bar-container {
+
+    left:18px;
+    right:18px;
+    bottom:0;
+    width:auto;
+    height:3px;
+    overflow:hidden;
+    border-radius:999px;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast .swal2-timer-progress-bar, body:not(.informes-theme) .swal2-popup.swal2-toast .swal2-timer-progress-bar {
+
+    height:3px;
+    border-radius:999px;
+    background:#94a3b8;
+  }
+    body:not(.informes-theme) .swal2-popup.swal2-icon-success .swal2-timer-progress-bar {
+
+    background:#7bcf65;
+  }
+    body:not(.informes-theme) .swal2-popup.swal2-icon-error .swal2-timer-progress-bar {
+
+    background:#ef4444;
+  }
+}

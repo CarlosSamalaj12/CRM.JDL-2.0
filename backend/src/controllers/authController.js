@@ -1,5 +1,6 @@
 import * as authService from '../services/authService.js';
 import { emitChange } from '../helpers/socketEvents.js';
+import { devErrorDetail } from '../middlewares/errorHandler.js';
 
 export async function me(req, res, next) {
   try {
@@ -20,7 +21,7 @@ export async function getLoginUsers(_req, res) {
   } catch (error) {
     return res.status(500).json({
       message: 'No se pudo cargar usuarios para login.',
-      detail: error.message,
+      ...devErrorDetail(error),
     });
   }
 }
@@ -47,7 +48,7 @@ export async function login(req, res) {
     return res.status(500).json({
       ok: false,
       message: 'Error validando credenciales.',
-      detail: error.message,
+      ...devErrorDetail(error),
     });
   }
 }
@@ -78,7 +79,7 @@ export async function firebaseAuth(req, res) {
     return res.status(500).json({
       ok: false,
       message: 'Error al sincronizar autenticación con base de datos.',
-      detail: error.message,
+      ...devErrorDetail(error),
     });
   }
 }

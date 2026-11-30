@@ -2,6 +2,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import { authenticate } from '../middlewares/auth.js';
 import { validate } from '../middlewares/validate.js';
+import { isAllowedImageMime, validateUploadedRasterImage } from '../helpers/imageUpload.js';
 import {
   idParamSchema,
   categoriaParamSchema,
@@ -38,7 +39,7 @@ const upload = multer({
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const allowed = /\.(jpg|jpeg|png|gif|webp|bmp)$/i;
-    if (allowed.test(file.originalname)) return cb(null, true);
+    if (allowed.test(file.originalname) && isAllowedImageMime(file.mimetype)) return cb(null, true);
     cb(new Error('Solo se permiten imágenes rasterizadas (jpg, png, gif, webp, bmp).'));
   },
 });
@@ -52,8 +53,8 @@ router.get(
   validate(segmentoParamSchema, 'params'),
   getCampanaClientesPorSegmento
 );
-router.post('/catalogos/upload-imagen', upload.single('imagen'), uploadPromocionImagen);
-router.post('/upload-imagen', upload.single('imagen'), uploadPromocionImagen);
+router.post('/catalogos/upload-imagen', upload.single('imagen'), validateUploadedRasterImage, uploadPromocionImagen);
+router.post('/upload-imagen', upload.single('imagen'), validateUploadedRasterImage, uploadPromocionImagen);
 
 // Catálogos dinámicos
 router.get('/catalogos/:categoria', validate(categoriaParamSchema, 'params'), getCatalogos);

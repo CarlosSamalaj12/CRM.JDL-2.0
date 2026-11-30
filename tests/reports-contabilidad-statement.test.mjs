@@ -4,6 +4,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const projectRoot = process.cwd();
+const readContabilidadBundle = () => {
+  const dir = path.join(projectRoot, 'src', 'modules', 'reports', 'contabilidad');
+  return fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsContabilidad.jsx'), 'utf8') + '\n' +
+    fs.readdirSync(dir).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+};
+
+const readCssWithImports = (entryPath) => {
+  const code = fs.readFileSync(entryPath, 'utf8');
+  const dir = path.dirname(entryPath);
+  const imports = [...code.matchAll(/@import\s+['"]\.\/([^'"]+)['"]\s*;/g)].map((m) =>
+    readCssWithImports(path.join(dir, m[1]))
+  );
+  return imports.length ? `${code}\n${imports.join('\n')}` : code;
+};
 
 // Simulación aislada de la función de categorización para verificar su comportamiento matemático y algorítmico
 function testCategorizeQuoteItems(items = []) {
@@ -94,8 +108,7 @@ test('categorizeQuoteItems secciona correctamente Alimentos & Bebidas, Habitacio
 });
 
 test('ReportsContabilidad.jsx implementa la arquitectura ejecutiva de Estados de Cuenta solicitada', () => {
-  const filePath = path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsContabilidad.jsx');
-  const code = fs.readFileSync(filePath, 'utf8');
+  const code = readContabilidadBundle();
 
   // 1. Buscador bajo demanda (Enter y botón Aplicar) para no saturar con miles de eventos
   assert.ok(code.includes('searchDraft'), 'Debe manejar borrador de búsqueda');
@@ -146,8 +159,8 @@ test('ReportsContabilidad.jsx implementa la arquitectura ejecutiva de Estados de
 });
 
 test('reports.css incluye estilos dedicados para los estados de cuenta contables y su impresión', () => {
-  const cssPath = path.join(projectRoot, 'src', 'modules', 'reports', 'reports.css');
-  const css = fs.readFileSync(cssPath, 'utf8');
+  const cssPath = path.join(projectRoot, 'src', 'modules', 'reports', 'styles', 'contabilidad-estados.css');
+  const css = readCssWithImports(cssPath);
 
   assert.ok(css.includes('.acct-page-container'), 'Debe incluir estilos para el contenedor contable');
   assert.ok(css.includes('.acct-kpi-grid'), 'Debe incluir estilos para la cuadrícula de KPIs');
@@ -159,8 +172,7 @@ test('reports.css incluye estilos dedicados para los estados de cuenta contables
 });
 
 test('resolveEventCompany previene la contaminación de companyId 10 residual/clonado', () => {
-  const filePath = path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsContabilidad.jsx');
-  const code = fs.readFileSync(filePath, 'utf8');
+  const code = readContabilidadBundle();
 
   // Verifica que implementa la resolución inteligente de empresa y contacto
   assert.ok(code.includes('resolveEventCompany'), 'Debe definir resolveEventCompany');
@@ -173,8 +185,7 @@ test('resolveEventCompany previene la contaminación de companyId 10 residual/cl
 });
 
 test('ReportsContabilidad.jsx implementa botón X de alta visibilidad, soporte de Escape y sección de cobros/abonos para eventos pasados', () => {
-  const filePath = path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsContabilidad.jsx');
-  const code = fs.readFileSync(filePath, 'utf8');
+  const code = readContabilidadBundle();
 
   // 1. Botón de cerrar de alta visibilidad y soporte de tecla Escape
   assert.ok(code.includes("e.key === 'Escape'"), 'Debe escuchar la tecla Escape para cerrar modales abiertos');
@@ -194,11 +205,10 @@ test('ReportsContabilidad.jsx implementa botón X de alta visibilidad, soporte d
 });
 
 test('ReportsContabilidad y reports.css implementan persistencia de abonos editados y diseño ejecutivo de botones', () => {
-  const jsxPath = path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsContabilidad.jsx');
-  const jsxCode = fs.readFileSync(jsxPath, 'utf8');
+  const jsxCode = readContabilidadBundle();
 
-  const cssPath = path.join(projectRoot, 'src', 'modules', 'reports', 'reports.css');
-  const cssCode = fs.readFileSync(cssPath, 'utf8');
+  const cssPath = path.join(projectRoot, 'src', 'modules', 'reports', 'styles', 'contabilidad-estados.css');
+  const cssCode = readCssWithImports(cssPath);
 
   // 1. Clases CSS para botones ejecutivos inmunes a reglas globales
   assert.ok(cssCode.includes('.acct-btn-toggle-form'), 'Debe definir clase .acct-btn-toggle-form');
@@ -224,11 +234,11 @@ test('ReportsContabilidad y reports.css implementan persistencia de abonos edita
 });
 
 test('ReportsContabilidad y legacyStateService.js registran y muestran el usuario o vendedor que aplica el pago', () => {
-  const jsxPath = path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsContabilidad.jsx');
-  const jsxCode = fs.readFileSync(jsxPath, 'utf8');
+  const jsxCode = readContabilidadBundle();
 
-  const legacyPath = path.join(projectRoot, 'backend', 'src', 'services', 'legacyStateService.js');
-  const legacyCode = fs.readFileSync(legacyPath, 'utf8');
+  const legacyDir = path.join(projectRoot, 'backend', 'src', 'services', 'legacyState');
+  const legacyCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'legacyStateService.js'), 'utf8') + '\n' +
+    fs.readdirSync(legacyDir).map(f => fs.readFileSync(path.join(legacyDir, f), 'utf8')).join('\n');
 
   // 1. Selector de usuario en el formulario de abonos
   assert.ok(jsxCode.includes('Usuario *'), 'El formulario debe tener selector de usuario');
@@ -248,11 +258,10 @@ test('ReportsContabilidad y legacyStateService.js registran y muestran el usuari
 });
 
 test('ReportsContabilidad y reports.css implementan rediseño móvil ejecutivo y optimización de columnas desktop', async () => {
-  const jsxPath = path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsContabilidad.jsx');
-  const jsxCode = fs.readFileSync(jsxPath, 'utf8');
+  const jsxCode = readContabilidadBundle();
 
-  const cssPath = path.join(projectRoot, 'src', 'modules', 'reports', 'reports.css');
-  const cssCode = fs.readFileSync(cssPath, 'utf8');
+  const cssPath = path.join(projectRoot, 'src', 'modules', 'reports', 'styles', 'contabilidad-estados.css');
+  const cssCode = readCssWithImports(cssPath);
 
   // 1. Separación de vistas responsive
   assert.ok(jsxCode.includes('acct-desktop-view'), 'Debe contar con contenedor .acct-desktop-view');
@@ -308,11 +317,10 @@ test('ReportsContabilidad y reports.css implementan rediseño móvil ejecutivo y
 });
 
 test('ReportsContabilidad y reports.css implementan modal bottom sheet de filtros y pastillas de estado anti-truncamiento', () => {
-  const jsxPath = path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsContabilidad.jsx');
-  const jsxCode = fs.readFileSync(jsxPath, 'utf8');
+  const jsxCode = readContabilidadBundle();
 
-  const cssPath = path.join(projectRoot, 'src', 'modules', 'reports', 'reports.css');
-  const cssCode = fs.readFileSync(cssPath, 'utf8');
+  const cssPath = path.join(projectRoot, 'src', 'modules', 'reports', 'styles', 'contabilidad-estados.css');
+  const cssCode = readCssWithImports(cssPath);
 
   // 1. Bottom Sheet Modal Portal
   assert.ok(jsxCode.includes('acct-mobile-sheet-overlay'), 'Debe contar con overlay de modal bottom sheet');

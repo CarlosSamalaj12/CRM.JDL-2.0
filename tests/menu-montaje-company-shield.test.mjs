@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 test('printUtils.js blinda la resolución de empresa en Menú & Montaje contra colisiones de ID', () => {
-  const filePath = path.resolve('src/utils/printUtils.js');
-  const code = fs.readFileSync(filePath, 'utf8');
+  const printDir = path.resolve('src/utils/print');
+  const code = fs.readFileSync(path.resolve('src/utils/printUtils.js'), 'utf8') + '\n' +
+    fs.readdirSync(printDir).map(f => fs.readFileSync(path.join(printDir, f), 'utf8')).join('\n');
 
   // 1. Debe existir la lógica que valida concordancia y prioriza el nombre explícito
   assert.match(

@@ -7,17 +7,30 @@ class SocketService {
     this.socket = null;
     this.listeners = new Map();
     this.isConnected = false;
+    this.currentToken = null;
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('auth:session-updated', () => this.connect());
+      window.addEventListener('auth:session-cleared', () => this.disconnect());
+    }
   }
 
   connect() {
-    if (this.socket) return;
+    const token = (typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null) || null;
+    if (this.socket) {
+      if (token !== this.currentToken) {
+        this.disconnect();
+      } else {
+        return;
+      }
+    }
 
     // Conectar usando la misma base URL que la API
     // Si es relativa, asume la URL actual.
     const connectUrl = API_BASE_URL.startsWith('http') ? API_BASE_URL : window.location.origin;
 
     console.log(`[SocketService] Conectando a Socket.IO en: ${connectUrl}`);
-    const token = localStorage.getItem('token');
+    this.currentToken = token;
     this.socket = io(connectUrl, {
       transports: ['websocket', 'polling'],
       autoConnect: true,
@@ -69,6 +82,7 @@ class SocketService {
       this.socket.disconnect();
       this.socket = null;
     }
+    this.currentToken = null;
     this.isConnected = false;
   }
 

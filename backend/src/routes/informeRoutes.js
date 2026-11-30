@@ -84,7 +84,7 @@ router.delete(
 );
 
 // Detalle personalizado del menú por día
-router.get('/dias/:dia_id/detalle', informeController.getDiaMenuDetalle);
+router.get('/dias/:dia_id/detalle', authenticate, informeController.getDiaMenuDetalle);
 router.post(
   '/dias/:dia_id/detalle',
   authenticate,

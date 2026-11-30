@@ -8,7 +8,9 @@ const jsxPath = path.join(repoRoot, 'src', 'modules', 'posiblesVentas', 'Posible
 const cssPath = path.join(repoRoot, 'src', 'modules', 'posiblesVentas', 'posiblesVentas.css');
 
 test('PosiblesVentasModule.jsx importa su hoja de estilos y define clases semánticas responsivas', () => {
-  const jsxCode = fs.readFileSync(jsxPath, 'utf8');
+  const compDir = path.join(repoRoot, 'src', 'modules', 'posiblesVentas', 'components');
+  const jsxCode = fs.readFileSync(jsxPath, 'utf8') + '\n' +
+    fs.readdirSync(compDir).map(f => fs.readFileSync(path.join(compDir, f), 'utf8')).join('\n');
 
   // Import de CSS
   assert.ok(jsxCode.includes("import './posiblesVentas.css';"), 'Debe importar posiblesVentas.css');

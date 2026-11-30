@@ -1,0 +1,283 @@
+/**
+ * theme-light/part-04.css — @layer base.theme (parte 4/4)
+ */
+@layer base.theme {
+    body:not(.informes-theme) #appShell.lum-calendar .topbar .lum-search input {
+
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: #0b1c30;
+    line-height: 1.2;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .topbar .lum-search input::placeholder {
+
+    color: #cbd5e1;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .topbar .select select {
+
+    min-width: 170px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .topbar .weekLabel {
+
+    min-width: 230px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    line-height: 1.2;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .topbar .cselect {
+
+    position: relative;
+    z-index: 40;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .topbar .cselect.open {
+
+    z-index: 2200;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .topbar .cselectMenu {
+
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    min-width: max(180px, 100%);
+    max-height: 280px;
+    overflow: auto;
+    z-index: 2201;
+    background: #ffffff;
+    border: 1px solid #c5d4ea;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .legend {
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .legend .badge {
+
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid #d3e4fe;
+    background: #ffffff;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .legend .badge .dot {
+
+    width: 10px;
+    height: 10px;
+    min-width: 10px;
+    border-radius: 999px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .topbar > .toolbar:first-child::-webkit-scrollbar {
+
+    height: 6px;
+  }
+    /* === CALENDAR EVENT CARD CONTRAST FIX === */
+  body:not(.informes-theme) #appShell.lum-calendar .event {
+
+    color: #0f172a;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .event .eventStatusChip span, body:not(.informes-theme) #appShell.lum-calendar .event .eventStatusChip small, body:not(.informes-theme) #appShell.lum-calendar .event .eventTitle, body:not(.informes-theme) #appShell.lum-calendar .event .eventFactLabel, body:not(.informes-theme) #appShell.lum-calendar .event .eventFactValue, body:not(.informes-theme) #appShell.lum-calendar .event .eventSub, body:not(.informes-theme) #appShell.lum-calendar .event .eventSubBadges, body:not(.informes-theme) #appShell.lum-calendar .event .eventMiniBadge {
+
+    color: #0f172a;
+    text-shadow: none;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .event .eventFactLabel {
+
+    opacity: 0.92;
+    font-weight: 700;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .event .eventFactValue {
+
+    opacity: 1;
+    font-weight: 600;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .event .eventMiniBadge {
+
+    background: #e3efff;
+    border: 1px solid #9fc0ef;
+  }
+    /* === RESERVATION HISTORY/CITAS FLAT LAYOUT FIX === */
+  body:not(.informes-theme) #modalBackdrop .eventModalMain {
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+    body:not(.informes-theme) #modalBackdrop .historyPanel.historyNotebook {
+
+    min-width: 0;
+    border: 1px solid #d3e4fe;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: none;
+    padding: 12px;
+  }
+    body:not(.informes-theme) #modalBackdrop .historyPanel .historyTitle {
+
+    color: #0b1c30;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+    body:not(.informes-theme) #modalBackdrop .historyPanel .historyGrid {
+
+    max-height: min(62vh, 700px);
+    overflow: auto;
+    border: 1px solid #c5d4ea;
+    border-radius: 12px;
+  }
+    body:not(.informes-theme) #modalBackdrop .eventModalMain:has(#historyPanel:not([hidden])), body:not(.informes-theme) #modalBackdrop .eventModalMain:has(#appointmentPanel:not([hidden])) {
+
+    grid-template-columns: minmax(0, 1fr) minmax(400px, 0.6fr);
+  }
+    body:not(.informes-theme) #modalBackdrop .eventModalMain:has(#historyPanel:not([hidden])) #historyPanel:not([hidden]), body:not(.informes-theme) #modalBackdrop .eventModalMain:has(#appointmentPanel:not([hidden])) #appointmentPanel:not([hidden]) {
+
+    grid-column: 2;
+  }
+    body:not(.informes-theme) #modalBackdrop .eventModalMain:has(#historyPanel:not([hidden])):has(#appointmentPanel:not([hidden])) {
+
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 0.5fr) minmax(340px, 0.5fr);
+  }
+    body:not(.informes-theme) #modalBackdrop .eventModalMain:has(#historyPanel:not([hidden])):has(#appointmentPanel:not([hidden])) #historyPanel:not([hidden]) {
+
+    grid-column: 2;
+  }
+    body:not(.informes-theme) #modalBackdrop .eventModalMain:has(#historyPanel:not([hidden])):has(#appointmentPanel:not([hidden])) #appointmentPanel:not([hidden]) {
+
+    grid-column: 3;
+  }
+    @media (max-width: 1400px) {
+  body:not(.informes-theme) #modalBackdrop .eventModalMain:has(#historyPanel:not([hidden])):has(#appointmentPanel:not([hidden])) {
+
+      grid-template-columns: minmax(0, 1fr) minmax(310px, 0.52fr);
+    }
+
+    #modalBackdrop .eventModalMain:has(#historyPanel:not([hidden])):has(#appointmentPanel:not([hidden])) #historyPanel:not([hidden]),
+    #modalBackdrop .eventModalMain:has(#historyPanel:not([hidden])):has(#appointmentPanel:not([hidden])) #appointmentPanel:not([hidden])  {
+
+      grid-column: 2;
+    }
+  }
+    @media (max-width: 1100px) {
+  body:not(.informes-theme) #modalBackdrop .eventModalMain, body:not(.informes-theme) #modalBackdrop .eventModalMain:has(#historyPanel:not([hidden])), body:not(.informes-theme) #modalBackdrop .eventModalMain:has(#appointmentPanel:not([hidden])), body:not(.informes-theme) #modalBackdrop .eventModalMain:has(#historyPanel:not([hidden])):has(#appointmentPanel:not([hidden])) {
+
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    #modalBackdrop #historyPanel:not([hidden]),
+    #modalBackdrop #appointmentPanel:not([hidden])  {
+
+      grid-column: 1;
+    }
+  }
+    /* Hard guard: prevent overlap when Historial/Citas are visible together */
+  body:not(.informes-theme) #modalBackdrop .eventModalMain {
+
+    position: relative;
+  }
+    body:not(.informes-theme) #modalBackdrop #historyPanel, body:not(.informes-theme) #modalBackdrop #appointmentPanel {
+
+    position: relative;
+    inset: auto;
+    transform: none;
+    float: none;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+    body:not(.informes-theme) #modalBackdrop #historyPanel:not([hidden]), body:not(.informes-theme) #modalBackdrop #appointmentPanel:not([hidden]) {
+
+    display: block;
+  }
+    body:not(.informes-theme) #modalBackdrop #historyPanel .historyGrid, body:not(.informes-theme) #modalBackdrop #appointmentPanel .historyGrid {
+
+    width: 100%;
+    max-width: 100%;
+    overflow: auto;
+  }
+    body:not(.informes-theme) #modalBackdrop #historyPanel .historyTable, body:not(.informes-theme) #modalBackdrop #appointmentPanel .historyTable {
+
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+  }
+    body:not(.informes-theme) #modalBackdrop #historyPanel .historyTable th, body:not(.informes-theme) #modalBackdrop #historyPanel .historyTable td, body:not(.informes-theme) #modalBackdrop #appointmentPanel .historyTable th, body:not(.informes-theme) #modalBackdrop #appointmentPanel .historyTable td {
+
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+    body:not(.informes-theme) #modalBackdrop #appointmentPanel .reminderState {
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 78px;
+    min-height: 28px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid #22c55e;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    text-shadow: none;
+    white-space: nowrap;
+  }
+    body:not(.informes-theme) #modalBackdrop #appointmentPanel .reminderState.soon {
+
+    border-color: #f59e0b;
+    background: #fef3c7;
+    color: #92400e;
+  }
+    body:not(.informes-theme) #modalBackdrop #appointmentPanel .reminderState.today {
+
+    border-color: #3b82f6;
+    background: #dbeafe;
+    color: #1e40af;
+  }
+    body:not(.informes-theme) #modalBackdrop .eventModalMain:has(#historyPanel:not([hidden])):has(#appointmentPanel:not([hidden])) {
+
+    grid-template-columns: minmax(360px, 1.05fr) minmax(360px, 1fr) minmax(320px, 0.85fr);
+  }
+    /* Ultimate stability pass for Historial/Citas:
+     keep form full-width and stack panels below to avoid compression/overlap */
+  body:not(.informes-theme) #modalBackdrop .eventModalMain:has(#historyPanel:not([hidden])), body:not(.informes-theme) #modalBackdrop .eventModalMain:has(#appointmentPanel:not([hidden])), body:not(.informes-theme) #modalBackdrop .eventModalMain:has(#historyPanel:not([hidden])):has(#appointmentPanel:not([hidden])) {
+
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+    body:not(.informes-theme) #modalBackdrop #historyPanel:not([hidden]), body:not(.informes-theme) #modalBackdrop #appointmentPanel:not([hidden]) {
+
+    grid-column: 1;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+    body:not(.informes-theme) #modalBackdrop #historyPanel .historyGrid, body:not(.informes-theme) #modalBackdrop #appointmentPanel .historyGrid {
+
+    max-height: 320px;
+  }
+}

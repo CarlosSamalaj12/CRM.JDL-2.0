@@ -99,26 +99,6 @@ export default function SettingsEquipos() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, gap: '10px', width: '100%' }}>
-      <style>{`
-        .equipo-card { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; transition: all 0.15s; }
-        .equipo-card:hover { border-color: #6366f1; background: #f8fafc; }
-        .equipo-info { flex: 1; min-width: 0; }
-        .equipo-nombre { font-size: 13.5px; font-weight: 700; color: #0f172a; }
-        .equipo-desc { font-size: 11.5px; color: #64748b; margin-top: 2px; }
-        .equipo-miembros { font-size: 11px; color: #0284c7; font-weight: 700; white-space: nowrap; flex-shrink: 0; background: #e0f2fe; padding: 3px 10px; border-radius: 9999px; }
-        .equipo-actions { display: flex; gap: 6px; flex-shrink: 0; }
-        .equipo-actions .settings-usr-icon-btn { width: 32px; height: 32px; padding: 0; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; transition: all 0.12s; display: flex; align-items: center; justify-content: center; color: #64748b; }
-        .equipo-actions .btn-edit-usuario:hover { color: #2563eb; border-color: #2563eb; background: #eff6ff; }
-        .equipo-actions .btn-delete-usuario:hover { color: #ef4444; border-color: #ef4444; background: #fef2f2; }
-        .equipo-form { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
-        .equipo-form-row { display: flex; gap: 8px; flex-wrap: wrap; }
-        .equipo-form-row input { flex: 1 1 200px; height: 38px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; outline: none; background: #ffffff !important; color: #0f172a !important; box-sizing: border-box; }
-        .equipo-form-row input:focus { border-color: #2563eb; }
-        .equipo-form-row textarea { flex: 1 1 240px; min-height: 38px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; outline: none; background: #ffffff !important; color: #0f172a !important; resize: vertical; font-family: inherit; box-sizing: border-box; }
-        .equipo-form-row textarea:focus { border-color: #2563eb; }
-        .equipo-form-actions { display: flex; gap: 8px; margin-top: 10px; }
-        .equipos-empty { padding: 40px; text-align: center; color: #94a3b8; font-size: 13px; }
-      `}</style>
 
       {/* Buscador y Acción */}
       <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>

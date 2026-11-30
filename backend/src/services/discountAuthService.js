@@ -6,6 +6,172 @@ function str(value) {
   return String(value);
 }
 
+export function formatDiscountAmountLabel(tipoDescuento, valorDescuento, montoDescuento) {
+  const isPercent = str(tipoDescuento).trim().toUpperCase() === 'PERCENT';
+  const monto = Number(montoDescuento ?? valorDescuento ?? 0);
+  const formattedMonto = monto.toLocaleString('es-GT', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  if (isPercent) {
+    return `${Number(valorDescuento || 0)}% (Q ${formattedMonto})`;
+  }
+  return `Q ${formattedMonto}`;
+}
+
+export function isMissingEditColumnError(err) {
+  return (
+    err?.code === 'ER_BAD_FIELD_ERROR' ||
+    /Unknown column '(editado|monto_anterior)'/i.test(str(err?.message))
+  );
+}
+
+export async function ensureEditadoColumnsSafe(executor) {
+  const columns = [
+    'ALTER TABLE solicitudes_autorizacion ADD COLUMN editado TINYINT(1) NOT NULL DEFAULT 0',
+    'ALTER TABLE solicitudes_autorizacion ADD COLUMN monto_anterior DECIMAL(12,2) NULL',
+  ];
+  let ok = true;
+  for (const sql of columns) {
+    try {
+      await executor.query(sql);
+    } catch (err) {
+      if (err?.code !== 'ER_DUP_FIELDNAME' && !/Duplicate column name/i.test(str(err?.message))) {
+        ok = false;
+      }
+    }
+  }
+  return ok;
+}
+
+export async function insertNotificationSafe(
+  executor,
+  { usuarioId, tipo, titulo, mensaje, idocupacion = null, comentarioId = null }
+) {
+  const targetUserId = str(usuarioId).trim();
+  if (!targetUserId) return null;
+
+  const parsedComentario = Number(comentarioId);
+  const numericComentarioId =
+    Number.isFinite(parsedComentario) && parsedComentario > 0 ? Math.trunc(parsedComentario) : null;
+  const cleanOcupacion = str(idocupacion).trim() || null;
+
+  const tryInsertSix = () =>
+    executor.query(
+      'INSERT INTO notificaciones (usuario_id, tipo, titulo, mensaje, idocupacion, comentario_id) VALUES (?, ?, ?, ?, ?, ?)',
+      [targetUserId, tipo, titulo, mensaje, cleanOcupacion, numericComentarioId]
+    );
+
+  const tryInsertFive = () =>
+    executor.query(
+      'INSERT INTO notificaciones (usuario_id, tipo, titulo, mensaje, idocupacion) VALUES (?, ?, ?, ?, ?)',
+      [targetUserId, tipo, titulo, mensaje, cleanOcupacion]
+    );
+
+  try {
+    let result;
+    try {
+      [result] = await tryInsertSix();
+    } catch (err) {
+      const msg = str(err?.message);
+      if (err?.code === 'WARN_DATA_TRUNCATED' || /truncated|enum|1265/i.test(msg)) {
+        await executor.query(
+          "ALTER TABLE notificaciones MODIFY COLUMN tipo VARCHAR(60) NOT NULL DEFAULT 'informe'"
+        );
+        try {
+          [result] = await tryInsertSix();
+        } catch (retryErr) {
+          if (retryErr?.code === 'ER_BAD_FIELD_ERROR' || /Unknown column 'comentario_id'/i.test(str(retryErr?.message))) {
+            [result] = await tryInsertFive();
+          } else {
+            throw retryErr;
+          }
+        }
+      } else if (err?.code === 'ER_BAD_FIELD_ERROR' || /Unknown column 'comentario_id'/i.test(msg)) {
+        [result] = await tryInsertFive();
+      } else {
+        throw err;
+      }
+    }
+
+    const insertId = Number(result?.insertId || 0);
+    return {
+      targetUserId,
+      payload: {
+        id: insertId,
+        usuario_id: targetUserId,
+        tipo,
+        titulo,
+        mensaje,
+        informe_id: null,
+        idocupacion: cleanOcupacion,
+        comentario_id: numericComentarioId,
+        leido: 0,
+        fecha_creacion: new Date(),
+      },
+    };
+  } catch (err) {
+    console.warn('[DISCOUNT-AUTH] Advertencia insertando notificación segura:', err.message);
+    return null;
+  }
+}
+
+export async function clearPendingAuthNotificationsSafe(executor, solicitudId, eventoId = '') {
+  try {
+    const parsedId = Number(solicitudId);
+    const hasSolicId = Number.isFinite(parsedId) && parsedId > 0;
+    const cleanEventoId = str(eventoId).trim();
+
+    const conditions = [];
+    const params = [];
+    if (hasSolicId) {
+      conditions.push('comentario_id = ?');
+      params.push(Math.trunc(parsedId));
+    }
+    if (cleanEventoId) {
+      conditions.push('idocupacion = ?');
+      params.push(cleanEventoId);
+    }
+    if (conditions.length === 0) return [];
+
+    const whereClause = `tipo = 'autorizacion_descuento' AND leido = 0 AND (${conditions.join(' OR ')})`;
+
+    let rows;
+    try {
+      [rows] = await executor.query(
+        `SELECT DISTINCT usuario_id FROM notificaciones WHERE ${whereClause}`,
+        params
+      );
+      if (rows && rows.length > 0) {
+        await executor.query(`UPDATE notificaciones SET leido = 1 WHERE ${whereClause}`, params);
+      }
+    } catch (err) {
+      if (
+        (err?.code === 'ER_BAD_FIELD_ERROR' || /Unknown column 'comentario_id'/i.test(str(err?.message))) &&
+        cleanEventoId
+      ) {
+        const fallbackWhere = "tipo = 'autorizacion_descuento' AND leido = 0 AND idocupacion = ?";
+        [rows] = await executor.query(
+          `SELECT DISTINCT usuario_id FROM notificaciones WHERE ${fallbackWhere}`,
+          [cleanEventoId]
+        );
+        if (rows && rows.length > 0) {
+          await executor.query(`UPDATE notificaciones SET leido = 1 WHERE ${fallbackWhere}`, [
+            cleanEventoId,
+          ]);
+        }
+      } else {
+        throw err;
+      }
+    }
+
+    return (rows || []).map((r) => str(r.usuario_id).trim()).filter(Boolean);
+  } catch (err) {
+    console.warn('[DISCOUNT-AUTH] Advertencia limpiando notificaciones pendientes:', err.message);
+    return [];
+  }
+}
+
 export async function solicitarAutorizacion(payload) {
   const {
     eventoId,
@@ -21,13 +187,24 @@ export async function solicitarAutorizacion(payload) {
     eventoTotal,
   } = payload;
 
+  const cleanEventoId = str(eventoId).slice(0, 120);
+  const cleanCotId = str(cotizacionId).slice(0, 120) || null;
+  const cleanSolicitanteId = str(solicitanteId).slice(0, 120);
+  const cleanEvNombre = str(eventoNombre).slice(0, 200);
+  const cleanEvCliente = str(eventoCliente).slice(0, 200);
+  const cleanEvFecha = str(eventoFecha).slice(0, 20);
+  const cleanEvSalon = str(eventoSalon).slice(0, 100);
+  const numValor = Number(valorDescuento || 0);
+  const numMonto = Number(montoDescuento || 0);
+  const numTotal = Number(eventoTotal || 0);
+
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
 
     const [existingRows] = await conn.query(
       "SELECT id, monto_descuento, valor_descuento, tipo_descuento FROM solicitudes_autorizacion WHERE evento_id = ? AND estado = 'pendiente' ORDER BY fecha_solicitud DESC LIMIT 1",
-      [str(eventoId).slice(0, 120)]
+      [cleanEventoId]
     );
 
     let solicitudId;
@@ -39,75 +216,209 @@ export async function solicitarAutorizacion(payload) {
       prevMonto = Number(existingRows[0].monto_descuento || 0);
       isUpdated = true;
 
-      await conn.query(
-        `UPDATE solicitudes_autorizacion SET
-          cotizacion_id = ?,
-          solicitante_id = ?,
-          tipo_descuento = ?,
-          valor_descuento = ?,
-          monto_descuento = ?,
-          monto_anterior = ?,
-          editado = 1,
-          evento_nombre = ?,
-          evento_cliente = ?,
-          evento_fecha = ?,
-          evento_salon = ?,
-          evento_total = ?,
-          fecha_solicitud = NOW()
-         WHERE id = ?`,
-        [
-          str(cotizacionId).slice(0, 120) || null,
-          str(solicitanteId).slice(0, 120),
-          tipoDescuento,
-          Number(valorDescuento || 0),
-          Number(montoDescuento || 0),
-          prevMonto,
-          str(eventoNombre).slice(0, 200),
-          str(eventoCliente).slice(0, 200),
-          str(eventoFecha).slice(0, 20),
-          str(eventoSalon).slice(0, 100),
-          Number(eventoTotal || 0),
-          solicitudId,
-        ]
-      );
+      const updateWithEditado = () =>
+        conn.query(
+          `UPDATE solicitudes_autorizacion SET
+            cotizacion_id = ?,
+            solicitante_id = ?,
+            tipo_descuento = ?,
+            valor_descuento = ?,
+            monto_descuento = ?,
+            monto_anterior = ?,
+            editado = 1,
+            evento_nombre = ?,
+            evento_cliente = ?,
+            evento_fecha = ?,
+            evento_salon = ?,
+            evento_total = ?,
+            fecha_solicitud = NOW()
+           WHERE id = ?`,
+          [
+            cleanCotId,
+            cleanSolicitanteId,
+            tipoDescuento,
+            numValor,
+            numMonto,
+            prevMonto,
+            cleanEvNombre,
+            cleanEvCliente,
+            cleanEvFecha,
+            cleanEvSalon,
+            numTotal,
+            solicitudId,
+          ]
+        );
+
+      const updateWithoutEditado = () =>
+        conn.query(
+          `UPDATE solicitudes_autorizacion SET
+            cotizacion_id = ?,
+            solicitante_id = ?,
+            tipo_descuento = ?,
+            valor_descuento = ?,
+            monto_descuento = ?,
+            evento_nombre = ?,
+            evento_cliente = ?,
+            evento_fecha = ?,
+            evento_salon = ?,
+            evento_total = ?,
+            fecha_solicitud = NOW()
+           WHERE id = ?`,
+          [
+            cleanCotId,
+            cleanSolicitanteId,
+            tipoDescuento,
+            numValor,
+            numMonto,
+            cleanEvNombre,
+            cleanEvCliente,
+            cleanEvFecha,
+            cleanEvSalon,
+            numTotal,
+            solicitudId,
+          ]
+        );
+
+      try {
+        await updateWithEditado();
+      } catch (err) {
+        if (!isMissingEditColumnError(err)) throw err;
+        const altered = await ensureEditadoColumnsSafe(conn);
+        if (altered) {
+          try {
+            await updateWithEditado();
+          } catch (retryErr) {
+            if (!isMissingEditColumnError(retryErr)) throw retryErr;
+            await updateWithoutEditado();
+          }
+        } else {
+          await updateWithoutEditado();
+        }
+      }
     } else {
-      const [result] = await conn.query(
-        `INSERT INTO solicitudes_autorizacion
-          (evento_id, cotizacion_id, solicitante_id, tipo_descuento, valor_descuento, monto_descuento, estado, editado, evento_nombre, evento_cliente, evento_fecha, evento_salon, evento_total)
-         VALUES (?, ?, ?, ?, ?, ?, 'pendiente', 0, ?, ?, ?, ?, ?)`,
-        [
-          str(eventoId).slice(0, 120),
-          str(cotizacionId).slice(0, 120) || null,
-          str(solicitanteId).slice(0, 120),
-          tipoDescuento,
-          Number(valorDescuento || 0),
-          Number(montoDescuento || 0),
-          str(eventoNombre).slice(0, 200),
-          str(eventoCliente).slice(0, 200),
-          str(eventoFecha).slice(0, 20),
-          str(eventoSalon).slice(0, 100),
-          Number(eventoTotal || 0),
-        ]
-      );
-      solicitudId = Number(result.insertId);
+      const insertWithEditado = () =>
+        conn.query(
+          `INSERT INTO solicitudes_autorizacion
+            (evento_id, cotizacion_id, solicitante_id, tipo_descuento, valor_descuento, monto_descuento, estado, editado, evento_nombre, evento_cliente, evento_fecha, evento_salon, evento_total)
+           VALUES (?, ?, ?, ?, ?, ?, 'pendiente', 0, ?, ?, ?, ?, ?)`,
+          [
+            cleanEventoId,
+            cleanCotId,
+            cleanSolicitanteId,
+            tipoDescuento,
+            numValor,
+            numMonto,
+            cleanEvNombre,
+            cleanEvCliente,
+            cleanEvFecha,
+            cleanEvSalon,
+            numTotal,
+          ]
+        );
+
+      const insertWithoutEditado = () =>
+        conn.query(
+          `INSERT INTO solicitudes_autorizacion
+            (evento_id, cotizacion_id, solicitante_id, tipo_descuento, valor_descuento, monto_descuento, estado, evento_nombre, evento_cliente, evento_fecha, evento_salon, evento_total)
+           VALUES (?, ?, ?, ?, ?, ?, 'pendiente', ?, ?, ?, ?, ?)`,
+          [
+            cleanEventoId,
+            cleanCotId,
+            cleanSolicitanteId,
+            tipoDescuento,
+            numValor,
+            numMonto,
+            cleanEvNombre,
+            cleanEvCliente,
+            cleanEvFecha,
+            cleanEvSalon,
+            numTotal,
+          ]
+        );
+
+      let insertResult;
+      try {
+        [insertResult] = await insertWithEditado();
+      } catch (err) {
+        if (!isMissingEditColumnError(err)) throw err;
+        const altered = await ensureEditadoColumnsSafe(conn);
+        if (altered) {
+          try {
+            [insertResult] = await insertWithEditado();
+          } catch (retryErr) {
+            if (!isMissingEditColumnError(retryErr)) throw retryErr;
+            [insertResult] = await insertWithoutEditado();
+          }
+        } else {
+          [insertResult] = await insertWithoutEditado();
+        }
+      }
+      solicitudId = Number(insertResult.insertId);
     }
 
-    const [autorizadores] = await conn.query(
-      'SELECT id, nombre_completo FROM usuarios WHERE puede_autorizar_descuento = 1 AND activo = 1 AND id != ?',
-      [str(solicitanteId)]
-    );
+    const [[solicitanteRows], [autorizadores]] = await Promise.all([
+      conn.query('SELECT nombre_completo FROM usuarios WHERE id = ? LIMIT 1', [cleanSolicitanteId]),
+      conn.query(
+        `SELECT id, nombre_completo
+         FROM usuarios
+         WHERE activo = 1
+           AND id != ?
+           AND (puede_autorizar_descuento = 1 OR LOWER(TRIM(COALESCE(rol, ''))) = 'admin')`,
+        [cleanSolicitanteId]
+      ),
+    ]);
+
+    const solicitanteNombre = str(solicitanteRows?.[0]?.nombre_completo || 'Vendedor');
+    const autorizadoresList = (autorizadores || []).map((a) => ({
+      id: str(a.id),
+      nombreCompleto: str(a.nombre_completo),
+    }));
+    const autorizadorIds = autorizadoresList.map((a) => a.id).filter(Boolean);
 
     await conn.commit();
+
+    // Post-commit: limpiar notificaciones previas si fue edición, guardar en campana y enviar Web Push
+    const clearedUserIds = isUpdated
+      ? await clearPendingAuthNotificationsSafe(pool, solicitudId, cleanEventoId)
+      : [];
+
+    const amountLabel = formatDiscountAmountLabel(tipoDescuento, numValor, numMonto);
+    const evLabel = cleanEvNombre || cleanEventoId || 'Evento';
+    const notifTitle = isUpdated
+      ? 'Solicitud de Descuento Actualizada'
+      : 'Nueva Solicitud de Descuento';
+    const notifMsg = `${solicitanteNombre} solicitó ${amountLabel} para "${evLabel}"${cleanEvCliente ? ` (${cleanEvCliente})` : ''}`;
+
+    const notifications = [];
+    for (const auth of autorizadoresList) {
+      const created = await insertNotificationSafe(pool, {
+        usuarioId: auth.id,
+        tipo: 'autorizacion_descuento',
+        titulo: notifTitle,
+        mensaje: notifMsg,
+        idocupacion: cleanEventoId,
+        comentarioId: solicitudId,
+      });
+      if (created) notifications.push(created);
+
+      enviarNotificacionWebPush(auth.id, notifTitle, notifMsg, {
+        url: '/autorizaciones',
+        solicitudId,
+      }).catch((pushErr) => {
+        console.warn('[DISCOUNT-AUTH] Advertencia enviando web push al autorizador:', pushErr.message);
+      });
+    }
 
     return {
       ok: true,
       solicitudId,
       isUpdated,
       prevMonto,
-      autorizadores: (autorizadores || []).map((a) => ({
-        id: str(a.id),
-        nombreCompleto: str(a.nombre_completo),
-      })),
+      solicitanteNombre,
+      autorizadores: autorizadoresList,
+      autorizadorIds,
+      notifications,
+      clearedUserIds,
     };
   } catch (err) {
     try { await conn.rollback(); } catch { /* noop */ }
@@ -121,14 +432,15 @@ export async function cancelarAutorizacion({ eventoId, solicitanteId = '' }) {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
+    const cleanEventoId = str(eventoId);
     const [rows] = await conn.query(
       "SELECT id, evento_nombre, monto_descuento FROM solicitudes_autorizacion WHERE evento_id = ? AND estado = 'pendiente'",
-      [str(eventoId)]
+      [cleanEventoId]
     );
 
     if (!rows || rows.length === 0) {
       await conn.commit();
-      return { ok: true, found: false, message: 'No había solicitudes pendientes' };
+      return { ok: true, found: false, message: 'No había solicitudes pendientes', clearedUserIds: [] };
     }
 
     const solicitudId = Number(rows[0].id);
@@ -138,13 +450,16 @@ export async function cancelarAutorizacion({ eventoId, solicitanteId = '' }) {
     );
     await conn.commit();
 
+    const clearedUserIds = await clearPendingAuthNotificationsSafe(pool, solicitudId, cleanEventoId);
+
     return {
       ok: true,
       found: true,
       solicitudId,
-      eventoId: str(eventoId),
+      eventoId: cleanEventoId,
       solicitanteId: str(solicitanteId),
       eventoNombre: str(rows[0].evento_nombre || ''),
+      clearedUserIds,
     };
   } catch (err) {
     try { await conn.rollback(); } catch { /* noop */ }
@@ -199,22 +514,39 @@ export async function responderAutorizacion({ solicitudId, autorizadorId, estado
 
     await conn.commit();
 
-    // Web Push no bloqueante después del commit
+    const clearedUserIds = await clearPendingAuthNotificationsSafe(
+      pool,
+      Number(solicitudId),
+      responsePayload?.eventoId || ''
+    );
+
+    let requesterNotification = null;
+    // Notificación en campana + Web Push no bloqueante después del commit
     if (responsePayload?.hasSolicitanteUser) {
-      const pushTitle = estado === 'aprobado' ? 'Descuento Autorizado' : 'Descuento No Autorizado';
-      const pushBody = estado === 'aprobado'
+      const isApproved = estado === 'aprobado';
+      const pushTitle = isApproved ? 'Descuento Autorizado' : 'Descuento No Autorizado';
+      const pushBody = isApproved
         ? `El descuento para "${responsePayload.eventoNombre || 'Evento'}" ha sido autorizado.`
         : `El descuento para "${responsePayload.eventoNombre || 'Evento'}" fue rechazado${responsePayload.motivo ? `: ${responsePayload.motivo}` : ''}.`;
 
+      requesterNotification = await insertNotificationSafe(pool, {
+        usuarioId: responsePayload.solicitanteId,
+        tipo: 'autorizacion_respuesta',
+        titulo: pushTitle,
+        mensaje: pushBody,
+        idocupacion: responsePayload.eventoId,
+        comentarioId: responsePayload.solicitudId,
+      });
+
       enviarNotificacionWebPush(responsePayload.solicitanteId, pushTitle, pushBody, {
-        url: `/calendar?search=${encodeURIComponent(responsePayload.eventoNombre || '')}`,
+        url: '/reserva/' + encodeURIComponent(responsePayload.eventoId),
         solicitudId: responsePayload.solicitudId,
       }).catch((pushErr) => {
         console.warn('[DISCOUNT-AUTH] Advertencia enviando web push:', pushErr.message);
       });
     }
 
-    return { ok: true, responsePayload };
+    return { ok: true, responsePayload, clearedUserIds, requesterNotification };
   } catch (err) {
     try { await conn.rollback(); } catch { /* noop */ }
     throw err;

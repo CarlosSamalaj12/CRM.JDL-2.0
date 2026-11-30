@@ -1,0 +1,628 @@
+/**
+ * theme-light/part-03.css — @layer base.theme (parte 3/4)
+ */
+@layer base.theme {
+    body:not(.informes-theme) #appShell.lum-calendar .lum-sidebar .logo {
+
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: none;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-sidebar .logo .topbarLogoImg {
+
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-sidebar .brandText .title {
+
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-sidebar .brandText .subtitle {
+
+    color: #94a3b8;
+    font-size: 12px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-sideNav, body:not(.informes-theme) #appShell.lum-calendar .lum-sideFooter {
+
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-helpCard {
+
+    margin: 8px 10px 6px;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    background: rgba(15, 23, 42, 0.45);
+    display: grid;
+    gap: 8px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-helpCardHead {
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-helpAvatar {
+
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #ecfeff;
+    background: linear-gradient(135deg, #0ea5e9, #0d9488);
+    border: 1px solid rgba(186, 230, 253, 0.6);
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-helpIdentity strong {
+
+    display: block;
+    color: #f8fafc;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-helpIdentity span {
+
+    display: block;
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-helpLink {
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    border-radius: 9px;
+    padding: 6px 8px;
+    color: #cbd5e1;
+    text-decoration: none;
+    background: rgba(30, 41, 59, 0.56);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    font-size: 12px;
+    font-weight: 600;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-helpLink:hover {
+
+    color: #f8fafc;
+    border-color: rgba(125, 211, 252, 0.5);
+    background: rgba(30, 58, 86, 0.7);
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickQtyField {
+
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid #d3e4fe;
+    border-radius: 10px;
+    background: #eff4ff;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsQuickQtyField > span {
+
+    font-size: 12px;
+    font-weight: 800;
+    color: #334155;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-sideNav {
+
+    flex: 1 1 auto;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-sideItem {
+
+    width: 100%;
+    min-height: 46px;
+    border: 0;
+    border-left: 4px solid transparent;
+    border-radius: 0 10px 10px 0;
+    padding: 10px 14px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: none;
+    justify-content: flex-start;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-sideItem .material-symbols-outlined {
+
+    font-size: 20px;
+    line-height: 1;
+
+    font-size: 20px;
+    line-height: 1;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-sideItem:hover {
+
+    color: #e2e8f0;
+    background: rgba(30, 41, 59, 0.82);
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-sideItem.isActive {
+
+    color: #ffffff;
+    border-left-color: var(--ui-accent);
+    background: rgba(30, 41, 59, 0.9);
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-sideCta {
+
+    padding: 6px 12px 10px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-sideCta .btnPrimary {
+
+    width: 100%;
+    min-height: 48px;
+    border-radius: 10px;
+    border: 0;
+    background: var(--ui-accent);
+    color: #ffffff;
+    box-shadow: none;
+    font-weight: 700;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-sideCta .btnPrimary:hover {
+    background: #0d9488;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-main {
+
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 16px 18px;
+    gap: 14px;
+    overflow: hidden;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .topbar {
+
+    min-height: 66px;
+    padding: 10px 16px;
+    border: 1px solid #d3e4fe;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: none;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .toolbar {
+
+    gap: 10px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .btn, body:not(.informes-theme) #appShell.lum-calendar .iconBtn {
+
+    min-height: 40px;
+    border-radius: 10px;
+    border: 1px solid #d3e4fe;
+    background: #eff4ff;
+    color: #374151;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .nav {
+
+    border-radius: 10px;
+    border: 1px solid #d3e4fe;
+    background: #f2f6ff;
+    overflow: hidden;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .weekLabel {
+
+    min-width: 210px;
+    font-weight: 700;
+    color: #0b1c30;
+    background: #ffffff;
+    border-left: 1px solid #d3e4fe;
+    border-right: 1px solid #d3e4fe;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .select > span {
+
+    display: none;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .select select {
+
+    min-width: 120px;
+    min-height: 40px;
+    border-radius: 10px;
+    border: 1px solid #d3e4fe;
+    background: #f2f6ff;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-search {
+
+    min-width: 300px;
+    border-radius: 999px;
+    border: 1px solid #d3e4fe;
+    background: #eff4ff;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .lum-search input {
+
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .topbarUserBadge {
+
+    width: 34px;
+    height: 34px;
+    border: 1px solid #c5c6cd;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .welcomeUser {
+
+    color: #45474c;
+    font-size: 12px;
+    font-weight: 600;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .legend {
+
+    min-height: 52px;
+    border-radius: 12px;
+    border: 1px solid #d3e4fe;
+    background: #ffffff;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .calendar {
+
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: 12px;
+    border: 1px solid #d3e4fe;
+    background: #ffffff;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .daysHeader {
+
+    background: #eff4ff;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .timeCol {
+
+    background: #ffffff;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .gridWrap, body:not(.informes-theme) #appShell.lum-calendar .grid {
+
+    background: #ffffff;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .event {
+
+    border-radius: 8px;
+    border: 1px solid #c5c6cd;
+    box-shadow: none;
+  }
+    @media (max-width: 1100px) {
+  body:not(.informes-theme) #appShell.lum-calendar .lum-search {
+
+      min-width: 180px;
+    }
+
+    #appShell.lum-calendar .weekLabel  {
+
+      min-width: 150px;
+    }
+  }
+    @media (max-width: 900px) {
+  body:not(.informes-theme) #appShell.lum-calendar .lum-sidebar {
+
+      width: 86px;
+      min-width: 86px;
+      padding: 16px 8px;
+    }
+
+    #appShell.lum-calendar .lum-sidebar .brandText,
+    #appShell.lum-calendar .lum-sideItem span:not(.material-symbols-outlined),
+    #appShell.lum-calendar .lum-sideCta .btnPrimary,
+    #appShell.lum-calendar .lum-helpCard  {
+
+      display: none;
+    }
+
+    #appShell.lum-calendar .lum-sideItem  {
+
+      border-left-width: 0;
+      border-radius: 10px;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    #appShell.lum-calendar .lum-sideCta  {
+
+      display: none;
+    }
+
+    #appShell.lum-calendar .lum-main  {
+
+      padding: 10px;
+    }
+  }
+    /* === NEXUS RESERVATION LAYOUT (EXACT MATCH PASS) === */
+  body:not(.informes-theme) #modalBackdrop {
+
+    background: rgba(248, 249, 255, 0.96);
+    padding: 14px 16px;
+    align-items: flex-start;
+  }
+    body:not(.informes-theme) #modalBackdrop .modal {
+
+    width: min(1240px, calc(100vw - 28px));
+    max-height: calc(100vh - 28px);
+    margin: 0 auto;
+    border-radius: 18px;
+    border: 1px solid #d3e4fe;
+    background: #f8f9ff;
+    box-shadow: 0 14px 38px rgba(11, 28, 48, 0.13);
+  }
+    body:not(.informes-theme) #modalBackdrop .eventModalMain {
+
+    min-height: 0;
+    background: transparent;
+  }
+    body:not(.informes-theme) #modalBackdrop .modalHeader {
+
+    min-height: 86px;
+    padding: 18px 18px 12px;
+    background: #f8f9ff;
+    border-bottom: 1px solid #d3e4fe;
+  }
+    body:not(.informes-theme) #modalBackdrop .modalHeaderCopy {
+
+    align-items: flex-start;
+  }
+    body:not(.informes-theme) #modalBackdrop .modalTitle {
+
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: #0b1c30;
+  }
+    body:not(.informes-theme) #modalBackdrop .quoteTableWrap {
+
+    border: 1px solid #d3e4fe;
+    border-radius: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: #ffffff;
+    scrollbar-color: #94a3b8 #e2e8f0;
+    scrollbar-width: thin;
+  }
+    body:not(.informes-theme) #modalBackdrop .quoteTableWrap::-webkit-scrollbar {
+
+    height: 10px;
+  }
+    body:not(.informes-theme) #modalBackdrop .quoteTableWrap::-webkit-scrollbar-track {
+
+    background: #e2e8f0;
+    border-radius: 999px;
+  }
+    body:not(.informes-theme) #modalBackdrop .quoteTableWrap::-webkit-scrollbar-thumb {
+
+    background: #94a3b8;
+    border-radius: 999px;
+  }
+    body:not(.informes-theme) #modalBackdrop .quoteTable thead th {
+
+    background: #eff4ff;
+    color: #45474c;
+    border-bottom: 1px solid #d3e4fe;
+  }
+    body:not(.informes-theme) #modalBackdrop .quoteTable tbody td {
+
+    border-bottom: 1px solid #d3e4fe;
+  }
+    body:not(.informes-theme) #modalBackdrop .quoteTable tbody tr:nth-child(even) td {
+
+    background: #f8f9ff;
+  }
+    body:not(.informes-theme) #modalBackdrop .modalFooter {
+
+    padding: 12px;
+    background: #e5eeff;
+    border-top: 1px solid #d3e4fe;
+    border-radius: 0 0 14px 14px;
+  }
+    @media (max-width: 1180px) {
+
+    #modalBackdrop .modalTitle  {
+
+      font-size: 32px;
+    }
+  }
+    /* === RESERVAR SALON FLAT CANVAS (NO FLOATING WINDOW) === */
+  body:not(.informes-theme) #appShell.lum-calendar #modalBackdrop {
+
+    left: 256px;
+    width: calc(100vw - 256px);
+    background: #f0f3fa;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding: 22px 26px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    overflow: auto;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #modalBackdrop .modal {
+
+    width: min(1260px, calc(100vw - 308px));
+    max-height: none;
+    margin: 0;
+    border-radius: 16px;
+    border: 1px solid #cddcf1;
+    background: #f8f9ff;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #modalBackdrop .modalHeader {
+
+    background: #f8f9ff;
+    border-bottom: 1px solid #d3e4fe;
+    min-height: 112px;
+    padding: 16px 18px 12px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #modalBackdrop .modalHeaderCopy {
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #modalBackdrop .modalHeaderBrand {
+
+    display: none;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #modalBackdrop .modalHeaderLogo {
+
+    display: none;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #modalBackdrop .modalHeaderText {
+
+    display: grid;
+    gap: 4px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #modalBackdrop .modalTitle {
+
+    font-size: 52px;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+    color: #091426;
+    margin: 0;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #modalBackdrop .modalSubtitle {
+
+    color: #334155;
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 500;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #modalBackdrop .modalHeader .iconBtn {
+
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    border-radius: 12px;
+    border: 1px solid #b8c7df;
+    background: #eaf0fb;
+    color: #475569;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) #modalBackdrop .modalHeader .modalBackBtn {
+
+    min-height: 36px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid #b8c7df;
+    background: #eaf0fb;
+    color: #334155;
+    margin-right: 8px;
+    white-space: nowrap;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #modalBackdrop .modalFooter {
+
+    border-top: 1px solid #d3e4fe;
+    background: #e5eeff;
+    box-shadow: none;
+  }
+    @media (max-width: 900px) {
+  body:not(.informes-theme) #appShell.lum-calendar #modalBackdrop {
+
+      left: 86px;
+      width: calc(100vw - 86px);
+      padding: 10px;
+    }
+
+    #appShell.lum-calendar #modalBackdrop .modal  {
+
+      width: calc(100vw - 106px);
+    }
+
+    #appShell.lum-calendar #modalBackdrop .modalTitle  {
+
+      font-size: 36px;
+    }
+
+    #appShell.lum-calendar #modalBackdrop .modalSubtitle  {
+
+      font-size: 16px;
+    }
+  }
+    @media (max-width: 700px) {
+  body:not(.informes-theme) #appShell.lum-calendar #modalBackdrop {
+
+      left: 0;
+      width: 100vw;
+      padding: 0;
+    }
+
+    #appShell.lum-calendar #modalBackdrop .modal  {
+
+      width: 100vw;
+      border-radius: 0;
+      border: 0;
+    }
+  }
+    /* Safety guard: never render decorative logo/pseudo element over reservation title */
+  body:not(.informes-theme) #modalBackdrop .modalHeaderBrand, body:not(.informes-theme) #modalBackdrop .modalHeaderLogo, body:not(.informes-theme) #modalBackdrop .modalTitle::before, body:not(.informes-theme) #modalBackdrop .modalTitle::after, body:not(.informes-theme) #modalBackdrop .modalHeader::before, body:not(.informes-theme) #modalBackdrop .modalHeader::after {
+
+    content: none;
+    display: none;
+    background: none;
+    background-image: none;
+  }
+    /* === CALENDAR TOPBAR + LEGEND FIXES === */
+  body:not(.informes-theme) #appShell.lum-calendar .topbar {
+
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    overflow: visible;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .topbar > .toolbar:first-child {
+
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: visible;
+    overflow-y: visible;
+    padding-bottom: 2px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .topbar > .toolbar:last-child {
+
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    min-width: fit-content;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .topbar .btn, body:not(.informes-theme) #appShell.lum-calendar .topbar .iconBtn, body:not(.informes-theme) #appShell.lum-calendar .topbar .select select, body:not(.informes-theme) #appShell.lum-calendar .topbar .lum-search {
+
+    height: 42px;
+    min-height: 42px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .topbar .lum-search {
+
+    min-width: 300px;
+    width: 300px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    overflow: hidden;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar .topbar .lum-search .material-symbols-outlined {
+
+    flex: 0 0 auto;
+    font-size: 20px;
+    line-height: 1;
+    color: #334155;
+  }
+}

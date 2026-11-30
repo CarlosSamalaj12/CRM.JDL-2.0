@@ -3,7 +3,31 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 const quoteModalPath = new URL('../src/modules/calendar/components/QuoteModal.jsx', import.meta.url);
-const searchModulePath = new URL('../src/modules/search/SearchModule.jsx', import.meta.url);
+const quoteDesktopViewPath = new URL('../src/modules/calendar/components/quoteModal/QuoteDesktopView.jsx', import.meta.url);
+const quoteCatalogGridPath = new URL('../src/modules/calendar/components/quoteModal/QuoteCatalogAndCartGrid.jsx', import.meta.url);
+const quoteDocPanelPath = new URL('../src/modules/calendar/components/quoteModal/QuoteDocSettingsPanel.jsx', import.meta.url);
+const quotePrintModalsPath = new URL('../src/modules/calendar/components/quoteModal/quotePrintModals.js', import.meta.url);
+const quoteModalCssPath = new URL('../src/modules/calendar/components/QuoteModal.css', import.meta.url);
+const searchModulePath = new URL('../src/modules/search/components/searchExport.js', import.meta.url);
+
+async function readCssWithImports(entryUrl) {
+  const code = await readFile(entryUrl, 'utf8');
+  const imports = [...code.matchAll(/@import\s+['"]\.\/([^'"]+)['"]\s*;/g)];
+  if (!imports.length) return code;
+  const parts = await Promise.all(imports.map((m) => readCssWithImports(new URL(`./${m[1]}`, entryUrl))));
+  return `${code}\n${parts.join('\n')}`;
+}
+
+async function readQuoteModalSources() {
+  const [main, desktop, grid, docPanel, modals] = await Promise.all([
+    readFile(quoteModalPath, 'utf8'),
+    readFile(quoteDesktopViewPath, 'utf8'),
+    readFile(quoteCatalogGridPath, 'utf8'),
+    readFile(quoteDocPanelPath, 'utf8'),
+    readFile(quotePrintModalsPath, 'utf8'),
+  ]);
+  return `${main}\n${desktop}\n${grid}\n${docPanel}\n${modals}`;
+}
 
 test('la exportación usa un único import de ExcelJS compatible con navegador', async () => {
   const source = await readFile(searchModulePath, 'utf8');
@@ -13,50 +37,55 @@ test('la exportación usa un único import de ExcelJS compatible con navegador',
 });
 
 test('cada servicio ofrece solamente el icono rojo para eliminar', async () => {
-  const source = await readFile(quoteModalPath, 'utf8');
+  const source = await readQuoteModalSources();
+  const cssSource = await readCssWithImports(quoteModalCssPath);
   const rowActionButtons = source.match(/className="qp-row-action-btn(?: btn-del)?"/g) ?? [];
 
   assert.equal(rowActionButtons.length, 1);
-  assert.match(source, /\.qp-row-action-btn \{[\s\S]{0,350}color: #ef4444;/);
+  assert.match(cssSource, /\.qp-row-action-btn \{[\s\S]{0,350}color: #ef4444;/);
   assert.match(source, /className="qp-row-action-btn btn-del"[\s\S]{0,500}aria-label=\{`Eliminar servicio[\s\S]{0,300}<Trash2 className="qp-delete-icon"/);
-  assert.match(source, /#qp-root \.qp-row-action-btn\.btn-del::after \{ display: none !important; \}/);
-  assert.match(source, /#qp-root \.qp-row-action-btn \.qp-delete-icon \{[\s\S]{0,400}stroke: #dc2626 !important;[\s\S]{0,150}visibility: visible !important;/);
+  assert.match(cssSource, /#qp-root \.qp-row-action-btn\.btn-del::after \{ display: none !important; \}/);
+  assert.match(cssSource, /#qp-root \.qp-row-action-btn \.qp-delete-icon \{[\s\S]{0,400}stroke: #dc2626 !important;[\s\S]{0,150}visibility: visible !important;/);
   assert.doesNotMatch(source, /<span>Eliminar<\/span>/);
   assert.doesNotMatch(source, /onClick=\{\(\) => handleMoveSingle\(item\.rowId/);
   assert.doesNotMatch(source, /onClick=\{\(\) => handleDuplicateSingle\(item\.rowId\)\}/);
 });
 
 test('la fila seleccionada muestra una marca independiente dentro del cuadro', async () => {
-  const source = await readFile(quoteModalPath, 'utf8');
+  const source = await readQuoteModalSources();
+  const cssSource = await readCssWithImports(quoteModalCssPath);
 
   assert.match(source, /aria-selected=\{selectedItemIds\.has\(item\.rowId\)\}/);
   assert.match(source, /aria-label=\{`Seleccionar servicio \$\{item\.name/);
-  assert.match(source, /tr\.sel td \{ background: #dbeafe !important;/);
-  assert.match(source, /tr\.sel td:first-child \{ box-shadow: inset 4px 0 #2563eb !important;/);
-  assert.match(source, /\.qp-checkbox-control\.is-checked \.qp-checkbox-indicator \{[\s\S]{0,150}background: #10b981;/);
+  assert.match(cssSource, /tr\.sel td \{ background: #dbeafe !important;/);
+  assert.match(cssSource, /tr\.sel td:first-child \{ box-shadow: inset 4px 0 #2563eb !important;/);
+  assert.match(cssSource, /\.qp-checkbox-control\.is-checked \.qp-checkbox-indicator \{[\s\S]{0,150}background: #10b981;/);
   assert.match(source, /className=\{`qp-checkbox-control \$\{selectedItemIds\.has\(item\.rowId\) \? 'is-checked' : ''\}`\}/);
   assert.match(source, /selectedItemIds\.has\(item\.rowId\) && <Check className="qp-checkbox-check"/);
 });
 
 test('el encabezado no repite las acciones disponibles en la barra flotante', async () => {
-  const source = await readFile(quoteModalPath, 'utf8');
-  const headerStart = source.indexOf('className="qp-cart-sticky-header"');
-  const headerEnd = source.indexOf('{menuMontajeSummary.count > 0', headerStart);
-  const header = source.slice(headerStart, headerEnd);
+  const [gridSource, desktopSource] = await Promise.all([
+    readFile(quoteCatalogGridPath, 'utf8'),
+    readFile(quoteDesktopViewPath, 'utf8'),
+  ]);
+  const headerStart = gridSource.indexOf('className="qp-cart-sticky-header"');
+  const headerEnd = gridSource.indexOf('{menuMontajeSummary.count > 0', headerStart);
+  const header = gridSource.slice(headerStart, headerEnd);
 
   assert.ok(headerStart >= 0 && headerEnd > headerStart);
   assert.doesNotMatch(header, /selectedItemIds|Duplicar|Subir|Bajar|Limpiar|Deseleccionar/);
-  assert.match(source, /className="qp-floating-selection-bar"/);
+  assert.match(desktopSource, /className="qp-floating-selection-bar"/);
 });
 
 test('modal de selección de formato de impresión erradica emojis y utiliza Bento cards con SVG minimalistas', async () => {
-  const source = await readFile(quoteModalPath, 'utf8');
+  const source = await readFile(quotePrintModalsPath, 'utf8');
   const cssPath = new URL('../src/modules/calendar/components/quoteMobile.css', import.meta.url);
-  const cssSource = await readFile(cssPath, 'utf8');
+  const cssSource = await readCssWithImports(cssPath);
 
-  // Verifica que promptPrintFormatModal no use emojis del sistema
-  const fnStart = source.indexOf('const promptPrintFormatModal = () => {');
-  const fnEnd = source.indexOf('const handleSaveQuote = async () => {', fnStart);
+  // Verifica que showPrintFormatModal no use emojis del sistema
+  const fnStart = source.indexOf('export function showPrintFormatModal');
+  const fnEnd = source.indexOf('export function showQuoteSavedModal', fnStart);
   assert.ok(fnStart >= 0 && fnEnd > fnStart);
   const modalCode = source.slice(fnStart, fnEnd);
 
@@ -77,15 +106,14 @@ test('modal de selección de formato de impresión erradica emojis y utiliza Ben
 });
 
 test('modal de cotización guardada erradica el check verde genérico de SweetAlert y emojis, usando animación SVG y Bento cards', async () => {
-  const source = await readFile(quoteModalPath, 'utf8');
+  const source = await readFile(quotePrintModalsPath, 'utf8');
   const cssPath = new URL('../src/modules/calendar/components/quoteMobile.css', import.meta.url);
-  const cssSource = await readFile(cssPath, 'utf8');
+  const cssSource = await readCssWithImports(cssPath);
 
-  // Verifica que promptQuoteSavedModal no use emojis del sistema ni icon: 'success'
-  const fnStart = source.indexOf('const promptQuoteSavedModal = (finalQuote) => {');
-  const fnEnd = source.indexOf('const handleSaveQuote = async () => {', fnStart);
-  assert.ok(fnStart >= 0 && fnEnd > fnStart);
-  const modalCode = source.slice(fnStart, fnEnd);
+  // Verifica que showQuoteSavedModal no use emojis del sistema ni icon: 'success'
+  const fnStart = source.indexOf('export function showQuoteSavedModal');
+  assert.ok(fnStart >= 0);
+  const modalCode = source.slice(fnStart);
 
   assert.doesNotMatch(modalCode, /🖨️|💬|❌/);
   assert.match(modalCode, /icon:\s*null/);

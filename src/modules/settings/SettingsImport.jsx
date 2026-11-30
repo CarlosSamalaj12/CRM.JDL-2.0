@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
+import { readExcelSheetsAsMatrices } from '../../utils/excelUtils';
 import { toast } from '../../utils/toast';
 import api from '../../services/api';
 import {
@@ -53,7 +53,10 @@ export default function SettingsImport() {
       confirmPhase.style.display = '';
       const msgEl = confirmPhase.querySelector('.import-confirm-msg');
       if (msgEl && errors?.valid !== undefined) {
-        msgEl.innerHTML = `Se detectaron <strong>${errors.valid.toLocaleString()}</strong> fila(s) listas para importar.<br/><span style="font-size:12px;color:#64748b">(${errors.newCount || 0} nuevas, ${errors.updateCount || 0} actualizaciones)</span><br/>¿Deseas importarlas ahora?`;
+        const validCount = Number(errors.valid) || 0;
+        const newCount = Number(errors.newCount) || 0;
+        const updateCount = Number(errors.updateCount) || 0;
+        msgEl.innerHTML = `Se detectaron <strong>${validCount.toLocaleString()}</strong> fila(s) listas para importar.<br/><span style="font-size:12px;color:#64748b">(${newCount} nuevas, ${updateCount} actualizaciones)</span><br/>¿Deseas importarlas ahora?`;
       }
     } else if (mode === 'errors' && errorsPhase) {
       errorsPhase.style.display = '';
@@ -62,7 +65,7 @@ export default function SettingsImport() {
       if (listEl && errors) {
         listEl.innerHTML = errors.map(e =>
           `<div style="padding:8px 10px;border-bottom:1px solid #fee2e2;font-size:12.5px;text-align:left;display:flex;gap:8px">
-            <span style="color:#94a3b8;white-space:nowrap;min-width:40px">Fila ${e.row}</span>
+            <span style="color:#94a3b8;white-space:nowrap;min-width:40px">Fila ${escHtml(e.row)}</span>
             <span style="color:#dc2626;font-weight:600;white-space:nowrap">${escHtml(e.field)}</span>
             <span style="color:#475569">${escHtml(e.message)}</span>
           </div>`
@@ -197,9 +200,14 @@ export default function SettingsImport() {
   const handleFile = async (type, file) => {
     if (!file || working) return;
     const ext = file.name.split('.').pop().toLowerCase();
-    if (!['csv', 'xlsx', 'xls'].includes(ext)) {
-      toast('Solo se aceptan archivos CSV (.csv) o Excel (.xlsx / .xls).');
-      return;    }
+    if (ext === 'xls') {
+      toast('El formato antiguo .xls (Excel 97-2003) ya no es compatible por seguridad. Guárdalo como .xlsx o .csv e intenta de nuevo.');
+      return;
+    }
+    if (!['csv', 'xlsx'].includes(ext)) {
+      toast('Solo se aceptan archivos CSV (.csv) o Excel (.xlsx).');
+      return;
+    }
       setWorking(type);
     try {
       let rows;
@@ -208,27 +216,22 @@ export default function SettingsImport() {
         rows = parseCsvRows(text);
       } else {
         const buffer = await file.arrayBuffer();
-        const workbook = XLSX.read(buffer, { type: 'array' });
-        
+        const sheets = await readExcelSheetsAsMatrices(buffer);
+
         // Seleccionar la hoja que contenga datos reales (ignora hojas de solo diccionario)
-        let targetSheet = null;
         let jsonData = [];
-        for (const sheetName of workbook.SheetNames) {
-          const s = workbook.Sheets[sheetName];
-          const data = XLSX.utils.sheet_to_json(s, { defval: '', header: 1 });
+        for (const sheet of sheets) {
+          const data = sheet.rows;
           if (data.length >= 2) {
             const firstRowStr = data[0].map((c) => String(c || '').toLowerCase()).join(' ');
             if (!firstRowStr.includes('diccionario') || data[0].length > 2) {
-              targetSheet = s;
               jsonData = data;
               break;
             }
           }
         }
-        if (!targetSheet) {
-          const fallbackName = workbook.SheetNames[workbook.SheetNames.length - 1] || workbook.SheetNames[0];
-          targetSheet = workbook.Sheets[fallbackName];
-          jsonData = targetSheet ? XLSX.utils.sheet_to_json(targetSheet, { defval: '', header: 1 }) : [];
+        if (!jsonData.length && sheets.length > 0) {
+          jsonData = sheets[sheets.length - 1]?.rows || sheets[0]?.rows || [];
         }
 
         if (jsonData.length < 2) {
@@ -372,117 +375,6 @@ export default function SettingsImport() {
 
   return (
     <div className="settings-data-section">
-      <style>{`
-        .settings-import-grid {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 16px;
-          margin: 12px 0 6px 0;
-        }
-        .settings-import-card {
-          border: 1px solid var(--ui-border);
-          border-radius: 14px;
-          padding: 16px;
-          background: var(--ui-surface-soft) !important;
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-        }
-        .settings-import-card-title {
-          font-size: 14px;
-          font-weight: 800;
-          color: var(--ui-text) !important;
-          margin: 0;
-        }
-        .settings-import-card-desc {
-          font-size: 12.5px;
-          color: var(--ui-text-soft) !important;
-          line-height: 1.45;
-          margin: 0;
-          flex-grow: 1;
-        }
-        .settings-import-card-actions {
-          display: flex;
-          gap: 8px;
-          flex-wrap: wrap;
-        }
-        .settings-import-card {
-          transition: none;
-        }
-        .settings-import-btn-outline {
-          min-height: 36px;
-          padding: 0 12px;
-          background: var(--ui-surface) !important;
-          color: var(--ui-text-soft) !important;
-          border: 1px solid var(--ui-border-strong) !important;
-          border-radius: 10px;
-          font-size: 12.5px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: background 0.15s ease, color 0.15s ease;
-          box-shadow: none !important;
-        }
-        .settings-import-btn-outline:hover {
-          background: var(--ui-surface-muted) !important;
-          color: var(--ui-text) !important;
-        }
-        .settings-import-btn-primary {
-          min-height: 36px;
-          padding: 0 12px;
-          background: var(--ui-primary) !important;
-          color: #ffffff !important;
-          border: 1px solid transparent !important;
-          border-radius: 10px;
-          font-size: 12.5px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: background 0.15s ease;
-          box-shadow: none !important;
-        }
-        .settings-import-btn-primary:hover {
-          background: var(--ui-primary-strong) !important;
-        }
-        .settings-import-card-dragover {
-          border-color: #6366f1 !important;
-          background: #eef2ff !important;
-          box-shadow: 0 0 0 3px rgba(99,102,241,0.2), inset 0 0 0 1px rgba(99,102,241,0.1) !important;
-          transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-        }
-        .settings-import-drop-hint {
-          text-align: center;
-          padding: 8px 12px;
-          background: #6366f1;
-          color: #fff;
-          font-size: 13px;
-          font-weight: 700;
-          border-radius: 10px;
-        }
-        .settings-required-badge {
-          display: inline-block;
-          background: #fee2e2;
-          color: #dc2626;
-          font-size: 10px;
-          font-weight: 700;
-          padding: 1px 6px;
-          border-radius: 4px;
-          margin-left: 4px;
-        }
-        .settings-column-badge.required {
-          border-color: #dc2626 !important;
-          background: #fef2f2 !important;
-          color: #dc2626 !important;
-        }
-        @media (max-width: 860px) {
-          .settings-import-grid {
-            grid-template-columns: repeat(2, 1fr);
-          }
-        }
-        @media (max-width: 640px) {
-          .settings-import-grid {
-            grid-template-columns: 1fr;
-          }
-        }
-      `}</style>
 
       <p className="settings-data-desc">
         Carga masivamente reservas, empresas o encargados. Descarga la plantilla, llénala en Excel y súbela. <strong>Importa primero empresas y luego encargados.</strong>
@@ -717,7 +609,7 @@ export default function SettingsImport() {
             })}
           </div>
           <div style={{ fontSize: '11px', color: '#94a3b8', lineHeight: 1.6 }}>
-            <strong>Formatos aceptados:</strong> CSV (.csv), Excel (.xlsx) o Excel 97-2003 (.xls).
+            <strong>Formatos aceptados:</strong> CSV (.csv) o Excel (.xlsx).
             <br />Primera fila: nombres de columna. Filas siguientes: tus datos.
           </div>
         </div>
@@ -753,9 +645,9 @@ export default function SettingsImport() {
         </div>
       </details>
 
-      <input ref={eventsInputRef} type="file" id="settingsImportEventsFile" accept=".csv,.xlsx,.xls" hidden onChange={(event) => handleFile('eventos', event.target.files?.[0])} />
-      <input ref={companiesInputRef} type="file" id="settingsImportCompaniesFile" accept=".csv,.xlsx,.xls" hidden onChange={(event) => handleFile('empresas', event.target.files?.[0])} />
-      <input ref={managersInputRef} type="file" id="settingsImportManagersFile" accept=".csv,.xlsx,.xls" hidden onChange={(event) => handleFile('encargados', event.target.files?.[0])} />
+      <input ref={eventsInputRef} type="file" id="settingsImportEventsFile" accept=".csv,.xlsx" hidden onChange={(event) => handleFile('eventos', event.target.files?.[0])} />
+      <input ref={companiesInputRef} type="file" id="settingsImportCompaniesFile" accept=".csv,.xlsx" hidden onChange={(event) => handleFile('empresas', event.target.files?.[0])} />
+      <input ref={managersInputRef} type="file" id="settingsImportManagersFile" accept=".csv,.xlsx" hidden onChange={(event) => handleFile('encargados', event.target.files?.[0])} />
     </div>
   );
 }

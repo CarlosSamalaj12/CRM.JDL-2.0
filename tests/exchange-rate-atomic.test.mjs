@@ -83,8 +83,9 @@ test('quoteFinancials.js enriquece automáticamente cotizaciones en USD con tota
 });
 
 test('QuoteModal.jsx calcula y guarda totalGtq y exchangeRate al guardar cotizaciones en USD', () => {
-  const quoteModalPath = path.join(projectRoot, 'src', 'modules', 'calendar', 'components', 'QuoteModal.jsx');
-  const quoteModalCode = fs.readFileSync(quoteModalPath, 'utf8');
+  const quoteSaveHookPath = path.join(projectRoot, 'src', 'modules', 'calendar', 'components', 'quoteModal', 'hooks', 'useQuoteSaveAndPrint.js');
+  const quoteModalCode = fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'calendar', 'components', 'QuoteModal.jsx'), 'utf8') + '\n' +
+    fs.readFileSync(quoteSaveHookPath, 'utf8');
 
   assert.ok(quoteModalCode.includes('getExchangeRateApi'), 'Debe importar getExchangeRateApi');
   assert.ok(quoteModalCode.includes('totalGtq'), 'Debe persistir totalGtq');

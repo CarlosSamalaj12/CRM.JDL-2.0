@@ -77,7 +77,9 @@ test('db/migrations, settings y eventsQuoteService.js definen columnas MariaDB y
   const migCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'db', 'migrations', '03_eventsAndQuotes.js'), 'utf8');
   const settingsRoutesCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'routes', 'settingsRoutes.js'), 'utf8');
   const settingsValCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'validators', 'settingsValidators.js'), 'utf8');
-  const legacyCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'legacyStateService.js'), 'utf8');
+  const legacyDir = path.join(projectRoot, 'backend', 'src', 'services', 'legacyState');
+  const legacyCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'legacyStateService.js'), 'utf8') + '\n' +
+    fs.readdirSync(legacyDir).map(f => fs.readFileSync(path.join(legacyDir, f), 'utf8')).join('\n');
   const quoteSvcCode = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'eventsQuoteService.js'), 'utf8');
 
   // Migraciones MariaDB
@@ -104,7 +106,9 @@ test('stateService.js exporta métodos atómicos getTipConfigApi y saveTipConfig
 });
 
 test('printUtils.js imprime propinas SOLO en cotización + contrato (completa) y las omite en estándar', () => {
-  const printUtilsCode = fs.readFileSync(path.join(projectRoot, 'src', 'utils', 'printUtils.js'), 'utf8');
+  const printDir = path.join(projectRoot, 'src', 'utils', 'print');
+  const printUtilsCode = fs.readFileSync(path.join(projectRoot, 'src', 'utils', 'printUtils.js'), 'utf8') + '\n' +
+    fs.readdirSync(printDir).map(f => fs.readFileSync(path.join(printDir, f), 'utf8')).join('\n');
 
   // Verificación de tokens de contrato
   assert.ok(printUtilsCode.includes('PROPINA'), 'printUtils.js debe definir token PROPINA');
@@ -149,8 +153,12 @@ test('SettingsMain.jsx y SettingsPropinas.jsx conectan el panel de configuració
 });
 
 test('Reportería (ReportsVentas y ReportsContabilidad) identifica propinas sin inflar metas de la empresa', () => {
-  const ventasCode = fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsVentas.jsx'), 'utf8');
-  const contaCode = fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsContabilidad.jsx'), 'utf8');
+  const ventasDir = path.join(projectRoot, 'src', 'modules', 'reports', 'ventas');
+  const ventasCode = fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsVentas.jsx'), 'utf8') + '\n' +
+    fs.readdirSync(ventasDir).map(f => fs.readFileSync(path.join(ventasDir, f), 'utf8')).join('\n');
+  const contaDir = path.join(projectRoot, 'src', 'modules', 'reports', 'contabilidad');
+  const contaCode = fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsContabilidad.jsx'), 'utf8') + '\n' +
+    fs.readdirSync(contaDir).map(f => fs.readFileSync(path.join(contaDir, f), 'utf8')).join('\n');
 
   assert.ok(ventasCode.includes('totalPropinas'), 'ReportsVentas debe totalizar propinas del personal por separado');
   assert.ok(ventasCode.includes('Propina (periodo)'), 'ReportsVentas debe mostrar indicador de propinas en barra de resumen');

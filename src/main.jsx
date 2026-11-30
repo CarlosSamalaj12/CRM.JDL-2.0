@@ -1,10 +1,12 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App.jsx';
 
-import './styles/global-scoped.css';
-import './styles/design-system-scoped.css';
-import './styles/responsive-mobile.css';
+import './styles/layers.css';
+import './styles/tokens.css';
+import './styles/base/index.css';
+import './styles/utilities.css';
+
+import App from './App.jsx';
 
 import { CURRENT_VERSION, forcePurgeAndLogout } from './services/versionService';
 

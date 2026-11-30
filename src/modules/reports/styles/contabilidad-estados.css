@@ -1,0 +1,7 @@
+/**
+ * Barrel CSS modular para contabilidad-estados.css (@layer modules).
+ * Parciales menores a 1,000 líneas conservando el orden exacto de cascada.
+ */
+@import './contabilidad-estados/part-01.css';
+@import './contabilidad-estados/part-02.css';
+@import './contabilidad-estados/part-03.css';

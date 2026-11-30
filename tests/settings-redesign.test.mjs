@@ -4,6 +4,14 @@ import test from 'node:test';
 
 const settingsMainPath = new URL('../src/modules/settings/SettingsMain.jsx', import.meta.url);
 const settingsCssPath = new URL('../src/modules/settings/settings.css', import.meta.url);
+
+async function readCssWithImports(entryUrl) {
+  const code = await readFile(entryUrl, 'utf8');
+  const imports = [...code.matchAll(/@import\s+['"]\.\/([^'"]+)['"]\s*;/g)];
+  if (!imports.length) return code;
+  const parts = await Promise.all(imports.map((m) => readCssWithImports(new URL(`./${m[1]}`, entryUrl))));
+  return `${code}\n${parts.join('\n')}`;
+}
 const settingsUsuariosManagerPath = new URL('../src/modules/settings/SettingsUsuariosManager.jsx', import.meta.url);
 
 test('SettingsMain define las 6 secciones ejecutivas en el sidebar de cápsulas con badges', async () => {
@@ -104,7 +112,7 @@ test('SettingsUsuariosManager acepta initialTab para aterrizar en usuarios o equ
 });
 
 test('settings.css contiene los estilos exactos de la maqueta de referencia', async () => {
-  const css = await readFile(settingsCssPath, 'utf8');
+  const css = await readCssWithImports(settingsCssPath);
 
   // Cabecera JL
   assert.match(css, /\.settings-brand-avatar/);
@@ -135,7 +143,7 @@ test('settings.css contiene los estilos exactos de la maqueta de referencia', as
 });
 
 test('settings.css implementa diseño responsivo móvil completo para el panel de configuración', async () => {
-  const css = await readFile(settingsCssPath, 'utf8');
+  const css = await readCssWithImports(settingsCssPath);
 
   // Media queries responsive
   assert.match(css, /@media\s*\(\s*max-width:\s*880px\s*\)/);

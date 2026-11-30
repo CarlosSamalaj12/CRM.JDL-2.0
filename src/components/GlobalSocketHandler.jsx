@@ -2,9 +2,8 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import socketService from '../services/socketService';
 import authService from '../services/authService';
+import api from '../services/api';
 import { toastDiscountRequest, toastDiscountResolution, toastTaskNotification } from '../utils/toast';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 
 /**
  * Componente global que escucha eventos Socket.IO críticos para todo el CRM
@@ -41,11 +40,7 @@ export default function GlobalSocketHandler() {
         isCompleted: data.tipo === 'tarea_completada',
         onAction: () => {
           if (data.id) {
-            const token = localStorage.getItem('token');
-            fetch(`${API_BASE_URL}/api/notificaciones/${data.id}/leer`, {
-              method: 'PATCH',
-              headers: token ? { Authorization: `Bearer ${token}` } : {},
-            })
+            api.patch(`/api/notificaciones/${data.id}/leer`, {})
               .then(() => window.dispatchEvent(new CustomEvent('notificacion:updated')))
               .catch(() => {});
           }
@@ -58,20 +53,41 @@ export default function GlobalSocketHandler() {
     const onWindowNotif = (e) => handleTaskNotification(e.detail);
     window.addEventListener('notificacion:created', onWindowNotif);
 
-    // 1. Escuchar solicitudes entrantes de descuento (para usuarios autorizadores)
+    // 1. Escuchar solicitudes entrantes de descuento (para usuarios autorizadores y administradores)
     const unsubDiscountAuth = socketService.on('discount-auth-request', (data) => {
       const curUser = authService.getCurrentUser();
-      if (!curUser || curUser.canAuthorizeDiscount !== true) return;
-      if (data.autorizadorId && String(data.autorizadorId).trim() !== String(curUser.id).trim()) return;
+      const isAuthorizer =
+        curUser?.canAuthorizeDiscount === true ||
+        String(curUser?.role || curUser?.rol || '').trim().toLowerCase() === 'admin';
+      if (!curUser || !isAuthorizer) return;
+
+      const curId = String(curUser.id || '').trim();
+      if (data.solicitanteId && String(data.solicitanteId).trim() === curId) return;
+
+      if (Array.isArray(data.autorizadorIds)) {
+        const targets = data.autorizadorIds.map((id) => String(id).trim());
+        if (!targets.includes(curId)) return;
+      } else if (data.autorizadorId && String(data.autorizadorId).trim() !== curId) {
+        return;
+      }
 
       const eventName = data.eventoNombre || data.eventoId || 'Desconocido';
       const clientName = data.eventoCliente || '';
-      const amount = `Q ${Number(data.montoDescuento || 0).toLocaleString('es-GT', { minimumFractionDigits: 2 })}`;
+      const formattedMonto = Number(data.montoDescuento || 0).toLocaleString('es-GT', {
+        minimumFractionDigits: 2,
+      });
+      const amount =
+        String(data.tipoDescuento || '').trim().toUpperCase() === 'PERCENT'
+          ? `${Number(data.valorDescuento || 0)}% (Q ${formattedMonto})`
+          : `Q ${formattedMonto}`;
 
       toastDiscountRequest({
+        solicitudId: data.solicitudId,
         eventName,
         clientName,
         amount,
+        solicitanteName: data.solicitanteNombre || '',
+        editado: Boolean(data.editado),
         onAction: () => navigate('/autorizaciones'),
       });
 

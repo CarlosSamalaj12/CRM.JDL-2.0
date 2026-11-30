@@ -1,0 +1,560 @@
+/**
+ * theme-modals-quote/part-03.css — @layer base.theme (parte 3/4)
+ */
+@layer base.theme {
+    @media (max-width: 920px) {
+  body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .modalTitle {
+
+      font-size: 38px;
+    }
+
+    #appShell.lum-calendar #quoteBackdrop .modalSubtitle  {
+
+      font-size: 19px;
+    }
+
+    #appShell.lum-calendar #quoteBackdrop .quoteFooterRow  {
+
+      left: 0;
+    }
+
+    #appShell.lum-calendar #quoteBackdrop .quoteFooterRow .rightActions  {
+
+      grid-template-columns: 1fr;
+    }
+
+    #appShell.lum-calendar #quoteBackdrop .quoteSaveProgress  {
+
+      max-width: none;
+      width: 100%;
+    }
+  }
+    /* === END QUOTE TARGET MOCKUP THEME (FLAT) === */
+  /* === QUOTE SERVICE PANEL HOTFIX (LAYOUT) === */
+  body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteServicePanel .quoteWorkbenchFields {
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "date qty"
+      "search search"
+      "actions actions";
+    gap: 12px;
+    align-items: start;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteServicePanel .quoteWorkbenchFields > .field {
+
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteServicePanel .quoteWorkbenchFields > .field:nth-of-type(1) {
+
+    grid-area: date;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteServicePanel .quoteWorkbenchFields > .field:nth-of-type(2) {
+
+    grid-area: search;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteServicePanel .quoteWorkbenchFields > .field:nth-of-type(3) {
+
+    grid-area: qty;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteServicePanel .quoteWorkbenchActions {
+
+    grid-area: actions;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteServicePanel .quoteWorkbenchActions .btn {
+
+    width: 100%;
+    min-height: 40px;
+    white-space: nowrap;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteServicePanel #quoteServiceSearch, body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteServicePanel #quoteServiceQty {
+
+    width: 100%;
+  }
+    @media (max-width: 920px) {
+  body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteServicePanel .quoteWorkbenchFields {
+
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "date"
+        "search"
+        "qty"
+        "actions";
+    }
+
+    #appShell.lum-calendar #quoteBackdrop .quoteServicePanel .quoteWorkbenchActions  {
+
+      grid-template-columns: 1fr;
+    }
+  }
+    /* === END QUOTE SERVICE PANEL HOTFIX (LAYOUT) === */
+  /* === QUOTE UI POLISH HOTFIX (BUTTONS/COLORS/ICONS) === */
+  body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteServicePanel .quoteWorkbenchActions .btn, body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteTemplatePanel .quoteWorkbenchTemplateActions .btn, body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteFooterRow .rightActions .btn {
+
+    border: 1px solid #b8c8dc;
+    background: #edf3fb;
+    color: #0f223f;
+    border-radius: 8px;
+    box-shadow: none;
+    font-weight: 700;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteServicePanel .quoteWorkbenchActions .btn:hover, body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteTemplatePanel .quoteWorkbenchTemplateActions .btn:hover, body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteFooterRow .rightActions .btn:hover {
+
+    background: #e2ecf9;
+    border-color: #a9bdd6;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quotePageBody select, body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quotePageBody select option, body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quotePageBody select optgroup {
+
+    background: #ffffff;
+    color: #12233c;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quotePageBody select:focus {
+
+    border-color: #7aa6d7;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.12);
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteItemActionCell {
+
+    text-align: center;
+    vertical-align: middle;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteRemoveBtn {
+
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0;
+    border-radius: 10px;
+    border: 1px solid #efb2b2;
+    background: #ffeaea;
+    color: #b42318;
+    display: inline-grid;
+    place-items: center;
+    line-height: 1;
+    font-size: 16px;
+    font-weight: 700;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteRemoveBtn:hover {
+
+    background: #ffdede;
+    border-color: #e58d8d;
+    color: #8e1f1f;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteSpinBtn {
+
+    border: 1px solid #b9cbe0;
+    background: #e8f0fa;
+    color: #16365e;
+  }
+    body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteSpinBtn:hover {
+
+    background: #dce9f9;
+  }
+    /* === END QUOTE UI POLISH HOTFIX (BUTTONS/COLORS/ICONS) === */
+  /* Quote mode: hide calendar topbar completely to avoid cropped strip on top. */
+  body:not(.informes-theme) body.quoteModeOpen #appShell .lum-main > .topbar {
+
+    display: none;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop {
+
+    inset: 0 0 0 256px;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quotePageModal {
+
+    min-height: calc(100vh - 28px);
+  }
+    @media (max-width: 900px) {
+  body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop {
+
+      inset: 0 0 0 86px;
+    }
+  }
+    @media (max-width: 700px) {
+  body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop {
+
+      inset: 0;
+    }
+  }
+    /* Quote mode: keep company/event data panel visible (search/select institution). */
+  body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteDocPanelCard {
+
+    display: block;
+  }
+    /* Quote mode hard-fix: prevent company data panel from rendering behind composer layout. */
+  body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop.quoteDocVisible .quoteDocPanelCard, body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteDocPanelCard:not([hidden]) {
+
+    display: block;
+    position: static;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    inset: auto;
+    z-index: 6;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop.quoteDocVisible .quoteDocFold, body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteDocPanelCard:not([hidden]) .quoteDocFold {
+
+    position: static;
+    transform: none;
+    inset: auto;
+    max-height: none;
+    overflow: visible;
+    z-index: 6;
+  }
+    /* Absolute fallback: if JS marks panel visible, never allow theme rules to hide it. */
+  body:not(.informes-theme) #quoteBackdrop .quoteDocPanelCard.isForceVisible, body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteDocPanelCard.isForceVisible {
+
+    display: block;
+    visibility: visible;
+    opacity: 1;
+    position: static;
+    transform: none;
+    inset: auto;
+    z-index: 8;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteDocPanelCard.isForceHidden, body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteDocPanelCard.isForceHidden {
+
+    display: none;
+    visibility: hidden;
+    opacity: 0;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteDocPanelCard.isForceVisible .quoteDocFold, body:not(.informes-theme) #appShell.lum-calendar #quoteBackdrop .quoteDocPanelCard.isForceVisible .quoteDocFold {
+
+    position: static;
+    transform: none;
+    inset: auto;
+    max-height: none;
+    overflow: visible;
+  }
+    /* Detached overlay mode for quote company data panel. */
+  body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached {
+
+    z-index: 10050;
+    background: #f8fbff;
+    border: 1px solid #cfe0f4;
+    border-radius: 14px;
+    box-shadow: 0 24px 50px rgba(2, 6, 23, 0.22);
+    overflow: hidden;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached .quoteDocFold {
+
+    display: block;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached .quoteDocFold > summary {
+
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 16px;
+    border-bottom: 1px solid #d7e3f3;
+    background: linear-gradient(180deg, #f3f7fd, #ecf2fb);
+    color: #102a4a;
+    font-size: 15px;
+    font-weight: 800;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached .quoteDocFold > summary::-webkit-details-marker {
+
+    display: none;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached .quoteDocGrid {
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+    padding: 14px 16px 16px;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached .quoteDocCol {
+
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached .quoteDocRow {
+
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached .quoteDocRow > span, body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached .field > span {
+
+    font-size: 12px;
+    font-weight: 700;
+    color: #425b7a;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached input, body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached select, body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached textarea {
+
+    width: 100%;
+    min-height: 40px;
+    border: 1px solid #b8cce3;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #0f223a;
+    padding: 8px 12px;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached input:focus, body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached select:focus, body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached textarea:focus {
+
+    outline: none;
+    border-color: #7aa6d7;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.12);
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached .quoteDocInline {
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached .quoteCompanySearchWrap {
+
+    flex: 1 1 280px;
+    min-width: 220px;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached .quotePayPicker {
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached small.hint {
+
+    color: #607690;
+    font-size: 11px;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached .btn {
+
+    min-height: 40px;
+    border: 1px solid #b8cce3;
+    background: #edf3fb;
+    color: #0f223f;
+    border-radius: 10px;
+    font-weight: 700;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached .btn:hover {
+
+    background: #e2ecf9;
+    border-color: #a9bdd6;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached .quoteDocGrid::-webkit-scrollbar, body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached::-webkit-scrollbar {
+
+    width: 10px;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached .quoteDocGrid::-webkit-scrollbar-thumb, body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached::-webkit-scrollbar-thumb {
+
+    background: linear-gradient(180deg, #9ec1e7, #7ea9d8);
+    border-radius: 999px;
+  }
+    body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached .quoteDocGrid::-webkit-scrollbar-track, body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached::-webkit-scrollbar-track {
+
+    background: #e9f0f9;
+    border-radius: 999px;
+  }
+    @media (max-width: 1100px) {
+  body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached {
+
+      left: 96px;
+      right: 12px;
+      top: 72px;
+      bottom: 76px;
+    }
+  }
+    @media (max-width: 760px) {
+  body:not(.informes-theme) .quoteDocPanelCard.quoteDocDetached {
+
+      left: 10px;
+      right: 10px;
+      top: 10px;
+      bottom: 10px;
+    }
+
+    .quoteDocPanelCard.quoteDocDetached .quoteDocGrid  {
+
+      grid-template-columns: 1fr;
+    }
+  }
+    /* === Quote Cart Visual Refresh === */
+  body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemsPanel {
+
+    border: 1px solid #cfdcf0;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #fbfdff 0%, #f3f8ff 100%);
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemsPanelHead {
+
+    background: linear-gradient(180deg, #eef5ff 0%, #e5effd 100%);
+    border-bottom: 1px solid #cfdcf0;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemsPanelHead .quoteCardTitle {
+
+    color: #0f2f57;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemsPanelText {
+
+    color: #587393;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemsTableWrap {
+
+    border-radius: 10px;
+    border: 1px solid #d8e3f2;
+    background: #ffffff;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemsTable thead th {
+
+    background: linear-gradient(180deg, #edf4ff 0%, #e4eefc 100%);
+    border-bottom: 1px solid #cfdbec;
+    color: #264366;
+    font-weight: 800;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemsTable tbody td {
+
+    border-bottom: 1px solid #e8eef7;
+    background: #ffffff;
+    vertical-align: middle;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemsTable tbody tr:nth-child(even) td {
+
+    background: #f8fbff;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemsTable tbody tr:hover td {
+
+    background: #eef5ff;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemModeBadge {
+
+    display: none;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemModeBadge.isManual {
+
+    display: none;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemNameInput {
+
+    border-radius: 10px;
+    border: 1px solid #b8cce3;
+    background: #ffffff;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemServiceStack {
+
+    display: grid;
+    gap: 8px;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemServiceRow {
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteDetailBtn {
+
+    display: none;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteDetailBtn:hover {
+
+    display: none;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemDetailPreview {
+
+    display: none;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemDescriptionInput {
+
+    display: none;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteSimpleInput {
+
+    border-radius: 10px;
+    border: 1px solid #b8cce3;
+    background: #ffffff;
+    min-height: 40px;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemQtyCell .quoteSimpleInput, body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemPriceCell .quoteSimpleInput {
+
+    width: 126px;
+    min-width: 126px;
+    margin-right: 4px;
+    text-align: right;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemQtyCell .quoteSimpleInput {
+
+    width: 64px;
+    min-width: 64px;
+    margin-right: 0;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemDateCell, body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemQtyCell, body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemPriceCell, body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemActionCell {
+
+    white-space: nowrap;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteItemDateLabel {
+
+    margin-bottom: 6px;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quotePaxReadonly {
+
+    background: #f3f7ff;
+    color: #547196;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteSpinBtn {
+
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    border-radius: 8px;
+    border: 1px solid #b8cce3;
+    background: #edf4ff;
+    color: #1f4b82;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteSpinBtn .material-symbols-outlined {
+
+    font-size: 16px;
+    line-height: 1;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteRemoveBtn {
+
+    border: 1px solid #f2b7b7;
+    background: #fff1f1;
+    color: #9f1d1d;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteRemoveBtn .material-symbols-outlined {
+
+    font-size: 18px;
+    line-height: 1;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteCurrencyPicker {
+
+    background: #f4f8ff;
+    border: 1px solid #bfd1e7;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteCurrencyBtn {
+
+    width: 46px;
+    height: 42px;
+    min-width: 46px;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+  }
+    body:not(.informes-theme) body.quoteModeOpen #appShell.lum-calendar #quoteBackdrop .quoteCurrencyBtn .material-symbols-outlined {
+
+    font-size: 20px;
+    line-height: 1;
+  }
+}

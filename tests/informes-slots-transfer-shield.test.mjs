@@ -33,7 +33,9 @@ test('informeRoutes.js registra endpoints para chequeo de informes de evento y r
 });
 
 test('legacyStateService.js y db/migrations eliminan el desfase ciego de fechas y protegen enlaces id_ocupacion de informes_eventos', () => {
-  const legacyContent = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'legacyStateService.js'), 'utf8');
+  const legacyDir = path.join(projectRoot, 'backend', 'src', 'services', 'legacyState');
+  const legacyContent = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'services', 'legacyStateService.js'), 'utf8') + '\n' +
+    fs.readdirSync(legacyDir).map(f => fs.readFileSync(path.join(legacyDir, f), 'utf8')).join('\n');
   const migIndexContent = fs.readFileSync(path.join(projectRoot, 'backend', 'src', 'db', 'migrations', 'index.js'), 'utf8');
 
   // Verificar eliminación del trigger destructivo de intervalo de días

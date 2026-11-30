@@ -5,6 +5,14 @@ import test from 'node:test';
 const kanbanPath = new URL('../src/modules/informes/pages/Kanban.jsx', import.meta.url);
 const eventCardPath = new URL('../src/modules/informes/components/EventCard.jsx', import.meta.url);
 const searchCssPath = new URL('../src/modules/search/search.css', import.meta.url);
+
+async function readCssWithImports(entryUrl) {
+  const code = await readFile(entryUrl, 'utf8');
+  const imports = [...code.matchAll(/@import\s+['"]\.\/([^'"]+)['"]\s*;/g)];
+  if (!imports.length) return code;
+  const parts = await Promise.all(imports.map((m) => readCssWithImports(new URL(`./${m[1]}`, entryUrl))));
+  return `${code}\n${parts.join('\n')}`;
+}
 const webPushHelperPath = new URL('../backend/src/helpers/webPushHelper.js', import.meta.url);
 const webPushServicePath = new URL('../src/services/webPushService.js', import.meta.url);
 const swPath = new URL('../public/sw.js', import.meta.url);
@@ -25,7 +33,7 @@ test('EventCard.jsx reacciona a highlightNotaId abriendo su cajón de notas', as
 });
 
 test('search.css no tiene selectores descontextualizados que arruinen los view-toggle-btn de Kanban', async () => {
-  const source = await readFile(searchCssPath, 'utf8');
+  const source = await readCssWithImports(searchCssPath);
 
   // No debe tener .view-toggle-btn desnudo
   assert.doesNotMatch(source, /(?:^|\n)\.view-toggle-btn\s*\{/);

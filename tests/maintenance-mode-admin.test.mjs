@@ -23,9 +23,11 @@ describe('Sistema de Mantenimiento y Acceso de Administrador JDL-ADMIN-2026', ()
 
   it('MaintenancePage.jsx implementa modal interactivo, llamada atómica a /api/maintenance/disable y bypass seguro', () => {
     const pageCode = fs.readFileSync(path.join(rootDir, 'src/components/MaintenancePage.jsx'), 'utf-8');
+    const maintSvcCode = fs.readFileSync(path.join(rootDir, 'src/services/maintenanceService.js'), 'utf-8');
 
-    assert.ok(pageCode.includes("const ADMIN_CODE = 'JDL-ADMIN-2026';"), 'MaintenancePage debe definir ADMIN_CODE = JDL-ADMIN-2026');
-    assert.ok(pageCode.includes('/api/maintenance/disable'), 'MaintenancePage debe invocar /api/maintenance/disable');
+    assert.ok(!pageCode.includes('JDL-ADMIN-2026'), 'MaintenancePage no debe hardcodear códigos secretos en el cliente');
+    assert.ok(pageCode.includes('verifyMaintenanceCodeApi'), 'MaintenancePage debe verificar códigos mediante el servidor');
+    assert.ok(`${pageCode}\n${maintSvcCode}`.includes('/api/maintenance/disable'), 'MaintenancePage/maintenanceService debe invocar /api/maintenance/disable');
     assert.ok(pageCode.includes('handleDisableMaintenance'), 'Debe contar con la función handleDisableMaintenance');
     assert.ok(pageCode.includes('handleBypassOnly'), 'Debe contar con la función handleBypassOnly');
     assert.ok(pageCode.includes('crm_maintenance_bypass'), 'Debe persistir crm_maintenance_bypass en sessionStorage');

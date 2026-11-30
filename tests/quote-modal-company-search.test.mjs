@@ -4,8 +4,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 test('QuoteModal.jsx elimina el bucle de companySearchQuery al borrar y busca solo con Enter', () => {
-  const file = path.resolve('src/modules/calendar/components/QuoteModal.jsx');
-  const content = fs.readFileSync(file, 'utf8');
+  const quoteDir = path.resolve('src/modules/calendar/components/quoteModal');
+  const content = [
+    fs.readFileSync(path.resolve('src/modules/calendar/components/QuoteModal.jsx'), 'utf8'),
+    fs.readFileSync(path.join(quoteDir, 'QuoteMobileView.jsx'), 'utf8'),
+    fs.readFileSync(path.join(quoteDir, 'QuoteDesktopView.jsx'), 'utf8'),
+    fs.readFileSync(path.join(quoteDir, 'QuoteDocSettingsPanel.jsx'), 'utf8'),
+    fs.readFileSync(path.join(quoteDir, 'QuoteCatalogAndCartGrid.jsx'), 'utf8'),
+    fs.readFileSync(path.join(quoteDir, 'hooks', 'useQuoteCompanyManagement.js'), 'utf8'),
+  ].join('\n');
 
   // 1. Debe haber eliminado el useEffect problemático que restauraba la empresa cuando companySearchQuery estaba vacío
   assert.strictEqual(

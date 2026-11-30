@@ -6,7 +6,11 @@ import path from 'node:path';
 const projectRoot = process.cwd();
 
 test('reports.css: Definición blindada de clases globales para botones y filtros', () => {
-  const css = fs.readFileSync(path.join(projectRoot, 'src/modules/reports/reports.css'), 'utf8');
+  const css = fs
+    .readdirSync(path.join(projectRoot, 'src/modules/reports/styles'), { recursive: true })
+    .filter((f) => String(f).endsWith('.css'))
+    .map((f) => fs.readFileSync(path.join(projectRoot, 'src/modules/reports/styles', String(f)), 'utf8'))
+    .join('\n');
 
   // 1. PDF / Imprimir (Rojo Ejecutivo)
   assert.ok(css.includes('.reports-btn-pdf'), 'reports.css debe definir .reports-btn-pdf');
@@ -57,7 +61,11 @@ test('Reportes: Adopción consistente de botones de exportación y acción rápi
   const contabilidad = fs.readFileSync(path.join(projectRoot, 'src/modules/reports/ReportsContabilidad.jsx'), 'utf8');
   assert.ok(contabilidad.includes('reports-btn-excel'), 'ReportsContabilidad debe usar reports-btn-excel');
 
-  const institucion = fs.readFileSync(path.join(projectRoot, 'src/modules/reports/ReportsInstitucion.jsx'), 'utf8');
+  const instDir = path.join(projectRoot, 'src/modules/reports/institucion');
+  const institucion = [
+    fs.readFileSync(path.join(projectRoot, 'src/modules/reports/ReportsInstitucion.jsx'), 'utf8'),
+    ...fs.readdirSync(instDir).map(f => fs.readFileSync(path.join(instDir, f), 'utf8')),
+  ].join('\n');
   assert.ok(institucion.includes('reports-btn-excel'), 'ReportsInstitucion debe usar reports-btn-excel');
 
   const ocupacionBarras = fs.readFileSync(path.join(projectRoot, 'src/modules/reports/ReportsOcupacionBarras.jsx'), 'utf8');

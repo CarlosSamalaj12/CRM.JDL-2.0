@@ -1,5 +1,6 @@
 import * as exchangeRateService from '../services/exchangeRateService.js';
 import { emitChange } from '../helpers/socketEvents.js';
+import { devErrorDetail } from '../middlewares/errorHandler.js';
 
 function emitExchangeRateUpdate(req, action, extra = {}) {
   if (req.io) {
@@ -48,7 +49,7 @@ export async function addHistory(req, res) {
       return res.status(error.statusCode).json({ ok: false, code: error.code, message: error.message });
     }
     console.error('Error al agregar registro de tipo de cambio:', error);
-    return res.status(500).json({ ok: false, message: 'Error al registrar tipo de cambio.', detail: error.message });
+    return res.status(500).json({ ok: false, message: 'Error al registrar tipo de cambio.', ...devErrorDetail(error) });
   }
 }
 
@@ -63,7 +64,7 @@ export async function updateHistory(req, res) {
       return res.status(error.statusCode).json({ ok: false, code: error.code, message: error.message });
     }
     console.error('Error al actualizar registro de tipo de cambio:', error);
-    return res.status(500).json({ ok: false, message: 'Error al actualizar tipo de cambio.', detail: error.message });
+    return res.status(500).json({ ok: false, message: 'Error al actualizar tipo de cambio.', ...devErrorDetail(error) });
   }
 }
 
@@ -78,7 +79,7 @@ export async function deleteHistory(req, res) {
       return res.status(error.statusCode).json({ ok: false, code: error.code, message: error.message });
     }
     console.error('Error al eliminar registro de tipo de cambio:', error);
-    return res.status(500).json({ ok: false, message: 'Error al eliminar tipo de cambio.', detail: error.message });
+    return res.status(500).json({ ok: false, message: 'Error al eliminar tipo de cambio.', ...devErrorDetail(error) });
   }
 }
 
@@ -92,6 +93,6 @@ export async function saveQuick(req, res) {
       return res.status(error.statusCode).json({ ok: false, code: error.code, message: error.message });
     }
     console.error('Error al guardar tipo de cambio legado:', error);
-    return res.status(500).json({ ok: false, message: 'Error al guardar tipo de cambio.', detail: error.message });
+    return res.status(500).json({ ok: false, message: 'Error al guardar tipo de cambio.', ...devErrorDetail(error) });
   }
 }

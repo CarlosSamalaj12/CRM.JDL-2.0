@@ -116,6 +116,10 @@ export async function createUser(u) {
     ]
   );
 
+  const safeUserPayload = { ...(u || {}) };
+  delete safeUserPayload.password;
+  delete safeUserPayload.contrasena;
+
   return {
     ok: true,
     id,
@@ -123,7 +127,7 @@ export async function createUser(u) {
     email,
     rol,
     activo,
-    user: { ...u, id },
+    user: { ...safeUserPayload, id },
     message: 'Usuario creado exitosamente.',
   };
 }

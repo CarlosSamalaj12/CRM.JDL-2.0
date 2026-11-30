@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import './DatePickerPopover.css';
 
 const MONTH_NAMES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -229,30 +230,6 @@ export default function DatePickerPopover({
         fontFamily: 'Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
       }}
     >
-      <style>{`
-        @keyframes datePickerPop {
-          from {
-            opacity: 0;
-            transform: translateY(-4px) scale(0.98);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-          }
-        }
-        .dp-safari-input::-webkit-calendar-picker-indicator {
-          cursor: pointer;
-          opacity: 0.6;
-          padding: 0;
-          margin: 0;
-          transform: scale(0.85);
-        }
-        .dp-safari-input::-webkit-inner-spin-button {
-          display: none;
-          -webkit-appearance: none;
-        }
-      `}</style>
-
       {/* ─── TABS HEADER (Minimalist SVGs, NO emojis) ─── */}
       <div style={{
         display: 'flex',

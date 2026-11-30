@@ -1,4 +1,5 @@
 import * as checklistPublicService from '../services/checklistPublicService.js';
+import { devErrorDetail } from '../middlewares/errorHandler.js';
 
 function getIo(req) {
   return req.io || req.app?.get?.('io') || null;
@@ -12,7 +13,7 @@ function handleServiceError(res, error, fallbackMsg) {
     });
   }
   console.error(`[ChecklistPublic] ${fallbackMsg}:`, error?.message || error);
-  return res.status(500).json({ message: fallbackMsg, detail: error?.message });
+  return res.status(500).json({ message: fallbackMsg, ...devErrorDetail(error) });
 }
 
 export async function createLink(req, res) {

@@ -57,9 +57,13 @@ test('Rediseño Bento de Reserva: Archivo CSS dedicado existe y contiene las cla
   assert.match(css, /#007A64/);
 });
 
+const RESERVATION_FORM_DIR = path.join(ROOT_DIR, 'src', 'modules', 'calendar', 'components', 'reservationForm');
+const readReservationFormBundle = () => fs.readFileSync(RESERVATION_FORM_PATH, 'utf-8') + '\n' +
+  fs.readdirSync(RESERVATION_FORM_DIR).map(f => fs.readFileSync(path.join(RESERVATION_FORM_DIR, f), 'utf-8')).join('\n');
+
 test('Rediseño Bento de Reserva: ReservationForm.jsx integra la arquitectura de maqueta y preserva lógica de negocio', () => {
   assert.ok(fs.existsSync(RESERVATION_FORM_PATH), 'ReservationForm.jsx debe existir');
-  const jsx = fs.readFileSync(RESERVATION_FORM_PATH, 'utf-8');
+  const jsx = readReservationFormBundle();
 
   // Import de reservationBento.css
   assert.match(jsx, /import\s+['"]\.\/reservationBento\.css['"]/);
@@ -138,7 +142,7 @@ test('Rediseño Bento de Reserva: Calendar.jsx monta el modal flotante centrado 
 });
 
 test('Rediseño Bento de Reserva: Erradicación total de emojis en layout Bento y uso de iconos SVG minimalistas', () => {
-  const jsx = fs.readFileSync(RESERVATION_FORM_PATH, 'utf-8');
+  const jsx = fs.readFileSync(path.join(RESERVATION_FORM_DIR, 'ReservationDesktopView.jsx'), 'utf-8');
   const bentoStartIdx = jsx.indexOf('className="res-bento-window"');
   assert.ok(bentoStartIdx > -1, 'Debe existir res-bento-window');
   const bentoContent = jsx.slice(bentoStartIdx);

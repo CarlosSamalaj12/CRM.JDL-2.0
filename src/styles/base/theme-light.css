@@ -1,0 +1,8 @@
+/**
+ * Barrel CSS modular para theme-light.css (@layer base.theme).
+ * Divide el archivo en parciales < 1,000 líneas conservando el orden exacto de cascada.
+ */
+@import './theme-light/part-01.css';
+@import './theme-light/part-02.css';
+@import './theme-light/part-03.css';
+@import './theme-light/part-04.css';

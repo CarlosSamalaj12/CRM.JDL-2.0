@@ -4,10 +4,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const projectRoot = process.cwd();
+const readVentasBundle = () => {
+  const dir = path.join(projectRoot, 'src', 'modules', 'reports', 'ventas');
+  return fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsVentas.jsx'), 'utf8') + '\n' +
+    fs.readdirSync(dir).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+};
 
 test('ReportsVentas.jsx define estructura moderna de columnas visibles sin inputs de checkbox desfigurados', () => {
-  const ventasPath = path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsVentas.jsx');
-  const code = fs.readFileSync(ventasPath, 'utf8');
+  const code = readVentasBundle();
 
   // Verifica que existe la lista de definiciones enriquecida
   assert.ok(code.includes('COLUMN_DEFINITIONS = ['), 'Debe definir COLUMN_DEFINITIONS');
@@ -33,16 +37,18 @@ test('ReportsVentas.jsx define estructura moderna de columnas visibles sin input
 });
 
 test('ReportsVentas.jsx y reports.css definen chips de estado compactos blindados contra botones inflados', () => {
-  const ventasPath = path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsVentas.jsx');
-  const code = fs.readFileSync(ventasPath, 'utf8');
+  const code = readVentasBundle();
 
   // Verifica que los chips de estado, vendedor y salón usen rpt-filter-chip y rpt-filter-chip-btn
   assert.ok(code.includes('className="rpt-filter-chip"'), 'Debe aplicar rpt-filter-chip a los chips');
   assert.ok(code.includes('className="rpt-filter-chip-btn"'), 'Debe aplicar rpt-filter-chip-btn al botón de remoción');
   assert.ok(code.includes('className="rpt-filter-chip-dot"'), 'Debe aplicar rpt-filter-chip-dot al indicador de color');
 
-  const cssPath = path.join(projectRoot, 'src', 'modules', 'reports', 'reports.css');
-  const css = fs.readFileSync(cssPath, 'utf8');
+  const css = fs
+    .readdirSync(path.join(projectRoot, 'src', 'modules', 'reports', 'styles'))
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'reports', 'styles', f), 'utf8'))
+    .join('\n');
 
   assert.ok(css.includes('.rpt-filter-chip'), 'reports.css debe definir .rpt-filter-chip');
   assert.ok(css.includes('height: 25px !important'), 'reports.css debe forzar altura compacta de 25px en chips');
@@ -54,8 +60,7 @@ test('ReportsVentas.jsx y reports.css definen chips de estado compactos blindado
 });
 
 test('ReportsVentas.jsx y reports.css implementan botón rojo Imprimir / PDF y reporte institucional sin hojas en blanco', () => {
-  const ventasPath = path.join(projectRoot, 'src', 'modules', 'reports', 'ReportsVentas.jsx');
-  const code = fs.readFileSync(ventasPath, 'utf8');
+  const code = readVentasBundle();
 
   // Verifica botón rojo en JSX y botón Excel al lado de Columnas con el mismo tamaño
   assert.ok(code.includes('className="rv-btn-print"'), 'Debe asignar la clase rv-btn-print al botón de imprimir');
@@ -76,8 +81,11 @@ test('ReportsVentas.jsx y reports.css implementan botón rojo Imprimir / PDF y r
   assert.ok(code.includes('total-row') || code.includes('TOTAL GENERAL'), 'handlePrint debe incluir fila de totales contables');
   assert.ok(code.includes('iframe') && code.includes('printFrame'), 'handlePrint debe incluir fallback por iframe contra bloqueadores de popups');
 
-  const cssPath = path.join(projectRoot, 'src', 'modules', 'reports', 'reports.css');
-  const css = fs.readFileSync(cssPath, 'utf8');
+  const css = fs
+    .readdirSync(path.join(projectRoot, 'src', 'modules', 'reports', 'styles'))
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => fs.readFileSync(path.join(projectRoot, 'src', 'modules', 'reports', 'styles', f), 'utf8'))
+    .join('\n');
 
   // Verifica que no haya blanket body * { visibility: hidden !important; } que deje todo en blanco
   assert.ok(!css.includes('@media print {\n  body * {\n    visibility: hidden !important;\n  }'), 'NO debe ocultar incondicionalmente body * en @media print');

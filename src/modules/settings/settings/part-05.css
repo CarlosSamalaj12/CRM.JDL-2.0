@@ -1,0 +1,227 @@
+/**
+ * settings/part-05.css — @layer modules (parte 5/5)
+ */
+@layer modules {
+    .equipo-info { flex: 1; min-width: 0; }
+    .equipo-nombre { font-size: 13.5px; font-weight: 700; color: #0f172a; }
+    .equipo-desc { font-size: 11.5px; color: #64748b; margin-top: 2px; }
+    .equipo-miembros { font-size: 11px; color: #0284c7; font-weight: 700; white-space: nowrap; flex-shrink: 0; background: #e0f2fe; padding: 3px 10px; border-radius: 9999px; }
+    .equipo-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .equipo-actions .settings-usr-icon-btn { width: 32px; height: 32px; padding: 0; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; transition: all 0.12s; display: flex; align-items: center; justify-content: center; color: #64748b; }
+    .equipo-actions .btn-edit-usuario:hover { color: #2563eb; border-color: #2563eb; background: #eff6ff; }
+    .equipo-actions .btn-delete-usuario:hover { color: #ef4444; border-color: #ef4444; background: #fef2f2; }
+    .equipo-form { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+    .equipo-form-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .equipo-form-row input { flex: 1 1 200px; height: 38px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; outline: none; background: #ffffff !important; color: #0f172a !important; box-sizing: border-box; }
+    .equipo-form-row input:focus { border-color: #2563eb; }
+    .equipo-form-row textarea { flex: 1 1 240px; min-height: 38px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; outline: none; background: #ffffff !important; color: #0f172a !important; resize: vertical; font-family: inherit; box-sizing: border-box; }
+    .equipo-form-row textarea:focus { border-color: #2563eb; }
+    .equipo-form-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .equipos-empty { padding: 40px; text-align: center; color: #94a3b8; font-size: 13px; }
+    /* Extraído de SettingsExport.jsx */
+    .settings-data-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-align: left;
+  }
+    .settings-data-desc {
+    font-size: 13.5px;
+    color: var(--ui-text-soft) !important;
+    line-height: 1.5;
+    margin: 0;
+  }
+    .settings-data-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 4px 0;
+  }
+    .settings-data-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    background: var(--ui-primary-soft) !important;
+    color: var(--ui-primary) !important;
+    border: 1px solid transparent !important;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: none !important;
+  }
+    .settings-data-btn:hover {
+    background: var(--ui-primary) !important;
+    color: #ffffff !important;
+  }
+    .settings-data-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+    .settings-data-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+  }
+    .settings-columns-details {
+    background: var(--ui-surface-muted) !important;
+    border-radius: 14px;
+    padding: 12px 16px;
+    border: 1px solid var(--ui-border);
+  }
+    .settings-columns-details-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ui-text) !important;
+    margin: 8px 0 6px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+    .settings-column-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+    .settings-column-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    background: var(--ui-surface) !important;
+    border: 1px solid var(--ui-border-strong) !important;
+    border-radius: 6px;
+    color: var(--ui-text-soft) !important;
+    font-family: var(--ui-font);
+  }
+    /* Extraído de SettingsImport.jsx */
+    .settings-import-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 12px 0 6px 0;
+  }
+    .settings-import-card {
+    border: 1px solid var(--ui-border);
+    border-radius: 14px;
+    padding: 16px;
+    background: var(--ui-surface-soft) !important;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+    .settings-import-card-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ui-text) !important;
+    margin: 0;
+  }
+    .settings-import-card-desc {
+    font-size: 12.5px;
+    color: var(--ui-text-soft) !important;
+    line-height: 1.45;
+    margin: 0;
+    flex-grow: 1;
+  }
+    .settings-import-card-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+    .settings-import-card {
+    transition: none;
+  }
+    .settings-import-btn-outline {
+    min-height: 36px;
+    padding: 0 12px;
+    background: var(--ui-surface) !important;
+    color: var(--ui-text-soft) !important;
+    border: 1px solid var(--ui-border-strong) !important;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+    box-shadow: none !important;
+  }
+    .settings-import-btn-outline:hover {
+    background: var(--ui-surface-muted) !important;
+    color: var(--ui-text) !important;
+  }
+    .settings-import-btn-primary {
+    min-height: 36px;
+    padding: 0 12px;
+    background: var(--ui-primary) !important;
+    color: #ffffff !important;
+    border: 1px solid transparent !important;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    box-shadow: none !important;
+  }
+    .settings-import-btn-primary:hover {
+    background: var(--ui-primary-strong) !important;
+  }
+    .settings-import-card-dragover {
+    border-color: #6366f1 !important;
+    background: #eef2ff !important;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.2), inset 0 0 0 1px rgba(99,102,241,0.1) !important;
+    transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+    .settings-import-drop-hint {
+    text-align: center;
+    padding: 8px 12px;
+    background: #6366f1;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 10px;
+  }
+    .settings-required-badge {
+    display: inline-block;
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: 4px;
+  }
+    .settings-column-badge.required {
+    border-color: #dc2626 !important;
+    background: #fef2f2 !important;
+    color: #dc2626 !important;
+  }
+    @media (max-width: 860px) {
+    .settings-import-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+    @media (max-width: 640px) {
+    .settings-import-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+    /* Extraído de SettingsUsers.jsx */
+    .usr-table { width: 100%; border-collapse: collapse; }
+    .usr-table th { background: #f1f5f9; color: #475569; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 14px; text-align: left; border-bottom: 2px solid #e2e8f0; }
+    .usr-table td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .usr-table tr:last-child td { border-bottom: none; }
+    .usr-table tr:hover td { background: #f8fafc; }
+    .role-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; border: 1px solid; }
+    .usr-icon-btn { background: none; border: none; cursor: pointer; padding: 6px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; transition: background 0.15s; }
+    .usr-switch { position: relative; display: inline-block; width: 38px; height: 22px; }
+    .usr-switch input { opacity: 0; width: 0; height: 0; }
+    .usr-slider { position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; border-radius: 22px; transition: 0.25s; }
+    .usr-slider:before { content: ''; position: absolute; height: 16px; width: 16px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.25s; }
+    input:checked + .usr-slider { background: #10b981; }
+    input:checked + .usr-slider:before { transform: translateX(16px); }
+    .usr-hide-phone { }
+    @media (max-width: 640px) { .usr-hide-phone { display: none; } }
+    .usr-table { min-width: 600px; width: 100%; border-collapse: separate; border-spacing: 0; }
+    .usr-table-wrapper { flex: 1; min-height: 0; overflow-y: auto; }
+}

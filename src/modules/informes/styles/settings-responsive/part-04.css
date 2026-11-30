@@ -1,0 +1,675 @@
+/**
+ * settings-responsive/part-04.css — @layer modules (parte 4/5)
+ */
+@layer modules {
+    @media (max-width: 768px) {
+    .iv-mobile-bottom-bar {
+      display: flex !important;
+      position: fixed !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 999 !important;
+      background: rgba(255, 255, 255, 0.95) !important;
+      backdrop-filter: blur(16px) !important;
+      -webkit-backdrop-filter: blur(16px) !important;
+      border-top: 1px solid rgba(226, 232, 240, 0.9) !important;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08), 0 -1px 3px rgba(0, 0, 0, 0.04) !important;
+      padding: 0.35rem 0.5rem max(16px, env(safe-area-inset-bottom, 16px)) !important;
+      align-items: center !important;
+      justify-content: space-around !important;
+      gap: 0.25rem !important;
+      box-sizing: border-box !important;
+      transform: translateZ(0) !important;
+      will-change: transform !important;
+    }
+
+    body.informes-theme.dark .iv-mobile-bottom-bar,
+    .dark .iv-mobile-bottom-bar {
+      background: rgba(15, 23, 42, 0.95) !important;
+      border-top-color: rgba(51, 65, 85, 0.85) !important;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4) !important;
+    }
+
+    .iv-mob-btn {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      max-width: 80px !important;
+      height: 42px !important;
+      padding: 0.15rem 0.1rem !important;
+      border-radius: 10px !important;
+      border: none !important;
+      background: transparent !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 2px !important;
+      color: var(--text-secondary, #64748b) !important;
+      cursor: pointer !important;
+      transition: all 0.15s ease !important;
+      -webkit-tap-highlight-color: transparent !important;
+      user-select: none !important;
+    }
+
+    .iv-mob-btn:active {
+      transform: scale(0.92) !important;
+      background: rgba(0, 0, 0, 0.04) !important;
+    }
+
+    body.informes-theme.dark .iv-mob-btn:active,
+    .dark .iv-mob-btn:active {
+      background: rgba(255, 255, 255, 0.06) !important;
+    }
+
+    .iv-mob-label {
+      font-size: 0.65rem !important;
+      font-weight: 600 !important;
+      line-height: 1.1 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      max-width: 100% !important;
+      letter-spacing: -0.01em !important;
+    }
+
+    /* Botón Volver */
+    .iv-mob-btn-secondary {
+      color: #64748b !important;
+    }
+    body.informes-theme.dark .iv-mob-btn-secondary,
+    .dark .iv-mob-btn-secondary {
+      color: #94a3b8 !important;
+    }
+
+    /* Botón PDF (Verde Esmeralda) */
+    .iv-mob-btn-pdf {
+      color: #059669 !important;
+      background: rgba(5, 150, 105, 0.08) !important;
+    }
+    body.informes-theme.dark .iv-mob-btn-pdf,
+    .dark .iv-mob-btn-pdf {
+      color: #34d399 !important;
+      background: rgba(5, 150, 105, 0.18) !important;
+    }
+
+    /* Botón Imprimir (Púrpura Primario) */
+    .iv-mob-btn-print {
+      color: #ffffff !important;
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35) !important;
+    }
+    .iv-mob-btn-print .iv-mob-label {
+      color: #ffffff !important;
+    }
+
+    /* Botón Colaborar */
+    .iv-mob-btn-colab {
+      color: #4f46e5 !important;
+    }
+    .iv-mob-btn-colab.active {
+      background: rgba(79, 70, 229, 0.12) !important;
+      color: #4338ca !important;
+      font-weight: 700 !important;
+    }
+    body.informes-theme.dark .iv-mob-btn-colab {
+      color: #818cf8 !important;
+    }
+    body.informes-theme.dark .iv-mob-btn-colab.active {
+      background: rgba(99, 102, 241, 0.22) !important;
+      color: #a5b4fc !important;
+    }
+
+    /* Botón Editar */
+    .iv-mob-btn-edit {
+      color: #d97706 !important;
+    }
+    body.informes-theme.dark .iv-mob-btn-edit,
+    .dark .iv-mob-btn-edit {
+      color: #fbbf24 !important;
+    }
+
+    /* Espacio al final del documento para no tapar contenido */
+    .informes-shell .informe-print-container {
+      padding-bottom: 95px !important;
+    }
+
+    .informes-shell.is-informe-view .mobile-hamburger-btn {
+      bottom: 84px !important;
+    }
+
+    /* Ocultar search bar y actions bar superiores en móvil para InformeView */
+    .informes-shell.is-informe-view .header-search-container {
+      display: none !important;
+    }
+    .informes-shell.is-informe-view .informe-actions-bar {
+      display: none !important;
+    }
+
+    /* Header de la app en móvil cuando está en informe: más compacto */
+    .informes-shell.is-informe-view .app-header {
+      padding: 0.35rem 0.65rem !important;
+      margin-bottom: 0.2rem !important;
+      gap: 0 !important;
+    }
+    .informes-shell.is-informe-view .header-top-row {
+      grid-template-rows: auto !important;
+      gap: 0 !important;
+    }
+
+    /* Colaboración como Bottom Sheet en móvil */
+    .colab-mobile-backdrop {
+      position: fixed !important;
+      inset: 0 !important;
+      background: rgba(15, 23, 42, 0.65) !important;
+      backdrop-filter: blur(6px) !important;
+      -webkit-backdrop-filter: blur(6px) !important;
+      z-index: 100000 !important;
+      animation: fadeInColab 0.2s ease forwards !important;
+    }
+
+    .colab-sidebar.colab-mobile-sheet {
+      position: fixed !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      max-height: 86dvh !important;
+      height: 86dvh !important;
+      z-index: 100001 !important;
+      border-radius: 24px 24px 0 0 !important;
+      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.32) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      margin-top: 0 !important;
+      animation: slideUpColab 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+      background: var(--bg-card, #ffffff) !important;
+      border: 1px solid var(--border) !important;
+      border-bottom: none !important;
+      overflow: hidden !important;
+    }
+
+    .colab-sidebar.colab-mobile-sheet .colab-sidebar-header {
+      padding: 8px 16px 12px 16px !important;
+      border-bottom: 1px solid var(--border) !important;
+    }
+
+    /* Proteger botones de colaboración contra regla genérica de .no-print button { width: 100% } */
+    .colab-sidebar button,
+    .colab-panel button,
+    .colab-tabs button,
+    .colab-input-row button,
+    .colab-send-btn {
+      width: auto !important;
+    }
+
+    @keyframes fadeInColab {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUpColab {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+       AJUSTES MÓVIL INFORME VIEW: 2 COLUMNAS PERFECTAMENTE CALIBRADAS SIN DESBORDE
+       ═══════════════════════════════════════════════════════════════════════════ */
+    html.informes-theme-root, body.informes-theme, .reports-root, .informes-shell {
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+    }
+
+    .informes-shell.is-informe-view {
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      background: #f8fafc !important;
+    }
+
+    .informes-shell.is-informe-view .app-shell,
+    .informes-shell.is-informe-view main,
+    .informes-shell.is-informe-view .informe-view-layout {
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Header del sistema en móvil: Mismo ancho y bordes alineados en flujo natural (nunca fijo sobre el documento) */
+    .informes-shell.is-informe-view .app-header {
+      position: relative !important;
+      top: auto !important;
+      left: auto !important;
+      right: auto !important;
+      width: auto !important;
+      max-width: none !important;
+      margin: 0.45rem 0.45rem 0.35rem 0.45rem !important;
+      border-radius: 8px !important;
+      border: 1px solid var(--border) !important;
+      padding: 0.35rem 0.65rem !important;
+      background: var(--bg-card, #ffffff) !important;
+      backdrop-filter: blur(16px) !important;
+      -webkit-backdrop-filter: blur(16px) !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+      z-index: 10 !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Contenedor del documento: Mismos márgenes laterales que el header */
+    .informes-shell.is-informe-view .informe-print-container,
+    .informe-view-layout .informe-print-container {
+      padding-top: 0 !important;
+      padding-bottom: calc(56px + max(16px, env(safe-area-inset-bottom, 16px)) + 14px) !important;
+      padding-left: 0.45rem !important;
+      padding-right: 0.45rem !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      margin: 0 !important;
+    }
+
+    .iv-documento {
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      box-sizing: border-box !important;
+      overflow-x: hidden !important;
+    }
+
+    /* Hojas del informe: Borde izquierdo y derecho alineados 1:1 con el header */
+    .iv-paper-sheet {
+      padding: 0.6rem 0.45rem !important;
+      border-radius: 8px !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      margin-bottom: 0.75rem !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+      border: 1px solid #e2e8f0 !important;
+      background: #ffffff !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+    }
+
+    /* Botón de Menú Flotante alineado a la derecha sin desbordar */
+    .informes-shell.is-informe-view .mobile-hamburger-btn {
+      position: fixed !important;
+      right: 0.45rem !important;
+      bottom: calc(56px + max(16px, env(safe-area-inset-bottom, 16px)) + 10px) !important;
+      width: 38px !important;
+      height: 38px !important;
+      border-radius: 50% !important;
+      background: rgba(20, 184, 166, 0.92) !important;
+      backdrop-filter: blur(8px) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
+      color: #ffffff !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.8) !important;
+      box-shadow: 0 3px 12px rgba(20, 184, 166, 0.35) !important;
+      z-index: 99990 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    .iv-mobile-bottom-bar {
+      position: fixed !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      z-index: 99995 !important;
+    }
+
+    /* Header del informe */
+    .iv-sheet-header {
+      gap: 0.4rem !important;
+      padding-bottom: 0.35rem !important;
+      align-items: flex-start !important;
+      flex-wrap: wrap !important;
+    }
+
+    .iv-sheet-brand {
+      gap: 0.4rem !important;
+      min-width: 0 !important;
+      flex: 1 1 auto !important;
+    }
+
+    .iv-sheet-logo-circle {
+      width: 30px !important;
+      height: 30px !important;
+      border-radius: 7px !important;
+      padding: 3px !important;
+    }
+
+    .iv-sheet-logo {
+      max-width: 22px !important;
+      max-height: 22px !important;
+    }
+
+    .iv-sheet-main-title {
+      font-size: 0.95rem !important;
+      letter-spacing: 0.03em !important;
+      line-height: 1.1 !important;
+    }
+
+    .iv-sheet-sub-title {
+      font-size: 0.52rem !important;
+      letter-spacing: 0.05em !important;
+    }
+
+    .iv-sheet-meta-badge {
+      flex: 0 0 auto !important;
+      align-items: flex-end !important;
+    }
+
+    .iv-cotizacion-pill {
+      font-size: 0.64rem !important;
+      padding: 0.15rem 0.45rem !important;
+    }
+
+    .iv-emision-date {
+      font-size: 0.54rem !important;
+    }
+
+    /* Grid de metadatos Página 1: 2 columnas en lugar de 4 */
+    .iv-meta-grid-full {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 0.3rem 0.5rem !important;
+      padding: 0.35rem 0.45rem !important;
+      margin-top: 0.4rem !important;
+    }
+
+    .iv-mg-cell {
+      min-width: 0 !important;
+    }
+
+    .iv-mg-label {
+      font-size: 0.52rem !important;
+    }
+
+    .iv-mg-val {
+      font-size: 0.72rem !important;
+      word-break: break-word !important;
+    }
+
+    .iv-pax-tag {
+      font-size: 0.65rem !important;
+      padding: 1px 5px !important;
+    }
+
+    /* Barra de metadatos Página 2+: Compacta */
+    .iv-meta-bar-compact {
+      padding: 0.3rem 0.45rem !important;
+      gap: 0.25rem 0.4rem !important;
+      margin-top: 0.4rem !important;
+    }
+
+    .iv-mb-item {
+      font-size: 0.68rem !important;
+      gap: 0.2rem !important;
+      min-width: 0 !important;
+    }
+
+    .iv-mb-label {
+      font-size: 0.54rem !important;
+    }
+
+    .iv-mb-val {
+      font-size: 0.7rem !important;
+      word-break: break-word !important;
+    }
+
+    /* Ribbon azul del día */
+    .iv-day-ribbon {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 0.3rem !important;
+      padding: 0.35rem 0.5rem !important;
+      margin-top: 0.4rem !important;
+      margin-bottom: 0.45rem !important;
+    }
+
+    .iv-dr-left {
+      display: flex !important;
+      align-items: center !important;
+      gap: 0.35rem !important;
+      flex-wrap: wrap !important;
+      min-width: 0 !important;
+    }
+
+    .iv-dr-pill {
+      font-size: 0.64rem !important;
+      padding: 1px 6px !important;
+    }
+
+    .iv-dr-salon {
+      font-size: 0.75rem !important;
+      line-height: 1.2 !important;
+      word-break: break-word !important;
+      min-width: 0 !important;
+    }
+
+    .iv-dr-right {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 0.3rem !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.25) !important;
+      padding-top: 0.25rem !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    .iv-dr-time {
+      font-size: 0.68rem !important;
+    }
+
+    .iv-dr-pax-badge {
+      font-size: 0.64rem !important;
+      padding: 1px 7px !important;
+    }
+
+    /* Cuadrícula de 2 columnas en móvil: Ambas columnas caben perfectamente */
+    .iv-two-col-layout {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+      gap: 0.35rem !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      align-items: stretch !important;
+    }
+
+    .iv-col-card {
+      padding: 0.35rem 0.3rem !important;
+      border-radius: 6px !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+    }
+
+    /* Encabezados de cada columna */
+    .iv-col-header {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 0.2rem !important;
+      padding-bottom: 0.25rem !important;
+      margin-bottom: 0.3rem !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    .iv-col-title {
+      font-size: 0.68rem !important;
+      letter-spacing: 0.01em !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+      line-height: 1.2 !important;
+    }
+
+    .iv-title-icon {
+      margin-right: 3px !important;
+    }
+
+    .iv-col-subtitle {
+      font-size: 0.58rem !important;
+      word-break: break-word !important;
+      line-height: 1.15 !important;
+    }
+
+    .iv-col-badge {
+      font-size: 0.58rem !important;
+      padding: 1px 5px !important;
+      white-space: normal !important;
+      word-break: break-word !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      line-height: 1.15 !important;
+      display: inline-block !important;
+    }
+
+    /* Menú: Items, tags y chips */
+    .iv-card-alertas {
+      padding: 0.15rem 0.3rem !important;
+      gap: 0.2rem !important;
+      margin-bottom: 0.3rem !important;
+    }
+
+    .iv-alerta-chip-sm {
+      font-size: 0.58rem !important;
+    }
+
+    .iv-menu-grupo-pill {
+      font-size: 0.58rem !important;
+      padding: 1px 6px !important;
+      margin-top: 0.25rem !important;
+      margin-bottom: 0.15rem !important;
+    }
+
+    .iv-menu-item-card {
+      padding: 0.2rem 0 !important;
+    }
+
+    .iv-mic-row {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 0.15rem !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    .iv-mic-nombre {
+      font-size: 0.7rem !important;
+      line-height: 1.2 !important;
+      word-break: break-word !important;
+      width: 100% !important;
+    }
+
+    .iv-mic-badge {
+      font-size: 0.58rem !important;
+      padding: 0px 5px !important;
+      align-self: flex-start !important;
+      margin-top: 1px !important;
+    }
+
+    .iv-mic-sub {
+      font-size: 0.62rem !important;
+      line-height: 1.25 !important;
+      word-break: break-word !important;
+    }
+
+    .iv-mic-tags {
+      gap: 2px !important;
+      margin-top: 2px !important;
+    }
+
+    .iv-mic-tag {
+      font-size: 0.56rem !important;
+      padding: 0px 4px !important;
+      line-height: 1.2 !important;
+    }
+
+    /* Montaje: Top box (Tipo Montaje + Capacidad), Mobiliario, Subcard */
+    .iv-montaje-top-box {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 0.2rem !important;
+      padding: 0.25rem 0.35rem !important;
+      margin-bottom: 0.3rem !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    .iv-mtb-tipo,
+    .iv-mtb-cap {
+      font-size: 0.65rem !important;
+      word-break: break-word !important;
+      line-height: 1.2 !important;
+      width: 100% !important;
+    }
+
+    .iv-msc-label {
+      font-size: 0.54rem !important;
+    }
+
+    .iv-montaje-sec-label {
+      font-size: 0.55rem !important;
+      margin-bottom: 2px !important;
+    }
+
+    .iv-montaje-chips-box {
+      gap: 3px !important;
+      margin-bottom: 0.3rem !important;
+    }
+
+    .iv-montaje-chip-pill {
+      font-size: 0.58rem !important;
+      padding: 1px 5px !important;
+      word-break: break-word !important;
+      line-height: 1.2 !important;
+    }
+
+    .iv-montaje-mantel-box {
+      font-size: 0.64rem !important;
+      padding: 0.2rem 0.35rem !important;
+      word-break: break-word !important;
+      margin-bottom: 0.3rem !important;
+    }
+
+    .iv-montaje-subcard {
+      grid-template-columns: 1fr !important;
+      gap: 0.2rem !important;
+      padding: 0.25rem 0.35rem !important;
+      margin-bottom: 0.3rem !important;
+    }
+  }
+    @media (max-width: 768px) {
+
+    .iv-msc-val {
+      font-size: 0.65rem !important;
+      word-break: break-word !important;
+    }
+  }
+    @media print {
+    .iv-mobile-bottom-bar,
+    .colab-mobile-backdrop,
+    .colab-mobile-sheet {
+      display: none !important;
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authenticate } from '../middlewares/auth.js';
+import { publicChecklistRateLimiter } from '../middlewares/rateLimiters.js';
 import { validate } from '../middlewares/validate.js';
 import {
   eventoIdParamSchema,
@@ -41,11 +42,13 @@ const checklistPublicRouter = Router();
 
 checklistPublicRouter.get(
   '/:token',
+  publicChecklistRateLimiter,
   validate(publicTokenParamSchema, 'params'),
   ctrl.getPublicForm
 );
 checklistPublicRouter.post(
   '/:token',
+  publicChecklistRateLimiter,
   validate(publicTokenParamSchema, 'params'),
   validate(submitPublicChecklistBodySchema),
   ctrl.submitPublicForm

@@ -1,0 +1,624 @@
+/**
+ * legacy-core/part-06.css — @layer base.legacy (parte 6/7)
+ */
+@layer base.legacy {
+    body:not(.informes-theme) #accountingReportBackdrop .accountingCompanyDetailRow td {
+
+    padding:0;
+    background:rgba(9,16,29,0.98);
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingDetailCard {
+
+    padding:16px;
+    background:linear-gradient(180deg, rgba(10,18,33,0.98), rgba(7,13,24,0.98));
+    border-top:1px solid rgba(93,117,153,0.14);
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingDetailHead {
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingDetailHead strong {
+
+    color:#eef5ff;
+    font-size:13px;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingDetailHead small {
+
+    color:#9db2c9;
+    font-size:11px;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingDetailTableWrap {
+
+    overflow:auto;
+    border:1px solid rgba(109,136,178,0.16);
+    border-radius:16px;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingDetailTable {
+
+    min-width:1400px;
+    border-collapse:separate;
+    border-spacing:0;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingDetailTable thead th {
+
+    position:sticky;
+    top:0;
+    z-index:1;
+    background:linear-gradient(180deg, rgba(24,39,66,0.98), rgba(18,30,52,0.99));
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingDetailTable tbody td {
+
+    white-space:nowrap;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingDetailMetrics {
+
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:12px;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingDetailMetrics span {
+
+    display:inline-flex;
+    align-items:center;
+    min-height:32px;
+    padding:6px 12px;
+    border-radius:999px;
+    border:1px solid rgba(117,189,255,0.18);
+    background:rgba(31,52,86,0.42);
+    color:#dbeafe;
+    font-size:11px;
+    font-weight:700;
+  }
+    @media (max-width: 900px) {
+  body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceSummary {
+
+      grid-template-columns:1fr;
+    }
+  }
+    /* === END ACCOUNTING PAYMENTS UX === */
+  /* === ACCOUNTING PAYMENT LAYER FIX === */
+  body:not(.informes-theme) #accountingReportBackdrop {
+
+    z-index: 9200;
+  }
+    body:not(.informes-theme) #quoteBackdrop {
+
+    z-index: 9400;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop {
+
+    z-index: 9500;
+  }
+    body:not(.informes-theme) body.accountingPaymentMode #accountingReportBackdrop {
+
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+    /* === END ACCOUNTING PAYMENT LAYER FIX === */
+  /* === QUOTE ADVANCE MODAL POLISH === */
+  body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceModal {
+
+    width: min(980px, 96vw);
+    max-height: min(92vh, 860px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .modalHeader {
+
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(108,136,177,0.18);
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceBody {
+
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow: auto;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceFormGrid {
+
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px 12px;
+    align-items: start;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceFormGrid .field {
+
+    min-width: 0;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceDescriptionField {
+
+    grid-column: span 2;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceFormGrid .field:last-of-type {
+
+    grid-column: span 4;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceAddAction {
+
+    grid-column: span 2;
+    align-self: start;
+    display: flex;
+    align-items: flex-start;
+    justify-content: stretch;
+    min-height: 46px;
+    padding-top: 22px;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceAddAction .btnPrimary {
+
+    width: 100%;
+    min-height: 46px;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop #quoteAdvanceEvidence {
+
+    min-height: 46px;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceSummary {
+
+    margin-top: 2px;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceTableWrap {
+
+    overflow: auto;
+    border-radius: 18px;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceTableWrap .quoteTable tbody td {
+
+    vertical-align: middle;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceTableWrap .quoteTable tbody td:nth-child(6) {
+
+    white-space: nowrap;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceTableWrap .quoteTable tbody td:nth-child(6) .btn {
+
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: 13px;
+    font-weight: 800;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceTableWrap .quoteTable tbody td:last-child {
+
+    min-width: 118px;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceTableWrap .appointmentActions {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 118px;
+    padding-left: 14px;
+    padding-right: 14px;
+    white-space: nowrap;
+    background-image: none;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceTableWrap .appointmentActions::before, body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceTableWrap .appointmentActions::after {
+
+    content: none;
+    display: none;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceTableWrap .appointmentActions .apptIconBtn[aria-label] {
+
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-width: 1px;
+    box-shadow: 0 10px 18px rgba(4, 12, 28, 0.18);
+    flex: 0 0 auto;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .modalFooter {
+
+    margin-top: 0;
+    padding: 14px 22px 18px;
+    border-top: 1px solid rgba(96,165,250,0.18);
+    background:
+      linear-gradient(180deg, rgba(5,15,34,0.28), rgba(5,15,34,0.94) 42%),
+      linear-gradient(180deg, rgba(13,20,35,0.94), rgba(10,16,29,0.98));
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .modalFooter .rightActions {
+
+    width: 100%;
+    justify-content: flex-end;
+  }
+    @media (max-width: 1100px) {
+  body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceFormGrid {
+
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #quoteAdvanceBackdrop .quoteAdvanceDescriptionField {
+
+      grid-column: span 3;
+    }
+    #quoteAdvanceBackdrop .quoteAdvanceFormGrid .field:last-of-type {
+
+      grid-column: span 2;
+    }
+    #quoteAdvanceBackdrop .quoteAdvanceAddAction {
+
+      grid-column: span 1;
+      padding-top: 22px;
+    }
+  }
+    @media (max-width: 720px) {
+  body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceModal {
+
+      width: min(100vw, 980px);
+      max-height: 100vh;
+      border-radius: 0;
+    }
+    #quoteAdvanceBackdrop {
+
+      padding: 0;
+    }
+    #quoteAdvanceBackdrop .quoteAdvanceBody {
+
+      padding-bottom: 8px;
+    }
+    #quoteAdvanceBackdrop .quoteAdvanceFormGrid {
+
+      grid-template-columns: 1fr;
+    }
+    #quoteAdvanceBackdrop .quoteAdvanceDescriptionField {
+
+      grid-column: span 1;
+    }
+    #quoteAdvanceBackdrop .quoteAdvanceAddAction {
+
+      min-height: auto;
+      padding-top: 0;
+    }
+    #quoteAdvanceBackdrop .quoteAdvanceSummary {
+
+      grid-template-columns: 1fr;
+    }
+  }
+    /* === END QUOTE ADVANCE MODAL POLISH === */
+  /* === QUOTE ACCOUNT STATEMENT === */
+  body:not(.informes-theme) .quoteAccountPanel {
+
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(108,136,177,0.18);
+    background: linear-gradient(180deg, rgba(16,25,43,0.94), rgba(11,18,32,0.97));
+    box-shadow: 0 16px 28px rgba(5,11,21,0.18);
+  }
+    body:not(.informes-theme) .quoteAccountHeader {
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+    body:not(.informes-theme) .quoteAccountDocument {
+
+    margin-top: 6px;
+    color: #f4f7fb;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+    body:not(.informes-theme) .quoteAccountEvent {
+
+    margin-top: 6px;
+    color: #d9e7f7;
+    font-size: 14px;
+    font-weight: 600;
+  }
+    body:not(.informes-theme) .quoteAccountRange {
+
+    margin-top: 4px;
+    color: #8fb3d9;
+    font-size: 12px;
+  }
+    body:not(.informes-theme) .quoteAccountMeta {
+
+    min-width: 220px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(125, 160, 214, 0.18);
+    background: rgba(20, 31, 53, 0.75);
+    color: #9cb1c7;
+    font-size: 11px;
+    text-align: right;
+  }
+    body:not(.informes-theme) .quoteAccountSummary {
+
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+    body:not(.informes-theme) .quoteAccountCard {
+
+    min-height: 104px;
+    padding: 14px 16px;
+    border-radius: 18px;
+  }
+    body:not(.informes-theme) .quoteAccountCard strong {
+
+    font-size: 22px;
+  }
+    body:not(.informes-theme) .quoteAccountTableWrap {
+
+    margin-top: 14px;
+  }
+    body:not(.informes-theme) .quoteAccountTable tbody td {
+
+    white-space: normal;
+    line-height: 1.4;
+  }
+    body:not(.informes-theme) .quoteAccountRow--charge td {
+
+    background: rgba(31,52,86,0.46);
+  }
+    body:not(.informes-theme) .quoteAccountRow--payment td {
+
+    background: rgba(18,70,58,0.34);
+  }
+    body:not(.informes-theme) .quoteAccountRow--pending td {
+
+    background: rgba(87,60,18,0.30);
+  }
+    body:not(.informes-theme) .quoteAccountRow--credit td {
+
+    background: rgba(17,79,79,0.30);
+  }
+    @media (max-width: 1100px) {
+  body:not(.informes-theme) .quoteAccountHeader {
+
+      flex-direction: column;
+    }
+    .quoteAccountMeta {
+
+      min-width: 0;
+      width: 100%;
+      text-align: left;
+    }
+    .quoteAccountSummary {
+
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+    @media (max-width: 700px) {
+  body:not(.informes-theme) .quoteAccountSummary {
+
+      grid-template-columns: 1fr;
+    }
+    .quoteAccountDocument {
+
+      font-size: 17px;
+    }
+  }
+    /* === END QUOTE ACCOUNT STATEMENT === */
+  /* === FORMAL ACCOUNT STATEMENT MODAL === */
+    /* === END FORMAL ACCOUNT STATEMENT MODAL === */
+  /* === TOAST LAYER FIX === */
+  body:not(.informes-theme) #toast, body:not(.informes-theme) .toast {
+
+    z-index: 21000;
+  }
+    body:not(.informes-theme) .swal2-container, body:not(.informes-theme) .swal2-top, body:not(.informes-theme) .swal2-top-end, body:not(.informes-theme) .swal2-top-start {
+
+    z-index: 22000;
+  }
+    body:not(.informes-theme) .swal2-popup.swal-ios-toast, body:not(.informes-theme) .swal2-toast {
+
+    z-index: 22001;
+  }
+    /* === END TOAST LAYER FIX === */
+  /* === DASHBOARD STATUS CHIPS UNIFORM SIZE === */
+  body:not(.informes-theme) .dashboardHeroLegend {
+
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:stretch;
+  }
+    body:not(.informes-theme) .dashboardHeroLegendItem span {
+
+    flex:1 1 auto;
+    display:block;
+    text-align:center;
+    white-space:nowrap;
+  }
+    @media (max-width: 900px) {
+  body:not(.informes-theme) .dashboardHeroLegendItem {
+
+      flex:1 1 156px;
+    }
+  }
+    /* === END DASHBOARD STATUS CHIPS UNIFORM SIZE === */
+  /* === EVENT SELECT SCROLLBAR POLISH === */
+  body:not(.informes-theme) #modalBackdrop select, body:not(.informes-theme) .field select, body:not(.informes-theme) select {
+
+    scrollbar-width: thin;
+    scrollbar-color: rgba(96,165,250,0.92) rgba(8, 15, 35, 0.88);
+  }
+    body:not(.informes-theme) #modalBackdrop select::-webkit-scrollbar, body:not(.informes-theme) .field select::-webkit-scrollbar, body:not(.informes-theme) select::-webkit-scrollbar {
+
+    width: 10px;
+    height: 10px;
+  }
+    body:not(.informes-theme) #modalBackdrop select::-webkit-scrollbar-track, body:not(.informes-theme) .field select::-webkit-scrollbar-track, body:not(.informes-theme) select::-webkit-scrollbar-track {
+
+    background: rgba(8, 15, 35, 0.9);
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+  }
+    body:not(.informes-theme) #modalBackdrop select::-webkit-scrollbar-thumb, body:not(.informes-theme) .field select::-webkit-scrollbar-thumb, body:not(.informes-theme) select::-webkit-scrollbar-thumb {
+
+    border-radius: 999px;
+    border: 2px solid rgba(8, 15, 35, 0.96);
+    background: linear-gradient(180deg, rgba(96,165,250,0.95), rgba(56,189,248,0.88));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 6px 14px rgba(15,23,42,0.34);
+  }
+    body:not(.informes-theme) #modalBackdrop select::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) .field select::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) select::-webkit-scrollbar-thumb:hover {
+
+    background: linear-gradient(180deg, rgba(125,211,252,0.98), rgba(59,130,246,0.92));
+  }
+    /* === END EVENT SELECT SCROLLBAR POLISH === */
+  /* === QUOTE MODAL LAYER + SCROLLBAR POLISH === */
+  body:not(.informes-theme) #companyBackdrop {
+
+    z-index: 9600;
+  }
+    body:not(.informes-theme) #quoteBackdrop .modalBody, body:not(.informes-theme) #quoteBackdrop .quoteTableWrap, body:not(.informes-theme) #quoteBackdrop .quoteAccountTableWrap, body:not(.informes-theme) #quoteBackdrop .quoteAdvanceTableWrap {
+
+    scrollbar-width: thin;
+    scrollbar-color: rgba(96,165,250,0.95) rgba(8,15,35,0.88);
+  }
+    body:not(.informes-theme) #quoteBackdrop .modalBody::-webkit-scrollbar, body:not(.informes-theme) #quoteBackdrop .quoteTableWrap::-webkit-scrollbar, body:not(.informes-theme) #quoteBackdrop .quoteAccountTableWrap::-webkit-scrollbar, body:not(.informes-theme) #quoteBackdrop .quoteAdvanceTableWrap::-webkit-scrollbar {
+
+    width: 12px;
+    height: 12px;
+  }
+    body:not(.informes-theme) #quoteBackdrop .modalBody::-webkit-scrollbar-track, body:not(.informes-theme) #quoteBackdrop .quoteTableWrap::-webkit-scrollbar-track, body:not(.informes-theme) #quoteBackdrop .quoteAccountTableWrap::-webkit-scrollbar-track, body:not(.informes-theme) #quoteBackdrop .quoteAdvanceTableWrap::-webkit-scrollbar-track {
+
+    background: linear-gradient(180deg, rgba(8,15,35,0.96), rgba(15,23,42,0.92));
+    border: 1px solid rgba(148,163,184,0.14);
+    border-radius: 999px;
+  }
+    body:not(.informes-theme) #quoteBackdrop .modalBody::-webkit-scrollbar-thumb, body:not(.informes-theme) #quoteBackdrop .quoteTableWrap::-webkit-scrollbar-thumb, body:not(.informes-theme) #quoteBackdrop .quoteAccountTableWrap::-webkit-scrollbar-thumb, body:not(.informes-theme) #quoteBackdrop .quoteAdvanceTableWrap::-webkit-scrollbar-thumb {
+
+    background: linear-gradient(180deg, rgba(96,165,250,0.95), rgba(37,99,235,0.88));
+    border: 2px solid rgba(8,15,35,0.9);
+    border-radius: 999px;
+  }
+    body:not(.informes-theme) #quoteBackdrop .modalBody::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) #quoteBackdrop .quoteTableWrap::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) #quoteBackdrop .quoteAccountTableWrap::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) #quoteBackdrop .quoteAdvanceTableWrap::-webkit-scrollbar-thumb:hover {
+
+    background: linear-gradient(180deg, rgba(125,211,252,0.98), rgba(59,130,246,0.92));
+  }
+    body:not(.informes-theme) #quoteBackdrop .modalBody::-webkit-scrollbar-corner, body:not(.informes-theme) #quoteBackdrop .quoteTableWrap::-webkit-scrollbar-corner, body:not(.informes-theme) #quoteBackdrop .quoteAccountTableWrap::-webkit-scrollbar-corner, body:not(.informes-theme) #quoteBackdrop .quoteAdvanceTableWrap::-webkit-scrollbar-corner {
+
+    background: rgba(8,15,35,0.96);
+  }
+    /* === END QUOTE MODAL LAYER + SCROLLBAR POLISH === */
+  /* === QUOTE INSTITUTION LIVE SEARCH === */
+  body:not(.informes-theme) #quoteBackdrop .quoteDocInline {
+
+    align-items: flex-start;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCompanySearchWrap {
+
+    position: relative;
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCompanySearchWrap input {
+
+    width: 100%;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCompanyResults {
+
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    display: none;
+    max-height: 280px;
+    overflow: auto;
+    padding: 8px;
+    border-radius: 18px;
+    border: 1px solid rgba(96,165,250,0.26);
+    background: linear-gradient(180deg, rgba(15,23,42,0.98), rgba(11,18,32,0.98));
+    box-shadow: 0 18px 34px rgba(2,6,23,0.44);
+    z-index: 25;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(96,165,250,0.95) rgba(8,15,35,0.88);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCompanyResults.isVisible {
+
+    display: grid;
+    gap: 8px;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCompanyResults::-webkit-scrollbar {
+
+    width: 10px;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCompanyResults::-webkit-scrollbar-track {
+
+    background: rgba(8,15,35,0.9);
+    border-radius: 999px;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCompanyResults::-webkit-scrollbar-thumb {
+
+    background: linear-gradient(180deg, rgba(96,165,250,0.95), rgba(37,99,235,0.88));
+    border-radius: 999px;
+    border: 2px solid rgba(8,15,35,0.96);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCompanyCard, body:not(.informes-theme) #quoteBackdrop .quoteCompanyEmpty {
+
+    width: 100%;
+    text-align: left;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.04);
+    color: rgba(248,250,252,0.96);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCompanyCard {
+
+    display: grid;
+    gap: 4px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: border-color .18s ease, background .18s ease, transform .18s ease;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCompanyCard:hover, body:not(.informes-theme) #quoteBackdrop .quoteCompanyCard.isActive {
+
+    border-color: rgba(96,165,250,0.54);
+    background: linear-gradient(180deg, rgba(30,64,175,0.34), rgba(30,41,59,0.72));
+    transform: translateY(-1px);
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCompanyCardTitle {
+
+    font-size: 15px;
+    font-weight: 800;
+    color: #f8fbff;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCompanyCardMeta {
+
+    font-size: 12px;
+    font-weight: 700;
+    color: #cfe1ff;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCompanyCardSub, body:not(.informes-theme) #quoteBackdrop .quoteCompanyEmpty {
+
+    font-size: 12px;
+    color: #9fb3cb;
+  }
+    body:not(.informes-theme) #quoteBackdrop .quoteCompanyEmpty {
+
+    padding: 14px;
+  }
+    @media (max-width: 900px) {
+  body:not(.informes-theme) #quoteBackdrop .quoteDocInline {
+
+      flex-direction: column;
+    }
+    #quoteBackdrop .quoteCompanySearchWrap {
+
+      width: 100%;
+    }
+  }
+    /* === END QUOTE INSTITUTION LIVE SEARCH === */
+  /* === QUOTE ADVANCE LOG LABELS === */
+  body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogCard {
+
+    margin-top: 14px;
+  }
+    body:not(.informes-theme) #quoteAdvanceBackdrop .quoteAdvanceLogWrap {
+
+    overflow: auto;
+    border-radius: 18px;
+  }
+}

@@ -1,0 +1,7 @@
+/**
+ * Barrel CSS modular para pos-constructor.css (@layer modules).
+ * Parciales menores a 1,000 líneas conservando el orden exacto de cascada.
+ */
+@import './pos-constructor/part-01.css';
+@import './pos-constructor/part-02.css';
+@import './pos-constructor/part-03.css';

@@ -1,0 +1,607 @@
+/**
+ * quoteModalStyles/part-01.css — @layer modules (parte 1/4)
+ */
+@layer modules {
+    body.quoteModeOpen .reservation-modal-overlay { display: none !important; }
+    body.quoteModeOpen #appShell,
+  body.quoteModeOpen nav,
+  body.quoteModeOpen header,
+  body.quoteModeOpen .lum-topbar,
+  body.quoteModeOpen .app-topbar,
+  body.quoteModeOpen .status-filter-bar,
+  body.quoteModeOpen [class*="topbar"],
+  body.quoteModeOpen [class*="navbar"],
+  body.quoteModeOpen [class*="header"]:not(#qp-root *) {}
+    #qp-root * { box-sizing: border-box; }
+    #qp-root input:focus, #qp-root select:focus, #qp-root textarea:focus {
+    outline: 2px solid #3b82f6; outline-offset: 0; border-color: #3b82f6;
+  }
+    /* Asegurar que las alertas (Swal) siempre salgan enfrente del modal */
+    .swal2-container {
+    z-index: 10000000 !important;
+  }
+    .qp-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 6px 13px; font-size: 11px; font-weight: 700;
+    border: 1px solid #cbd5e1; border-radius: 6px;
+    background: #f8fafc; color: #334155;
+    cursor: pointer; white-space: nowrap; transition: background .12s, border-color .12s;
+  }
+    .qp-btn:hover { background: #e2e8f0; border-color: #94a3b8; }
+    .qp-btn-primary {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 7px 18px; font-size: 12px; font-weight: 800;
+    border: none; border-radius: 7px;
+    background: #0f172a; color: #fff;
+    cursor: pointer; white-space: nowrap; transition: background .12s;
+  }
+    .qp-btn-primary:hover { background: #1e293b; }
+    /* Destello y animación al mover o duplicar filas */
+    @keyframes qpRowPulse {
+    0% {
+      background-color: #dbeafe !important;
+      box-shadow: inset 0 0 0 2px #2563eb, 0 4px 14px rgba(37, 99, 235, 0.2) !important;
+    }
+    40% {
+      background-color: #eff6ff !important;
+      box-shadow: inset 0 0 0 1.5px #3b82f6 !important;
+    }
+    100% {
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
+  }
+    .qp-row-highlight-pulse {
+    animation: qpRowPulse 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+    /* Botones de acción directa por fila */
+    .qp-row-action-btn {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 5px;
+    border: 0;
+    background: transparent;
+    color: #ef4444;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    padding: 0;
+  }
+    .qp-row-action-btn:hover:not(:disabled) {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+    .qp-row-action-btn:focus-visible {
+    outline: 2px solid #dc2626;
+    outline-offset: 2px;
+  }
+    #qp-root .qp-row-action-btn.btn-del::after { display: none !important; }
+    #qp-root .qp-row-action-btn .qp-delete-icon {
+    display: block !important;
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    flex: 0 0 16px !important;
+    color: #dc2626 !important;
+    stroke: #dc2626 !important;
+    fill: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    position: relative !important;
+    z-index: 2 !important;
+    pointer-events: none;
+  }
+    .qp-row-action-btn.btn-del:hover {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+    /* Barra flotante de selección múltiple */
+    .qp-floating-selection-bar {
+    position: fixed;
+    bottom: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #0f172a;
+    color: #ffffff;
+    box-shadow: 0 12px 30px -4px rgba(15, 23, 42, 0.35), 0 4px 12px rgba(0, 0, 0, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    animation: qpFloatPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+    @keyframes qpFloatPop {
+    from { opacity: 0; transform: translate(-50%, 14px) scale(0.95); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
+    /* ─── Reseteo Maestro de Especificidad para Desktop (#qp-root) ─── */
+    body:not(.informes-theme) #qp-root input:not([type="checkbox"]),
+  body:not(.informes-theme) #qp-root select,
+  body:not(.informes-theme) #qp-root textarea {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+    body:not(.informes-theme) #qp-root input:focus,
+  body:not(.informes-theme) #qp-root select:focus,
+  body:not(.informes-theme) #qp-root textarea:focus {
+    border-color: #0f4c81 !important;
+    box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.16) !important;
+    outline: none !important;
+  }
+    .qp-tbl { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 540px; }
+    .qp-tbl thead tr { background: #f1f5f9; }
+    .qp-tbl th { padding: 9px 10px; text-align: left; font-size: 10px; font-weight: 800; color: #475569; border-bottom: 1px solid #e2e8f0; white-space: nowrap; text-transform: uppercase; letter-spacing: .3px; }
+    .qp-tbl td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: middle; background: #ffffff; }
+    .qp-tbl tbody tr:last-child td { border-bottom: none; }
+    .qp-tbl tbody tr { cursor: pointer; transition: background 0.15s ease; }
+    .qp-tbl tbody tr:hover td { background: #f8fafc; }
+    body:not(.informes-theme) #qp-root .qp-tbl tbody tr.sel td { background: #dbeafe !important; border-top: 1px solid #93c5fd; border-bottom: 1px solid #93c5fd; }
+    body:not(.informes-theme) #qp-root .qp-tbl tbody tr.sel:hover td { background: #bfdbfe !important; }
+    body:not(.informes-theme) #qp-root .qp-tbl tbody tr.sel td:first-child { box-shadow: inset 4px 0 #2563eb !important; }
+    /* Checkbox visible controlado: el input nativo conserva foco y accesibilidad. */
+    .qp-checkbox-control {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+  }
+    #qp-root .qp-checkbox-control .qp-checkbox {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 2 !important;
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    cursor: pointer !important;
+  }
+    .qp-checkbox-indicator {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 4px;
+    background: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    pointer-events: none;
+    box-sizing: border-box;
+    transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+    .qp-checkbox-control:hover .qp-checkbox-indicator {
+    border-color: #0f4c81;
+    box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.15);
+  }
+    .qp-checkbox-control.is-checked .qp-checkbox-indicator {
+    background: #10b981;
+    border-color: #059669;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+  }
+    .qp-checkbox-control .qp-checkbox:focus-visible + .qp-checkbox-indicator {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+    .qp-checkbox-check { display: block; }
+    /* Cantidad en tabla Desktop */
+    body:not(.informes-theme) #qp-root .qp-input-qty {
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    padding: 2px 6px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+    /* Servicio / Descripción en tabla Desktop */
+    body:not(.informes-theme) #qp-root .qp-input-service {
+    width: 100% !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    padding: 4px 10px !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 6px !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    box-sizing: border-box !important;
+  }
+    body:not(.informes-theme) #qp-root .qp-input-service:hover,
+  body:not(.informes-theme) #qp-root .qp-input-service:focus {
+    border-color: #0f4c81 !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 2px rgba(15, 76, 129, 0.15) !important;
+  }
+    /* Precio en tabla Desktop */
+    body:not(.informes-theme) #qp-root .qp-input-price {
+    width: 88px !important;
+    min-width: 88px !important;
+    max-width: 88px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    padding: 2px 8px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    text-align: right !important;
+    box-sizing: border-box !important;
+  }
+    /* Selector de fecha en tabla Desktop */
+    body:not(.informes-theme) #qp-root .qp-select-date {
+    width: 100% !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    padding: 2px 6px !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    border-radius: 6px !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    box-sizing: border-box !important;
+  }
+    .qp-company-drop { position: absolute; top: calc(100% + 2px); left: 0; right: 0; z-index: 300; background: #fff; border: 1px solid #cbd5e1; border-radius: 7px; max-height: 150px; overflow-y: auto; box-shadow: 0 6px 18px rgba(0,0,0,.1); }
+    .qp-company-drop div { padding: 7px 11px; font-size: 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; color: #334155; }
+    .qp-company-drop div:last-child { border-bottom: none; }
+    .qp-company-drop div:hover { background: #eff6ff; }
+    .eyebrow { font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: .6px; margin-bottom: 2px; }
+    .section-title { font-size: 13px; font-weight: 800; color: #0f172a; margin: 0 0 10px; }
+    #qp-body::-webkit-scrollbar { width: 6px; }
+    #qp-body::-webkit-scrollbar-track { background: #f1f5f9; }
+    #qp-body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    .qp-cart-sticky-header {
+    position: static !important;
+    background: transparent !important;
+    margin: 0 0 16px 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+    .qp-cart-items-scroll {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+    .qp-cart-items-scroll > * {
+    flex-shrink: 0 !important;
+  }
+    .qp-cart-items-scroll::-webkit-scrollbar { width: 6px; }
+    .qp-cart-items-scroll::-webkit-scrollbar-track { background: #f8fafc; border-radius: 3px; }
+    .qp-cart-items-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    .qp-cart-items-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    #quoteAdvanceBackdrop .modal > .modalHeader + div[style] { display: none !important; }
+    body:not(.informes-theme) #quoteAdvanceBackdrop,
+  #quoteAdvanceBackdrop {
+    z-index: 10000001 !important;
+    display: flex !important;
+  }
+    #quoteAdvanceBackdrop .modal > div[style*="background: #f8fafc"] {
+    margin: 14px 16px 12px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+  }
+    #quoteAdvanceBackdrop .modal > div[style*="background: #f8fafc"] > div:first-child {
+    display: none !important;
+  }
+    #quoteAdvanceBackdrop label span,
+  #quoteAdvanceBackdrop .field span {
+    color: var(--muted, rgba(255,255,255,.68)) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+  }
+    #quoteAdvanceBackdrop input,
+  #quoteAdvanceBackdrop select {
+    width: 100% !important;
+    min-height: 34px !important;
+    border-radius: 9px !important;
+    border: 1px solid #bfd0e6 !important;
+    background: #ffffff !important;
+    color: #071125 !important;
+    font-size: 12px !important;
+    padding: 6px 10px !important;
+  }
+    #quoteAdvanceBackdrop .modalFooter {
+    background: #ffffff !important;
+    border-top: 1px solid #dbe3ef !important;
+    padding: 14px 22px !important;
+  }
+    #quoteAdvanceBackdrop .iconBtn {
+    width: auto !important;
+    min-width: 74px !important;
+    height: 40px !important;
+    padding: 0 14px !important;
+    border-radius: 10px !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+  }
+    #quoteAdvanceBackdrop .apptIconBtn {
+    width: auto !important;
+    min-width: 74px !important;
+    padding: 0 12px !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceModal {
+    width: min(1080px, calc(100vw - 32px)) !important;
+    max-height: calc(100vh - 32px) !important;
+    display: grid !important;
+    grid-template-rows: auto minmax(0, 1fr) auto !important;
+    overflow: hidden !important;
+    border-radius: 16px !important;
+    background: #f2f6fb !important;
+    border: 1px solid #c7d7ec !important;
+    box-shadow: 0 28px 70px rgba(15, 23, 42, .28) !important;
+  }
+    #quoteAdvanceBackdrop .modalHeader {
+    background: #ffffff !important;
+    border-bottom: 1px solid #dbe3ef !important;
+    padding: 12px 18px !important;
+  }
+    #quoteAdvanceBackdrop .modalTitle {
+    color: #071125 !important;
+    font-size: 22px !important;
+    font-weight: 900 !important;
+  }
+    #quoteAdvanceBackdrop .modalSubtitle {
+    color: #415574 !important;
+    font-size: 12px !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceBody {
+    min-height: 0 !important;
+    overflow: auto !important;
+    padding: 12px 16px 16px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    background: #f2f6fb !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceFormGrid {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 8px 10px !important;
+    align-items: end !important;
+    padding: 12px !important;
+    border: 1px solid #d7e2f1 !important;
+    border-radius: 12px !important;
+    background: #ffffff !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceFormGrid .field {
+    min-width: 0 !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceField--amount,
+  #quoteAdvanceBackdrop .quoteAdvanceField--type,
+  #quoteAdvanceBackdrop .quoteAdvanceField--date,
+  #quoteAdvanceBackdrop .quoteAdvanceField--voucher {
+    grid-column: span 2 !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceDescriptionField {
+    grid-column: span 6 !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceField--evidence {
+    grid-column: span 6 !important;
+  }
+    #quoteAdvanceBackdrop input[type="file"] {
+    padding: 5px 8px !important;
+    color: #10213a !important;
+  }
+    #quoteAdvanceBackdrop .fieldHint {
+    display: block !important;
+    margin-top: 3px !important;
+    color: #64748b !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceAddAction {
+    grid-column: span 4 !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding-top: 0 !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceAddAction .btnPrimary,
+  #quoteAdvanceBackdrop .quoteAdvanceAddAction .btn {
+    min-height: 34px !important;
+    border-radius: 9px !important;
+    padding: 0 12px !important;
+    font-size: 11px !important;
+    font-weight: 900 !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceSummary {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceMetric {
+    min-height: 54px !important;
+    padding: 10px 12px !important;
+    border: 1px solid #d7e2f1 !important;
+    border-radius: 12px !important;
+    background: #ffffff !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceMetric span {
+    display: block !important;
+    color: #52637c !important;
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    letter-spacing: .06em !important;
+    text-transform: uppercase !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceMetric strong {
+    display: block !important;
+    margin-top: 0 !important;
+    color: #071125 !important;
+    font-size: 20px !important;
+    font-weight: 900 !important;
+    white-space: nowrap !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceMetric--credit strong {
+    color: #0f766e !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceTableWrap,
+  #quoteAdvanceBackdrop .quoteAdvanceLogWrap {
+    border: 1px solid #d7e2f1 !important;
+    border-radius: 12px !important;
+    background: #ffffff !important;
+    overflow: auto !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerHead,
+  #quoteAdvanceBackdrop .quoteAdvanceLedgerRow {
+    display: grid !important;
+    grid-template-columns: 110px 110px 130px minmax(210px, 1fr) 110px 118px 160px !important;
+    gap: 0 !important;
+    align-items: stretch !important;
+    min-width: 980px !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerHead {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1 !important;
+    background: #e8f0fa !important;
+    border-bottom: 1px solid #d7e2f1 !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerHead span {
+    padding: 12px 10px !important;
+    color: #10213a !important;
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    letter-spacing: .06em !important;
+    text-transform: uppercase !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerRow {
+    border-bottom: 1px solid #eef3f8 !important;
+    background: #ffffff !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerRow:nth-child(even) {
+    background: #f8fbff !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerRow.isEditing {
+    box-shadow: inset 4px 0 0 #1267d8 !important;
+    background: #edf4ff !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerCell {
+    min-width: 0 !important;
+    padding: 12px 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    color: #10213a !important;
+    font-size: 12px !important;
+    overflow-wrap: anywhere !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerCell strong {
+    color: #071125 !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    white-space: nowrap !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerLabel {
+    display: none !important;
+    color: #64748b !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
+    text-transform: uppercase !important;
+    letter-spacing: .04em !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerMuted {
+    color: #64748b !important;
+    font-weight: 700 !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceEvidenceLink {
+    width: fit-content !important;
+    min-height: 30px !important;
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    color: #075cca !important;
+    text-decoration: none !important;
+    font-weight: 900 !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerCell--actions .appointmentActions {
+    display: flex !important;
+    gap: 8px !important;
+    justify-content: flex-start !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerCell--actions .apptIconBtn {
+    min-height: 32px !important;
+    border-radius: 8px !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerCell--actions .apptEdit {
+    background: #edf4ff !important;
+    color: #075cca !important;
+    border-color: #bfd7fb !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerCell--actions .apptDelete {
+    background: #fff1f2 !important;
+    color: #b91c1c !important;
+    border-color: #fecdd3 !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLedgerEmpty {
+    min-width: 980px !important;
+    padding: 24px 16px !important;
+    color: #64748b !important;
+    text-align: center !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLogCard {
+    border: 1px solid #d7e2f1 !important;
+    border-radius: 12px !important;
+    background: #ffffff !important;
+    padding: 14px !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLogCard .quoteCardTitle {
+    margin-bottom: 10px !important;
+    color: #071125 !important;
+    font-size: 14px !important;
+    font-weight: 900 !important;
+  }
+    #quoteAdvanceBackdrop .quoteAdvanceLogEntry {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+  }
+}

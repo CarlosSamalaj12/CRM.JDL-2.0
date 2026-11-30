@@ -8,10 +8,12 @@ const projectRoot = process.cwd();
 test('advancesRoutes.js y legacyStateService.js exponen endpoints atómicos de anticipos y protegen abonos en multi-slots', () => {
   const routesPath = path.join(projectRoot, 'backend', 'src', 'routes', 'advancesRoutes.js');
   const legacyPath = path.join(projectRoot, 'backend', 'src', 'services', 'legacyStateService.js');
+  const legacyDir = path.join(projectRoot, 'backend', 'src', 'services', 'legacyState');
   assert.ok(fs.existsSync(routesPath), 'advancesRoutes.js debe existir');
   assert.ok(fs.existsSync(legacyPath), 'legacyStateService.js debe existir');
   const routesContent = fs.readFileSync(routesPath, 'utf8');
-  const legacyContent = fs.readFileSync(legacyPath, 'utf8');
+  const legacyContent = fs.readFileSync(legacyPath, 'utf8') + '\n' +
+    fs.readdirSync(legacyDir).map(f => fs.readFileSync(path.join(legacyDir, f), 'utf8')).join('\n');
 
   // Verificar presencia de endpoints REST atómicos para anticipos
   assert.ok(routesContent.includes("'/:eventId/anticipos'"), 'Debe exponer ruta base /:eventId/anticipos');
@@ -38,8 +40,10 @@ test('stateService.js exporta funciones clientes atómicas para anticipos de eve
 
 test('QuoteModal.jsx incorpora la interfaz ejecutiva de Gestión de Anticipos con trazabilidad y edición/eliminación', () => {
   const quoteModalPath = path.join(projectRoot, 'src', 'modules', 'calendar', 'components', 'QuoteModal.jsx');
+  const advancesPanelPath = path.join(projectRoot, 'src', 'modules', 'calendar', 'components', 'quoteModal', 'QuoteAdvancesPanel.jsx');
   assert.ok(fs.existsSync(quoteModalPath), 'QuoteModal.jsx debe existir');
-  const content = fs.readFileSync(quoteModalPath, 'utf8');
+  assert.ok(fs.existsSync(advancesPanelPath), 'QuoteAdvancesPanel.jsx debe existir');
+  const content = `${fs.readFileSync(quoteModalPath, 'utf8')}\n${fs.readFileSync(advancesPanelPath, 'utf8')}`;
 
   // Verificar inclusión de componentes visuales clave
   assert.ok(content.includes('Gestión de Anticipos'), 'Debe incluir el título Gestión de Anticipos');
@@ -51,7 +55,7 @@ test('QuoteModal.jsx incorpora la interfaz ejecutiva de Gestión de Anticipos co
   assert.ok(content.includes('LOG DE TRAZABILIDAD Y AUDITORÍA DE PAGOS'), 'Debe incluir acordeón de trazabilidad de pagos');
   assert.ok(content.includes('handleStartEditAdvance'), 'Debe permitir iniciar edición de anticipos');
   assert.ok(content.includes('handleDeleteAdvanceEntry'), 'Debe permitir eliminar anticipos');
-  assert.ok(content.includes('renderPreviewVoucherModal'), 'Debe incluir visor lightbox de comprobantes');
+  assert.ok(content.includes('QuotePreviewVoucherModal'), 'Debe incluir visor lightbox de comprobantes');
   assert.ok(content.includes('handleExportStatementPdf'), 'Debe incluir botón para exportar estado de cuenta PDF');
 });
 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { STATUS_META } from '../../../modules/calendar/constants';
 import DatePickerPopover from './DatePickerPopover';
+import './Topbar.css';
 
 const views = [
   { key: 'day', label: 'Día' },
@@ -494,46 +495,6 @@ export default function Topbar({
           )}
         </div>
       </div>
-
-      <style>{`
-        @keyframes calPulsePing {
-          0% { transform: scale(0.95); opacity: 0.8; }
-          50% { transform: scale(1.6); opacity: 0; }
-          100% { transform: scale(0.95); opacity: 0; }
-        }
-        .cal-pulse-ring {
-          animation: calPulsePing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-        }
-        body:not(.informes-theme) .topbar-executive button {
-          min-height: unset !important;
-          box-sizing: border-box !important;
-        }
-        body:not(.informes-theme) .topbar-executive select {
-          min-height: unset !important;
-          box-sizing: border-box !important;
-          background: rgba(248, 250, 252, 0.8) !important;
-          background-color: rgba(248, 250, 252, 0.8) !important;
-          color: #334155 !important;
-          border: 1px solid #e2e8f0 !important;
-        }
-        body:not(.informes-theme) .topbar-executive input {
-          min-height: unset !important;
-          box-sizing: border-box !important;
-          background: rgba(248, 250, 252, 0.8) !important;
-          background-color: rgba(248, 250, 252, 0.8) !important;
-          color: #0f172a !important;
-          border: 1px solid #e2e8f0 !important;
-        }
-        body:not(.informes-theme) .topbar-executive input:focus {
-          background: #ffffff !important;
-          background-color: #ffffff !important;
-          border-color: #10b981 !important;
-          box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2) !important;
-        }
-        body:not(.informes-theme) .topbar-executive input::placeholder {
-          color: #94a3b8 !important;
-        }
-      `}</style>
     </header>
   );
 }

@@ -1,0 +1,10 @@
+/**
+ * Declaracion canonica de capas CSS Cascade para CRM-JDL.
+ * Importado como primer stylesheet en src/main.jsx para fijar precedencia
+ * determinista sin depender del orden de bundle ni de !important.
+ */
+@layer tokens, base, components, modules, utilities;
+
+@layer base {
+  @layer legacy, theme, responsive;
+}

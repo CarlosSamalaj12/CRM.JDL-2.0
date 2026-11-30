@@ -1,0 +1,628 @@
+/**
+ * legacy-core/part-05.css — @layer base.legacy (parte 5/7)
+ */
+@layer base.legacy {
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper span {
+
+    width: 18px;
+    border-left: 1px solid rgba(106, 124, 158, 0.14);
+    background: linear-gradient(180deg, rgba(28, 43, 72, 0.94), rgba(21, 32, 55, 0.96));
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper span:hover {
+
+    background: linear-gradient(180deg, rgba(49, 85, 150, 0.52), rgba(32, 58, 111, 0.58));
+  }
+    body:not(.informes-theme) .crmTimePicker .numInputWrapper span.arrowUp:after, body:not(.informes-theme) .crmTimePicker .numInputWrapper span.arrowDown:after {
+
+    border-bottom-color: #c7dcff;
+    border-top-color: #c7dcff;
+  }
+    body:not(.informes-theme) .slotStart, body:not(.informes-theme) .slotEnd, body:not(.informes-theme) .modernPickerInputOpen {
+
+    border-color: rgba(86, 113, 156, 0.22);
+    background: linear-gradient(180deg, rgba(17, 27, 44, 0.96), rgba(11, 18, 31, 0.99));
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.03),
+      0 0 0 1px rgba(96, 165, 250, 0.04);
+  }
+    body:not(.informes-theme) .slotStart:focus, body:not(.informes-theme) .slotEnd:focus, body:not(.informes-theme) .modernPickerInputOpen {
+
+    border-color: rgba(118, 156, 230, 0.30);
+    background: linear-gradient(180deg, rgba(24, 36, 58, 0.98), rgba(16, 26, 44, 0.99));
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.04),
+      0 0 0 2px rgba(59, 130, 246, 0.10);
+  }
+    /* === END CRM FLATPICKR REDESIGN === */
+  body:not(.informes-theme) .crmDatePicker.flatpickr-calendar, body:not(.informes-theme) .crmTimePicker.flatpickr-calendar {
+    animation: crmPickerFloatIn .22s ease;}
+    body:not(.informes-theme) .crmDatePicker.open::after, body:not(.informes-theme) .crmTimePicker.open::after {
+    content: "";  position: absolute;  inset: auto 22px 10px 22px;  height: 16px;  border-radius: 999px;  background: radial-gradient(circle, rgba(59, 130, 246, 0.22), transparent 72%);  filter: blur(10px);  pointer-events: none;}
+    body:not(.informes-theme) .crmDatePicker .flatpickr-day.startRange:not(.endRange), body:not(.informes-theme) .crmDatePicker .flatpickr-day.endRange:not(.startRange) {
+    position: relative;}
+    body:not(.informes-theme) .crmDatePicker .flatpickr-day.startRange:not(.endRange)::after, body:not(.informes-theme) .crmDatePicker .flatpickr-day.endRange:not(.startRange)::after {
+    content: "";  position: absolute;  inset: 6px;  border-radius: 11px;  border: 1px solid rgba(255,255,255,0.34);}
+    @keyframes crmPickerFloatIn {
+    from {
+      opacity: 0;    transform: translateY(10px) scale(.98);  }
+    to {
+      opacity: 1;    transform: translateY(0) scale(1);  }}
+    /* User modal scroll fix */
+  body:not(.informes-theme) #userBackdrop {
+    overflow: auto;  place-items: start center;  padding: 12px;}
+    body:not(.informes-theme) #userBackdrop .modal {
+    width: min(1120px, 98vw);  max-height: 94vh;  display: flex;  flex-direction: column;  overflow: hidden;}
+    body:not(.informes-theme) #userBackdrop .modalBody {
+    flex: 1 1 auto;  min-height: 0;  overflow: auto;  padding-bottom: 18px;}
+    body:not(.informes-theme) #userBackdrop .modalFooter {
+    position: sticky;  bottom: 0;  z-index: 2;  background: linear-gradient(180deg, rgba(247,249,251,0.7), rgba(242,244,246,0.96) 42%);  border-top: 1px solid rgba(96,165,250,0.22);  margin-top: 8px;  padding-top: 12px;}
+    body:not(.informes-theme) #userBackdrop .userPick {
+    display: grid;  grid-template-columns: minmax(170px, 1fr) minmax(190px, 1fr) auto;  gap: 8px;  align-items: center;}
+    body:not(.informes-theme) #userBackdrop .userPick .btn {
+    min-height: 42px;  white-space: nowrap;}
+    @media (max-width: 920px) {
+  body:not(.informes-theme) #userBackdrop .modal {
+      width: min(1120px, 100vw);    max-height: 100vh;    border-radius: 0;  }
+    #userBackdrop {
+      padding: 0;  }
+    #userBackdrop .modalBody {
+      padding-bottom: 12px;  }
+    #userBackdrop .row2 {
+      grid-template-columns: 1fr;  }
+    #userBackdrop .userPick {
+      grid-template-columns: 1fr;  }
+    #userBackdrop .userPick .btn {
+      width: 100%;  }}
+    /* Removed legacy dark sales/occupancy blocks */
+  /* === GLOBAL CHECKINLINE REDESIGN === */
+  body:not(.informes-theme) .checkInline {
+
+    display: inline-grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(102, 135, 183, 0.18);
+    background: linear-gradient(180deg, rgba(16, 25, 44, 0.94), rgba(11, 19, 35, 0.98));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    cursor: pointer;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease, transform .18s ease;
+  }
+    body:not(.informes-theme) .checkInline:hover {
+
+    border-color: rgba(94, 170, 255, 0.34);
+    box-shadow: 0 12px 24px rgba(5, 15, 30, 0.18);
+  }
+    body:not(.informes-theme) .checkInline input[type='checkbox'] {
+
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    border-radius: 8px;
+    border: 1px solid rgba(124, 156, 202, 0.34);
+    background: linear-gradient(180deg, rgba(28, 42, 67, 0.98), rgba(19, 30, 52, 0.98));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    cursor: pointer;
+    position: relative;
+    transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+    body:not(.informes-theme) .checkInline input[type='checkbox']:hover {
+
+    border-color: rgba(125, 211, 252, 0.42);
+  }
+    body:not(.informes-theme) .checkInline input[type='checkbox']:checked {
+
+    border-color: rgba(52, 211, 153, 0.62);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(6, 182, 212, 0.94));
+    box-shadow: 0 10px 22px rgba(5, 150, 105, 0.22);
+  }
+    body:not(.informes-theme) .checkInline input[type='checkbox']:checked::after {
+
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 4px;
+    width: 6px;
+    height: 10px;
+    border-right: 2px solid #ffffff;
+    border-bottom: 2px solid #ffffff;
+    transform: rotate(45deg);
+  }
+    body:not(.informes-theme) .checkInline input[type='checkbox']:focus-visible {
+
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+    body:not(.informes-theme) .checkInline span:last-child {
+
+    color: #eef6ff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+    body:not(.informes-theme) .checkInline:has(input[type='checkbox']:checked) {
+
+    border-color: rgba(44, 219, 227, 0.34);
+    background:
+      radial-gradient(circle at right center, rgba(34, 197, 94, 0.08), transparent 32%),
+      linear-gradient(180deg, rgba(10, 43, 59, 0.94), rgba(9, 31, 49, 0.98));
+  }
+    /* === END GLOBAL CHECKINLINE REDESIGN === */
+  /* === SERVICE MODAL CHECKINLINE TUNING === */
+    /* === END SERVICE MODAL CHECKINLINE TUNING === */
+  /* === SALON MODAL VISUAL TUNING === */
+  body:not(.informes-theme) #salonesBackdrop .statusCheckInline, body:not(.informes-theme) .statusSwitchInlineLegacy {
+
+    display: inline-grid;
+    grid-template-columns: 22px max-content;
+    align-items: center;
+    width: fit-content;
+    min-width: 0;
+    height: 40px;
+    min-height: 40px;
+    max-height: 40px;
+    padding: 0 14px;
+    gap: 10px;
+    border-radius: 14px;
+  }
+    body:not(.informes-theme) #salonesBackdrop .statusCheckInline input[type='checkbox'], body:not(.informes-theme) .statusSwitchInlineLegacy input[type='checkbox'] {
+
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+  }
+    body:not(.informes-theme) #salonesBackdrop .statusCheckInline input[type='checkbox']:checked::after, body:not(.informes-theme) .statusSwitchInlineLegacy input[type='checkbox']:checked::after {
+
+    left: 7px;
+    top: 3px;
+  }
+    body:not(.informes-theme) #salonesBackdrop .statusCheckInline span:last-child, body:not(.informes-theme) .statusSwitchInlineLegacy span:last-child {
+
+    line-height: 1;
+    font-size: 13px;
+    font-weight: 800;
+  }
+    body:not(.informes-theme) #salonesBackdrop .field > .statusCheckInline, body:not(.informes-theme) .statusSwitchInlineLegacy {
+
+    margin-top: 2px;
+  }
+    body:not(.informes-theme) #salonesBackdrop .field:has(#salonActive) {
+
+    align-items: start;
+  }
+    body:not(.informes-theme) #salonesBackdrop .salonActionIcons {
+
+    white-space: nowrap;
+  }
+    body:not(.informes-theme) #salonesBackdrop .salonActionIcons .apptIconBtn {
+
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    padding: 0;
+    border-radius: 999px;
+    font-size: 16px;
+    line-height: 1;
+    text-indent: 0;
+    overflow: hidden;
+  }
+    /* === END SALON MODAL VISUAL TUNING === */
+  /* === GLOBAL STATUS CHECK INLINE === */
+  body:not(.informes-theme) .statusCheckInline, body:not(.informes-theme) .statusSwitchInlineLegacy {
+
+    display: inline-grid;
+    grid-template-columns: 22px max-content;
+    align-items: center;
+    width: fit-content;
+    min-width: 0;
+    max-width: none;
+    height: 40px;
+    min-height: 40px;
+    max-height: 40px;
+    padding: 0 14px;
+    gap: 10px;
+    border-radius: 14px;
+  }
+    body:not(.informes-theme) .statusCheckInline span:last-child, body:not(.informes-theme) .statusSwitchInlineLegacy span:last-child {
+
+    line-height: 1;
+    font-size: 13px;
+    font-weight: 800;
+  }
+    body:not(.informes-theme) .roundCheckInline input[type='checkbox'] {
+
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+  }
+    body:not(.informes-theme) .roundCheckInline input[type='checkbox']:checked::after {
+
+    left: 7px;
+    top: 3px;
+  }
+    body:not(.informes-theme) .appointmentActions .apptIconBtn[aria-label], body:not(.informes-theme) .tableActionsCell .apptIconBtn[aria-label], body:not(.informes-theme) .salonActionIcons .apptIconBtn {
+
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    padding: 0;
+    border-radius: 999px;
+    font-size: 16px;
+    line-height: 1;
+    overflow: hidden;
+  }
+    /* === END GLOBAL STATUS CHECK INLINE === */
+  /* === CHECKLIST TEMPLATE UNIFORM CONTROLS === */
+  body:not(.informes-theme) #checklistTemplateBackdrop .uniformFieldControl {
+
+    border-radius: 14px;
+  }
+    body:not(.informes-theme) #checklistTemplateBackdrop input.uniformFieldControl, body:not(.informes-theme) #checklistTemplateBackdrop select.uniformFieldControl, body:not(.informes-theme) #checklistTemplateBackdrop textarea.uniformFieldControl {
+
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(102, 135, 183, 0.18);
+    background: linear-gradient(180deg, rgba(25, 35, 56, 0.98), rgba(20, 29, 47, 0.98));
+    color: #eef6ff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    vertical-align: middle;
+  }
+    body:not(.informes-theme) #checklistTemplateBackdrop select.uniformFieldControl {
+
+    appearance: none;
+    -webkit-appearance: none;
+    background-image:
+      linear-gradient(45deg, transparent 50%, rgba(159, 217, 255, 0.9) 50%),
+      linear-gradient(135deg, rgba(159, 217, 255, 0.9) 50%, transparent 50%),
+      linear-gradient(180deg, rgba(25, 35, 56, 0.98), rgba(20, 29, 47, 0.98));
+    background-position:
+      calc(100% - 18px) 18px,
+      calc(100% - 12px) 18px,
+      0 0;
+    background-size: 6px 6px, 6px 6px, 100% 100%;
+    background-repeat: no-repeat;
+    padding-right: 34px;
+  }
+    body:not(.informes-theme) #checklistTemplateBackdrop textarea.uniformFieldControl {
+
+    height: auto;
+    min-height: 44px;
+    padding: 12px 14px;
+    resize: vertical;
+  }
+    body:not(.informes-theme) #checklistTemplateBackdrop .statusCheckInline.uniformFieldControl {
+
+    display: inline-grid;
+    grid-template-columns: 22px max-content;
+    align-items: center;
+    width: fit-content;
+    min-width: 168px;
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    padding: 0 14px;
+    gap: 10px;
+    border-radius: 14px;
+  }
+    body:not(.informes-theme) #checklistTemplateBackdrop .statusCheckInline.uniformFieldControl span:last-child {
+
+    line-height: 1;
+    font-size: 13px;
+    font-weight: 800;
+  }
+    body:not(.informes-theme) #checklistTemplateBackdrop .roundCheckInline.uniformFieldControl input[type='checkbox'] {
+
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+  }
+    body:not(.informes-theme) #checklistTemplateBackdrop .roundCheckInline.uniformFieldControl input[type='checkbox']:checked::after {
+
+    left: 7px;
+    top: 3px;
+  }
+    body:not(.informes-theme) #checklistTemplateBackdrop .field > .statusCheckInline.uniformFieldControl {
+
+    margin-top: 2px;
+  }
+    body:not(.informes-theme) #checklistTemplateBackdrop .field:has(> .statusCheckInline.uniformFieldControl) {
+
+    align-items: start;
+  }
+    body:not(.informes-theme) #checklistTemplateBackdrop .field input.uniformFieldControl::placeholder, body:not(.informes-theme) #checklistTemplateBackdrop .field textarea.uniformFieldControl::placeholder {
+
+    color: rgba(159, 176, 201, 0.72);
+  }
+    /* === END CHECKLIST TEMPLATE UNIFORM CONTROLS === */
+  /* === STATUS TOGGLE SYSTEM === */
+  body:not(.informes-theme) .statusCheckInline, body:not(.informes-theme) .statusSwitchInlineLegacy {
+
+    display: inline-grid;
+    grid-template-columns: 42px max-content;
+    align-items: center;
+    width: fit-content;
+    min-width: 164px;
+    max-width: none;
+    height: 40px;
+    min-height: 40px;
+    max-height: 40px;
+    padding: 0 14px;
+    gap: 10px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(17, 33, 54, 0.96), rgba(12, 26, 43, 0.98));
+    border: 1px solid rgba(86, 129, 171, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+    body:not(.informes-theme) .statusCheckInline:hover, body:not(.informes-theme) .statusSwitchInlineLegacy:hover {
+
+    border-color: rgba(108, 175, 255, 0.34);
+    box-shadow: 0 12px 24px rgba(5, 15, 30, 0.16);
+  }
+    body:not(.informes-theme) .statusCheckInline input[type='checkbox'], body:not(.informes-theme) .statusSwitchInlineLegacy input[type='checkbox'] {
+
+    -webkit-appearance: none;
+    appearance: none;
+    width: 42px;
+    height: 24px;
+    margin: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(239, 68, 68, 0.42);
+    background: linear-gradient(180deg, rgba(220, 38, 38, 0.96), rgba(153, 27, 27, 0.96));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    position: relative;
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+    body:not(.informes-theme) .statusCheckInline input[type='checkbox']::after, body:not(.informes-theme) .statusSwitchInlineLegacy input[type='checkbox']::after {
+
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(244, 248, 255, 0.98), rgba(210, 222, 241, 0.96));
+    box-shadow: 0 4px 10px rgba(2, 6, 23, 0.24);
+    border: 1px solid rgba(255,255,255,0.72);
+    transform: none;
+  }
+    body:not(.informes-theme) .statusCheckInline input[type='checkbox']:checked, body:not(.informes-theme) .statusSwitchInlineLegacy input[type='checkbox']:checked {
+
+    border-color: rgba(16, 185, 129, 0.48);
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.98), rgba(5, 150, 105, 0.96));
+    box-shadow: 0 10px 20px rgba(5, 46, 22, 0.20);
+  }
+    body:not(.informes-theme) .statusCheckInline input[type='checkbox']:checked::after, body:not(.informes-theme) .statusSwitchInlineLegacy input[type='checkbox']:checked::after {
+
+    left: 20px;
+    top: 2px;
+    width: 18px;
+    height: 18px;
+    border-right: none;
+    border-bottom: none;
+    transform: none;
+  }
+    body:not(.informes-theme) .statusCheckInline input[type='checkbox']:focus-visible, body:not(.informes-theme) .statusSwitchInlineLegacy input[type='checkbox']:focus-visible {
+
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+  }
+    body:not(.informes-theme) .statusCheckInline span:last-child, body:not(.informes-theme) .statusSwitchInlineLegacy span:last-child {
+
+    color: #eef6ff;
+    line-height: 1;
+    font-size: 13px;
+    font-weight: 800;
+  }
+    body:not(.informes-theme) .field > .statusCheckInline, body:not(.informes-theme) .statusSwitchInlineLegacy {
+
+    margin-top: 2px;
+  }
+    body:not(.informes-theme) .field:has(> .statusCheckInline), body:not(.informes-theme) .field:has(> .statusSwitchInlineLegacy) {
+
+    align-items: start;
+  }
+    /* === END STATUS TOGGLE SYSTEM === */
+  /* Switch visual para el flag "sin proteina" en Menu & Montaje */
+    /* === SLIMSELECT MODERN THEME === */
+  body:not(.informes-theme) .ss-main.ss-glass {
+
+    min-height: 48px;
+    border-radius: 14px;
+    border: 1px solid rgba(124,154,203,0.18);
+    background: linear-gradient(180deg, rgba(38,50,76,0.95), rgba(29,39,60,0.96));
+    color: #f3f8ff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 10px 22px rgba(4,10,20,0.16);
+  }
+    body:not(.informes-theme) .ss-main.ss-glass:focus, body:not(.informes-theme) .ss-main.ss-glass.ss-focus {
+
+    border-color: rgba(94,168,255,0.7);
+    box-shadow: 0 0 0 3px rgba(64,140,255,0.16), inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+    body:not(.informes-theme) .ss-main.ss-glass .ss-values, body:not(.informes-theme) .ss-main.ss-glass .ss-single, body:not(.informes-theme) .ss-main.ss-glass .ss-placeholder {
+
+    color: #f3f8ff;
+    font-size: 13px;
+  }
+    body:not(.informes-theme) .ss-main.ss-glass .ss-arrow path {
+
+    stroke: rgba(191,219,254,0.98);
+  }
+    body:not(.informes-theme) .ss-content {
+
+    border-radius: 18px;
+    border: 1px solid rgba(121,150,201,0.18);
+    background: linear-gradient(180deg, rgba(13,21,38,0.99), rgba(9,16,30,0.99));
+    box-shadow: 0 24px 54px rgba(2,6,23,0.56);
+    overflow: hidden;
+  }
+    body:not(.informes-theme) .ss-search {
+
+    padding: 12px;
+    background: linear-gradient(180deg, rgba(18,28,47,0.96), rgba(13,21,38,0.98));
+    border-bottom: 1px solid rgba(121,150,201,0.14);
+  }
+    body:not(.informes-theme) .ss-search input {
+
+    height: 42px;
+    border-radius: 12px;
+    border: 1px solid rgba(124,154,203,0.18);
+    background: linear-gradient(180deg, rgba(38,50,76,0.95), rgba(29,39,60,0.96));
+    color: #f3f8ff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+    body:not(.informes-theme) .ss-search input::placeholder {
+
+    color: rgba(203,213,225,0.62);
+  }
+    body:not(.informes-theme) .ss-list {
+
+    padding: 8px;
+  }
+    body:not(.informes-theme) .ss-option, body:not(.informes-theme) .ss-optgroup-label {
+
+    border-radius: 12px;
+    color: #e7eef8;
+  }
+    body:not(.informes-theme) .ss-option {
+
+    margin-bottom: 4px;
+    padding: 11px 12px;
+  }
+    body:not(.informes-theme) .ss-option:hover, body:not(.informes-theme) .ss-option.ss-highlighted {
+
+    background: rgba(47,143,255,0.18);
+    color: #ffffff;
+  }
+    body:not(.informes-theme) .ss-option.ss-selected {
+
+    background: linear-gradient(135deg, rgba(47,143,255,0.22), rgba(34,111,224,0.30));
+    color: #ffffff;
+  }
+    body:not(.informes-theme) .ss-compact {
+
+    min-height: 38px;
+    border-radius: 12px;
+  }
+    body:not(.informes-theme) .ss-compact .ss-single, body:not(.informes-theme) .ss-compact .ss-values, body:not(.informes-theme) .ss-compact .ss-placeholder {
+
+    font-size: 12px;
+  }
+    /* === END SLIMSELECT MODERN THEME === */
+  body:not(.informes-theme) #accountingReportBackdrop .accountingActionBtn {
+
+    min-height:36px;
+    padding:0 14px;
+    border-radius:12px;
+    border:1px solid rgba(117,189,255,0.34);
+    background:linear-gradient(135deg, rgba(47,143,255,0.96), rgba(34,111,224,0.96));
+    color:#f8fbff;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.03em;
+    cursor:pointer;
+    box-shadow:0 12px 24px rgba(16,64,153,0.26);
+    white-space:nowrap;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingActionBtn:hover {
+
+    transform:translateY(-1px);
+    box-shadow:0 14px 28px rgba(16,64,153,0.32);
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingActionBtn:disabled {
+
+    opacity:.45;
+    cursor:not-allowed;
+    box-shadow:none;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingActionBtn--secondary {
+
+    border-color:rgba(143, 160, 190, 0.28);
+    background:linear-gradient(180deg, rgba(74,88,117,0.9), rgba(53,66,91,0.96));
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingActionGroup {
+
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingIndicator {
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:32px;
+    padding:6px 12px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    border:1px solid rgba(148,163,184,0.22);
+    background:rgba(51,65,85,0.32);
+    color:#f8fbff;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingIndicator--overdue {
+
+    background:rgba(239,68,68,0.18);
+    border-color:rgba(252,165,165,0.45);
+    color:#fecaca;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingIndicator--due {
+
+    background:rgba(245,181,71,0.18);
+    border-color:rgba(253,224,71,0.4);
+    color:#fde68a;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingIndicator--ok {
+
+    background:rgba(50,199,135,0.18);
+    border-color:rgba(110,231,183,0.38);
+    color:#bbf7d0;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingIndicator--credit {
+
+    background:rgba(20,184,166,0.18);
+    border-color:rgba(94,234,212,0.36);
+    color:#99f6e4;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingIndicator--neutral {
+
+    background:rgba(125,211,252,0.16);
+    border-color:rgba(125,211,252,0.3);
+    color:#dbeafe;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingCompanyCell, body:not(.informes-theme) #accountingReportBackdrop .accountingMetaCell {
+
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingCompanyCell strong, body:not(.informes-theme) #accountingReportBackdrop .accountingMetaCell strong {
+
+    color:#f8fbff;
+    font-size:13px;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingCompanyCell small, body:not(.informes-theme) #accountingReportBackdrop .accountingMetaCell small {
+
+    color:#9db2c9;
+    font-size:11px;
+    line-height:1.35;
+  }
+    body:not(.informes-theme) #accountingReportBackdrop .accountingCompanyRow td {
+
+    vertical-align:middle;
+  }
+}

@@ -1,0 +1,7 @@
+/**
+ * Barrel CSS modular para mobile-shell.css (@layer modules).
+ * Parciales menores a 1,000 líneas conservando el orden exacto de cascada.
+ */
+@import './mobile-shell/part-01.css';
+@import './mobile-shell/part-02.css';
+@import './mobile-shell/part-03.css';

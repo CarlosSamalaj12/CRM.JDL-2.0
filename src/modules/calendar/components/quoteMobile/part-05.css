@@ -1,0 +1,229 @@
+/**
+ * quoteMobile/part-05.css — @layer modules (parte 5/5)
+ */
+@layer modules {
+    .qwa-subtitle {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.4;
+  }
+    .qwa-steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+    .qwa-step-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+  }
+    .qwa-step-number {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #0284c7;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+    .qwa-step-card.is-step2 .qwa-step-number {
+    background: #059669;
+  }
+    .qwa-step-card.is-step3 .qwa-step-number {
+    background: #64748b;
+  }
+    .qwa-step-text {
+    font-size: 13px;
+    color: #334155;
+    line-height: 1.45;
+  }
+    .qwa-step-text strong {
+    color: #0f172a;
+  }
+    /* Botones de acción en modal WhatsApp */
+    body .swal2-confirm.qwa-btn-pdf {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+    padding: 9px 18px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25) !important;
+  }
+    body .swal2-deny.qwa-btn-wa {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    background: #059669 !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+    padding: 9px 18px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25) !important;
+  }
+    body .swal2-cancel.qwa-btn-dismiss {
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    border-radius: 10px !important;
+    padding: 9px 18px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+    /* ==========================================================================
+     MODAL RESPALDO / RESTAURACIÓN JSON (QuoteModal)
+     ========================================================================== */
+    body:not(.informes-theme) #quoteJsonBackupBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000010;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+    body:not(.informes-theme) #quoteJsonBackupBackdrop .qjb-dialog {
+    width: min(620px, 100%);
+    max-height: 92vh;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 18px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+    body:not(.informes-theme) #quoteJsonBackupBackdrop .qjb-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 18px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+    body:not(.informes-theme) #quoteJsonBackupBackdrop .qjb-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+    body:not(.informes-theme) #quoteJsonBackupBackdrop .qjb-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+    body:not(.informes-theme) #quoteJsonBackupBackdrop .qjb-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+    body:not(.informes-theme) #quoteJsonBackupBackdrop button.qjb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    min-height: 36px;
+    height: auto;
+    width: auto;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    background-image: none !important;
+    color: #1e293b;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: none;
+    white-space: nowrap;
+  }
+    body:not(.informes-theme) #quoteJsonBackupBackdrop button.qjb-btn:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+    body:not(.informes-theme) #quoteJsonBackupBackdrop button.qjb-btn.is-primary {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+  }
+    body:not(.informes-theme) #quoteJsonBackupBackdrop button.qjb-btn.is-primary:hover:not(:disabled) {
+    background: #1d4ed8;
+  }
+    body:not(.informes-theme) #quoteJsonBackupBackdrop button.qjb-btn.is-emerald {
+    background: #059669;
+    border-color: #059669;
+    color: #ffffff;
+  }
+    body:not(.informes-theme) #quoteJsonBackupBackdrop button.qjb-btn.is-close {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    border-radius: 50%;
+  }
+    body:not(.informes-theme) #quoteJsonBackupBackdrop button.qjb-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+    body:not(.informes-theme) #quoteJsonBackupBackdrop textarea.qjb-textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    background-image: none !important;
+    color: #0f172a;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.45;
+    resize: vertical;
+    box-sizing: border-box;
+    outline: none;
+  }
+    body:not(.informes-theme) #quoteJsonBackupBackdrop textarea.qjb-textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  }
+    @media (max-width: 768px) {
+    body:not(.informes-theme) #quoteJsonBackupBackdrop {
+      align-items: flex-end;
+      padding: 0;
+    }
+    body:not(.informes-theme) #quoteJsonBackupBackdrop .qjb-dialog {
+      width: 100%;
+      max-height: 90vh;
+      border-radius: 20px 20px 0 0;
+    }
+  }
+}

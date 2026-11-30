@@ -1,0 +1,588 @@
+/**
+ * legacy-menus-login/part-04.css — @layer base.legacy (parte 4/7)
+ */
+@layer base.legacy {
+    @media (max-width:1180px) {
+  body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsFlatContextCard .mmsFlatSectionHead {
+
+      grid-template-columns:1fr;
+    }
+    #menuMontajeSelectableBackdrop .mmsFlatContextCard .mmsFlatFlowStrip {
+
+      justify-content:flex-start;
+      padding-top:0;
+      white-space:normal;
+    }
+    #menuMontajeSelectableBackdrop .mmsFlatContextGrid {
+
+      grid-template-columns:1fr 1fr;
+    }
+  }
+    @media (max-width:720px) {
+  body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsFlatContextGrid {
+
+      grid-template-columns:1fr;
+    }
+  }
+    /* === END MENU Y MONTAJE EVENT DATA ALIGNMENT === */
+  /* === MENU Y MONTAJE MODE ACTIVE CHECK === */
+  body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsPrimaryTab {
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+    position:relative;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsPrimaryTab.isActive {
+
+    background:linear-gradient(135deg,#0f172a,#123b79);
+    border-color:#1d4ed8;
+    color:#ffffff;
+  }
+    body:not(.informes-theme) #menuMontajeSelectableBackdrop .mmsPrimaryTab.isActive::after {
+
+    content:"\2713";
+    width:22px;
+    height:22px;
+    margin-left:auto;
+    padding:0;
+    display:inline-grid;
+    place-items:center;
+    border-radius:999px;
+    background:#22c55e;
+    color:#ffffff;
+    font-size:12px;
+    line-height:1;
+    font-weight:950;
+    box-shadow:0 0 0 4px rgba(34,197,94,.18);
+  }
+    /* === END MENU Y MONTAJE MODE ACTIVE CHECK === */
+  /* === LOGIN REDESIGN JDL === */
+  body:not(.informes-theme) .loginScreen.loginScreen {
+  position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:28px;background:linear-gradient(135deg,rgba(240,244,248,.92),rgba(220,230,238,.96)),#eef1f5;overflow:auto}
+    body:not(.informes-theme) .loginScreen.loginScreen::before {
+  content:"";position:fixed;inset:0;background:radial-gradient(900px 520px at 18% 8%,rgba(51,182,222,.18),transparent 60%),radial-gradient(840px 500px at 86% 78%,rgba(20,156,198,.16),transparent 58%);pointer-events:none}
+    body:not(.informes-theme) .loginShell.loginShell {
+  width:min(980px,100%);min-height:620px;display:grid;grid-template-columns:minmax(320px,.82fr) minmax(360px,1fr);position:relative;border:1px solid rgba(148,163,184,.26);border-radius:8px;background:rgba(255,255,255,.92);box-shadow:0 30px 70px rgba(15,23,42,.18);overflow:hidden}
+    body:not(.informes-theme) .loginVisualPanel.loginVisualPanel {
+  position:relative;min-height:620px;overflow:hidden;background:linear-gradient(160deg,#0f3c52,#12384a 42%,#071827)}
+    body:not(.informes-theme) .loginVisualImage.loginVisualImage {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.04);filter:saturate(1.04) contrast(1.02)}
+    body:not(.informes-theme) .loginVisualShade.loginVisualShade {
+  position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,7,18,.18),rgba(3,7,18,.28) 44%,rgba(3,7,18,.76))}
+    body:not(.informes-theme) .loginVisualBrand.loginVisualBrand {
+  position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:24px;color:#fff}
+    body:not(.informes-theme) .loginVisualLogo.loginVisualLogo {
+  width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.24))}
+    body:not(.informes-theme) .loginVisualBrand strong, body:not(.informes-theme) .loginVisualBrand span {
+  display:block}
+    body:not(.informes-theme) .loginVisualBrand strong {
+  font-size:13px;letter-spacing:.02em}
+    body:not(.informes-theme) .loginVisualBrand span {
+  margin-top:2px;font-size:11px;color:rgba(255,255,255,.76)}
+    body:not(.informes-theme) .loginVisualQuote.loginVisualQuote {
+  position:absolute;left:24px;right:24px;bottom:86px;z-index:1;color:#fff}
+    body:not(.informes-theme) .loginVisualQuote span {
+  display:block;margin-bottom:10px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(186,230,253,.94)}
+    body:not(.informes-theme) .loginVisualQuote strong {
+  display:block;max-width:360px;font-size:clamp(24px,3.1vw,34px);line-height:1.05;letter-spacing:0}
+    body:not(.informes-theme) .loginCard.loginCard {
+  width:100%;display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,5vw,58px);background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(248,251,253,.98));color:#0f172a}
+    body:not(.informes-theme) .loginBrand.loginBrand {
+  display:flex;align-items:center;gap:16px;text-align:left}
+    body:not(.informes-theme) .loginBrandBadge.loginBrandBadge {
+  width:86px;height:86px;flex:0 0 86px;margin:0;border-radius:8px;display:grid;place-items:center;border:1px solid rgba(14,116,144,.18);background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(232,247,252,.92));box-shadow:0 14px 32px rgba(8,47,73,.12)}
+    body:not(.informes-theme) .loginLogoImg.loginLogoImg {
+  width:70px;height:70px;object-fit:contain}
+    body:not(.informes-theme) .loginBrandEyebrow.loginBrandEyebrow {
+  font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#149cc6}
+    body:not(.informes-theme) .loginBrandTitle.loginBrandTitle {
+  margin:4px 0 0;font-size:clamp(26px,3vw,38px);line-height:1.02;font-weight:900;letter-spacing:0;color:#102033}
+    body:not(.informes-theme) .loginBrandSub.loginBrandSub {
+  margin-top:8px;color:#64748b;font-size:13px}
+    body:not(.informes-theme) .loginAvatarWrap.loginAvatarWrap {
+  display:flex;justify-content:center;margin:26px 0 20px}
+    body:not(.informes-theme) .loginAvatar.loginAvatar {
+  width:104px;height:104px;border-radius:999px;border:4px solid #fff;object-fit:cover;background:rgba(226,232,240,.9);box-shadow:0 14px 34px rgba(15,23,42,.14),0 0 0 1px rgba(14,116,144,.12)}
+    body:not(.informes-theme) .loginForm.loginForm {
+  display:flex;flex-direction:column;gap:12px}
+    body:not(.informes-theme) .loginField.loginField {
+  color:#334155}
+    body:not(.informes-theme) .loginField.loginField span:first-child {
+  font-weight:800;color:#334155}
+    body:not(.informes-theme) .loginField.loginField input, body:not(.informes-theme) .loginField.loginField select {
+  min-height:46px;border-radius:8px;border-color:rgba(148,163,184,.36);background:#fff;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+    body:not(.informes-theme) .loginField.loginField input:focus, body:not(.informes-theme) .loginField.loginField select:focus {
+  border-color:rgba(20,156,198,.78);box-shadow:0 0 0 4px rgba(51,182,222,.14);transform:translateY(-1px)}
+    body:not(.informes-theme) .loginPasswordControl.loginPasswordControl {
+  position:relative;display:block}
+    body:not(.informes-theme) .loginPasswordControl.loginPasswordControl input {
+  width:100%;padding-right:48px}
+    body:not(.informes-theme) .loginPasswordToggle.loginPasswordToggle {
+  position:absolute;top:50%;right:8px;width:34px;height:34px;border:0;border-radius:8px;transform:translateY(-50%);background:rgba(226,232,240,.72);color:#334155;display:grid;place-items:center;cursor:pointer;transition:background .18s ease,color .18s ease,transform .18s ease}
+    body:not(.informes-theme) .loginPasswordToggle.loginPasswordToggle:hover {
+  background:rgba(51,182,222,.16);color:#0f7897;transform:translateY(-50%) scale(1.04)}
+    body:not(.informes-theme) .loginPasswordToggle svg {
+  width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    body:not(.informes-theme) .loginPasswordToggle.isVisible {
+  color:#149cc6;background:rgba(51,182,222,.18)}
+    body:not(.informes-theme) .loginBtn.loginBtn {
+  width:100%;height:48px;margin-top:8px;border-radius:8px;font-size:13px;letter-spacing:.02em;font-weight:900;box-shadow:0 16px 28px rgba(20,156,198,.24)}
+    body:not(.informes-theme) .loginGoogleBtn.loginGoogleBtn {
+  width:100%;min-height:46px;border:1px solid rgba(148,163,184,.34);border-radius:8px;background:#fff;color:#1f2937;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-weight:800;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+    body:not(.informes-theme) .loginGoogleBtn.loginGoogleBtn:hover {
+  transform:translateY(-2px);border-color:rgba(20,156,198,.48);box-shadow:0 14px 24px rgba(15,23,42,.1)}
+    body:not(.informes-theme) .googleMark.googleMark {
+  width:24px;height:24px;border-radius:999px;display:grid;place-items:center;font-weight:900;color:#4285f4}
+    body:not(.informes-theme) .loginError.loginError {
+  min-height:18px;text-align:center;font-size:12px;font-weight:700;color:#dc2626}
+    body:not(.informes-theme) .loginSupportWidget.loginSupportWidget {
+  position:absolute;left:22px;bottom:22px;z-index:3}
+    body:not(.informes-theme) .loginSupportBtn.loginSupportBtn {
+  min-height:42px;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;color:#fff;background:rgba(15,23,42,.48);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;font-weight:800;box-shadow:0 12px 26px rgba(0,0,0,.22)}
+    body:not(.informes-theme) .loginSupportBtn svg {
+  width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    body:not(.informes-theme) .loginSupportPanel.loginSupportPanel {
+  position:absolute;left:0;bottom:calc(100% + 10px);width:250px;padding:14px;border-radius:8px;border:1px solid rgba(255,255,255,.26);background:rgba(15,23,42,.88);color:#f8fafc;box-shadow:0 18px 40px rgba(0,0,0,.3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+    body:not(.informes-theme) .loginSupportPanel strong, body:not(.informes-theme) .loginSupportPanel span, body:not(.informes-theme) .loginSupportPanel a, body:not(.informes-theme) .loginSupportPanel small {
+  display:block}
+    body:not(.informes-theme) .loginSupportPanel strong {
+  font-size:13px;margin-bottom:8px}
+    body:not(.informes-theme) .loginSupportPanel span, body:not(.informes-theme) .loginSupportPanel a {
+  margin-top:5px;font-size:12px}
+    body:not(.informes-theme) .loginSupportPanel a {
+  color:#bae6fd;text-decoration:none;overflow-wrap:anywhere}
+    body:not(.informes-theme) .loginSupportPanel small {
+  margin-top:10px;color:rgba(226,232,240,.7)}
+    @media (max-width:1024px) {
+  body:not(.informes-theme) .loginScreen.loginScreen {
+  padding:14px}
+  .loginShell.loginShell {
+  grid-template-columns:1fr;min-height:0}
+  .loginVisualPanel.loginVisualPanel {
+  min-height:250px}
+  .loginCard.loginCard {
+  padding:26px 20px 32px}
+  .loginBrand.loginBrand {
+  align-items:center}
+  .loginBrandBadge.loginBrandBadge {
+  width:72px;height:72px;flex-basis:72px}
+  .loginLogoImg.loginLogoImg {
+  width:58px;height:58px}
+  .loginSupportWidget.loginSupportWidget {
+  left:16px;bottom:16px}
+  .loginVisualQuote.loginVisualQuote {
+  bottom:72px}}
+    /* === END LOGIN REDESIGN JDL === */
+  /* === LOGIN JDL CENTERED BRAND UPDATE === */
+  body:not(.informes-theme) .loginVisualImage.loginVisualImage {
+  object-position:center center;opacity:1}
+    body:not(.informes-theme) .loginVisualShade.loginVisualShade {
+  background:linear-gradient(180deg,rgba(3,7,18,.10),rgba(3,7,18,.18) 42%,rgba(3,7,18,.62))}
+    body:not(.informes-theme) .loginVisualQuote.loginVisualQuote {
+  text-align:left;bottom:92px}
+    body:not(.informes-theme) .loginVisualQuote span {
+  color:rgba(255,255,255,.82)}
+    body:not(.informes-theme) .loginVisualQuote strong {
+  font-size:clamp(34px,4.2vw,52px);line-height:.98;max-width:340px}
+    body:not(.informes-theme) .loginBrand.loginBrand {
+  flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+    body:not(.informes-theme) .loginBrandBadge.loginBrandBadge {
+  width:118px;height:118px;flex:0 0 118px;border-radius:10px}
+    body:not(.informes-theme) .loginLogoImg.loginLogoImg {
+  width:98px;height:98px}
+    body:not(.informes-theme) .loginBrandEyebrow.loginBrandEyebrow {
+  font-size:13px}
+    body:not(.informes-theme) .loginBrandTitle.loginBrandTitle {
+  font-size:clamp(30px,3.4vw,44px);max-width:470px}
+    body:not(.informes-theme) .loginBrandSub.loginBrandSub {
+  text-align:center}
+    @media (max-width:1024px) {
+  body:not(.informes-theme) .loginBrandBadge.loginBrandBadge {
+  width:96px;height:96px;flex-basis:96px}
+  .loginLogoImg.loginLogoImg {
+  width:80px;height:80px}
+  .loginVisualQuote.loginVisualQuote {
+  text-align:left}
+  .loginVisualQuote strong {
+  font-size:34px}}
+    /* === END LOGIN JDL CENTERED BRAND UPDATE === */
+  /* === LOGIN POLISH GMAIL AND PASSWORD EYE === */
+  body:not(.informes-theme) .loginPasswordControl.loginPasswordControl input {
+  padding-right:58px}
+    body:not(.informes-theme) .loginPasswordToggle.loginPasswordToggle {
+
+    right:10px;
+    width:40px;
+    height:40px;
+    border:1px solid rgba(20,156,198,.24);
+    border-radius:12px;
+    background:linear-gradient(180deg,#fff,rgba(232,247,252,.92));
+    color:#0f7897;
+    box-shadow:0 8px 18px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.9);
+  }
+    body:not(.informes-theme) .loginPasswordToggle.loginPasswordToggle:hover {
+
+    background:linear-gradient(180deg,#eefaff,#fff);
+    color:#075f78;
+    border-color:rgba(20,156,198,.46);
+    transform:translateY(-50%) scale(1.03);
+  }
+    body:not(.informes-theme) .loginPasswordToggle svg {
+  width:22px;height:22px;stroke-width:2.25}
+    body:not(.informes-theme) .loginPasswordToggle.isVisible {
+
+    background:linear-gradient(180deg,#dff7ff,#fff);
+    border-color:rgba(20,156,198,.62);
+    color:#149cc6;
+  }
+    body:not(.informes-theme) .loginGoogleBtn.loginGoogleBtn {
+
+    gap:12px;
+    background:linear-gradient(180deg,#fff,#f8fbff);
+    border-color:rgba(148,163,184,.42);
+  }
+    body:not(.informes-theme) .googleMark.googleMark {
+
+    width:22px;
+    height:22px;
+    display:block;
+    object-fit:contain;
+    color:initial;
+    border-radius:0;
+  }
+    /* === END LOGIN POLISH GMAIL AND PASSWORD EYE === */
+  /* === LOGIN ICON FIXES === */
+  body:not(.informes-theme) .loginPasswordControl.loginPasswordControl {
+  display:block;position:relative}
+    body:not(.informes-theme) .loginPasswordToggle.loginPasswordToggle {
+
+    top:50%;
+    right:8px;
+    width:42px;
+    height:42px;
+    min-width:42px;
+    min-height:42px;
+    padding:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    line-height:0;
+    transform:translateY(-50%);
+  }
+    body:not(.informes-theme) .loginPasswordToggle.loginPasswordToggle:hover {
+  transform:translateY(-50%) scale(1.03)}
+    body:not(.informes-theme) .loginPasswordToggle.loginPasswordToggle svg {
+
+    width:21px;
+    height:21px;
+    display:block;
+    margin:0;
+    flex:0 0 auto;
+  }
+    body:not(.informes-theme) .loginPasswordToggle.loginPasswordToggle svg path {
+  vector-effect:non-scaling-stroke}
+    body:not(.informes-theme) .loginGoogleBtn.loginGoogleBtn {
+
+    min-height:46px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+    body:not(.informes-theme) .gmailIcon.gmailIcon {
+
+    width:24px;
+    height:24px;
+    display:block;
+    flex:0 0 24px;
+    object-fit:contain;
+  }
+    /* === END LOGIN ICON FIXES === */
+  /* === LOGIN AUTHENTICATING STATE === */
+  body:not(.informes-theme) .loginBtn.loginBtn {
+  position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center}
+    body:not(.informes-theme) .loginBtn.isLoading .loginBtnText {
+  opacity:0;transform:translateY(-8px)}
+    body:not(.informes-theme) .loginBtn.isLoading .loginBtnLoading {
+  opacity:1;transform:translateY(0)}
+    body:not(.informes-theme) .loginBtn.isLoading {
+  cursor:wait;filter:saturate(.96);box-shadow:0 16px 32px rgba(20,156,198,.28)}
+    body:not(.informes-theme) .loginGoogleBtn:disabled, body:not(.informes-theme) .loginPasswordToggle:disabled, body:not(.informes-theme) .loginField select:disabled, body:not(.informes-theme) .loginField input:disabled {
+  cursor:wait;opacity:.72}
+    @keyframes loginSpin {
+  to {
+  transform:rotate(360deg)}}
+    /* === END LOGIN AUTHENTICATING STATE === */
+  /* === SETTINGS EXCEL EXPORTS === */
+  body:not(.informes-theme) .settingsExportPanel {
+
+    display:grid;
+    gap:14px;
+    padding:16px;
+    border:1px solid rgba(255,255,255,0.14);
+    border-radius:20px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06)),
+      rgba(15,23,42,0.28);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+    body:not(.informes-theme) .settingsExportIntro strong {
+
+    color:rgba(248,250,252,0.98);
+    font-size:16px;
+    font-weight:900;
+  }
+    body:not(.informes-theme) .settingsExportIntro span, body:not(.informes-theme) .settingsExportExample span {
+
+    color:rgba(226,232,240,0.82);
+    font-size:12px;
+    line-height:1.5;
+  }
+    body:not(.informes-theme) .settingsExportExample strong {
+
+    color:rgba(248,250,252,0.94);
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+    body:not(.informes-theme) .settingsImportCard strong {
+
+    display:block;
+    color:rgba(248,250,252,0.98);
+    font-size:15px;
+    font-weight:900;
+  }
+    body:not(.informes-theme) .settingsImportCard span {
+
+    display:block;
+    margin-top:5px;
+    color:rgba(226,232,240,0.80);
+    font-size:12px;
+    line-height:1.5;
+  }
+    @media (max-width: 900px) {
+  body:not(.informes-theme) .settingsExportPanel {
+
+      padding:14px;
+    }
+    .settingsImportGrid {
+
+      grid-template-columns:1fr;
+    }
+  }
+    /* === END SETTINGS EXCEL EXPORTS === */
+  /* === SETTINGS IMPORT/EXPORT POLISH === */
+  body:not(.informes-theme) #settingsScreen .moduleHubHeaderRow {
+
+    position: static;
+    top: auto;
+    z-index: auto;
+    margin: -18px -18px 18px;
+    background: linear-gradient(180deg, #ffffff 0%, #f4f8fd 100%);
+    border-bottom: 1px solid #d7e5f4;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) #settingsScreen .moduleHubTitle {
+
+    color:#1f2937;
+    text-shadow:none;
+    letter-spacing:0;
+  }
+    body:not(.informes-theme) #settingsScreen .moduleHubSub {
+
+    color:#58708f;
+  }
+    body:not(.informes-theme) #settingsScreen .settingsSectionTitle {
+
+    color:#0f3158;
+    font-weight:900;
+    letter-spacing:.08em;
+  }
+    body:not(.informes-theme) #settingsScreen .settingsExportPanel {
+
+    border:1px solid #c8dcf0;
+    background:
+      linear-gradient(180deg, #ffffff 0%, #f5faff 100%);
+    box-shadow: 0 12px 26px rgba(31,78,121,0.08);
+  }
+    body:not(.informes-theme) #settingsScreen .settingsExportIntro {
+
+    padding:2px 0 4px;
+  }
+    body:not(.informes-theme) #settingsScreen .settingsExportIntro strong {
+
+    color:#12335a;
+  }
+    body:not(.informes-theme) #settingsScreen .settingsExportIntro span, body:not(.informes-theme) #settingsScreen .settingsExportExample span {
+
+    color:#48617f;
+  }
+    body:not(.informes-theme) #settingsScreen .settingsExportExample {
+
+    border:1px solid #b9d4ec;
+    background: #edf6ff;
+  }
+    body:not(.informes-theme) #settingsScreen .settingsExportExample strong {
+
+    color:#16436f;
+  }
+    body:not(.informes-theme) #settingsScreen .settingsImportCard {
+
+    border:1px solid #c4d9ee;
+    background: #f8fbff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.92);
+  }
+    body:not(.informes-theme) #settingsScreen .settingsImportCard strong {
+
+    color:#12335a;
+  }
+    body:not(.informes-theme) #settingsScreen .settingsImportCard span {
+
+    color:#526b88;
+  }
+    body:not(.informes-theme) #settingsScreen .settingsExportPanel .moduleActionBtn, body:not(.informes-theme) #settingsScreen .settingsExportPanel .settingsHubBtn {
+
+    background:#ffffff;
+    border-color:#c4d9ee;
+    box-shadow:0 10px 22px rgba(31,78,121,0.08);
+  }
+    body:not(.informes-theme) #settingsScreen .settingsExportPanel .moduleActionBtn:hover, body:not(.informes-theme) #settingsScreen .settingsExportPanel .settingsHubBtn:hover {
+
+    background:#eef7ff;
+    border-color:#8db8df;
+  }
+    body:not(.informes-theme) #settingsScreen .settingsExportPanel .actionCardLabel {
+
+    color:#10243b;
+  }
+    body:not(.informes-theme) #settingsScreen .settingsExportPanel .actionCardMeta {
+
+    color:#405b78;
+  }
+    body:not(.informes-theme) #settingsScreen .settingsExportPanel .actionCardIcon {
+
+    border-color:#bde1f7;
+    background:#ecf8ff;
+  }
+    body:not(.informes-theme) #settingsScreen .settingsExportPanel .actionCardSvg {
+
+    stroke:#0ea5df;
+  }
+    /* === END SETTINGS IMPORT/EXPORT POLISH === */
+  /* === OCCUPANCY WEEK CALENDAR VIEW === */
+  body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekSection {
+
+    padding-bottom:18px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyDaysStrip {
+
+    display:grid;
+    grid-template-columns:repeat(7, minmax(150px, 1fr));
+    gap:0;
+    overflow-x:auto;
+    border:1px solid #d7e4f2;
+    border-radius:18px;
+    background:#ffffff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 24px rgba(15,23,42,.05);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekColumn {
+
+    min-height:520px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding:0 12px 14px;
+    border-right:1px solid #e0e8f2;
+    background:linear-gradient(180deg,#fbfdff 0%,#f7fbff 100%);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekColumn:nth-child(even) {
+
+    background:linear-gradient(180deg,#f8fbff 0%,#f3f8ff 100%);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekColumn:last-child {
+
+    border-right:0;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekColumn.active {
+
+    background:linear-gradient(180deg,#f0f7ff 0%,#eaf4ff 100%);
+    box-shadow: inset 0 0 0 2px rgba(37,99,235,.14);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekDayHead {
+
+    position:sticky;
+    top:0;
+    z-index:2;
+    display:grid;
+    grid-template-columns:1fr auto;
+    align-items:center;
+    gap:4px 8px;
+    min-height:72px;
+    width:calc(100% + 24px);
+    margin:0 -12px;
+    padding:12px;
+    border:0;
+    border-bottom:1px solid #d7e4f2;
+    background:linear-gradient(180deg,#ffffff 0%,#edf4fc 100%);
+    color:#0f172a;
+    text-align:left;
+    cursor:pointer;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekDayHead span {
+
+    font-size:11px;
+    font-weight:900;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:#475569;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekDayHead strong {
+
+    grid-row:1 / span 2;
+    grid-column:2;
+    font-size:28px;
+    line-height:1;
+    font-weight:950;
+    color:#0f172a;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekDayHead small {
+
+    font-size:11px;
+    font-weight:800;
+    text-transform:uppercase;
+    color:#64748b;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekDayStats {
+
+    display:grid;
+    grid-template-columns:1fr;
+    gap:6px;
+    margin-top:4px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekDayStats span, body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekRevenue {
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    min-height:28px;
+    padding:6px 8px;
+    border:1px solid #dce8f5;
+    border-radius:10px;
+    background:rgba(255,255,255,.86);
+    color:#475569;
+    font-size:11px;
+    font-weight:800;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekDayStats b {
+
+    color:#0f172a;
+    font-size:13px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekRevenue {
+
+    justify-content:flex-start;
+    color:#0f3158;
+  }
+}

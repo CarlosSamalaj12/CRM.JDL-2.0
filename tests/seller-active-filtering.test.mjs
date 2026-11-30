@@ -55,10 +55,11 @@ test('SellerSelector.jsx y sellerSelector.css existen y contienen las directivas
 });
 
 test('ReservationForm.jsx integra SellerSelector en Desktop y Mobile', () => {
-  const resFormPath = path.join(rootDir, 'src', 'modules', 'calendar', 'components', 'ReservationForm.jsx');
-  const resCode = fs.readFileSync(resFormPath, 'utf-8');
+  const resFormDir = path.join(rootDir, 'src', 'modules', 'calendar', 'components', 'reservationForm');
+  const resCode = fs.readFileSync(path.join(rootDir, 'src', 'modules', 'calendar', 'components', 'ReservationForm.jsx'), 'utf-8') + '\n' +
+    fs.readdirSync(resFormDir).map(f => fs.readFileSync(path.join(resFormDir, f), 'utf-8')).join('\n');
 
-  assert.ok(resCode.includes("import SellerSelector from './SellerSelector'"), 'Debe importar SellerSelector');
+  assert.ok(/import SellerSelector from '\.\.?\/SellerSelector'/.test(resCode), 'Debe importar SellerSelector');
   assert.ok(resCode.includes('<SellerSelector'), 'Debe montar SellerSelector');
   assert.ok(resCode.includes('isMobile={true}'), 'Debe contemplar la variante móvil');
   assert.ok(!resCode.includes('className="res-bento-user-select"'), 'No debe tener el select nativo obsoleto en Desktop');

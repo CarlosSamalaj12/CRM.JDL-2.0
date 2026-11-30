@@ -59,8 +59,10 @@ test('ReportsVentasHabitaciones.jsx implementa la arquitectura Bento de 5 bloque
 });
 
 test('reports.css contiene estilos dedicados y blindaje de especificidad para el Reporte de Ventas de Habitaciones', () => {
-  const cssPath = path.join(projectRoot, 'src', 'modules', 'reports', 'reports.css');
-  const css = fs.readFileSync(cssPath, 'utf8');
+  const css = fs.readFileSync(
+    path.join(projectRoot, 'src', 'modules', 'reports', 'styles', 'ventas-habitaciones.css'),
+    'utf8'
+  );
 
   assert.ok(css.includes('.rhab-container'), 'reports.css debe definir .rhab-container');
   assert.ok(css.includes('.rhab-header-card'), 'reports.css debe definir .rhab-header-card');
@@ -98,9 +100,9 @@ test('ReportsVentasHabitaciones.jsx genera exportación Excel institucional idé
   assert.ok(code.includes('formula: `SUM(I5:I${totalRowIndex - 1})`'), 'Debe calcular suma de noches');
   assert.ok(code.includes('formula: `SUM(N5:N${totalRowIndex - 1})`'), 'Debe calcular suma de montos');
 
-  // Descarga limpia y fallback a SheetJS
+  // Descarga limpia y respaldo con ExcelJS (sin dependencia vulnerable xlsx)
   assert.ok(code.includes('document.body.appendChild(downloadAnchor)'), 'Debe adjuntar enlace de descarga al DOM para compatibilidad');
-  assert.ok(code.includes("import('xlsx')"), 'Debe proveer fallback de respaldo con XLSX');
+  assert.ok(code.includes('exportSheetsToExcel'), 'Debe proveer respaldo con exportSheetsToExcel (ExcelJS)');
 });
 
 test('ReportsVentasHabitaciones.jsx aplica validaciones interactivas min/max y auto-ajuste de fechas', () => {

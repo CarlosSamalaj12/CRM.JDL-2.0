@@ -1,0 +1,614 @@
+/**
+ * legacy-menus-login/part-06.css — @layer base.legacy (parte 6/7)
+ */
+@layer base.legacy {
+    /* === END EVENT MODAL FINAL HARD FIX (FULL RIGHT USAGE) === */
+  /* === OCCUPANCY REDESIGN (WEEK VIEW) === */
+  body:not(.informes-theme) #occupancyReportBackdrop .occupancyReportBody {
+
+    background:
+      radial-gradient(900px 500px at 12% -8%, rgba(37,99,235,0.11), transparent 56%),
+      radial-gradient(700px 420px at 88% 0%, rgba(56,189,248,0.12), transparent 54%),
+      #f6f8fc;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyHeroPanel {
+
+    border-radius:22px;
+    border:1px solid #d4deec;
+    background:linear-gradient(180deg,#fbfdff 0%,#f2f6fd 100%);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancySectionEyebrow {
+
+    background:#dce8f8;
+    border-color:#c6d8ef;
+    color:#244a86;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancySectionTitle {
+
+    color:#102c63;
+    font-weight:900;
+    letter-spacing:.01em;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyToolbar {
+
+    border-radius:18px;
+    border:1px solid #cfdcee;
+    background:linear-gradient(180deg,#ffffff,#f4f8ff);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekNav {
+
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    gap:8px;
+    align-items:center;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekNav .btn {
+
+    min-width:40px;
+    min-height:42px;
+    padding:0 12px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancySection {
+
+    border-radius:20px;
+    border:1px solid #d5e0ef;
+    box-shadow:0 12px 26px rgba(15,23,42,.05);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancySummary {
+
+    grid-template-columns:repeat(5,minmax(0,1fr));
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancySummaryCard {
+
+    min-height:162px;
+    border-radius:18px;
+    padding:18px;
+    border-color:#d8e3f1;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancySummaryCard strong {
+
+    color:#0f2f74;
+    font-size:clamp(1.95rem,1vw + 1.35rem,2.6rem);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancySummaryCard--income {
+
+    background:linear-gradient(165deg,#0d2b83 0%,#123ea7 100%);
+    border-color:#1f4ec0;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancySummaryCard--income strong, body:not(.informes-theme) #occupancyReportBackdrop .occupancySummaryCard--income .occupancyCardKicker, body:not(.informes-theme) #occupancyReportBackdrop .occupancySummaryCard--income .occupancyCardMeta, body:not(.informes-theme) #occupancyReportBackdrop .occupancySummaryCard--income .occupancyCardHint {
+
+    color:#f8fbff;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyDaysStrip {
+
+    border-radius:20px;
+    border-color:#d4e0ef;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekColumn {
+
+    min-height:500px;
+    padding:0 10px 12px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekDayHead {
+
+    min-height:68px;
+    border-bottom-color:#d6e1ef;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekDayHead strong {
+
+    color:#102c63;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekColumn.active {
+
+    background:linear-gradient(180deg,#eef5ff 0%,#e8f1ff 100%);
+    box-shadow:inset 0 0 0 2px rgba(30,64,175,.18);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEvent {
+
+    border-radius:14px;
+    box-shadow:0 10px 18px rgba(15,23,42,.08), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekEvent:hover {
+
+    transform:translateY(-2px);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyDayDetail {
+
+    border:1px solid #d4dfef;
+    border-radius:18px;
+    background:linear-gradient(180deg,#f8fbff 0%,#f2f6fd 100%);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyDetailStats {
+
+    gap:10px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyDetailStat {
+
+    border-radius:14px;
+    border:1px solid #d6e2f1;
+    background:#ffffffcc;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyTableWrap {
+
+    border-radius:18px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyTable thead th {
+
+    background:linear-gradient(180deg,#eff4fc 0%,#e5edf8 100%);
+  }
+    @media (max-width: 1380px) {
+  body:not(.informes-theme) #occupancyReportBackdrop .occupancySummary {
+
+      grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+  }
+    @media (max-width: 920px) {
+  body:not(.informes-theme) #occupancyReportBackdrop .occupancySummary {
+
+      grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+  }
+    @media (max-width: 620px) {
+  body:not(.informes-theme) #occupancyReportBackdrop .occupancySummary {
+
+      grid-template-columns:1fr;
+    }
+  }
+    /* === END OCCUPANCY REDESIGN (WEEK VIEW) === */
+  /* === OCCUPANCY PREMIUM LAYOUT + WEEK OPS === */
+  body:not(.informes-theme) #occupancyReportBackdrop .occupancyReportBody {
+
+    gap:20px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancySection, body:not(.informes-theme) #occupancyReportBackdrop .occupancyHeroPanel, body:not(.informes-theme) #occupancyReportBackdrop .occupancyTableWrap, body:not(.informes-theme) #occupancyReportBackdrop .occupancyDayDetail, body:not(.informes-theme) #occupancyReportBackdrop .occupancyToolbar {
+
+    box-shadow:0 18px 34px rgba(15,23,42,.06);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyToolbar {
+
+    grid-template-columns:1fr auto;
+    align-items:end;
+    gap:14px;
+    padding:16px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyField {
+
+    margin:0;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyHeroActions {
+
+    grid-column:auto;
+    justify-content:flex-end;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekDayStats {
+
+    gap:7px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyWeekDayStats span {
+
+    min-height:30px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyOpsPanel {
+
+    margin-top:14px;
+    border:1px solid #d8e2f1;
+    border-radius:18px;
+    padding:14px;
+    background:linear-gradient(180deg,#fafdff 0%,#f3f7fe 100%);
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyOpsTitleRow {
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyOpsLegend {
+
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.04em;
+    color:#425a7f;
+    text-transform:uppercase;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyOpsGrid {
+
+    display:grid;
+    grid-template-columns:repeat(7,minmax(0,1fr));
+    gap:10px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyOpsCard {
+
+    border:1px solid #cfdbed;
+    border-radius:14px;
+    padding:10px;
+    background:#ffffff;
+    display:grid;
+    grid-template-rows:auto auto auto;
+    gap:8px;
+    min-height:154px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyOpsHead {
+
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    border-bottom:1px solid #e3ebf7;
+    padding-bottom:6px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyOpsHead strong {
+
+    color:#11356d;
+    font-size:12px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyOpsHead span {
+
+    color:#274c85;
+    font-size:18px;
+    font-weight:900;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyOpsField {
+
+    display:grid;
+    gap:4px;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyOpsField span {
+
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:.07em;
+    text-transform:uppercase;
+    color:#4c6284;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancyOpsField input {
+
+    height:38px;
+    border-radius:10px;
+    border:1px solid #c6d6ec;
+    padding:0 10px;
+    font-weight:800;
+    color:#17355f;
+    background:#f8fbff;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancySummaryCard--revenue {
+
+    background:linear-gradient(165deg,#0d2b83 0%,#123ea7 100%);
+    border-color:#1f4ec0;
+  }
+    body:not(.informes-theme) #occupancyReportBackdrop .occupancySummaryCard--revenue strong, body:not(.informes-theme) #occupancyReportBackdrop .occupancySummaryCard--revenue .occupancyCardKicker, body:not(.informes-theme) #occupancyReportBackdrop .occupancySummaryCard--revenue .occupancyCardMeta, body:not(.informes-theme) #occupancyReportBackdrop .occupancySummaryCard--revenue .occupancyCardHint {
+
+    color:#f8fbff;
+  }
+    @media (max-width: 1320px) {
+  body:not(.informes-theme) #occupancyReportBackdrop .occupancyOpsGrid {
+   grid-template-columns:repeat(4,minmax(0,1fr)); }
+  }
+    @media (max-width: 980px) {
+  body:not(.informes-theme) #occupancyReportBackdrop .occupancyToolbar {
+   grid-template-columns:1fr; }
+    #occupancyReportBackdrop .occupancyHeroActions {
+   justify-content:flex-start; }
+    #occupancyReportBackdrop .occupancyOpsGrid {
+   grid-template-columns:repeat(3,minmax(0,1fr)); }
+  }
+    @media (max-width: 700px) {
+  body:not(.informes-theme) #occupancyReportBackdrop .occupancyOpsGrid {
+   grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+    @media (max-width: 480px) {
+  body:not(.informes-theme) #occupancyReportBackdrop .occupancyOpsGrid {
+   grid-template-columns:1fr; }
+  }
+    /* === END OCCUPANCY PREMIUM LAYOUT + WEEK OPS === */
+  /* ============================================================
+     CALENDAR RESPONSIVE FIX
+     ============================================================ */
+  /* â”€â”€ 1. TOPBAR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  body:not(.informes-theme) #appShell .topbar, body:not(.informes-theme) .topbar {
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: auto;
+    padding: 12px 14px;
+  }
+    /* â”€â”€ 2. TOOLBARS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  body:not(.informes-theme) #appShell .toolbar, body:not(.informes-theme) .toolbar {
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+    body:not(.informes-theme) .topbar > .toolbar:last-child {
+
+    justify-content: flex-end;
+    flex: 0 1 auto;
+  }
+    @media (max-width: 900px) {
+  body:not(.informes-theme) #appShell .topbar, body:not(.informes-theme) .topbar {
+
+      flex-direction: column;
+      justify-content: center;
+    }
+    #appShell .toolbar,
+    .toolbar  {
+
+      width: 100%;
+      justify-content: center;
+    }
+    .topbar > .toolbar:last-child  {
+
+      justify-content: center;
+    }
+  }
+    /* â”€â”€ 3. BUSCADOR â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  body:not(.informes-theme) .lum-search {
+
+    flex: 1 1 180px;
+    min-width: 140px;
+    max-width: 360px;
+  }
+    body:not(.informes-theme) .lum-search input {
+
+    width: 100%;
+    min-width: 0;
+  }
+    /* â”€â”€ 4. LEYENDA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  body:not(.informes-theme) .legend, body:not(.informes-theme) #legend {
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 14px;
+  }
+    /* â”€â”€ 5. SELECTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  body:not(.informes-theme) .select {
+
+    flex: 0 1 auto;
+    min-width: 90px;
+  }
+    /* â”€â”€ 6. NAV â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  body:not(.informes-theme) .nav {
+
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+    /* â”€â”€ 7. BREAKPOINTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  @media (max-width: 900px) {
+  body:not(.informes-theme) .topbar {
+
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .topbar > .toolbar  {
+
+      width: 100%;
+    }
+    .topbar > .toolbar:last-child  {
+
+      justify-content: flex-start;
+    }
+    .lum-search  {
+
+      max-width: 100%;
+    }
+  }
+    @media (max-width: 600px) {
+  body:not(.informes-theme) .topbar {
+
+      padding: 8px 10px;
+    }
+    .lum-search  {
+
+      flex: 1 1 100%;
+      order: 10;
+
+      padding: 8px 10px;
+    }
+    .toolbar  {
+
+      gap: 6px;
+    }
+    .lum-search  {
+
+      flex: 1 1 100%;
+      order: 10;
+    }
+    .select > span  {
+
+      display: none;
+    }
+  }
+    /* â”€â”€ 8. CUADRÃ CULA DEL CALENDARIO â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  body:not(.informes-theme) .gridWrap {
+
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+    body:not(.informes-theme) .daysHeader, body:not(.informes-theme) .grid {
+
+    overflow-x: auto;
+    overflow-y: auto;
+  }
+    body:not(.informes-theme) .calendar {
+
+    display: grid;
+    grid-template-columns: 108px 1fr;
+    gap: 10px;
+    min-height: 0;
+    overflow: hidden;
+  }
+    /* ============================================================
+     LEGEND RESPONSIVE FIX (WRAP SIN SCROLL)
+     ============================================================ */
+  body:not(.informes-theme) #appShell.lum-calendar .legend, body:not(.informes-theme) .legend, body:not(.informes-theme) #legend {
+
+    display: flex;
+    flex-wrap: wrap;
+    overflow: visible;
+    overflow-x: visible;
+    overflow-y: visible;
+    height: auto;
+    max-height: none;
+    padding: 8px 14px;
+    gap: 8px;
+  }
+    /* ============================================================
+     TOPBAR HEIGHT OVERRIDE
+     ============================================================ */
+  body:not(.informes-theme) #appShell .topbar, body:not(.informes-theme) .topbar {
+
+    height: auto;
+    min-height: fit-content;
+
+    height: auto;
+    min-height: fit-content;
+  }
+    /* Custom compact styles for SweetAlert2 modals to make them non-invasive */
+  body:not(.informes-theme) div.swal2-container div.swal2-popup.swal2-modal {
+
+    width: 360px;
+    padding: 1.25rem;
+    border-radius: 16px;
+    font-size: 13px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+    background: #ffffff;
+    color: #1f2a37;
+  }
+    body:not(.informes-theme) .swal2-title {
+
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: #111827;
+  }
+    body:not(.informes-theme) .swal2-html-container {
+
+    font-size: 12.5px;
+    margin: 6px 0;
+    color: #4b5563;
+  }
+    body:not(.informes-theme) .swal2-input, body:not(.informes-theme) .swal2-file, body:not(.informes-theme) .swal2-textarea, body:not(.informes-theme) .swal2-select, body:not(.informes-theme) .swal2-radio, body:not(.informes-theme) .swal2-checkbox {
+
+    height: 38px;
+    padding: 6px 12px;
+    font-size: 13px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    margin: 12px auto 0;
+    box-sizing: border-box;
+    width: 90%;
+    background-color: #ffffff;
+    color: #1f2a37;
+  }
+    body:not(.informes-theme) .swal2-textarea {
+
+    height: auto;
+  }
+    body:not(.informes-theme) .swal2-actions {
+
+    margin-top: 1rem;
+    gap: 8px;
+  }
+    body:not(.informes-theme) .swal2-styled {
+
+    padding: 8px 16px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 8px;
+    margin: 0;
+  }
+    body:not(.informes-theme) .swal2-styled.swal2-confirm {
+
+    background-color: #0b1c30; /* Restore previous dark navy button color */
+    color: #ffffff;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) .swal2-styled.swal2-cancel {
+
+    background-color: #f1f5f9; /* Restore previous light gray/blue button */
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    box-shadow: none;
+  }
+    body:not(.informes-theme) .swal2-icon {
+
+    margin: 8px auto 12px;
+    transform: scale(0.85);
+  }
+    /* === MOBILE RESPONSIVE LAYOUT UPGRADES FOR REPORTS === */
+  /* Main reports module cards grid */
+  body:not(.informes-theme) .reports-menu-grid {
+
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+    @media (max-width: 900px) {
+  body:not(.informes-theme) .reports-menu-grid {
+
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+  }
+    @media (max-width: 640px) {
+  body:not(.informes-theme) .reports-menu-grid {
+
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+    /* Reports Dashboard responsive styles */
+  @media (max-width: 768px) {
+  body:not(.informes-theme) .reports-dashboard-toolbar {
+
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .reports-dashboard-toolbar .field  {
+
+      width: 100%;
+    }
+    .reports-dashboard-toolbar .field input,
+    .reports-dashboard-toolbar .field select  {
+
+      width: 100%;
+    }
+    .reports-dashboard-toolbar .actions  {
+
+      margin-left: 0;
+      width: 100%;
+    }
+    .reports-dashboard-toolbar .actions button  {
+
+      width: 100%;
+    }
+    .reports-dashboard-goals-grid  {
+
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .reports-dashboard-charts-grid  {
+
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .reports-dashboard-seller-grid  {
+
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+  }
+}

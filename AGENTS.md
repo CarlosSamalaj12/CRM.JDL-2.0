@@ -28,7 +28,7 @@ Database Integrity: Do not use DELETE on catalogs if they are in use (usageCount
 
 4. UI, Styling & UX
 
-CSS Scoping: Always shield component styles with high specificity (e.g., body:not(.informes-theme) .your-class) to prevent global styles (design-system-scoped.css) from breaking inputs (dark gradients) or buttons (pill distortion).
+CSS Cascade & Scoping: Styles follow explicit CSS Cascade Layers declared in `src/styles/layers.css` (`@layer tokens, base, components, modules, utilities` with `@layer base { @layer legacy, theme, responsive; }`), imported in `src/main.jsx` BEFORE `App.jsx`. Define tokens in `src/styles/tokens.css`, keep `src/styles/base/` free of `!important`, place component CSS in `@layer components` and module CSS in `@layer modules`, use external `.css` files instead of UI `<style>` tags in JSX (keep print/Blob HTML `<style>` templates separate), and preserve `body:not(.informes-theme)` / `.informes-theme` scoping across modules.
 
 No OS Emojis: Strictly forbid the use of OS native emojis (📅, 🕒, 👥). ALWAYS use minimalist SVG icons (e.g., Lucide/Feather) with subtle strokes (1.6px - 2.0px).
 

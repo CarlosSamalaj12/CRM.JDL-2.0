@@ -5,10 +5,19 @@ import path from 'node:path';
 
 const repoRoot = process.cwd();
 const proyeccionPath = path.join(repoRoot, 'src', 'modules', 'reports', 'ReportsProyeccionMetas.jsx');
-const reportsCssPath = path.join(repoRoot, 'src', 'modules', 'reports', 'reports.css');
+const readProyeccionBundle = () => {
+  const dir = path.join(repoRoot, 'src', 'modules', 'reports', 'proyeccionMetas');
+  return fs.readFileSync(proyeccionPath, 'utf8') + '\n' +
+    fs.readdirSync(dir).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+};
+const readReportsCss = () => {
+  const stylesDir = path.join(repoRoot, 'src', 'modules', 'reports', 'styles');
+  return fs.readFileSync(path.join(repoRoot, 'src', 'modules', 'reports', 'reports.css'), 'utf8') + '\n' +
+    fs.readdirSync(stylesDir).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(stylesDir, f), 'utf8')).join('\n');
+};
 
 test('ReportsProyeccionMetas.jsx implementa conmutador de modos con iconos vectoriales y botones de color ejecutivo', () => {
-  const code = fs.readFileSync(proyeccionPath, 'utf8');
+  const code = readProyeccionBundle();
 
   // Verifica iconos vectoriales
   assert.ok(code.includes('function IconLayers'), 'Debe definir IconLayers para el modo Consolidado');
@@ -28,7 +37,7 @@ test('ReportsProyeccionMetas.jsx implementa conmutador de modos con iconos vecto
 });
 
 test('ReportsProyeccionMetas.jsx reactividad de filtros y evaluación de metas de habitaciones', () => {
-  const code = fs.readFileSync(proyeccionPath, 'utf8');
+  const code = readProyeccionBundle();
 
   // Normalización de estados entre eventos y habitaciones
   assert.ok(code.includes('function isHabitacionInStatusFilter'), 'Debe incluir helper isHabitacionInStatusFilter');
@@ -53,8 +62,8 @@ test('ReportsProyeccionMetas.jsx reactividad de filtros y evaluación de metas d
 });
 
 test('ReportsProyeccionMetas.jsx y reports.css estructuran toolbar de 2 filas alineadas y estilos ejecutivos', () => {
-  const jsxCode = fs.readFileSync(proyeccionPath, 'utf8');
-  const cssCode = fs.readFileSync(reportsCssPath, 'utf8');
+  const jsxCode = readProyeccionBundle();
+  const cssCode = readReportsCss();
 
   // Estructura de 2 filas
   assert.ok(jsxCode.includes('reports-toolbar--proyeccion'), 'Toolbar debe tener clase reports-toolbar--proyeccion');
@@ -71,8 +80,8 @@ test('ReportsProyeccionMetas.jsx y reports.css estructuran toolbar de 2 filas al
 });
 
 test('ReportsProyeccionMetas y reports.css implementan arquitectura responsiva móvil completa', () => {
-  const jsxCode = fs.readFileSync(proyeccionPath, 'utf8');
-  const cssCode = fs.readFileSync(reportsCssPath, 'utf8');
+  const jsxCode = readProyeccionBundle();
+  const cssCode = readReportsCss();
 
   // Clases semánticas responsivas en JSX
   assert.ok(jsxCode.includes('proyeccion-row-1'), 'JSX debe contener proyeccion-row-1');

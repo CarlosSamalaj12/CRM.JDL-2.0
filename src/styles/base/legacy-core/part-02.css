@@ -1,0 +1,490 @@
+/**
+ * legacy-core/part-02.css — @layer base.legacy (parte 2/7)
+ */
+@layer base.legacy {
+    body:not(.informes-theme) .modalSubtitle {
+   margin-top:2px; font-size: 12px; color: var(--muted); }
+    body:not(.informes-theme) .modalBody {
+    padding: 14px 16px 16px;  display:flex;  flex-direction:column;  gap: 12px;}
+    body:not(.informes-theme) .row2 {
+    display:grid;  grid-template-columns: 1fr 1fr;  gap: 12px;}
+    @media (max-width: 720px) {
+  body:not(.informes-theme) .row2 {
+   grid-template-columns: 1fr; }
+    .weekLabel {
+   min-width: 150px; }}
+    body:not(.informes-theme) .field {
+    display:flex;  flex-direction:column;  gap: 6px;}
+    body:not(.informes-theme) .signaturePreviewCard {
+    margin-top: 8px;  border: 1px solid rgba(148, 163, 184, 0.35);  border-radius: 12px;  background: linear-gradient(180deg, rgba(15,23,42,0.62), rgba(2,6,23,0.42));  padding: 8px;}
+    body:not(.informes-theme) .signaturePreviewViewport {
+    width: 100%;  height: 160px;  border: 1px dashed rgba(148, 163, 184, 0.55);  border-radius: 10px;  background:    linear-gradient(45deg, rgba(148,163,184,0.10) 25%, transparent 25%),    linear-gradient(-45deg, rgba(148,163,184,0.10) 25%, transparent 25%),    linear-gradient(45deg, transparent 75%, rgba(148,163,184,0.10) 75%),    linear-gradient(-45deg, transparent 75%, rgba(148,163,184,0.10) 75%),    rgba(255,255,255,0.95);  background-size: 14px 14px;  background-position: 0 0, 0 7px, 7px -7px, -7px 0;  display: flex;  align-items: center;  justify-content: center;  overflow: hidden;}
+    body:not(.informes-theme) .signaturePreviewMeta {
+    margin-top: 8px;  font-size: 11px;  color: rgba(226, 232, 240, 0.95);}
+    body:not(.informes-theme) .signaturePreviewWarn {
+    margin-top: 6px;  font-size: 11px;  color: #fda4af;}
+    body:not(.informes-theme) .field span {
+    font-size: 12px;  color: var(--muted);}
+    body:not(.informes-theme) .hint {
+    margin-top: 2px;  font-size: 11px;  color: rgba(255,255,255,0.60);}
+    body:not(.informes-theme) .userPick {
+    display:flex;  gap: 8px;  align-items:center;}
+    body:not(.informes-theme) .historyTable th, body:not(.informes-theme) .historyTable td {
+    border-bottom: 1px solid rgba(255,255,255,0.12);  padding: 8px;  text-align: left;  font-size: 12px;  vertical-align: top;  word-break: break-word;  overflow-wrap: anywhere;}
+    body:not(.informes-theme) .historyTable th:nth-child(1), body:not(.informes-theme) .historyTable td:nth-child(1) {
+    width: 120px;}
+    body:not(.informes-theme) .historyTable th:nth-child(2), body:not(.informes-theme) .historyTable td:nth-child(2) {
+    width: 110px;}
+    body:not(.informes-theme) .historyTable th {
+    font-size: 11px;  color: var(--muted);  text-transform: uppercase;  letter-spacing: .3px;  position: sticky;  top: 0;  background: rgba(15,23,42,0.96);}
+    body:not(.informes-theme) .historyTable td:first-child {
+   color: rgba(255,255,255,0.86); }
+    body:not(.informes-theme) .historyTable td:nth-child(2) {
+    color: rgba(255,255,255,0.9);  font-weight: 700;}
+    body:not(.informes-theme) #appointmentPanel .historyTable {
+    table-layout: auto;  min-width: 860px;}
+    body:not(.informes-theme) #appointmentPanel .historyGrid {
+    overflow: auto;  scrollbar-width: thin;  scrollbar-color: rgba(96,165,250,0.75) rgba(15,23,42,0.55);}
+    body:not(.informes-theme) #appointmentPanel .historyGrid::-webkit-scrollbar {
+    height: 10px;  width: 10px;}
+    body:not(.informes-theme) #appointmentPanel .historyGrid::-webkit-scrollbar-track {
+    background: rgba(15,23,42,0.55);  border-radius: 999px;}
+    body:not(.informes-theme) #appointmentPanel .historyGrid::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, rgba(56,189,248,0.86), rgba(37,99,235,0.86));  border-radius: 999px;  border: 2px solid rgba(15,23,42,0.62);}
+    body:not(.informes-theme) #appointmentPanel .historyTable th:nth-child(1), body:not(.informes-theme) #appointmentPanel .historyTable td:nth-child(1) {
+    min-width: 140px;}
+    body:not(.informes-theme) #appointmentPanel .historyTable th:nth-child(2), body:not(.informes-theme) #appointmentPanel .historyTable td:nth-child(2) {
+    min-width: 100px;}
+    body:not(.informes-theme) #appointmentPanel .historyTable th:nth-child(3), body:not(.informes-theme) #appointmentPanel .historyTable td:nth-child(3) {
+    min-width: 180px;}
+    body:not(.informes-theme) #appointmentPanel .historyTable th:nth-child(4), body:not(.informes-theme) #appointmentPanel .historyTable td:nth-child(4) {
+    min-width: 90px;}
+    body:not(.informes-theme) #appointmentPanel .historyTable th:nth-child(5), body:not(.informes-theme) #appointmentPanel .historyTable td:nth-child(5) {
+    width: 132px;  min-width: 132px;  text-align: center;  position: sticky;  right: 0;  z-index: 2;  border-left: 1px solid rgba(255,255,255,0.16);  background: rgba(8,18,35,0.94);}
+    body:not(.informes-theme) #appointmentPanel .historyTable th:nth-child(5) {
+    z-index: 4;  background: rgba(15,23,42,0.98);}
+    body:not(.informes-theme) .modalFooter {
+    display:flex;  align-items:center;  justify-content:space-between;  gap: 10px;  margin-top: 6px;  padding-top: 10px;  border-top: 1px solid rgba(255,255,255,0.10);  position: sticky;  bottom: 0;  background: linear-gradient(180deg, rgba(15,23,42,0.2), rgba(15,23,42,0.96) 35%);  z-index: 3;}
+    body:not(.informes-theme) .leftActions, body:not(.informes-theme) .rightActions {
+   display:flex; gap: 8px; flex-wrap: wrap; }
+    body:not(.informes-theme) .rightActions .btn, body:not(.informes-theme) .rightActions .btnPrimary, body:not(.informes-theme) .rightActions .btnDanger {
+    min-width: 112px;}
+    body:not(.informes-theme) #companyBackdrop .rightActions {
+    justify-content: flex-end;  padding-top: 4px;}
+    body:not(.informes-theme) #companyBackdrop .rightActions .btn, body:not(.informes-theme) #companyBackdrop .rightActions .btnPrimary, body:not(.informes-theme) #companyBackdrop .rightActions .btnDanger {
+    min-width: 128px;  position: relative;  z-index: 1;}
+    body:not(.informes-theme) .quoteTableWrap {
+    border: 1px solid var(--table-border);  border-radius: 14px;  overflow: auto;  max-height: 280px;  background: linear-gradient(180deg, rgba(10,18,34,0.96), rgba(7,14,29,0.94));  box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);}
+    body:not(.informes-theme) .quoteTable {
+    width: 100%;  border-collapse: collapse;  min-width: 620px;  background: transparent;}
+    body:not(.informes-theme) .quoteTable th, body:not(.informes-theme) .quoteTable td {
+    border-bottom: 1px solid rgba(148,163,184,0.12);  padding: 9px 10px;  text-align: left;  font-size: 12px;  vertical-align: middle;}
+    body:not(.informes-theme) .quoteTable th {
+    font-size: 11px;  color: rgba(224,242,254,0.92);  text-transform: uppercase;  letter-spacing: .45px;  position: sticky;  top: 0;  background: linear-gradient(180deg, var(--table-head), rgba(14,32,62,0.98));  z-index: 1;  border-bottom-color: var(--table-head-border);  box-shadow: inset 0 -1px 0 rgba(59,130,246,0.10);}
+    body:not(.informes-theme) .quoteTable tbody tr {
+    background: var(--table-row);  transition: background .14s ease;}
+    body:not(.informes-theme) .quoteTable tbody tr:nth-child(even) {
+    background: var(--table-row-alt);}
+    body:not(.informes-theme) .quoteTable tbody tr:hover {
+    background: var(--table-row-hover);}
+    body:not(.informes-theme) .quoteTable tbody td {
+    color: rgba(226,232,240,0.94);}
+    body:not(.informes-theme) .salesReportModal {
+    width: min(98vw, 1700px);  max-height: 96vh;}
+    body:not(.informes-theme) .salesReportBody {
+    height: calc(96vh - 86px);  max-height: calc(96vh - 86px);  display: flex;  flex-direction: column;  gap: 10px;  overflow: hidden;}
+    body:not(.informes-theme) .salesReportFilters {
+    display: grid;  grid-template-columns: repeat(8, minmax(130px, 1fr));  gap: 10px;  align-items: end;}
+    body:not(.informes-theme) .salesReportActions {
+    justify-content: flex-end;}
+    body:not(.informes-theme) .salesReportTableWrap {
+    border: 1px solid rgba(255,255,255,0.14);  border-radius: 12px;  overflow-x: auto;  overflow-y: auto;  flex: 1 1 auto;  min-height: 0;  scrollbar-gutter: stable both-edges;  scrollbar-width: thin;  scrollbar-color: rgba(96,165,250,0.88) rgba(15,23,42,0.68);}
+    body:not(.informes-theme) .salesReportTableWrap::-webkit-scrollbar {
+    width: 11px;  height: 11px;}
+    body:not(.informes-theme) .salesReportTableWrap::-webkit-scrollbar-track {
+    background: rgba(15,23,42,0.68);  border-radius: 999px;}
+    body:not(.informes-theme) .salesReportTableWrap::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, rgba(56,189,248,0.9), rgba(37,99,235,0.9));  border-radius: 999px;  border: 2px solid rgba(15,23,42,0.75);}
+    body:not(.informes-theme) .salesReportTableWrap::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(90deg, rgba(125,211,252,0.96), rgba(59,130,246,0.96));}
+    body:not(.informes-theme) .salesReportTable {
+    min-width: 3600px;}
+    body:not(.informes-theme) .salesReportTable th, body:not(.informes-theme) .salesReportTable td {
+    white-space: nowrap;}
+    body:not(.informes-theme) .occupancyReportModal {
+    width: min(98vw, 1760px);  max-height: 96vh;}
+    body:not(.informes-theme) .dashboardReportBody::-webkit-scrollbar {
+    width: 11px;}
+    body:not(.informes-theme) .dashboardReportBody::-webkit-scrollbar-track {
+    background: rgba(15,23,42,0.68);  border-radius: 999px;}
+    body:not(.informes-theme) .dashboardReportBody::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, rgba(56,189,248,0.9), rgba(37,99,235,0.9));  border-radius: 999px;  border: 2px solid rgba(15,23,42,0.75);}
+    body:not(.informes-theme) .dashboardReportBody::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(90deg, rgba(125,211,252,0.96), rgba(59,130,246,0.96));}
+    body:not(.informes-theme) .dashboardHeroHead small {
+    display: block;  color: rgba(226,232,240,0.88);  font-size: 12px;  font-weight: 800;  letter-spacing: .2px;  text-transform: uppercase;}
+    body:not(.informes-theme) .dashboardHeroHead strong {
+    display: block;  margin-top: 2px;  font-size: 14px;  line-height: 1.2;}
+    body:not(.informes-theme) .dashboardHeroPct b {
+    font-size: 40px;  line-height: 0.95;  font-weight: 900;  color: rgba(248,250,252,0.98);}
+    body:not(.informes-theme) .dashboardHeroPct span {
+    font-size: 15px;  font-weight: 700;  color: rgba(226,232,240,0.88);}
+    body:not(.informes-theme) .dashboardHeroSegment:last-child {
+    border-right: none;}
+    body:not(.informes-theme) .dashboardHeroLegendItem i {
+    width: 11px;  height: 11px;  border-radius: 50%;  display: inline-block;  box-shadow: 0 0 0 2px rgba(255,255,255,0.06);}
+    body:not(.informes-theme) .dashboardGoalCard small {
+    color: var(--muted);  font-size: 11px;}
+    body:not(.informes-theme) .dashboardGoalCard strong {
+    font-size: 23px;  line-height: 1.1;}
+    body:not(.informes-theme) .dashboardGoalProgress > span {
+    display: block;  height: 100%;  border-radius: 999px;  background: linear-gradient(90deg, rgba(56,189,248,0.95), rgba(34,197,94,0.95));}
+    body:not(.informes-theme) .dashboardCardHead strong {
+    font-size: 14px;}
+    body:not(.informes-theme) .dashboardCardHead small {
+    color: var(--muted);  font-size: 11px;}
+    body:not(.informes-theme) .dashboardMonthBarValue.is-empty {
+    min-height: 18px;}
+    body:not(.informes-theme) .dashboardMonthBar.corp {
+    background: #d4c23c;}
+    body:not(.informes-theme) .dashboardMonthBar.social {
+    background: #4b4b52;}
+    body:not(.informes-theme) .dashboardMonthBar.is-empty {
+    opacity: 0.22;}
+    body:not(.informes-theme) .dashboardBarFill.best {
+    background: linear-gradient(90deg, rgba(245,158,11,0.95), rgba(249,115,22,0.95));}
+    body:not(.informes-theme) .dashboardSellerPerfHead strong {
+    font-size: 15px;  letter-spacing: .2px;  text-transform: uppercase;}
+    body:not(.informes-theme) .dashboardSellerPerfHead small {
+    color: var(--muted);  font-size: 11px;}
+    body:not(.informes-theme) .dashboardSellerPerfBar.is-empty {
+    opacity: 0.28;  box-shadow: none;}
+    body:not(.informes-theme) .dashboardSellerPerfAvatar img {
+    width: 100%;  height: 100%;  object-fit: cover;  display: block;}
+    body:not(.informes-theme) .dashboardSellerList::-webkit-scrollbar {
+    width: 11px;  height: 11px;}
+    body:not(.informes-theme) .dashboardSellerList::-webkit-scrollbar-track {
+    background: rgba(15,23,42,0.68);  border-radius: 999px;}
+    body:not(.informes-theme) .dashboardSellerList::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, rgba(56,189,248,0.9), rgba(37,99,235,0.9));  border-radius: 999px;  border: 2px solid rgba(15,23,42,0.75);}
+    body:not(.informes-theme) .dashboardSellerList::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(90deg, rgba(125,211,252,0.96), rgba(59,130,246,0.96));}
+    body:not(.informes-theme) .dashboardSellerCard + .dashboardSellerCard {
+    margin-top: 8px;}
+    body:not(.informes-theme) .dashboardSellerAvatar img {
+    width: 100%;  height: 100%;  object-fit: cover;  display: block;}
+    body:not(.informes-theme) .dashboardSellerIdentity strong {
+    display: block;  font-size: 14px;}
+    body:not(.informes-theme) .dashboardSellerIdentity small {
+    color: var(--muted);  font-size: 11px;}
+    body:not(.informes-theme) .dashboardStatusChip b {
+    display: block;  font-size: 12px;}
+    body:not(.informes-theme) .dashboardStatusChip span {
+    color: var(--muted);  font-size: 11px;}
+    body:not(.informes-theme) .institutionReportModal {
+    width: min(98vw, 1780px);  border: 1px solid rgba(99, 102, 241, 0.34);  box-shadow: 0 30px 70px rgba(2, 6, 23, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.1) inset;  background:    radial-gradient(circle at 0% 0%, rgba(37, 99, 235, 0.2), transparent 30%),    radial-gradient(circle at 100% 0%, rgba(217, 70, 239, 0.18), transparent 34%),    linear-gradient(160deg, rgba(9, 18, 45, 0.98), rgba(12, 15, 42, 0.96));}
+    body:not(.informes-theme) .institutionReportBody {
+    gap: 12px;  background:    radial-gradient(circle at 8% 5%, rgba(56,189,248,0.16), transparent 25%),    radial-gradient(circle at 86% 8%, rgba(217,70,239,0.14), transparent 30%),    radial-gradient(circle at 72% 76%, rgba(251,146,60,0.12), transparent 28%),    linear-gradient(180deg, rgba(7, 13, 36, 0.96), rgba(8, 16, 43, 0.92));  background-size: 120% 120%;  animation: institutionAurora 14s ease-in-out infinite alternate;  scrollbar-width: thin;  scrollbar-color: rgba(96, 165, 250, 0.88) rgba(15, 23, 42, 0.8);}
+    body:not(.informes-theme) .institutionReportBody::-webkit-scrollbar, body:not(.informes-theme) .institutionReportContent::-webkit-scrollbar, body:not(.informes-theme) .institutionEventsWrap::-webkit-scrollbar {
+    width: 11px;  height: 11px;  display: block;}
+    body:not(.informes-theme) .institutionReportBody::-webkit-scrollbar-track, body:not(.informes-theme) .institutionReportContent::-webkit-scrollbar-track, body:not(.informes-theme) .institutionEventsWrap::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.72);  border-radius: 999px;}
+    body:not(.informes-theme) .institutionReportBody::-webkit-scrollbar-thumb, body:not(.informes-theme) .institutionReportContent::-webkit-scrollbar-thumb, body:not(.informes-theme) .institutionEventsWrap::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, rgba(59, 130, 246, 0.95), rgba(236, 72, 153, 0.88));  border-radius: 999px;  border: 2px solid rgba(15, 23, 42, 0.78);}
+    body:not(.informes-theme) .institutionReportBody::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) .institutionReportContent::-webkit-scrollbar-thumb:hover, body:not(.informes-theme) .institutionEventsWrap::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(90deg, rgba(125, 211, 252, 0.98), rgba(244, 114, 182, 0.95));}
+    body:not(.informes-theme) .institutionReportFilters {
+    grid-template-columns: minmax(220px, 1.5fr) repeat(2, minmax(150px, 1fr)) minmax(220px, auto);  background:    linear-gradient(140deg, rgba(16, 29, 67, 0.92), rgba(22, 26, 56, 0.9));  border: 1px solid rgba(129, 140, 248, 0.3);  border-radius: 15px;  padding: 12px;  box-shadow: 0 14px 30px rgba(2, 6, 23, 0.35);  position: sticky;  top: 0;  z-index: 25;  -webkit-backdrop-filter: blur(8px);  backdrop-filter: blur(8px);}
+    body:not(.informes-theme) .institutionSearchField {
+    position: relative;}
+    body:not(.informes-theme) .institutionSearchResults {
+    display: grid;  gap: 10px;  margin-top: 8px;  max-height: 280px;  overflow: auto;  padding-right: 2px;}
+    body:not(.informes-theme) .institutionSearchResults:empty {
+    display: none;}
+    body:not(.informes-theme) .institutionSearchCard, body:not(.informes-theme) .institutionSearchEmpty {
+    width: 100%;  text-align: left;  padding: 14px 15px;  border-radius: 18px;  border: 1px solid rgba(148, 163, 184, 0.18);  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);}
+    body:not(.informes-theme) .institutionSearchCard {
+    cursor: pointer;  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;}
+    body:not(.informes-theme) .institutionSearchCard:hover {
+    transform: translateY(-1px);  border-color: rgba(96, 165, 250, 0.42);  background: linear-gradient(180deg, rgba(37, 99, 235, 0.18), rgba(30, 64, 175, 0.08));  box-shadow: 0 12px 26px rgba(2, 6, 23, 0.22);}
+    body:not(.informes-theme) .institutionSearchCard.isActive {
+    border-color: rgba(125, 211, 252, 0.5);  background: linear-gradient(180deg, rgba(8, 145, 178, 0.22), rgba(30, 64, 175, 0.1));  box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.18), 0 14px 28px rgba(2, 6, 23, 0.24);}
+    body:not(.informes-theme) .institutionSearchCardTitle, body:not(.informes-theme) .institutionSearchCardMeta, body:not(.informes-theme) .institutionSearchCardSub {
+    display: block;}
+    body:not(.informes-theme) .institutionSearchCardTitle {
+    font-size: 14px;  font-weight: 800;  color: #f8fafc;}
+    body:not(.informes-theme) .institutionSearchCardMeta {
+    margin-top: 6px;  font-size: 12px;  color: rgba(191, 219, 254, 0.94);}
+    body:not(.informes-theme) .institutionSearchCardSub, body:not(.informes-theme) .institutionSearchEmpty {
+    margin-top: 6px;  font-size: 11px;  line-height: 1.45;  color: rgba(226, 232, 240, 0.72);}
+    body:not(.informes-theme) .institutionSearchResults::-webkit-scrollbar {
+    width: 8px;}
+    body:not(.informes-theme) .institutionSearchResults::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(96,165,250,0.8), rgba(34,197,94,0.7));  border-radius: 999px;}
+    body:not(.informes-theme) .institutionHeadlineCard {
+    position: relative;  display: grid;  gap: 18px;  overflow: hidden;  border: 1px solid rgba(125, 211, 252, 0.22);  border-radius: 26px;  background:    radial-gradient(circle at top left, rgba(56, 189, 248, 0.22), transparent 30%),    radial-gradient(circle at 92% 12%, rgba(244, 114, 182, 0.16), transparent 30%),    linear-gradient(135deg, rgba(7, 18, 39, 0.97), rgba(17, 35, 73, 0.94) 55%, rgba(33, 34, 70, 0.95));  box-shadow:    inset 0 1px 0 rgba(255,255,255,0.1),    0 24px 50px rgba(2,6,23,0.38);}
+    body:not(.informes-theme) .institutionHeadlineCard::before {
+    content: "";  position: absolute;  inset: auto -12% -38% auto;  width: 320px;  height: 320px;  border-radius: 999px;  background: radial-gradient(circle, rgba(56, 189, 248, 0.18), transparent 65%);  pointer-events: none;}
+    body:not(.informes-theme) .institutionHeadlineTop {
+    display: grid;  grid-template-columns: minmax(0, 1.45fr) minmax(220px, 0.75fr);  gap: 18px;  align-items: stretch;}
+    body:not(.informes-theme) .institutionHeadlineIdentity, body:not(.informes-theme) .institutionHeadlineValueBlock, body:not(.informes-theme) .institutionStatCard {
+    position: relative;  z-index: 1;}
+    body:not(.informes-theme) .institutionHeroEyebrow {
+    display: inline-flex;  align-items: center;  gap: 6px;  padding: 7px 12px;  border-radius: 999px;  border: 1px solid rgba(125, 211, 252, 0.26);  background: rgba(8, 145, 178, 0.12);  color: rgba(186, 230, 253, 0.96);  font-size: 11px;  font-weight: 800;  letter-spacing: 0.12em;  text-transform: uppercase;}
+    body:not(.informes-theme) .institutionHeadlineTop strong {
+    display: block;  margin-top: 14px;  font-size: clamp(28px, 3vw, 38px);  line-height: 1.05;  letter-spacing: 0.01em;  color: #f8fafc;  text-shadow: 0 12px 28px rgba(2,6,23,0.4);}
+    body:not(.informes-theme) .institutionHeadlineTop small {
+    display: block;  max-width: 52ch;  margin-top: 8px;  color: rgba(219, 234, 254, 0.8);  font-size: 13px;  line-height: 1.55;}
+    body:not(.informes-theme) .institutionHeadlineValueBlock {
+    display: flex;  flex-direction: column;  justify-content: center;  align-items: flex-end;  gap: 8px;  padding: 18px 20px;  border-radius: 22px;  border: 1px solid rgba(196, 181, 253, 0.2);  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));  -webkit-backdrop-filter: blur(10px);  backdrop-filter: blur(10px);}
+    body:not(.informes-theme) .institutionHeadlineValueLabel {
+    font-size: 11px;  font-weight: 800;  letter-spacing: 0.14em;  text-transform: uppercase;  color: rgba(196, 181, 253, 0.85);}
+    body:not(.informes-theme) .institutionHeadlineMoney {
+    font-size: clamp(34px, 3.5vw, 48px);  font-weight: 900;  line-height: 1;  letter-spacing: 0.01em;  color: #f5f3ff;  white-space: nowrap;  text-shadow: 0 0 24px rgba(167, 139, 250, 0.22), 0 12px 28px rgba(15, 23, 42, 0.42);}
+    body:not(.informes-theme) .institutionHeadlineCard.isEmpty {
+    min-height: 248px;  align-items: stretch;}
+    body:not(.informes-theme) .institutionHeadlineEmpty {
+    position: relative;  z-index: 1;  display: grid;  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.95fr);  gap: 18px;  align-items: stretch;}
+    body:not(.informes-theme) .institutionHeadlineEmptyMain, body:not(.informes-theme) .institutionHeadlineHintCard {
+    border-radius: 22px;  border: 1px solid rgba(255,255,255,0.1);  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);}
+    body:not(.informes-theme) .institutionHeadlineEmptyMain {
+    display: flex;  flex-direction: column;  justify-content: center;  padding: 26px 28px;}
+    body:not(.informes-theme) .institutionHeadlineEmptyMain strong {
+    display: block;  margin-top: 14px;  font-size: clamp(28px, 3vw, 38px);  line-height: 1.08;  color: #f8fafc;}
+    body:not(.informes-theme) .institutionHeadlineEmptyMain small {
+    display: block;  max-width: 58ch;  margin-top: 10px;  color: rgba(219, 234, 254, 0.8);  font-size: 14px;  line-height: 1.6;}
+    body:not(.informes-theme) .institutionHeadlineHintGrid {
+    display: grid;  gap: 12px;}
+    body:not(.informes-theme) .institutionHeadlineHintCard {
+    display: grid;  gap: 8px;  align-content: center;  min-height: 0;  padding: 18px 20px;}
+    body:not(.informes-theme) .institutionHeadlineHintCard span {
+    font-size: 11px;  font-weight: 800;  letter-spacing: 0.12em;  text-transform: uppercase;  color: rgba(186, 230, 253, 0.74);}
+    body:not(.informes-theme) .institutionHeadlineHintCard b {
+    color: #f8fbff;  font-size: 18px;  line-height: 1.35;}
+    body:not(.informes-theme) .institutionHeadlineStats {
+    display: grid;  grid-template-columns: repeat(4, minmax(0, 1fr));  gap: 12px;}
+    body:not(.informes-theme) .institutionStatCard {
+    min-height: 108px;  padding: 16px 18px;  border-radius: 22px;  border: 1px solid rgba(255,255,255,0.1);  background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);}
+    body:not(.informes-theme) .institutionStatLabel {
+    display: block;  margin-bottom: 12px;  font-size: 11px;  font-weight: 800;  letter-spacing: 0.12em;  text-transform: uppercase;  color: rgba(226, 232, 240, 0.74);}
+    body:not(.informes-theme) .institutionStatCard strong {
+    display: block;  font-size: 18px;  line-height: 1.35;  color: #f8fafc;}
+    body:not(.informes-theme) .institutionStatPrimary {
+    background: linear-gradient(180deg, rgba(37, 99, 235, 0.3), rgba(37, 99, 235, 0.14));  border-color: rgba(96, 165, 250, 0.3);}
+    body:not(.informes-theme) .institutionStatTeal {
+    background: linear-gradient(180deg, rgba(8, 145, 178, 0.28), rgba(8, 145, 178, 0.12));  border-color: rgba(103, 232, 249, 0.26);}
+    body:not(.informes-theme) .institutionStatAmber {
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.24), rgba(245, 158, 11, 0.1));  border-color: rgba(252, 211, 77, 0.24);}
+    body:not(.informes-theme) .institutionStatMagenta {
+    background: linear-gradient(180deg, rgba(217, 70, 239, 0.22), rgba(217, 70, 239, 0.1));  border-color: rgba(244, 114, 182, 0.22);}
+    @media (max-width: 1100px) {
+  body:not(.informes-theme) .institutionHeadlineTop, body:not(.informes-theme) .institutionHeadlineEmpty {
+      grid-template-columns: 1fr;  }
+    .institutionHeadlineValueBlock {
+      align-items: flex-start;  }
+    .institutionHeadlineStats {
+      grid-template-columns: repeat(2, minmax(180px, 1fr));  }}
+    @media (max-width: 760px) {
+  body:not(.informes-theme) .institutionHeadlineTop, body:not(.informes-theme) .institutionHeadlineEmpty {
+      grid-template-columns: 1fr;  }
+    .institutionHeadlineEmptyMain,  .institutionHeadlineHintCard,  .institutionHeadlineValueBlock {
+      padding: 16px 18px;  }
+    .institutionHeadlineMoney {
+      white-space: normal;  }
+    .institutionHeadlineStats {
+      grid-template-columns: 1fr;  }
+    .institutionStatCard {
+      min-height: 0;  }}
+    body:not(.informes-theme) .institutionReportSummary {
+    display: grid;  grid-template-columns: repeat(4, minmax(180px, 1fr));  gap: 12px;}
+    body:not(.informes-theme) .institutionSummaryCard {
+    width: 100%;  text-align: left;  cursor: pointer;  position: relative;  overflow: hidden;  border: 1px solid rgba(148, 163, 184, 0.24);  border-radius: 13px;  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, filter .16s ease;}
+    body:not(.informes-theme) .institutionSummaryCard::before {
+    content: "";  position: absolute;  inset: 0;  background: linear-gradient(120deg, rgba(255,255,255,0.14), transparent 52%);  opacity: 0.5;  pointer-events: none;}
+    body:not(.informes-theme) .institutionSummaryCard small, body:not(.informes-theme) .institutionSummaryCard strong, body:not(.informes-theme) .institutionSummaryCard .dashboardGoalMeta {
+    position: relative;  z-index: 1;}
+    body:not(.informes-theme) .institutionSummaryCard small {
+    color: rgba(224, 231, 255, 0.95);  font-size: 12px;}
+    body:not(.informes-theme) .institutionSummaryCard strong {
+    color: #f8fafc;  text-shadow: 0 8px 18px rgba(2,6,23,0.35);}
+    body:not(.informes-theme) .institutionSummaryCard .dashboardGoalMeta {
+    color: rgba(186, 230, 253, 0.95);}
+    body:not(.informes-theme) .institutionSummaryCard:hover {
+    transform: translateY(-3px);  border-color: rgba(125, 211, 252, 0.62);  box-shadow: 0 16px 30px rgba(2,6,23,0.38);  filter: saturate(1.08);}
+    body:not(.informes-theme) .institutionReportSummary .institutionSummaryCard:nth-child(1) {
+    background: linear-gradient(155deg, rgba(37, 99, 235, 0.38), rgba(15, 23, 42, 0.82));}
+    body:not(.informes-theme) .institutionReportSummary .institutionSummaryCard:nth-child(2) {
+    background: linear-gradient(155deg, rgba(59, 130, 246, 0.34), rgba(15, 23, 42, 0.82));}
+    body:not(.informes-theme) .institutionReportSummary .institutionSummaryCard:nth-child(3) {
+    background: linear-gradient(155deg, rgba(8, 145, 178, 0.32), rgba(15, 23, 42, 0.82));}
+    body:not(.informes-theme) .institutionReportSummary .institutionSummaryCard:nth-child(4) {
+    background: linear-gradient(155deg, rgba(14, 165, 233, 0.34), rgba(15, 23, 42, 0.82));}
+    body:not(.informes-theme) .institutionReportSummary .institutionSummaryCard:nth-child(5) {
+    background: linear-gradient(155deg, rgba(245, 158, 11, 0.32), rgba(15, 23, 42, 0.82));}
+    body:not(.informes-theme) .institutionReportSummary .institutionSummaryCard:nth-child(6) {
+    background: linear-gradient(155deg, rgba(236, 72, 153, 0.3), rgba(15, 23, 42, 0.82));}
+    body:not(.informes-theme) .institutionReportSummary .institutionSummaryCard:nth-child(7) {
+    background: linear-gradient(155deg, rgba(217, 70, 239, 0.3), rgba(15, 23, 42, 0.82));}
+    body:not(.informes-theme) .institutionReportSummary .institutionSummaryCard:nth-child(8) {
+    background: linear-gradient(155deg, rgba(99, 102, 241, 0.34), rgba(15, 23, 42, 0.82));}
+    body:not(.informes-theme) .institutionReportNav {
+    display: flex;  flex-wrap: wrap;  gap: 8px;}
+    body:not(.informes-theme) .institutionReportNav .btn {
+    border: 1px solid rgba(129, 140, 248, 0.32);  border-radius: 10px;  color: #e0e7ff;  background: linear-gradient(150deg, rgba(30, 41, 59, 0.82), rgba(15, 23, 42, 0.72));  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);}
+    body:not(.informes-theme) .institutionReportNav .btn:nth-child(2) {
+    background: linear-gradient(150deg, rgba(30, 64, 175, 0.42), rgba(15, 23, 42, 0.72));}
+    body:not(.informes-theme) .institutionReportNav .btn:nth-child(3) {
+    background: linear-gradient(150deg, rgba(8, 145, 178, 0.4), rgba(15, 23, 42, 0.72));}
+    body:not(.informes-theme) .institutionReportNav .btn:nth-child(4) {
+    background: linear-gradient(150deg, rgba(251, 146, 60, 0.32), rgba(15, 23, 42, 0.72));}
+    body:not(.informes-theme) .institutionReportNav .btn:nth-child(5) {
+    background: linear-gradient(150deg, rgba(236, 72, 153, 0.3), rgba(15, 23, 42, 0.72));}
+    body:not(.informes-theme) .institutionReportNav .btn:nth-child(6) {
+    background: linear-gradient(150deg, rgba(99, 102, 241, 0.36), rgba(15, 23, 42, 0.72));}
+    body:not(.informes-theme) .institutionReportNav .btn:hover {
+    border-color: rgba(125, 211, 252, 0.68);  color: #f8fafc;  transform: translateY(-1px);}
+    body:not(.informes-theme) .institutionReportNav .btn:focus-visible {
+    outline: 2px solid rgba(125, 211, 252, 0.86);  outline-offset: 1px;}
+    body:not(.informes-theme) .institutionReportContent {
+    display: grid;  grid-template-columns: repeat(2, minmax(0, 1fr));  gap: 14px;  overflow: visible;  padding-right: 2px;}
+    body:not(.informes-theme) .institutionDetailCard {
+    scroll-margin-top: 14px;  background:    radial-gradient(circle at 100% 0%, rgba(59, 130, 246, 0.16), transparent 36%),    linear-gradient(155deg, rgba(13, 25, 57, 0.86), rgba(12, 18, 45, 0.78));  border-color: rgba(129, 140, 248, 0.26);  border-top-width: 2px;  box-shadow: 0 12px 28px rgba(2,6,23,0.32);}
+    body:not(.informes-theme) .institutionDetailCard:last-child {
+    grid-column: 1 / -1;}
+    body:not(.informes-theme) .institutionDetailCard:nth-child(1) {
+    border-top-color: rgba(56, 189, 248, 0.58);}
+    body:not(.informes-theme) .institutionDetailCard:nth-child(2) {
+    border-top-color: rgba(96, 165, 250, 0.56);}
+    body:not(.informes-theme) .institutionDetailCard:nth-child(3) {
+    border-top-color: rgba(251, 146, 60, 0.55);}
+    body:not(.informes-theme) .institutionDetailCard:nth-child(4) {
+    border-top-color: rgba(236, 72, 153, 0.55);}
+    body:not(.informes-theme) .institutionDetailCard:nth-child(5) {
+    border-top-color: rgba(217, 70, 239, 0.56);}
+    body:not(.informes-theme) .institutionDetailCard:nth-child(6) {
+    border-top-color: rgba(99, 102, 241, 0.58);}
+    body:not(.informes-theme) .institutionOverviewGrid {
+    display: grid;  grid-template-columns: repeat(4, minmax(120px, 1fr));  gap: 10px;}
+    body:not(.informes-theme) .institutionOverviewChip {
+    min-height: 80px;  display: flex;  flex-direction: column;  justify-content: center;  gap: 4px;  background:    linear-gradient(145deg, rgba(30,41,59,0.72), rgba(15,23,42,0.62)),    rgba(2,6,23,0.42);  border: 1px solid rgba(148, 163, 184, 0.24);  border-radius: 10px;  padding: 8px 10px;}
+    body:not(.informes-theme) .institutionOverviewChip span {
+    color: #f8fafc;  font-size: 18px;  font-weight: 800;}
+    body:not(.informes-theme) .institutionOverviewGrid .institutionOverviewChip:nth-child(1) {
+    border-color: rgba(56, 189, 248, 0.42);}
+    body:not(.informes-theme) .institutionOverviewGrid .institutionOverviewChip:nth-child(2) {
+    border-color: rgba(99, 102, 241, 0.4);}
+    body:not(.informes-theme) .institutionOverviewGrid .institutionOverviewChip:nth-child(3) {
+    border-color: rgba(20, 184, 166, 0.4);}
+    body:not(.informes-theme) .institutionOverviewGrid .institutionOverviewChip:nth-child(4) {
+    border-color: rgba(251, 146, 60, 0.4);}
+    body:not(.informes-theme) .institutionOverviewGrid .institutionOverviewChip:nth-child(5) {
+    border-color: rgba(236, 72, 153, 0.4);}
+    body:not(.informes-theme) .institutionOverviewGrid .institutionOverviewChip:nth-child(6) {
+    border-color: rgba(217, 70, 239, 0.38);}
+    body:not(.informes-theme) .institutionOverviewGrid .institutionOverviewChip:nth-child(7) {
+    border-color: rgba(96, 165, 250, 0.4);}
+    body:not(.informes-theme) .institutionOverviewGrid .institutionOverviewChip:nth-child(8) {
+    border-color: rgba(125, 211, 252, 0.38);}
+    body:not(.informes-theme) .institutionMetricList {
+    display: grid;  gap: 10px;}
+    body:not(.informes-theme) .institutionMetricCard {
+    border: 1px solid rgba(129, 140, 248, 0.26);  border-radius: 12px;  padding: 11px 13px;  background:    linear-gradient(130deg, rgba(37, 99, 235, 0.2), rgba(15, 23, 42, 0.66)),    rgba(2,6,23,0.42);  display: flex;  justify-content: space-between;  align-items: center;  gap: 12px;  transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease;}
+    body:not(.informes-theme) .institutionMetricCard:hover {
+    transform: translateY(-1px);  border-color: rgba(125, 211, 252, 0.58);  box-shadow: 0 12px 22px rgba(2,6,23,0.34);}
+    body:not(.informes-theme) .institutionMetricCard strong {
+    font-size: 13px;  color: #f8fafc;}
+    body:not(.informes-theme) .institutionMetricCard span {
+    color: rgba(186, 230, 253, 0.95);  font-size: 12px;  text-align: right;}
+    body:not(.informes-theme) .institutionTimelineGrid {
+    display: grid;  grid-template-columns: repeat(2, minmax(0, 1fr));  gap: 10px;}
+    body:not(.informes-theme) .institutionTimelineCol {
+    display: grid;  gap: 8px;}
+    body:not(.informes-theme) .institutionTimelineLabel {
+    font-size: 11px;  color: rgba(191, 219, 254, 0.9);  text-transform: uppercase;  letter-spacing: .08em;}
+    body:not(.informes-theme) .institutionEventsWrap {
+    max-height: 360px;  border: 1px solid rgba(129, 140, 248, 0.28);  border-radius: 12px;  background: linear-gradient(145deg, rgba(10, 20, 48, 0.65), rgba(7, 15, 35, 0.5));  scrollbar-width: thin;  scrollbar-color: rgba(96, 165, 250, 0.88) rgba(15, 23, 42, 0.78);}
+    body:not(.informes-theme) .institutionEventsTable {
+    min-width: 980px;}
+    body:not(.informes-theme) .institutionChartsGrid {
+    display: grid;  grid-template-columns: 1.2fr .9fr;  gap: 12px;}
+    body:not(.informes-theme) .institutionChartCard {
+    border: 1px solid rgba(129, 140, 248, 0.28);  border-radius: 14px;  padding: 12px;  background: linear-gradient(145deg, rgba(16, 29, 67, 0.56), rgba(13, 19, 48, 0.68));  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 10px 24px rgba(2,6,23,0.28);  display: grid;  gap: 10px;}
+    body:not(.informes-theme) .institutionChartCard > header {
+    display: flex;  justify-content: space-between;  align-items: baseline;  gap: 8px;}
+    body:not(.informes-theme) .institutionChartCard > header strong {
+    font-size: 14px;  color: #f8fafc;}
+    body:not(.informes-theme) .institutionChartCard > header small {
+    font-size: 11px;  color: rgba(186, 230, 253, 0.9);}
+    body:not(.informes-theme) .institutionBarChart {
+    display: grid;  grid-template-columns: repeat(8, minmax(52px, 1fr));  gap: 8px;  align-items: end;  min-height: 220px;}
+    body:not(.informes-theme) .institutionBarCol {
+    display: grid;  gap: 6px;  align-items: end;}
+    body:not(.informes-theme) .institutionBarValue {
+    font-size: 10px;  color: rgba(191, 219, 254, 0.9);  text-align: center;  white-space: nowrap;  overflow: hidden;  text-overflow: ellipsis;}
+    body:not(.informes-theme) .institutionBarTrack {
+    height: 150px;  border-radius: 10px;  background: linear-gradient(180deg, rgba(30, 41, 59, 0.34), rgba(2, 6, 23, 0.58));  padding: 4px;  display: flex;  align-items: flex-end;}
+    body:not(.informes-theme) .institutionBarFill {
+    width: 100%;  border-radius: 8px;  background: linear-gradient(180deg, rgba(56, 189, 248, 0.98), rgba(59, 130, 246, 0.9) 45%, rgba(217, 70, 239, 0.86));  box-shadow: 0 8px 18px rgba(59, 130, 246, 0.34);  position: relative;  transition: filter .16s ease, transform .16s ease;}
+    body:not(.informes-theme) .institutionBarFill:hover, body:not(.informes-theme) .institutionBarFill:focus-visible {
+    filter: brightness(1.08) saturate(1.1);  transform: translateY(-1px);  outline: none;}
+    body:not(.informes-theme) .institutionBarLabel {
+    font-size: 10px;  color: rgba(203, 213, 225, 0.95);  text-align: center;  line-height: 1.1;}
+    body:not(.informes-theme) .institutionDonutWrap {
+    display: grid;  grid-template-columns: 150px 1fr;  gap: 12px;  align-items: center;}
+    body:not(.informes-theme) .institutionDonut {
+    width: 150px;  height: 150px;  border-radius: 50%;  position: relative;  box-shadow: 0 12px 24px rgba(2,6,23,0.35);}
+    body:not(.informes-theme) .institutionDonutHole {
+    position: absolute;  inset: 22px;  border-radius: 50%;  background: linear-gradient(160deg, rgba(10, 18, 44, 0.95), rgba(9, 13, 33, 0.96));  border: 1px solid rgba(129, 140, 248, 0.26);  display: grid;  place-content: center;  text-align: center;}
+    body:not(.informes-theme) .institutionDonutHole small {
+    color: rgba(148, 163, 184, 0.96);  font-size: 11px;}
+    body:not(.informes-theme) .institutionDonutHole strong {
+    color: #f8fafc;  font-size: 28px;  line-height: 1;}
+    body:not(.informes-theme) .institutionDonutLegend {
+    display: grid;  gap: 8px;}
+    body:not(.informes-theme) .institutionDonutLegendItem {
+    display: grid;  grid-template-columns: 12px 1fr auto;  align-items: center;  gap: 8px;  font-size: 12px;  color: rgba(226,232,240,0.95);  position: relative;  border: 1px solid rgba(148,163,184,0.2);  border-radius: 10px;  padding: 8px 10px;  background: rgba(2,6,23,0.3);}
+    body:not(.informes-theme) .institutionDonutDot {
+    width: 10px;  height: 10px;  border-radius: 50%;  box-shadow: 0 0 0 2px rgba(15,23,42,0.7);}
+    body:not(.informes-theme) .institutionDonutLegendItem b {
+    font-weight: 700;}
+    body:not(.informes-theme) .institutionChartTip {
+    position: absolute;  left: 50%;  bottom: calc(100% + 8px);  transform: translateX(-50%) translateY(6px);  min-width: 170px;  max-width: 260px;  pointer-events: none;  opacity: 0;  transition: opacity .14s ease, transform .14s ease;  padding: 7px 9px;  border-radius: 8px;  font-size: 11px;  color: #e2e8f0;  border: 1px solid rgba(129, 140, 248, 0.42);  background: linear-gradient(145deg, rgba(15,23,42,0.96), rgba(30,41,59,0.94));  box-shadow: 0 8px 20px rgba(2,6,23,0.44);  z-index: 8;}
+    body:not(.informes-theme) .institutionBarFill:hover .institutionChartTip, body:not(.informes-theme) .institutionBarFill:focus-visible .institutionChartTip, body:not(.informes-theme) .institutionDonutLegendItem:hover .institutionChartTip, body:not(.informes-theme) .institutionDonutLegendItem:focus-visible .institutionChartTip {
+    opacity: 1;  transform: translateX(-50%) translateY(0);}
+    body:not(.informes-theme) .institutionDonutLegendItem .institutionChartTip {
+    left: 40%;}
+    @keyframes institutionAurora {
+    0%  {
+   background-position: 0% 0%; }
+    100%  {
+   background-position: 100% 100%; }}
+    @keyframes dashboardFarPulse {
+    0%, 100%  {
+   box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+    50%  {
+   box-shadow: 0 0 0 4px rgba(239,68,68,0.10); }}
+    @keyframes dashboardNearPulse {
+    0%, 100%  {
+   box-shadow: 0 0 0 0 rgba(245,158,11,0.0); }
+    50%  {
+   box-shadow: 0 0 0 5px rgba(245,158,11,0.15); }}
+    @keyframes dashboardOverGlow {
+    0%, 100%  {
+   box-shadow: 0 0 0 0 rgba(16,185,129,0.0), 0 0 0 0 rgba(56,189,248,0.0); }
+    50%  {
+   box-shadow: 0 0 0 4px rgba(16,185,129,0.18), 0 0 18px rgba(56,189,248,0.22); }}
+    body:not(.informes-theme) .occupancyReportBody {
+    height: calc(96vh - 86px);  max-height: calc(96vh - 86px);  display: flex;  flex-direction: column;  gap: 10px;  overflow: hidden;}
+    body:not(.informes-theme) .occupancyToolbar {
+    display: flex;  justify-content: space-between;  align-items: end;  gap: 10px;  flex-wrap: wrap;}
+    body:not(.informes-theme) .occupancyWeekNav {
+    display: flex;  align-items: center;  gap: 8px;}
+    body:not(.informes-theme) .occupancyWeekNav .btn {
+    min-width: 42px;  padding-inline: 0;}
+    body:not(.informes-theme) .occupancySummary {
+    display: grid;  grid-template-columns: repeat(5, minmax(120px, 1fr));  gap: 10px;}
+    body:not(.informes-theme) .occupancyCard {
+    border: 1px solid rgba(255,255,255,0.16);  border-radius: 12px;  background: rgba(15,23,42,0.45);  padding: 10px 12px;  display: grid;  gap: 3px;}
+    body:not(.informes-theme) .occupancyCard small {
+    color: var(--muted);  font-size: 11px;}
+}

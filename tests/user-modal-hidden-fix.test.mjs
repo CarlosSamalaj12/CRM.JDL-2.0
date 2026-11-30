@@ -62,7 +62,9 @@ test('SettingsUsers.jsx: tolerancia a fallos en equipos y arrays seguros', () =>
 });
 
 test('legacyStateService.js: readStateFromTables preserva usuarios con nombre o nombre_completo', () => {
-  const content = fs.readFileSync(path.join(rootDir, 'backend/src/services/legacyStateService.js'), 'utf8');
+  const legacyDir = path.join(rootDir, 'backend/src/services/legacyState');
+  const content = fs.readFileSync(path.join(rootDir, 'backend/src/services/legacyStateService.js'), 'utf8') + '\n' +
+    fs.readdirSync(legacyDir).map(f => fs.readFileSync(path.join(legacyDir, f), 'utf8')).join('\n');
 
   assert.ok(
     content.includes('name: str(u.nombre || u.nombre_completo)'),

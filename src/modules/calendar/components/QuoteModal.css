@@ -1,0 +1,8 @@
+/**
+ * Barrel CSS modular para QuoteModal.css (@layer modules).
+ * Parciales menores a 1,000 líneas conservando el orden exacto de cascada.
+ */
+@import './quoteModalStyles/part-01.css';
+@import './quoteModalStyles/part-02.css';
+@import './quoteModalStyles/part-03.css';
+@import './quoteModalStyles/part-04.css';

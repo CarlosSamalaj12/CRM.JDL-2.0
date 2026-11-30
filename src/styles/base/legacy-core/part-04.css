@@ -1,0 +1,567 @@
+/**
+ * legacy-core/part-04.css — @layer base.legacy (parte 4/7)
+ */
+@layer base.legacy {
+    /* 1920x1080 profile: more breathing room */
+  @media (min-width: 1900px) and (min-height: 1000px) {
+  :root:not(.informes-theme-root) {
+      --phase3-sticky-offset: 114px;  }
+    .app {
+      padding: 16px;    gap: 14px;  }
+    .topbar {
+      padding: 14px 16px;    gap: 14px;  }
+    .calendar {
+      gap: 14px;  }
+    .event {
+      border-radius: 16px;  }
+    #modalBackdrop .modal {
+      width: min(1460px, 98vw);  }
+    #quoteBackdrop .modal {
+      width: min(1780px, 99vw);  }
+    .salesReportModal,  .dashboardReportModal,  .institutionReportModal {
+      width: min(1820px, 98vw);  }
+    .salesReportBody,  .dashboardReportBody,  .institutionReportBody {
+      gap: 12px;    height: calc(94vh - 86px);    max-height: calc(94vh - 86px);  }
+    .salesReportFilters,  .dashboardReportFilters,  .institutionReportFilters {
+      padding: 13px;    gap: 10px;  }
+    .institutionReportSummary,  .institutionReportContent,  .dashboardGoalsGrid,  .dashboardChartsGrid,  .institutionChartsGrid {
+      gap: 14px;  }
+    .institutionHeadlineCard {
+      padding: 14px 16px;  }
+    .institutionHeadlineTop strong {
+      font-size: 32px;  }
+    .institutionHeadlineMoney {
+      font-size: 40px;  }}
+    /* Tablet profile: balanced spacing and stable sticky areas */
+  @media (min-width: 760px) and (max-width: 1100px) {
+  :root:not(.informes-theme-root) {
+      --phase3-sticky-offset: 132px;  }
+    .app {
+      padding: 10px;    gap: 10px;  }
+    .topbar {
+      padding: 10px 12px;    gap: 10px;  }
+    .toolbar {
+      gap: 8px;  }
+    .calendar {
+      gap: 8px;  }
+    .salesReportBody,  .dashboardReportBody,  .institutionReportBody {
+      gap: 8px;    height: calc(95vh - 82px);    max-height: calc(95vh - 82px);  }
+    .salesReportFilters,  .dashboardReportFilters,  .institutionReportFilters {
+      padding: 10px;    gap: 8px;  }
+    .institutionReportSummary,  .institutionReportContent,  .dashboardGoalsGrid,  .dashboardChartsGrid,  .institutionChartsGrid {
+      gap: 10px;  }
+    .institutionHeadlineTop strong {
+      font-size: 25px;  }
+    .institutionHeadlineMoney {
+      font-size: 30px;  }}
+    /* === END UI PHASE 3.1 RESOLUTION SPACING CALIBRATION === */
+  /* === UI HOTFIX: QUOTE ACTION BUTTONS === */
+    /* === END UI HOTFIX: QUOTE ACTION BUTTONS === */
+  /* === UI TWEAK: SMALLER SPIN BUTTONS (QUOTE ROW) === */
+    /* === END UI TWEAK: SMALLER SPIN BUTTONS (QUOTE ROW) === */
+  /* === UI TWEAK: SPIN BUTTONS COLOR #42A8A1 === */
+    /* === END UI TWEAK: SPIN BUTTONS COLOR #42A8A1 === */
+  /* === UI HOTFIX: CHECKLIST TEMPLATE MODAL === */
+  body:not(.informes-theme) #checklistTemplateBackdrop .modal {
+    width: min(1180px, 98vw);}
+    body:not(.informes-theme) #checklistTemplateBackdrop .modalBody {
+    max-height: calc(95vh - 88px);  overflow: auto;  gap: 12px;}
+    body:not(.informes-theme) #checklistTemplateBackdrop .quoteTable {
+    table-layout: fixed;}
+    body:not(.informes-theme) #checklistTemplateBackdrop .appointmentActions {
+    display: flex;  justify-content: flex-end;  align-items: center;  flex-wrap: wrap;  gap: 6px;}
+    /* === END UI HOTFIX: CHECKLIST TEMPLATE MODAL === */
+  /* === UI HOTFIX: CHECKLIST SECTION ACTION BUTTONS === */
+    /* === END UI HOTFIX: CHECKLIST SECTION ACTION BUTTONS === */
+  /* === UI HOTFIX: CHECKLIST SECTION ICON BUTTONS === */
+    /* === END UI HOTFIX: CHECKLIST SECTION ICON BUTTONS === */
+  /* === GLOBAL SCROLLBARS === */
+  body:not(.informes-theme) :where(  .cselectMenu, body:not(.informes-theme) .ss-content, body:not(.informes-theme) .choices--glass .choices__list--dropdown, body:not(.informes-theme) .choices--glass .choices__list[aria-expanded], body:not(.informes-theme) .topbarReminderPanel, body:not(.informes-theme) #appointmentPanel .historyGrid, body:not(.informes-theme) .salesReportTableWrap, body:not(.informes-theme) .dashboardReportBody, body:not(.informes-theme) .dashboardSellerList, body:not(.informes-theme) .institutionReportBody, body:not(.informes-theme) .institutionReportContent, body:not(.informes-theme) .institutionEventsWrap, body:not(.informes-theme) .institutionSearchResults, body:not(.informes-theme) .occupancyTableWrap) {
+    scrollbar-width: thin;  scrollbar-color: rgba(96,165,250,0.9) var(--scrollbar-track);  scrollbar-gutter: stable;}
+    body:not(.informes-theme) :where(  .cselectMenu, body:not(.informes-theme) .ss-content, body:not(.informes-theme) .choices--glass .choices__list--dropdown, body:not(.informes-theme) .choices--glass .choices__list[aria-expanded], body:not(.informes-theme) .topbarReminderPanel, body:not(.informes-theme) #appointmentPanel .historyGrid, body:not(.informes-theme) .salesReportTableWrap, body:not(.informes-theme) .dashboardReportBody, body:not(.informes-theme) .dashboardSellerList, body:not(.informes-theme) .institutionReportBody, body:not(.informes-theme) .institutionReportContent, body:not(.informes-theme) .institutionEventsWrap, body:not(.informes-theme) .institutionSearchResults, body:not(.informes-theme) .occupancyTableWrap)::-webkit-scrollbar {
+    width: var(--scrollbar-size);  height: var(--scrollbar-size);}
+    body:not(.informes-theme) :where(  .cselectMenu, body:not(.informes-theme) .ss-content, body:not(.informes-theme) .choices--glass .choices__list--dropdown, body:not(.informes-theme) .choices--glass .choices__list[aria-expanded], body:not(.informes-theme) .topbarReminderPanel, body:not(.informes-theme) #appointmentPanel .historyGrid, body:not(.informes-theme) .salesReportTableWrap, body:not(.informes-theme) .dashboardReportBody, body:not(.informes-theme) .dashboardSellerList, body:not(.informes-theme) .institutionReportBody, body:not(.informes-theme) .institutionReportContent, body:not(.informes-theme) .institutionEventsWrap, body:not(.informes-theme) .institutionSearchResults, body:not(.informes-theme) .occupancyTableWrap)::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);  border-radius: var(--scrollbar-radius);  border: 1px solid var(--scrollbar-track-border);}
+    body:not(.informes-theme) :where(  .cselectMenu, body:not(.informes-theme) .ss-content, body:not(.informes-theme) .choices--glass .choices__list--dropdown, body:not(.informes-theme) .choices--glass .choices__list[aria-expanded], body:not(.informes-theme) .topbarReminderPanel, body:not(.informes-theme) #appointmentPanel .historyGrid, body:not(.informes-theme) .salesReportTableWrap, body:not(.informes-theme) .dashboardReportBody, body:not(.informes-theme) .dashboardSellerList, body:not(.informes-theme) .institutionReportBody, body:not(.informes-theme) .institutionReportContent, body:not(.informes-theme) .institutionEventsWrap, body:not(.informes-theme) .institutionSearchResults, body:not(.informes-theme) .occupancyTableWrap)::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);  border-radius: var(--scrollbar-radius);  border: 2px solid rgba(7, 13, 30, 0.82);}
+    body:not(.informes-theme) :where(  .cselectMenu, body:not(.informes-theme) .ss-content, body:not(.informes-theme) .choices--glass .choices__list--dropdown, body:not(.informes-theme) .choices--glass .choices__list[aria-expanded], body:not(.informes-theme) .topbarReminderPanel, body:not(.informes-theme) #appointmentPanel .historyGrid, body:not(.informes-theme) .salesReportTableWrap, body:not(.informes-theme) .dashboardReportBody, body:not(.informes-theme) .dashboardSellerList, body:not(.informes-theme) .institutionReportBody, body:not(.informes-theme) .institutionReportContent, body:not(.informes-theme) .institutionEventsWrap, body:not(.informes-theme) .institutionSearchResults, body:not(.informes-theme) .occupancyTableWrap)::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);}
+    body:not(.informes-theme) .ss-content {
+    overflow: auto;}
+    body:not(.informes-theme) .choices--glass .choices__list--dropdown, body:not(.informes-theme) .choices--glass .choices__list[aria-expanded] {
+    overflow: auto;}
+    /* === END GLOBAL SCROLLBARS === */
+  /* === OCCUPANCY EXECUTIVE REDESIGN === */
+  body:not(.informes-theme) .occupancyReportModal {
+    width: min(96vw, 1820px);  max-height: 95vh;  border: 1px solid rgba(148, 163, 184, 0.18);  border-radius: 28px;  background:    radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.12), transparent 28%),    radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.10), transparent 30%),    linear-gradient(180deg, rgba(223, 232, 246, 0.94), rgba(205, 219, 238, 0.96));  box-shadow: 0 38px 90px rgba(2, 6, 23, 0.48), inset 0 1px 0 rgba(255,255,255,0.75);}
+    body:not(.informes-theme) .occupancyReportModal .modalHeader {
+    position: relative;  align-items: center;  padding: 24px 28px 20px;  border-bottom: 1px solid rgba(148, 163, 184, 0.18);  background:    linear-gradient(135deg, rgba(9, 26, 56, 0.98), rgba(14, 47, 74, 0.94) 58%, rgba(15, 23, 42, 0.95));  overflow: hidden;}
+    body:not(.informes-theme) .occupancyReportModal .modalHeader::before {
+    content: "";  position: absolute;  inset: -30% auto auto -10%;  width: 320px;  height: 320px;  border-radius: 999px;  background: radial-gradient(circle, rgba(56, 189, 248, 0.24), transparent 68%);  pointer-events: none;}
+    body:not(.informes-theme) .occupancyReportModal .modalHeader::after {
+    content: "";  position: absolute;  inset: auto -8% -45% auto;  width: 340px;  height: 340px;  border-radius: 999px;  background: radial-gradient(circle, rgba(45, 212, 191, 0.18), transparent 70%);  pointer-events: none;}
+    body:not(.informes-theme) .occupancyReportModal .modalHeader .iconBtn {
+    position: relative;  z-index: 1;}
+    body:not(.informes-theme) .occupancyReportModal .modalHeader .iconBtn {
+    width: 44px;  height: 44px;  border-radius: 14px;  border: 1px solid rgba(255,255,255,0.18);  background: rgba(255,255,255,0.08);  color: #f8fbff;  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);}
+    body:not(.informes-theme) .occupancyReportBody {
+    height: calc(95vh - 98px);  max-height: calc(95vh - 98px);  display: flex;  flex-direction: column;  gap: 18px;  overflow-x: hidden;  overflow-y: auto;  min-height: 0;  padding: 24px 24px 28px;  background:    linear-gradient(180deg, rgba(213, 223, 238, 0.90), rgba(196, 209, 229, 0.94));}
+    body:not(.informes-theme) .occupancyHeroPanel, body:not(.informes-theme) .occupancySection {
+    position: relative;  border: 1px solid rgba(148, 163, 184, 0.18);  border-radius: 24px;  background: rgba(223, 232, 246, 0.72);  box-shadow:    0 18px 34px rgba(15, 23, 42, 0.08),    inset 0 1px 0 rgba(255,255,255,0.72);  -webkit-backdrop-filter: blur(8px);  backdrop-filter: blur(8px);}
+    body:not(.informes-theme) .occupancyHeroPanel {
+    padding: 22px;  background:    radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.12), transparent 32%),    radial-gradient(circle at 100% 100%, rgba(16, 185, 129, 0.10), transparent 30%),    linear-gradient(145deg, rgba(230, 238, 250, 0.82), rgba(210, 223, 241, 0.78));}
+    body:not(.informes-theme) .occupancySection {
+    padding: 20px;}
+    body:not(.informes-theme) .occupancySectionIntro {
+    display: flex;  align-items: flex-start;  justify-content: space-between;  gap: 14px;  margin-bottom: 16px;}
+    body:not(.informes-theme) .occupancySectionIntro--hero {
+    margin-bottom: 18px;}
+    body:not(.informes-theme) .occupancySectionIntro--table {
+    margin-bottom: 18px;}
+    body:not(.informes-theme) .occupancySectionEyebrow {
+    display: inline-flex;  align-items: center;  gap: 8px;  padding: 7px 12px;  border-radius: 999px;  background: rgba(37, 99, 235, 0.08);  border: 1px solid rgba(96, 165, 250, 0.18);  color: #1d4ed8;  font-size: 11px;  font-weight: 900;  letter-spacing: 0.14em;  text-transform: uppercase;}
+    body:not(.informes-theme) .occupancySectionTitle {
+    margin-top: 12px;  font-size: 22px;  line-height: 1.1;  font-weight: 900;  color: #0f172a;  letter-spacing: -0.02em;}
+    body:not(.informes-theme) .occupancySectionText {
+    margin-top: 8px;  max-width: 74ch;  color: #475569;  font-size: 13px;  line-height: 1.6;}
+    body:not(.informes-theme) .occupancyToolbar {
+    display: grid;  grid-template-columns: minmax(280px, 1fr) auto;  align-items: end;  gap: 18px;}
+    body:not(.informes-theme) .occupancyField {
+    gap: 10px;}
+    body:not(.informes-theme) .occupancyField > span {
+    color: #334155;  font-size: 12px;  font-weight: 800;  letter-spacing: 0.04em;  text-transform: uppercase;}
+    body:not(.informes-theme) .occupancyWeekNav {
+    display: grid;  grid-template-columns: 48px minmax(220px, 1fr) 48px;  gap: 10px;  align-items: center;}
+    body:not(.informes-theme) .occupancyWeekNav .btn {
+    min-height: 48px;  border-radius: 16px;  font-weight: 800;  letter-spacing: -0.01em;  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255,255,255,0.6);}
+    body:not(.informes-theme) .occupancyWeekNav .btn {
+    min-width: 48px;  padding-inline: 0;  border-color: rgba(148, 163, 184, 0.22);  background: linear-gradient(180deg, rgba(214, 224, 239, 0.94), rgba(190, 204, 224, 0.90));  color: #0f172a;}
+    body:not(.informes-theme) .occupancyHeroActions {
+    display: flex;  flex-wrap: wrap;  justify-content: flex-end;  gap: 10px;}
+    body:not(.informes-theme) .occupancyWeekNav .btn:hover {
+    transform: translateY(-1px);  box-shadow: 0 16px 30px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255,255,255,0.72);}
+    body:not(.informes-theme) .occupancySummary {
+    display: grid;  grid-template-columns: repeat(6, minmax(0, 1fr));  gap: 14px;}
+    body:not(.informes-theme) .occupancyCard {
+    position: relative;  overflow: hidden;  min-height: 168px;  padding: 18px;  border-radius: 22px;  border: 1px solid rgba(148, 163, 184, 0.16);  background: linear-gradient(180deg, rgba(223, 231, 244, 0.92), rgba(203, 214, 231, 0.90));  box-shadow: 0 16px 30px rgba(15, 23, 42, 0.10);}
+    body:not(.informes-theme) .occupancyCard::before {
+    content: "";  position: absolute;  inset: auto -18% -42% auto;  width: 180px;  height: 180px;  border-radius: 999px;  background: radial-gradient(circle, rgba(59, 130, 246, 0.12), transparent 68%);}
+    body:not(.informes-theme) .occupancyCardTop, body:not(.informes-theme) .occupancyCard strong, body:not(.informes-theme) .occupancyCardMeta, body:not(.informes-theme) .occupancyCardHint {
+    position: relative;  z-index: 1;}
+    body:not(.informes-theme) .occupancyCardTop {
+    display: flex;  align-items: center;  justify-content: space-between;  gap: 10px;}
+    body:not(.informes-theme) .occupancyCardKicker {
+    font-size: 11px;  font-weight: 900;  letter-spacing: 0.14em;  text-transform: uppercase;  color: #64748b;}
+    body:not(.informes-theme) .occupancyCardIcon {
+    width: 34px;  height: 34px;  display: inline-grid;  place-items: center;  border-radius: 12px;  background: rgba(15, 23, 42, 0.06);  color: #0f172a;  font-size: 11px;  font-weight: 900;  letter-spacing: 0.08em;}
+    body:not(.informes-theme) .occupancyCard strong {
+    display: block;  margin-top: 22px;  font-size: clamp(30px, 3vw, 40px);  line-height: 1;  font-weight: 900;  color: #0f172a;  letter-spacing: -0.04em;}
+    body:not(.informes-theme) .occupancyCardMeta {
+    margin-top: 12px;  font-size: 13px;  font-weight: 700;  color: #1e293b;}
+    body:not(.informes-theme) .occupancyCardHint {
+    margin-top: 8px;  font-size: 12px;  line-height: 1.5;  color: #64748b;}
+    body:not(.informes-theme) .occupancyCard--events {
+    background: linear-gradient(180deg, rgba(220, 230, 244, 0.92), rgba(199, 212, 233, 0.90));}
+    body:not(.informes-theme) .occupancyCard--confirmed {
+    background: linear-gradient(180deg, rgba(214, 233, 222, 0.92), rgba(191, 222, 203, 0.88));  border-color: rgba(34,197,94,0.18);}
+    body:not(.informes-theme) .occupancyCard--pre {
+    background: linear-gradient(180deg, rgba(212, 225, 244, 0.92), rgba(191, 209, 236, 0.88));  border-color: rgba(59,130,246,0.18);}
+    body:not(.informes-theme) .occupancyCard--pax {
+    background: linear-gradient(180deg, rgba(233, 225, 204, 0.90), rgba(220, 207, 168, 0.86));  border-color: rgba(245,158,11,0.18);}
+    body:not(.informes-theme) .occupancyCard--revenue {
+    background: linear-gradient(180deg, rgba(225, 217, 238, 0.90), rgba(207, 194, 227, 0.86));  border-color: rgba(168,85,247,0.18);}
+    body:not(.informes-theme) .occupancyDaysStrip {
+    display: grid;  grid-template-columns: repeat(7, minmax(0, 1fr));  gap: 12px;}
+    body:not(.informes-theme) .occupancyDayCard {
+    position: relative;  border: 1px solid rgba(148, 163, 184, 0.16);  background: linear-gradient(180deg, rgba(229, 236, 247, 0.92), rgba(210, 220, 236, 0.90));  color: #0f172a;  border-radius: 20px;  padding: 16px;  display: grid;  gap: 10px;  cursor: pointer;  text-align: left;  box-shadow: 0 12px 24px rgba(15,23,42,0.08);  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;}
+    body:not(.informes-theme) .occupancyDayCard:hover {
+    transform: translateY(-2px);  border-color: rgba(96, 165, 250, 0.30);  box-shadow: 0 16px 30px rgba(15,23,42,0.12);}
+    body:not(.informes-theme) .occupancyDayCard.hasEvents::before, body:not(.informes-theme) .occupancyDayCard.active::before {
+    content: "";  position: absolute;  inset: 0 auto 0 0;  width: 5px;  border-radius: 20px 0 0 20px;  background: linear-gradient(180deg, #0ea5e9, #2563eb);}
+    body:not(.informes-theme) .occupancyDayCard.active {
+    border-color: rgba(59,130,246,0.35);  background: linear-gradient(180deg, rgba(196, 212, 235, 0.96), rgba(179, 197, 223, 0.94));  box-shadow: 0 18px 34px rgba(37,99,235,0.14);}
+    body:not(.informes-theme) .occupancyDayCardTop {
+    display: flex;  align-items: center;  justify-content: space-between;  gap: 10px;}
+    body:not(.informes-theme) .occupancyDayCardTop small {
+    color: #475569;  font-size: 11px;  font-weight: 900;  letter-spacing: 0.12em;  text-transform: uppercase;}
+    body:not(.informes-theme) .occupancyDayDate {
+    font-size: 12px;  font-weight: 800;  color: #1e293b;}
+    body:not(.informes-theme) .occupancyDayPrimary {
+    display: flex;  align-items: baseline;  gap: 8px;}
+    body:not(.informes-theme) .occupancyDayPrimary strong {
+    font-size: 34px;  line-height: 1;  font-weight: 900;  letter-spacing: -0.04em;}
+    body:not(.informes-theme) .occupancyDayPrimary span {
+    font-size: 12px;  font-weight: 700;  color: #64748b;}
+    body:not(.informes-theme) .occupancyDayMeta {
+    display: flex;  flex-wrap: wrap;  gap: 8px;}
+    body:not(.informes-theme) .occupancyDayMeta span {
+    display: inline-flex;  align-items: center;  padding: 6px 9px;  border-radius: 999px;  background: rgba(15,23,42,0.12);  color: #334155;  font-size: 11px;  font-weight: 800;}
+    body:not(.informes-theme) .occupancyDayRevenue {
+    font-size: 13px;  font-weight: 800;  color: #0f172a;}
+    body:not(.informes-theme) .occupancyDayDetail {
+    border: 1px solid rgba(148, 163, 184, 0.18);  border-radius: 20px;  background: linear-gradient(180deg, rgba(223, 232, 246, 0.90), rgba(205, 217, 234, 0.90));  padding: 18px;  box-shadow: inset 0 1px 0 rgba(255,255,255,0.72);}
+    body:not(.informes-theme) .occupancyDetailHeader {
+    display: grid;  grid-template-columns: minmax(0, 1fr) auto;  gap: 16px;  align-items: start;  margin-bottom: 16px;}
+    body:not(.informes-theme) .occupancyDayDetailTitle {
+    font-size: 20px;  font-weight: 900;  letter-spacing: -0.02em;  color: #0f172a;}
+    body:not(.informes-theme) .occupancyDayDetailText {
+    margin-top: 6px;  color: #64748b;  font-size: 13px;  line-height: 1.55;}
+    body:not(.informes-theme) .occupancyDetailStats {
+    display: grid;  grid-template-columns: repeat(5, minmax(110px, 1fr));  gap: 10px;}
+    body:not(.informes-theme) .occupancyDetailStat {
+    min-width: 0;  padding: 12px 14px;  border-radius: 16px;  border: 1px solid rgba(148, 163, 184, 0.16);  background: rgba(224, 232, 244, 0.82);}
+    body:not(.informes-theme) .occupancyDetailStat small {
+    display: block;  color: #64748b;  font-size: 10px;  font-weight: 900;  letter-spacing: 0.12em;  text-transform: uppercase;}
+    body:not(.informes-theme) .occupancyDetailStat strong {
+    display: block;  margin-top: 8px;  color: #0f172a;  font-size: 18px;  font-weight: 900;}
+    body:not(.informes-theme) .occupancyDayDetailEmpty {
+    padding: 26px 24px;  border-radius: 18px;  border: 1px dashed rgba(148,163,184,0.32);  background: rgba(248,250,252,0.78);  color: #64748b;  font-size: 13px;  line-height: 1.6;}
+    body:not(.informes-theme) .occupancyEventCards {
+    display: grid;  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));  gap: 14px;}
+    body:not(.informes-theme) .occupancyEventCard {
+    position: relative;  overflow: hidden;  border: 1px solid rgba(148, 163, 184, 0.16);  border-radius: 20px;  padding: 18px;  background: linear-gradient(180deg, rgba(221, 229, 242, 0.90), rgba(201, 213, 230, 0.88));  box-shadow: 0 14px 28px rgba(15,23,42,0.08);}
+    body:not(.informes-theme) .occupancyEventCard::before {
+    content: "";  position: absolute;  inset: 0 auto 0 0;  width: 5px;  background: linear-gradient(180deg, #0ea5e9, #2563eb);}
+    body:not(.informes-theme) .occupancyEventCard--confirmed::before {
+    background: linear-gradient(180deg, #22c55e, #16a34a);}
+    body:not(.informes-theme) .occupancyEventCard--pre::before {
+    background: linear-gradient(180deg, #38bdf8, #2563eb);}
+    body:not(.informes-theme) .occupancyEventHead {
+    display: flex;  align-items: flex-start;  justify-content: space-between;  gap: 16px;  margin-bottom: 16px;}
+    body:not(.informes-theme) .occupancyEventHeading strong {
+    display: block;  margin-top: 10px;  color: #0f172a;  font-size: 18px;  line-height: 1.25;  font-weight: 900;}
+    body:not(.informes-theme) .occupancyEventHeading small {
+    display: block;  margin-top: 6px;  color: #64748b;  font-size: 12px;  font-weight: 700;}
+    body:not(.informes-theme) .occupancyEventMoney {
+    min-width: 130px;  padding: 12px 14px;  border-radius: 16px;  border: 1px solid rgba(148,163,184,0.14);  background: rgba(220, 228, 240, 0.82);  text-align: right;}
+    body:not(.informes-theme) .occupancyEventMoney span {
+    display: block;  color: #64748b;  font-size: 10px;  font-weight: 900;  letter-spacing: 0.12em;  text-transform: uppercase;}
+    body:not(.informes-theme) .occupancyEventMoney strong {
+    display: block;  margin-top: 8px;  color: #0f172a;  font-size: 18px;  font-weight: 900;}
+    body:not(.informes-theme) .occupancyEventBody {
+    display: grid;  gap: 14px;}
+    body:not(.informes-theme) .occupancyInfoGrid, body:not(.informes-theme) .occupancyMetricsGrid, body:not(.informes-theme) .occupancyActionGrid {
+    display: grid;  gap: 10px;}
+    body:not(.informes-theme) .occupancyInfoGrid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));}
+    body:not(.informes-theme) .occupancyMetricsGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));}
+    body:not(.informes-theme) .occupancyActionGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));}
+    body:not(.informes-theme) .occupancyInfoItem, body:not(.informes-theme) .occupancyMetricItem, body:not(.informes-theme) .occupancyActionItem {
+    min-width: 0;  padding: 12px 14px;  border-radius: 16px;  border: 1px solid rgba(148,163,184,0.14);  background: rgba(218, 227, 240, 0.82);}
+    body:not(.informes-theme) .occupancyInfoWide {
+    grid-column: 1 / -1;}
+    body:not(.informes-theme) .occupancyInfoItem small, body:not(.informes-theme) .occupancyMetricItem small, body:not(.informes-theme) .occupancyActionItem small {
+    display: block;  margin-bottom: 6px;  color: #64748b;  font-size: 10px;  font-weight: 900;  letter-spacing: 0.12em;  text-transform: uppercase;}
+    body:not(.informes-theme) .occupancyInfoItem strong, body:not(.informes-theme) .occupancyMetricItem strong {
+    display: block;  color: #0f172a;  font-size: 13px;  line-height: 1.5;  font-weight: 800;  overflow-wrap: anywhere;}
+    body:not(.informes-theme) .occupancyMetricItem strong {
+    font-size: 16px;  letter-spacing: -0.02em;}
+    body:not(.informes-theme) .occupancyActionItem > div {
+    min-height: 38px;  display: flex;  align-items: center;}
+    body:not(.informes-theme) .occupancyTableSection {
+    padding-bottom: 16px;}
+    body:not(.informes-theme) .occupancyTableWrap {
+    border: 1px solid rgba(148, 163, 184, 0.18);  border-radius: 22px;  background: rgba(218, 227, 241, 0.82);  box-shadow: inset 0 1px 0 rgba(255,255,255,0.72);}
+    body:not(.informes-theme) .occupancyTable {
+    min-width: 2200px;  border-collapse: separate;  border-spacing: 0;}
+    body:not(.informes-theme) .occupancyTable thead th {
+    position: sticky;  top: 0;  z-index: 4;  padding: 16px 14px;  border-bottom: 1px solid rgba(148, 163, 184, 0.18);  background: linear-gradient(180deg, rgba(17, 24, 39, 0.98), rgba(30, 41, 59, 0.96));  color: rgba(226,232,240,0.94);  font-size: 11px;  font-weight: 900;  letter-spacing: 0.10em;  text-transform: uppercase;}
+    body:not(.informes-theme) .occupancyTable tbody td {
+    padding: 16px 14px;  border-top: 1px solid rgba(226, 232, 240, 0.72);  background: rgba(222, 230, 242, 0.82);  color: #1e293b;  font-size: 13px;  vertical-align: middle;}
+    body:not(.informes-theme) .occupancyTable tbody tr:nth-child(even) td {
+    background: rgba(212, 221, 235, 0.82);}
+    body:not(.informes-theme) .occupancyTableRow:hover td {
+    background: rgba(195, 210, 231, 0.84);}
+    body:not(.informes-theme) .occupancyTableRow--confirmed:hover td {
+    background: rgba(202, 221, 209, 0.88);}
+    body:not(.informes-theme) .occupancyTableRow--pre:hover td {
+    background: rgba(198, 211, 232, 0.88);}
+    body:not(.informes-theme) .occupancyTableEvent strong, body:not(.informes-theme) .occupancyTableInstitution, body:not(.informes-theme) .occupancyTableSalon, body:not(.informes-theme) .occupancyTableSeller, body:not(.informes-theme) .occupancyTableManager {
+    color: #0f172a;  font-weight: 800;}
+    body:not(.informes-theme) .occupancyTablePax, body:not(.informes-theme) .occupancyTableMoney {
+    font-weight: 900;  color: #0f172a;}
+    body:not(.informes-theme) .occupancyTableMoney {
+    white-space: nowrap;}
+    body:not(.informes-theme) .occupancyTableUpdated, body:not(.informes-theme) .occupancyTableDate, body:not(.informes-theme) .occupancyTableTime {
+    color: #475569;  font-weight: 700;}
+    body:not(.informes-theme) .occupancyTableEmpty {
+    padding: 24px 18px;  text-align: center;  color: #64748b;  font-weight: 700;}
+    body:not(.informes-theme) .occupancyTable .salesStatusBadge, body:not(.informes-theme) .occupancyEventCard .salesStatusBadge {
+    min-width: 116px;  min-height: 32px;  padding: 7px 12px;  border-radius: 999px;  font-size: 11px;  font-weight: 900;  letter-spacing: 0.04em;  text-transform: uppercase;  background: rgba(15,23,42,0.12);}
+    body:not(.informes-theme) .occupancyQuoteLinkBtn {
+    border: 1px solid rgba(59,130,246,0.28);  background: linear-gradient(180deg, rgba(239,246,255,0.98), rgba(219,234,254,0.95));  color: #1d4ed8;  border-radius: 14px;  min-width: 144px;  min-height: 38px;  padding: 8px 14px;  font-size: 11px;  font-weight: 800;  box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 10px 18px rgba(37,99,235,0.10);}
+    body:not(.informes-theme) .occupancyQuoteLinkBtn:hover, body:not(.informes-theme) .occupancyMenuMontajeLinkBtn:hover {
+    transform: translateY(-1px);  box-shadow: inset 0 1px 0 rgba(255,255,255,0.72), 0 14px 24px rgba(37,99,235,0.14);}
+    body:not(.informes-theme) .occupancyMenuMontajeLinkBtn {
+    border-color: rgba(14,165,233,0.24);  background: linear-gradient(180deg, rgba(236,254,255,0.98), rgba(207,250,254,0.94));  color: #0f766e;}
+    @media (max-width: 1280px) {
+  body:not(.informes-theme) .occupancyToolbar {
+      grid-template-columns: 1fr;  }
+    .occupancyHeroActions {
+      justify-content: flex-start;  }
+    .occupancySummary {
+      grid-template-columns: repeat(3, minmax(0, 1fr));  }
+    .occupancyDaysStrip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));  }
+    .occupancyDetailHeader {
+      grid-template-columns: 1fr;  }
+    .occupancyDetailStats {
+      grid-template-columns: repeat(3, minmax(110px, 1fr));  }}
+    @media (max-width: 900px) {
+  body:not(.informes-theme) .occupancyReportModal {
+      width: min(100vw, 100%);    max-height: 100vh;    border-radius: 0;  }
+    .occupancyReportBody {
+      height: calc(100vh - 88px);    max-height: calc(100vh - 88px);    padding: 16px;    gap: 14px;  }
+    .occupancySection,  .occupancyHeroPanel {
+      padding: 16px;    border-radius: 20px;  }
+    .occupancySectionTitle {
+      font-size: 19px;  }
+    .occupancyWeekNav {
+      grid-template-columns: 42px 1fr 42px;  }
+    .occupancySummary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));  }
+    .occupancyDaysStrip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));  }
+    .occupancyDetailStats,  .occupancyMetricsGrid,  .occupancyActionGrid {
+      grid-template-columns: 1fr;  }
+    .occupancyInfoGrid {
+      grid-template-columns: 1fr;  }
+    .occupancyEventHead {
+      flex-direction: column;  }
+    .occupancyEventMoney {
+      width: 100%;    text-align: left;  }}
+    @media (max-width: 640px) {
+  body:not(.informes-theme) .occupancySummary {
+      grid-template-columns: 1fr;  }
+    .occupancyDaysStrip {
+      grid-template-columns: 1fr;  }
+    .occupancyDetailStats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));  }
+    .occupancyCard {
+      min-height: 0;  }
+    .occupancyCard strong {
+      font-size: 32px;  }}
+    /* === END OCCUPANCY EXECUTIVE REDESIGN === */
+  /* Removed legacy dark executive reports blocks */
+  /* === CRM FLATPICKR REDESIGN === */
+  body:not(.informes-theme) .crmDatePicker.flatpickr-calendar, body:not(.informes-theme) .crmTimePicker.flatpickr-calendar {
+
+    width: 332px;
+    padding: 10px 10px 12px;
+    border-radius: 24px;
+    border: 1px solid rgba(125, 145, 182, 0.22);
+    background:
+      radial-gradient(circle at top right, rgba(56, 189, 248, 0.10), transparent 34%),
+      linear-gradient(180deg, rgba(10, 17, 31, 0.985) 0%, rgba(7, 12, 24, 0.995) 100%);
+    box-shadow:
+      0 24px 54px rgba(2, 6, 23, 0.56),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    color: #edf4ff;
+    overflow: hidden;
+  }
+    body:not(.informes-theme) .crmDatePicker::before, body:not(.informes-theme) .crmTimePicker::before {
+
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(148, 163, 184, 0.04), rgba(148, 163, 184, 0.28), rgba(148, 163, 184, 0.04));
+    pointer-events: none;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-months, body:not(.informes-theme) .crmTimePicker .flatpickr-months {
+
+    position: relative;
+    align-items: center;
+    padding: 2px 4px 10px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(120, 137, 168, 0.14);
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-current-month, body:not(.informes-theme) .crmTimePicker .flatpickr-current-month {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: #f6fbff;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-current-month .flatpickr-monthDropdown-months, body:not(.informes-theme) .crmDatePicker .flatpickr-current-month input.cur-year, body:not(.informes-theme) .crmTimePicker .flatpickr-current-month .flatpickr-monthDropdown-months, body:not(.informes-theme) .crmTimePicker .flatpickr-current-month input.cur-year {
+
+    color: #f6fbff;
+    font-size: 22px;
+    font-weight: 800;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-months .flatpickr-prev-month, body:not(.informes-theme) .crmDatePicker .flatpickr-months .flatpickr-next-month, body:not(.informes-theme) .crmTimePicker .flatpickr-months .flatpickr-prev-month, body:not(.informes-theme) .crmTimePicker .flatpickr-months .flatpickr-next-month {
+
+    top: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid rgba(111, 132, 170, 0.16);
+    background: linear-gradient(180deg, rgba(25, 38, 63, 0.96), rgba(17, 28, 47, 0.98));
+    color: #dbe9ff;
+    box-shadow: 0 12px 24px rgba(5, 11, 22, 0.24);
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-months .flatpickr-prev-month:hover, body:not(.informes-theme) .crmDatePicker .flatpickr-months .flatpickr-next-month:hover, body:not(.informes-theme) .crmTimePicker .flatpickr-months .flatpickr-prev-month:hover, body:not(.informes-theme) .crmTimePicker .flatpickr-months .flatpickr-next-month:hover {
+
+    background: linear-gradient(180deg, rgba(44, 78, 138, 0.96), rgba(29, 55, 105, 0.98));
+    border-color: rgba(125, 169, 243, 0.32);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-weekdays, body:not(.informes-theme) .crmTimePicker .flatpickr-weekdays {
+
+    margin-bottom: 10px;
+    padding: 6px 4px;
+    border-radius: 14px;
+    background: rgba(18, 28, 46, 0.82);
+  }
+    body:not(.informes-theme) .crmDatePicker span.flatpickr-weekday, body:not(.informes-theme) .crmTimePicker span.flatpickr-weekday {
+
+    color: #9ec3f4;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-days, body:not(.informes-theme) .crmTimePicker .flatpickr-days {
+
+    width: 100%;
+  }
+    body:not(.informes-theme) .crmDatePicker .dayContainer, body:not(.informes-theme) .crmTimePicker .dayContainer {
+
+    min-width: 100%;
+    max-width: 100%;
+    gap: 2px 0;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-day, body:not(.informes-theme) .crmTimePicker .flatpickr-day {
+
+    max-width: 44px;
+    height: 42px;
+    line-height: 42px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    color: #dbe7f5;
+    font-size: 14px;
+    font-weight: 700;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-day.prevMonthDay, body:not(.informes-theme) .crmDatePicker .flatpickr-day.nextMonthDay, body:not(.informes-theme) .crmTimePicker .flatpickr-day.prevMonthDay, body:not(.informes-theme) .crmTimePicker .flatpickr-day.nextMonthDay {
+
+    color: rgba(139, 161, 187, 0.42);
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-day:hover, body:not(.informes-theme) .crmTimePicker .flatpickr-day:hover {
+
+    background: rgba(48, 82, 142, 0.26);
+    border-color: rgba(111, 147, 214, 0.28);
+    color: #ffffff;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-day.today, body:not(.informes-theme) .crmTimePicker .flatpickr-day.today {
+
+    border-color: rgba(70, 132, 228, 0.42);
+    background: rgba(37, 99, 235, 0.14);
+    color: #dbeafe;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-day.selected, body:not(.informes-theme) .crmDatePicker .flatpickr-day.startRange, body:not(.informes-theme) .crmDatePicker .flatpickr-day.endRange, body:not(.informes-theme) .crmTimePicker .flatpickr-day.selected, body:not(.informes-theme) .crmTimePicker .flatpickr-day.startRange, body:not(.informes-theme) .crmTimePicker .flatpickr-day.endRange {
+
+    background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 55%, #2563eb 100%);
+    border-color: rgba(191, 219, 254, 0.74);
+    color: #ffffff;
+    box-shadow: 0 10px 20px rgba(37, 99, 235, 0.28);
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-day.inRange, body:not(.informes-theme) .crmTimePicker .flatpickr-day.inRange {
+
+    background: rgba(59, 130, 246, 0.12);
+    border-color: rgba(59, 130, 246, 0.04);
+    color: #dbeafe;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-day.flatpickr-disabled, body:not(.informes-theme) .crmDatePicker .flatpickr-day.flatpickr-disabled:hover, body:not(.informes-theme) .crmTimePicker .flatpickr-day.flatpickr-disabled, body:not(.informes-theme) .crmTimePicker .flatpickr-day.flatpickr-disabled:hover {
+
+    color: rgba(120, 141, 167, 0.26);
+    background: transparent;
+    border-color: transparent;
+  }
+    body:not(.informes-theme) .crmDatePicker .flatpickr-rContainer, body:not(.informes-theme) .crmTimePicker .flatpickr-rContainer {
+
+    padding: 0 2px 2px;
+  }
+    body:not(.informes-theme) .crmTimePicker.flatpickr-calendar {
+
+    width: 246px;
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time {
+
+    border-top: 1px solid rgba(106, 124, 158, 0.16);
+    background: linear-gradient(180deg, rgba(11, 18, 32, 0.98), rgba(8, 13, 25, 0.995));
+    border-radius: 14px;
+    padding: 7px 8px 6px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time input, body:not(.informes-theme) .crmTimePicker .flatpickr-time .flatpickr-am-pm {
+
+    color: #f6fbff;
+    font-weight: 800;
+    background: transparent;
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper {
+
+    flex: 1 1 0;
+    min-width: 0;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid rgba(106, 124, 158, 0.18);
+    background: linear-gradient(180deg, rgba(22, 33, 54, 0.98), rgba(15, 24, 40, 0.99));
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.04),
+      0 10px 20px rgba(2, 6, 23, 0.22);
+    overflow: hidden;
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper:hover {
+
+    border-color: rgba(118, 153, 216, 0.30);
+    background: linear-gradient(180deg, rgba(25, 38, 63, 0.98), rgba(17, 28, 47, 0.99));
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper input {
+
+    height: 100%;
+    padding: 0 24px 0 8px;
+    color: #f6fbff;
+    caret-color: #60a5fa;
+    text-align: center;
+    text-shadow: none;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: transparent;
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper input:focus, body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper input:active, body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper input.flatpickr-hour:focus, body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper input.flatpickr-minute:focus {
+
+    background: linear-gradient(180deg, rgba(28, 42, 68, 0.98), rgba(19, 30, 50, 0.99));
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(124, 168, 245, 0.18);
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper input::selection {
+
+    background: rgba(59, 130, 246, 0.28);
+    color: #ffffff;
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time .numInputWrapper input::-moz-selection {
+
+    background: rgba(59, 130, 246, 0.28);
+    color: #ffffff;
+  }
+    body:not(.informes-theme) .crmTimePicker .flatpickr-time .flatpickr-time-separator {
+
+    color: rgba(191, 219, 254, 0.88);
+    font-size: 18px;
+    font-weight: 800;
+    align-self: center;
+    line-height: 1;
+    margin: 0 1px;
+  }
+}

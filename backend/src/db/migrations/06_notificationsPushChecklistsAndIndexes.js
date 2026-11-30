@@ -147,8 +147,25 @@ export async function ensureChecklistsEventoTableAndMigration() {
   });
 }
 
+const BASE_NOTIFICACIONES_DDL = `
+  CREATE TABLE IF NOT EXISTS notificaciones (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    usuario_id VARCHAR(120) NULL,
+    tipo VARCHAR(60) NOT NULL DEFAULT 'informe',
+    titulo VARCHAR(255) NOT NULL,
+    mensaje TEXT NULL,
+    informe_id BIGINT UNSIGNED NULL,
+    idocupacion VARCHAR(120) NULL,
+    comentario_id VARCHAR(80) NULL,
+    leido TINYINT(1) NOT NULL DEFAULT 0,
+    fecha_creacion TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+`;
+
 export async function ensureNotificacionesIndexes() {
   await withConnection(async (conn) => {
+    await conn.query(BASE_NOTIFICACIONES_DDL);
     await createIndexSafe(conn, 'notificaciones', 'idx_notificaciones_usuario_leido', 'usuario_id, leido, fecha_creacion DESC');
     await createIndexSafe(conn, 'notificaciones', 'idx_notificaciones_fecha', 'fecha_creacion DESC');
   });
@@ -156,6 +173,7 @@ export async function ensureNotificacionesIndexes() {
 
 export async function ensureNotificacionesComentarioId() {
   await withConnection(async (conn) => {
+    await conn.query(BASE_NOTIFICACIONES_DDL);
     await conn.query("DELETE FROM notificaciones WHERE tipo = 'informe'");
     try {
       await conn.query('ALTER TABLE notificaciones ADD COLUMN comentario_id VARCHAR(80) NULL AFTER idocupacion');

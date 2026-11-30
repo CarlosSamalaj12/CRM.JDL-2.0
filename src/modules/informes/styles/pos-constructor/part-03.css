@@ -1,0 +1,267 @@
+/**
+ * pos-constructor/part-03.css — @layer modules (parte 3/3)
+ */
+@layer modules {
+    .pos-montaje-form h4 { margin-bottom: 1rem; color: var(--text-main); }
+    .pos-montaje-campo {
+    display: flex; flex-direction: column; gap: 0.2rem;
+    margin-bottom: 0.55rem;
+  }
+    .pos-montaje-campo label {
+    font-size: 0.72rem; font-weight: 600; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+    .pos-montaje-campo input[type="checkbox"] {
+    width: auto; align-self: flex-start;
+  }
+    /* ═══ COMENTARIOS ═══ */
+    .pos-comentarios-panel {
+    grid-column: 1 / -1;
+    display: flex; flex-direction: column; gap: 0.5rem;
+  }
+    .pos-comentario-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.65rem;
+  }
+    .pos-comentario-item strong { font-size: 0.78rem; color: var(--text-main); }
+    .pos-comentario-item p { font-size: 0.82rem; color: var(--text-secondary); margin: 0.15rem 0; }
+    .pos-comentario-item small { font-size: 0.65rem; color: var(--text-muted); }
+    .pos-comentario-input {
+    display: flex; flex-direction: column; gap: 0.4rem;
+  }
+    .pos-comentario-input textarea {
+    font-size: 0.82rem; padding: 0.5rem; min-height: 50px;
+  }
+    .btn-warning {
+    background: linear-gradient(135deg, var(--warning), #d97706);
+    color: white; white-space: nowrap;
+  }
+    /* ═══ MODAL ═══ */
+    .pos-modal-overlay {
+    position: fixed; inset: 0; z-index: 5000;
+    background: rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center;
+    animation: fadeIn 0.15s ease;
+  }
+    .pos-modal {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    width: 90%; max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    overflow: hidden;
+    animation: fadeSlideIn 0.2s var(--ease);
+  }
+    .pos-modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+    .pos-modal-header h3 { font-size: 1rem; display: flex; align-items: center; gap: 0.4rem; }
+    .pos-modal-header button {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    padding: 0;
+    box-shadow: none;
+    outline: none;
+  }
+    .pos-modal-header button:hover {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+  }
+    .pos-modal-header button:active {
+    transform: scale(0.88);
+  }
+    .pos-modal-header button svg {
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    flex-shrink: 0;
+  }
+    .pos-modal-header button:hover svg {
+    transform: rotate(90deg) scale(1.15);
+  }
+    .pos-modal-body {
+    padding: 1rem;
+    display: flex; flex-direction: column; gap: 0.65rem;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+    .pos-modal-body label {
+    font-size: 0.75rem; font-weight: 600; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+    .pos-modal-body select, .pos-modal-body input {
+    font-size: 0.85rem; padding: 0.5rem 0.7rem;
+  }
+    .pos-modal-footer {
+    display: flex; gap: 0.5rem; justify-content: flex-end;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+    .pos-historial-item {
+    padding: 0.4rem 0; border-bottom: 1px solid var(--border);
+  }
+    .pos-historial-item strong { font-size: 0.8rem; }
+    .pos-historial-item p { font-size: 0.78rem; color: var(--text-secondary); margin: 0.1rem 0; }
+    .pos-historial-item small { font-size: 0.65rem; color: var(--text-muted); }
+    /* ═══ BOTTOM ACTIONS ═══ */
+    .pos-bottom-actions {
+    display: flex;
+    gap: 0.35rem;
+    flex-shrink: 0;
+    padding: 0.5rem 1rem !important;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    position: sticky;
+    bottom: 0;
+    z-index: 1000;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
+    margin-top: auto;
+    box-sizing: border-box;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+    .pos-bottom-btn {
+    flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.75rem; font-weight: 600;
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: all var(--duration-fast) var(--ease);
+    overflow: visible !important;
+  }
+    .pos-bottom-btn::after { display: none !important; }
+    .pos-bottom-btn:hover { background: var(--bg-elevated); color: var(--text-main); border-color: var(--border-light); }
+    .pos-bottom-btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark)) !important;
+    color: white !important;
+    border-color: transparent !important;
+    box-shadow: 0 2px 8px var(--primary-glow);
+    margin-left: auto;
+  }
+    .pos-bottom-btn-primary:hover {
+    box-shadow: 0 4px 16px var(--primary-glow);
+  }
+    .pos-bottom-btn-primary:disabled {
+    opacity: 0.6;
+  }
+    /* ═══ RESPONSIVE ═══ */
+    @media (max-width: 900px) {
+    .pos-page { height: auto; }
+    .pos-body-3col { grid-template-columns: 1fr; }
+    .pos-cat-grid { flex-direction: row; flex-wrap: wrap; }
+    .pos-cat-btn { min-width: 70px; }
+    .pos-elem-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+  }
+    /* ============================================
+     SEARCH BAR
+     ============================================ */
+    .search-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0,0,0,0.35);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 10vh;
+  }
+    .search-modal {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    width: min(600px, 90vw);
+    max-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+    .search-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+    .search-input-wrap input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 0.9rem;
+    background: transparent;
+    color: var(--text-main);
+  }
+    .search-status {
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+    .search-results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    flex: 1;
+  }
+    .search-result-item {
+    padding: 0.65rem 1rem;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+  }
+    .search-result-item:last-child {
+    border-bottom: none;
+  }
+    .search-result-item:hover {
+    background: var(--surface-hover);
+  }
+    .search-result-main strong {
+    display: block;
+    font-size: 0.9rem;
+    margin-bottom: 0.2rem;
+    color: var(--text-main);
+  }
+    .search-result-meta {
+    display: flex;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+    .search-result-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+  }
+    /* ============================================
+     PRINT STYLES
+     ============================================ */
+    @media print {
+    .app-header, .app-nav, .kanban-filter label, .kanban-filter input,
+    .btn-ghost, .notification-bell, [data-tooltip] {
+      display: none !important;
+    }
+    .kanban-shell { padding: 0; }
+    .kanban-header { border: none; padding: 0.5rem 0; }
+    .tabla-eventos { box-shadow: none; border: 1px solid #ccc; }
+    .tabla-dia-inner { background: #f5f5f5; }
+    .tabla-eventos th { background: #eee; }
+  }
+    @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}

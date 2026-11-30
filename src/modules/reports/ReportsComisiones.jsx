@@ -568,39 +568,6 @@ th.right{text-align:right}</style></head><body>
 
   return (
     <div className="reports-page-container" ref={reportRef} style={{ background: '#f8fafc' }}>
-      <style>{`
-        @keyframes tooltipFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-        .comm-card {
-          background: #ffffff;
-          border: 1px solid #e2e8f0;
-          border-radius: 16px;
-          box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 6px 16px -4px rgba(0,0,0,0.03);
-          transition: all 0.2s ease;
-        }
-        .comm-card:hover {
-          box-shadow: 0 4px 12px rgba(0,0,0,0.06), 0 12px 24px -6px rgba(0,0,0,0.04);
-        }
-        .preset-btn {
-          font-size: 11px;
-          font-weight: 700;
-          padding: 6px 12px;
-          border-radius: 8px;
-          border: 1px solid #e2e8f0;
-          background: #ffffff;
-          color: #475569;
-          cursor: pointer;
-          transition: all 0.15s ease;
-          display: inline-flex;
-          align-items: center;
-          gap: 5px;
-        }
-        .preset-btn:hover {
-          background: #f1f5f9;
-          border-color: #cbd5e1;
-          color: #0f172a;
-          transform: translateY(-1px);
-        }
-      `}</style>
 
       {/* ── Header Principal ── */}
       <div className="reports-page-header" style={{

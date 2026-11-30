@@ -1,0 +1,656 @@
+/**
+ * habitacionesStyles/part-01.css — @layer modules (parte 1/3)
+ */
+@layer modules {
+    /* Estilos ejecutivos para el Módulo de Ingreso de Habitaciones */
+    .hab-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px 32px;
+    max-width: 1600px;
+    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+  }
+    /* Header */
+    .hab-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    background: #ffffff;
+    padding: 20px 24px;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+    .hab-brand-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+    .hab-brand-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+  }
+    .hab-brand-title {
+    font-size: 20px;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+    .hab-brand-sub {
+    font-size: 13px;
+    color: #64748b;
+    margin: 2px 0 0 0;
+  }
+    .hab-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+    /* KPI Cards Bento */
+    .hab-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+    .hab-kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+    .hab-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+  }
+    .hab-kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+    .hab-kpi-icon.emerald { background: #ecfdf5; color: #059669; }
+    .hab-kpi-icon.blue { background: #eff6ff; color: #2563eb; }
+    .hab-kpi-icon.purple { background: #faf5ff; color: #9333ea; }
+    .hab-kpi-icon.amber { background: #fffbeb; color: #d97706; }
+    .hab-kpi-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+    .hab-kpi-val {
+    font-size: 22px;
+    font-weight: 900;
+    color: #0f172a;
+    margin-top: 4px;
+    letter-spacing: -0.02em;
+  }
+    .hab-kpi-sub {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+    /* Filtros */
+    .hab-filter-bar {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+    .hab-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+  }
+    /* Salvaguarda de Campos e Inputs para Habitaciones (Modo Claro Ejecutivo Garantizado) */
+    body:not(.informes-theme) .hab-container input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.hab-search-input),
+  body:not(.informes-theme) .hab-container select,
+  body:not(.informes-theme) .hab-container textarea,
+  body:not(.informes-theme) .hab-modal-backdrop input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.hab-search-input),
+  body:not(.informes-theme) .hab-modal-backdrop select,
+  body:not(.informes-theme) .hab-modal-backdrop textarea,
+  body:not(.informes-theme) .hab-modal-card input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.hab-search-input),
+  body:not(.informes-theme) .hab-modal-card select,
+  body:not(.informes-theme) .hab-modal-card textarea,
+  body:not(.informes-theme) input.hab-input:not(.hab-search-input),
+  body:not(.informes-theme) select.hab-select,
+  body:not(.informes-theme) textarea.hab-input,
+  .hab-input:not(.hab-search-input),
+  .hab-select {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+    outline: none !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+  }
+    body:not(.informes-theme) .hab-container select option,
+  body:not(.informes-theme) .hab-modal-backdrop select option,
+  body:not(.informes-theme) .hab-modal-card select option,
+  .hab-select option {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+  }
+    body:not(.informes-theme) .hab-container input::placeholder,
+  body:not(.informes-theme) .hab-container textarea::placeholder,
+  body:not(.informes-theme) .hab-modal-backdrop input::placeholder,
+  body:not(.informes-theme) .hab-modal-backdrop textarea::placeholder,
+  body:not(.informes-theme) .hab-modal-card input::placeholder,
+  body:not(.informes-theme) .hab-modal-card textarea::placeholder,
+  body:not(.informes-theme) input.hab-input::placeholder,
+  body:not(.informes-theme) textarea.hab-input::placeholder,
+  .hab-input::placeholder {
+    color: #94a3b8 !important;
+    opacity: 1 !important;
+  }
+    body:not(.informes-theme) .hab-container input:focus,
+  body:not(.informes-theme) .hab-container select:focus,
+  body:not(.informes-theme) .hab-container textarea:focus,
+  body:not(.informes-theme) .hab-modal-backdrop input:focus,
+  body:not(.informes-theme) .hab-modal-backdrop select:focus,
+  body:not(.informes-theme) .hab-modal-backdrop textarea:focus,
+  body:not(.informes-theme) .hab-modal-card input:focus,
+  body:not(.informes-theme) .hab-modal-card select:focus,
+  body:not(.informes-theme) .hab-modal-card textarea:focus,
+  body:not(.informes-theme) input.hab-input:focus,
+  body:not(.informes-theme) select.hab-select:focus,
+  body:not(.informes-theme) textarea.hab-input:focus,
+  .hab-input:focus,
+  .hab-select:focus {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    border-color: #059669 !important;
+    color: #0f172a !important;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15) !important;
+    outline: none !important;
+  }
+    /* Validación No Nativa y Resaltado de Errores */
+    body:not(.informes-theme) input.hab-input.is-invalid,
+  body:not(.informes-theme) select.hab-select.is-invalid,
+  body:not(.informes-theme) textarea.hab-input.is-invalid,
+  .hab-input.is-invalid,
+  .hab-select.is-invalid {
+    border-color: #ef4444 !important;
+    background-color: #fef2f2 !important;
+    color: #991b1b !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16) !important;
+  }
+    body:not(.informes-theme) input.hab-input.is-invalid:focus,
+  body:not(.informes-theme) select.hab-select.is-invalid:focus,
+  body:not(.informes-theme) textarea.hab-input.is-invalid:focus,
+  .hab-input.is-invalid:focus,
+  .hab-select.is-invalid:focus {
+    border-color: #dc2626 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.28) !important;
+    background-color: #ffffff !important;
+  }
+    .hab-field-error {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #dc2626;
+    margin-top: 5px;
+    line-height: 1.2;
+    animation: habErrorFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+    @keyframes habErrorFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+    /* Resaltado del Monto Total (Auto vs Manual) */
+    .hab-input.hab-input-total {
+    height: 38px !important;
+    font-size: 14px !important;
+    box-sizing: border-box !important;
+  }
+    .hab-input.hab-input-total.is-auto {
+    background: #f0fdf4 !important;
+    background-color: #f0fdf4 !important;
+    color: #059669 !important;
+    border-color: #a7f3d0 !important;
+    font-weight: 800 !important;
+  }
+    .hab-input.hab-input-total.is-manual {
+    background: #fffbeb !important;
+    background-color: #fffbeb !important;
+    color: #d97706 !important;
+    border-color: #fde68a !important;
+    font-weight: 800 !important;
+  }
+    body:not(.informes-theme) input.hab-input:not(.hab-search-input):not(textarea),
+  body:not(.informes-theme) select.hab-select,
+  .hab-input:not(.hab-search-input):not(textarea),
+  .hab-select {
+    height: 38px !important;
+    box-sizing: border-box !important;
+  }
+    /* Elementos de la lista de sugerencias de empresa */
+    .hab-company-item {
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1e293b;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+    .hab-company-item:hover {
+    background: #f0fdf4 !important;
+    color: #059669 !important;
+  }
+    /* Buscador Ejecutivo de Habitaciones */
+    .hab-search-wrap {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    min-width: 260px;
+    flex: 1;
+  }
+    .hab-search-icon {
+    position: absolute !important;
+    left: 14px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    color: #94a3b8 !important;
+    pointer-events: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 10 !important;
+    transition: color 0.15s ease !important;
+  }
+    .hab-search-wrap:focus-within .hab-search-icon {
+    color: #059669 !important;
+  }
+    body:not(.informes-theme) .hab-container input.hab-search-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  body:not(.informes-theme) input.hab-input.hab-search-input,
+  body:not(.informes-theme) .hab-container input.hab-search-input,
+  .hab-container input.hab-search-input,
+  .hab-input.hab-search-input,
+  input.hab-search-input {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    padding-left: 46px !important;
+    padding-right: 36px !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    width: 100% !important;
+    height: 38px !important;
+    box-sizing: border-box !important;
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+    outline: none !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    position: relative !important;
+    z-index: 1 !important;
+  }
+    body:not(.informes-theme) .hab-container input.hab-search-input:focus,
+  body:not(.informes-theme) input.hab-input.hab-search-input:focus,
+  .hab-container input.hab-search-input:focus,
+  .hab-input.hab-search-input:focus,
+  input.hab-search-input:focus {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    border-color: #059669 !important;
+    color: #0f172a !important;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15) !important;
+    outline: none !important;
+  }
+    body:not(.informes-theme) input.hab-search-input::placeholder,
+  body:not(.informes-theme) .hab-container input.hab-search-input::placeholder,
+  .hab-search-input::placeholder {
+    color: #94a3b8 !important;
+    opacity: 1 !important;
+  }
+    .hab-search-clear {
+    position: absolute !important;
+    right: 10px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    background: none !important;
+    border: none !important;
+    color: #94a3b8 !important;
+    cursor: pointer !important;
+    padding: 4px !important;
+    border-radius: 6px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 10 !important;
+    transition: all 0.15s ease !important;
+  }
+    .hab-search-clear:hover {
+    color: #0f172a !important;
+    background: #f1f5f9 !important;
+  }
+    /* ============================================================
+     Botones Ejecutivos Blindados contra Estilos Globales
+     ============================================================ */
+    /* 1. Botón Nueva Reserva (Azul Zafiro / Sky Radiante) */
+    body:not(.informes-theme) .hab-container button.hab-btn-primary,
+  body:not(.informes-theme) .hab-modal-card button.hab-btn-primary,
+  body:not(.informes-theme) button.hab-btn-primary,
+  .hab-container button.hab-btn-primary,
+  .hab-modal-card button.hab-btn-primary,
+  button.hab-btn-primary,
+  .hab-btn-primary {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+    background-color: #0284c7 !important;
+    background-image: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid #0284c7 !important;
+    border-radius: 11px !important;
+    padding: 10px 20px !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    box-shadow: 0 3px 12px rgba(2, 132, 199, 0.35) !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+  }
+    body:not(.informes-theme) .hab-container button.hab-btn-primary:hover,
+  body:not(.informes-theme) .hab-modal-card button.hab-btn-primary:hover,
+  body:not(.informes-theme) button.hab-btn-primary:hover,
+  .hab-btn-primary:hover {
+    background: linear-gradient(135deg, #0369a1 0%, #075985 100%) !important;
+    background-color: #0369a1 !important;
+    background-image: linear-gradient(135deg, #0369a1 0%, #075985 100%) !important;
+    border-color: #0369a1 !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 18px rgba(2, 132, 199, 0.45) !important;
+    transform: translateY(-1.5px) !important;
+  }
+    body:not(.informes-theme) button.hab-btn-primary:active,
+  .hab-btn-primary:active {
+    transform: translateY(0) !important;
+  }
+    /* 2. Botón Exportar a Excel (Verde Corporativo Excel) */
+    body:not(.informes-theme) .hab-container button.hab-btn-excel,
+  body:not(.informes-theme) .hab-modal-card button.hab-btn-excel,
+  body:not(.informes-theme) button.hab-btn-excel,
+  .hab-container button.hab-btn-excel,
+  button.hab-btn-excel,
+  .hab-btn-excel {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    background: linear-gradient(135deg, #107c41 0%, #059669 100%) !important;
+    background-color: #107c41 !important;
+    background-image: linear-gradient(135deg, #107c41 0%, #059669 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid #0f723c !important;
+    border-radius: 11px !important;
+    padding: 10px 18px !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    box-shadow: 0 3px 10px rgba(16, 124, 65, 0.3) !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+  }
+    body:not(.informes-theme) .hab-container button.hab-btn-excel:hover,
+  body:not(.informes-theme) button.hab-btn-excel:hover,
+  .hab-btn-excel:hover {
+    background: linear-gradient(135deg, #0d6334 0%, #047857 100%) !important;
+    background-color: #0d6334 !important;
+    background-image: linear-gradient(135deg, #0d6334 0%, #047857 100%) !important;
+    border-color: #0d6334 !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 16px rgba(16, 124, 65, 0.42) !important;
+    transform: translateY(-1.5px) !important;
+  }
+    body:not(.informes-theme) button.hab-btn-excel:active,
+  .hab-btn-excel:active {
+    transform: translateY(0) !important;
+  }
+    /* 2.1 Botón Campaña Promocional por Sector (Violeta / Índigo) */
+    body:not(.informes-theme) .hab-container button.hab-btn-campana,
+  body:not(.informes-theme) .hab-modal-card button.hab-btn-campana,
+  body:not(.informes-theme) button.hab-btn-campana,
+  .hab-container button.hab-btn-campana,
+  button.hab-btn-campana,
+  .hab-btn-campana {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%) !important;
+    background-color: #7c3aed !important;
+    background-image: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid #6d28d9 !important;
+    border-radius: 11px !important;
+    padding: 10px 18px !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    box-shadow: 0 3px 12px rgba(124, 58, 237, 0.32) !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+  }
+    body:not(.informes-theme) .hab-container button.hab-btn-campana:hover,
+  body:not(.informes-theme) button.hab-btn-campana:hover,
+  .hab-btn-campana:hover {
+    background: linear-gradient(135deg, #6d28d9 0%, #4f46e5 100%) !important;
+    background-color: #6d28d9 !important;
+    background-image: linear-gradient(135deg, #6d28d9 0%, #4f46e5 100%) !important;
+    border-color: #5b21b6 !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 18px rgba(124, 58, 237, 0.45) !important;
+    transform: translateY(-1.5px) !important;
+  }
+    body:not(.informes-theme) button.hab-btn-campana:active,
+  .hab-btn-campana:active {
+    transform: translateY(0) !important;
+  }
+    /* 2.2 Botón de Cerrar Modal de Campaña (X blanca en cabecera violeta) */
+    body:not(.informes-theme) button.hab-campana-close-btn,
+  body:not(.informes-theme) .hab-modal-card button.hab-campana-close-btn,
+  button.hab-campana-close-btn,
+  .hab-campana-close-btn {
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: rgba(255, 255, 255, 0.2) !important;
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    background-image: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    border-radius: 11px !important;
+    color: #ffffff !important;
+    cursor: pointer !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12) !important;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    line-height: 1 !important;
+    flex-shrink: 0 !important;
+  }
+    body:not(.informes-theme) button.hab-campana-close-btn:hover,
+  body:not(.informes-theme) .hab-modal-card button.hab-campana-close-btn:hover,
+  button.hab-campana-close-btn:hover,
+  .hab-campana-close-btn:hover {
+    background: rgba(255, 255, 255, 0.35) !important;
+    background-color: rgba(255, 255, 255, 0.35) !important;
+    border-color: rgba(255, 255, 255, 0.6) !important;
+    color: #ffffff !important;
+    transform: scale(1.06) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22) !important;
+  }
+    body:not(.informes-theme) button.hab-campana-close-btn:active,
+  button.hab-campana-close-btn:active,
+  .hab-campana-close-btn:active {
+    transform: scale(0.96) !important;
+  }
+    body:not(.informes-theme) button.hab-campana-close-btn svg,
+  body:not(.informes-theme) .hab-modal-card button.hab-campana-close-btn svg,
+  button.hab-campana-close-btn svg,
+  .hab-campana-close-btn svg {
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    min-height: 20px !important;
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+    pointer-events: none !important;
+    display: block !important;
+  }
+    /* 2.3 Buscador Bento de la Campaña */
+    .hab-campana-search-wrap:focus-within .hab-search-icon {
+    color: #7c3aed !important;
+  }
+    body:not(.informes-theme) .hab-modal-card .hab-campana-search-wrap input.hab-search-input:focus,
+  .hab-campana-search-wrap input.hab-search-input:focus {
+    border-color: #7c3aed !important;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15) !important;
+  }
+    /* 3. Botón Registrar Reserva / Guardar Cambios (Verde Esmeralda Radiante) */
+    body:not(.informes-theme) .hab-modal-card button.hab-btn-submit,
+  body:not(.informes-theme) .hab-modal-card button[type="submit"].hab-btn-submit,
+  body:not(.informes-theme) button.hab-btn-submit,
+  body:not(.informes-theme) button[type="submit"].hab-btn-submit,
+  .hab-modal-card button.hab-btn-submit,
+  button.hab-btn-submit,
+  .hab-btn-submit {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+    background-color: #059669 !important;
+    background-image: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid #059669 !important;
+    border-radius: 11px !important;
+    padding: 10px 22px !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    box-shadow: 0 3px 14px rgba(5, 150, 105, 0.38) !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+  }
+    body:not(.informes-theme) .hab-modal-card button.hab-btn-submit:hover,
+  body:not(.informes-theme) button.hab-btn-submit:hover,
+  .hab-btn-submit:hover {
+    background: linear-gradient(135deg, #047857 0%, #059669 100%) !important;
+    background-color: #047857 !important;
+    background-image: linear-gradient(135deg, #047857 0%, #059669 100%) !important;
+    border-color: #047857 !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 20px rgba(5, 150, 105, 0.48) !important;
+    transform: translateY(-1.5px) !important;
+  }
+    body:not(.informes-theme) button.hab-btn-submit:active,
+  .hab-btn-submit:active {
+    transform: translateY(0) !important;
+  }
+    /* 4. Botón Cancelar en Modales */
+    body:not(.informes-theme) .hab-modal-card button.hab-btn-cancel,
+  body:not(.informes-theme) button.hab-btn-cancel,
+  .hab-modal-card button.hab-btn-cancel,
+  button.hab-btn-cancel,
+  .hab-btn-cancel,
+  .hab-btn-secondary {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    background: #f1f5f9 !important;
+    background-color: #f1f5f9 !important;
+    background-image: none !important;
+    color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 11px !important;
+    padding: 10px 18px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    transition: all 0.18s ease !important;
+    white-space: nowrap !important;
+  }
+    body:not(.informes-theme) .hab-modal-card button.hab-btn-cancel:hover,
+  body:not(.informes-theme) button.hab-btn-cancel:hover,
+  .hab-btn-cancel:hover,
+  .hab-btn-secondary:hover {
+    background: #e2e8f0 !important;
+    background-color: #e2e8f0 !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    border-color: #94a3b8 !important;
+    transform: translateY(-1px) !important;
+  }
+    body:not(.informes-theme) button.hab-btn-cancel:active,
+  .hab-btn-cancel:active,
+  .hab-btn-secondary:active {
+    transform: translateY(0) !important;
+  }
+}
