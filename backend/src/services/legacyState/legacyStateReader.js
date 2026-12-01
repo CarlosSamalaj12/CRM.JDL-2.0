@@ -128,7 +128,7 @@ export async function readStateFromTables() {
 
     let dbPlantillasList = [];
     try {
-      dbPlantillasList = await listPlantillas();
+      dbPlantillasList = await listPlantillas(conn);
     } catch {
       try {
         const tplRow = appStateRows.find(

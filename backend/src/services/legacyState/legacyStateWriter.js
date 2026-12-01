@@ -5,43 +5,43 @@ import pool from '../../config/db.js';
 import { readStateFromTables } from './legacyStateReader.js';
 
 export async function writeStateToTables(state, oldStateOpt = null) {
+  let oldEvents = [];
+  let oldCompanies = [];
+  let oldUsers = [];
+  let oldChangeHistory = {};
+  let oldReminders = {};
+
+  if (oldStateOpt && typeof oldStateOpt === 'object' && !Array.isArray(oldStateOpt)) {
+    const cur = oldStateOpt.state || oldStateOpt;
+    oldEvents = cur.events || [];
+    oldCompanies = cur.companies || [];
+    oldUsers = cur.users || [];
+    oldChangeHistory = cur.changeHistory || {};
+    oldReminders = cur.reminders || {};
+  } else if (Array.isArray(oldStateOpt)) {
+    oldEvents = oldStateOpt;
+  } else {
+    try {
+      const currentResult = await readStateFromTables();
+      if (currentResult && currentResult.state) {
+        const cur = currentResult.state;
+        oldEvents = cur.events || [];
+        oldCompanies = cur.companies || [];
+        oldUsers = cur.users || [];
+        oldChangeHistory = cur.changeHistory || {};
+        oldReminders = cur.reminders || {};
+      }
+    } catch {
+      // noop
+    }
+  }
+
   const conn = await pool.getConnection();
   let fkDisabled = false;
   try {
     await conn.beginTransaction();
     await conn.query('SET FOREIGN_KEY_CHECKS = 0');
     fkDisabled = true;
-
-    let oldEvents = [];
-    let oldCompanies = [];
-    let oldUsers = [];
-    let oldChangeHistory = {};
-    let oldReminders = {};
-
-    if (oldStateOpt && typeof oldStateOpt === 'object' && !Array.isArray(oldStateOpt)) {
-      const cur = oldStateOpt.state || oldStateOpt;
-      oldEvents = cur.events || [];
-      oldCompanies = cur.companies || [];
-      oldUsers = cur.users || [];
-      oldChangeHistory = cur.changeHistory || {};
-      oldReminders = cur.reminders || {};
-    } else if (Array.isArray(oldStateOpt)) {
-      oldEvents = oldStateOpt;
-    } else {
-      try {
-        const currentResult = await readStateFromTables();
-        if (currentResult && currentResult.state) {
-          const cur = currentResult.state;
-          oldEvents = cur.events || [];
-          oldCompanies = cur.companies || [];
-          oldUsers = cur.users || [];
-          oldChangeHistory = cur.changeHistory || {};
-          oldReminders = cur.reminders || {};
-        }
-      } catch {
-        // noop
-      }
-    }
 
     const salones = Array.isArray(state.salones) ? state.salones : [];
     const users = Array.isArray(state.users) ? state.users : [];

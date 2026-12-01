@@ -322,7 +322,10 @@ async function syncPlantillasKvCache(conn) {
   }
 }
 
-export async function listPlantillas() {
+export async function listPlantillas(existingConn = null) {
+  if (existingConn) {
+    return await readPlantillasInConn(existingConn);
+  }
   const conn = await pool.getConnection();
   try {
     return await readPlantillasInConn(conn);
@@ -551,11 +554,13 @@ export async function updateServicio(svc) {
   }
 
   const conn = await pool.getConnection();
+  let connReleased = false;
   const createdEvents = [];
   try {
     const [existing] = await conn.query('SELECT id FROM servicios WHERE id = ? LIMIT 1', [svcId]);
     if (existing.length === 0) {
       conn.release();
+      connReleased = true;
       const created = await createServicio(svc);
       return { ...created, wasCreated: true };
     }
@@ -610,7 +615,9 @@ export async function updateServicio(svc) {
     try { await conn.rollback(); } catch { /* noop */ }
     throw err;
   } finally {
-    try { conn.release(); } catch { /* ya liberada si delegó a createServicio */ }
+    if (!connReleased) {
+      conn.release();
+    }
   }
 }
 

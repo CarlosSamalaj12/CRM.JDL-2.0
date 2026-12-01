@@ -248,7 +248,7 @@ export async function getEventReservation(id) {
             monto, tipo_pago, descripcion, numero_boleta,
             id_usuario_creador, nombre_usuario_creador,
             nombre_evidencia, tipo_evidencia, creado_en_iso,
-            (evidencia_datos IS NOT NULL AND LENGTH(evidencia_datos) > 0) AS tiene_evidencia
+            (datos_evidencia IS NOT NULL AND LENGTH(datos_evidencia) > 0) AS tiene_evidencia
      FROM anticipos_evento
      WHERE id_evento = ? OR id_evento = ? OR id_evento LIKE CONCAT(?, '_%')
      ORDER BY fecha_anticipo ASC, creado_en_iso ASC`,

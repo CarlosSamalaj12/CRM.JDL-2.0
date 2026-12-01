@@ -17,8 +17,12 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || 'crm_jdl',
   charset: 'utf8mb4',
   waitForConnections: true,
-  connectionLimit: Number(process.env.DB_POOL_LIMIT || 10),
+  connectionLimit: Number(process.env.DB_POOL_LIMIT || 25),
+  maxIdle: Number(process.env.DB_POOL_MAX_IDLE || 10),
+  idleTimeout: 60000,
   queueLimit: 0,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 10000,
   timezone: '-06:00',
   connectTimeout: 10000, // 10s — timeout de conexión inicial
 });
