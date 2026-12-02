@@ -103,6 +103,8 @@ function expandEventSlots(eventData, existingEvent = null, { includeQuote = fals
         ...(includeQuote && isFirst && eventData?.quote ? { quote: eventData.quote } : {}),
         id: makeExpandedId(baseId, slotIndex, date, isFirst),
         groupId,
+        slotIndex,
+        _isExpandedDay: true,
         salon: String(slot.salon || '').trim(),
         mainSalon,
         salones,

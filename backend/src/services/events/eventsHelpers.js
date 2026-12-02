@@ -1,6 +1,7 @@
 import pool from '../../config/db.js';
 
 export const HARD_BLOCK_STATUSES = ['Confirmado', 'Pre reserva'];
+export const INTER_EVENT_BUFFER_MINUTES = 60;
 export const NON_CONFLICTING_DRAFT_STATUSES = new Set([
   'Cancelado',
   'Perdido',
@@ -129,6 +130,47 @@ export function clockToMinutes(hhmm) {
   return hh * 60 + mm;
 }
 
+export function normalizeSalonName(name) {
+  return String(name || '').trim().toLowerCase();
+}
+
+export function formatDisplayDate(isoDate) {
+  const iso = toIsoDate(isoDate);
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-');
+  return d && m && y ? `${d}/${m}/${y}` : iso;
+}
+
+export function resolveSlotDateRange(slot) {
+  if (!slot || typeof slot !== 'object') return { start: '', end: '' };
+
+  const hasExplicitRange = Boolean(toIsoDate(slot.dateStart));
+  const singleDate = toIsoDate(slot.date || slot.fecha_evento);
+
+  // Filas diarias ya expandidas (POST/PUT /api/events): representan UN solo día (`date`),
+  // aunque conserven `endDate` / `eventDateEnd` como metadatos del rango global de la reserva.
+  const isExpandedDailyRow =
+    Boolean(singleDate) &&
+    !hasExplicitRange &&
+    (slot._isExpandedDay === true ||
+      Boolean(slot.eventDateStart) ||
+      Boolean(slot.eventDateEnd) ||
+      Boolean(slot.groupId) ||
+      Boolean(slot.id));
+
+  if (isExpandedDailyRow) {
+    return { start: singleDate, end: singleDate };
+  }
+
+  const rawStart = toIsoDate(slot.dateStart || slot.date || slot.fecha_evento || slot.eventDateStart);
+  const rawEnd = toIsoDate(slot.dateEnd || slot.endDate || slot.eventDateEnd || rawStart);
+
+  if (!rawStart && !rawEnd) return { start: '', end: '' };
+  if (!rawStart) return { start: rawEnd, end: rawEnd };
+  if (!rawEnd) return { start: rawStart, end: rawStart };
+  return rawStart <= rawEnd ? { start: rawStart, end: rawEnd } : { start: rawEnd, end: rawStart };
+}
+
 export function clockRangesOverlap(aStart, aEnd, bStart, bEnd) {
   const aS = clockToMinutes(aStart);
   const aE = clockToMinutes(aEnd);
@@ -136,6 +178,22 @@ export function clockRangesOverlap(aStart, aEnd, bStart, bEnd) {
   const bE = clockToMinutes(bEnd);
   if (aS === null || aE === null || bS === null || bE === null) return false;
   return aS < bE && aE > bS;
+}
+
+export function clockRangesOverlapWithBuffer(
+  aStart,
+  aEnd,
+  bStart,
+  bEnd,
+  bufferMinutes = INTER_EVENT_BUFFER_MINUTES
+) {
+  const aS = clockToMinutes(aStart);
+  const aE = clockToMinutes(aEnd);
+  const bS = clockToMinutes(bStart);
+  const bE = clockToMinutes(bEnd);
+  if (aS === null || aE === null || bS === null || bE === null) return false;
+  const buf = Math.max(0, Number(bufferMinutes) || 0);
+  return aS < bE + buf && aE + buf > bS;
 }
 
 export function isoDatesOverlap(aStart, aEnd, bStart, bEnd) {
@@ -149,9 +207,9 @@ export function isoDatesOverlap(aStart, aEnd, bStart, bEnd) {
 
 export function isSalonConflictDisabled(salonName, disabledList) {
   if (!Array.isArray(disabledList) || disabledList.length === 0) return false;
-  const target = String(salonName || '').trim().toLowerCase();
+  const target = normalizeSalonName(salonName);
   if (!target) return false;
-  return disabledList.some((s) => String(s || '').trim().toLowerCase() === target);
+  return disabledList.some((s) => normalizeSalonName(s) === target);
 }
 
 // SINCRONIZAR ÚLTIMO CONTACTO EN POSIBLES VENTAS VINCULADAS

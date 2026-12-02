@@ -1,6 +1,7 @@
 import Swal from 'sweetalert2';
-import { reservationKeyFromEvent } from '../../../../utils/eventSeriesInPast';
+import { reservationKeyFromEvent, slotsFromEventSeries } from '../../../../utils/eventSeriesInPast';
 import { verifyMaintenanceCodeApi } from '../../../../services/maintenanceService';
+export { slotsFromEventSeries };
 export const pastEventEditAuthorizedKeys = new Set();
 
 export async function requestPastEventEditAuthorization(ev) {
@@ -114,59 +115,6 @@ export const MAINTENANCE_STATUSES = ['Mantenimiento', 'Mantenimiento Realizado']
 
 export function isMaintenanceStatus(status) {
   return MAINTENANCE_STATUSES.includes(status);
-}
-
-export function slotsFromEventSeries(series = [], fallbackEvent = null) {
-  if (fallbackEvent?.slots?.length) return fallbackEvent.slots;
-  const source = series.length ? series : (fallbackEvent ? [fallbackEvent] : []);
-  const grouped = new Map();
-  // Resolver el salon principal designado para esta serie:
-  //   1) explicit mainSalon en cualquier item de la serie
-  //   2) salon del item cuyo salon === mainSalon
-  //   3) primer salon unico
-  const explicitMainSalon = source.map((item) => String(item?.mainSalon || '').trim()).find(Boolean) || '';
-  const allSalones = Array.from(new Set(source.map((ev) => String(ev?.salon || '').trim()).filter(Boolean)));
-  const mainSalon = explicitMainSalon || allSalones[0] || '';
-  for (const ev of source) {
-    const key = [
-      ev.salon || '',
-      ev.startTime || '',
-      ev.endTime || '',
-      ev.status || '',
-      ev.slotPax ?? ev.pax ?? '',
-    ].join('|');
-    const date = ev.date || ev.eventDateStart || '';
-    const existing = grouped.get(key);
-    if (!existing) {
-      grouped.set(key, {
-        salon: ev.salon || '',
-        pax: ev.slotPax ?? ev.pax ?? '',
-        dateStart: date,
-        dateEnd: ev.endDate || ev.eventDateEnd || date,
-        startTime: ev.startTime || '10:00',
-        endTime: ev.endTime || '12:00',
-        status: ev.status || 'Reserva sin Cotizacion',
-        isPrincipal: String(ev?.salon || '').trim() === mainSalon
-      });
-    } else {
-      if (date && (!existing.dateStart || date < existing.dateStart)) existing.dateStart = date;
-      if (date && (!existing.dateEnd || date > existing.dateEnd)) existing.dateEnd = date;
-    }
-  }
-  const arr = Array.from(grouped.values());
-  // Garantizar que exactamente un slot sea el principal
-  if (!arr.some((s) => s.isPrincipal)) {
-    if (arr.length) arr[0].isPrincipal = true;
-  } else {
-    let kept = false;
-    for (const s of arr) {
-      if (s.isPrincipal) {
-        if (kept) s.isPrincipal = false;
-        else kept = true;
-      }
-    }
-  }
-  return arr;
 }
 
 export function normalizeReservationSnapshot({ formData = {}, slots = [] }) {

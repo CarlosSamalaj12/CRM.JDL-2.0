@@ -1,6 +1,44 @@
 import { ALLOWED_CRM_STATUSES, NUMERIC_STATUS_MAP } from '../../validators/eventsValidators.js';
-import { HARD_BLOCK_STATUSES, NON_CONFLICTING_DRAFT_STATUSES, clockRangesOverlap, createHttpError, isSalonConflictDisabled, isoDatesOverlap, readNoConflictSalons, stripSlotSuffix, toHHmmStr, toIsoDate, toStr, touchPosiblesVentasSeguimiento } from './eventsHelpers.js';
+import {
+  HARD_BLOCK_STATUSES,
+  INTER_EVENT_BUFFER_MINUTES,
+  NON_CONFLICTING_DRAFT_STATUSES,
+  clockRangesOverlap,
+  clockRangesOverlapWithBuffer,
+  createHttpError,
+  formatDisplayDate,
+  isSalonConflictDisabled,
+  isoDatesOverlap,
+  normalizeSalonName,
+  readNoConflictSalons,
+  resolveSlotDateRange,
+  stripSlotSuffix,
+  toHHmmStr,
+  toIsoDate,
+  toStr,
+  touchPosiblesVentasSeguimiento,
+} from './eventsHelpers.js';
 import pool from '../../config/db.js';
+
+function getUiSlotIndex(slot, fallbackIdx) {
+  if (Number.isInteger(slot?.slotIndex) && slot.slotIndex >= 0) {
+    return slot.slotIndex;
+  }
+  const idMatch = String(slot?.id || '').match(/_(?:s|slot)(\d+)_/i);
+  if (idMatch) {
+    const parsed = Number(idMatch[1]) - 1;
+    if (Number.isInteger(parsed) && parsed >= 0) return parsed;
+  }
+  return fallbackIdx;
+}
+
+function formatOverlapDateSpan(aStart, aEnd, bStart, bEnd) {
+  const start = aStart > bStart ? aStart : bStart;
+  const end = aEnd < bEnd ? aEnd : bEnd;
+  if (!start) return '';
+  if (!end || start === end) return formatDisplayDate(start);
+  return `${formatDisplayDate(start)} al ${formatDisplayDate(end)}`;
+}
 
 export async function evaluateSlotsConflictsAgainstDb(
   connOrPool,
@@ -14,28 +52,31 @@ export async function evaluateSlotsConflictsAgainstDb(
 
   const noConflictSalons = await readNoConflictSalons(connOrPool);
 
-  // 1. Verificar traslapes internos entre slots del mismo evento
+  // 1. Verificar traslapes internos entre slots del mismo evento (sin buffer de 1h; horarios pegados permitidos)
   const results = [];
-  const overlapIndexes = new Set();
+  const overlapSlotIndexes = new Set();
+  const seenInternalKeys = new Set();
+
   for (let i = 0; i < slots.length; i++) {
     for (let j = i + 1; j < slots.length; j++) {
       const a = slots[i];
       const b = slots[j];
-      const aStatus = String(a.status || '').trim();
-      const bStatus = String(b.status || '').trim();
+      const aStatus = toStr(a.status);
+      const bStatus = toStr(b.status);
       if (NON_CONFLICTING_DRAFT_STATUSES.has(aStatus) || NON_CONFLICTING_DRAFT_STATUSES.has(bStatus)) {
         continue;
       }
-      if (String(a.salon || '').trim().toLowerCase() !== String(b.salon || '').trim().toLowerCase()) {
+      const aSalonNorm = normalizeSalonName(a.salon);
+      const bSalonNorm = normalizeSalonName(b.salon);
+      if (!aSalonNorm || aSalonNorm !== bSalonNorm) {
         continue;
       }
       if (isSalonConflictDisabled(a.salon, noConflictSalons)) continue;
 
-      const aStartD = toIsoDate(a.dateStart || a.date || a.eventDateStart);
-      const aEndD = toIsoDate(a.dateEnd || a.endDate || a.eventDateEnd || aStartD);
-      const bStartD = toIsoDate(b.dateStart || b.date || b.eventDateStart);
-      const bEndD = toIsoDate(b.dateEnd || b.endDate || b.eventDateEnd || bStartD);
-      if (!isoDatesOverlap(aStartD, aEndD, bStartD, bEndD)) continue;
+      const aRange = resolveSlotDateRange(a);
+      const bRange = resolveSlotDateRange(b);
+      if (!aRange.start || !bRange.start) continue;
+      if (!isoDatesOverlap(aRange.start, aRange.end, bRange.start, bRange.end)) continue;
 
       const aStartT = toHHmmStr(a.startTime || a.hora_inicio);
       const aEndT = toHHmmStr(a.endTime || a.hora_fin);
@@ -43,21 +84,42 @@ export async function evaluateSlotsConflictsAgainstDb(
       const bEndT = toHHmmStr(b.endTime || b.hora_fin);
       if (!clockRangesOverlap(aStartT, aEndT, bStartT, bEndT)) continue;
 
-      const msg = `El salón "${a.salon}" tiene horarios traslapados (${aStartT}-${aEndT} y ${bStartT}-${bEndT})`;
-      overlapIndexes.add(i);
-      overlapIndexes.add(j);
-      results.push({ index: i, ok: false, message: msg, hint: msg, type: 'conflict', slot: a });
-      results.push({ index: j, ok: false, message: msg, hint: msg, type: 'conflict', slot: b });
+      const uiIdxA = getUiSlotIndex(a, i);
+      const uiIdxB = getUiSlotIndex(b, j);
+      const minUi = Math.min(uiIdxA, uiIdxB);
+      const maxUi = Math.max(uiIdxA, uiIdxB);
+      const overlapDateStr = formatOverlapDateSpan(aRange.start, aRange.end, bRange.start, bRange.end);
+      const dedupeKey = `${minUi}|${maxUi}|${aSalonNorm}|${overlapDateStr}|${aStartT}-${aEndT}|${bStartT}-${bEndT}`;
+
+      overlapSlotIndexes.add(i);
+      overlapSlotIndexes.add(j);
+
+      if (seenInternalKeys.has(dedupeKey)) continue;
+      seenInternalKeys.add(dedupeKey);
+
+      const dateLabel = overlapDateStr ? ` (${overlapDateStr})` : '';
+      const rowsLabel = minUi !== maxUi ? ` — Filas ${minUi + 1} y ${maxUi + 1}` : '';
+      const msg = `Traslape interno en "${toStr(a.salon)}"${dateLabel}: ${aStartT}-${aEndT} y ${bStartT}-${bEndT}${rowsLabel}.`;
+      results.push({
+        index: minUi,
+        affectedIndexes: minUi !== maxUi ? [minUi, maxUi] : [minUi],
+        ok: false,
+        message: msg,
+        hint: msg,
+        type: 'conflict',
+        conflictReason: 'internal_overlap',
+        conflictDate: aRange.start > bRange.start ? aRange.start : bRange.start,
+        slot: a,
+      });
     }
   }
 
   // 2. Consultar en MariaDB únicamente eventos activos en el rango mínimo-máximo de fechas de los slots
   const allDates = [];
   for (const s of slots) {
-    const sStart = toIsoDate(s.dateStart || s.date || s.eventDateStart);
-    const sEnd = toIsoDate(s.dateEnd || s.endDate || s.eventDateEnd || sStart);
-    if (sStart) allDates.push(sStart);
-    if (sEnd) allDates.push(sEnd);
+    const { start, end } = resolveSlotDateRange(s);
+    if (start) allDates.push(start);
+    if (end) allDates.push(end);
   }
   allDates.sort();
   const minDate = allDates[0] || '';
@@ -67,7 +129,34 @@ export async function evaluateSlotsConflictsAgainstDb(
   if (minDate && maxDate) {
     const exId = toStr(excludeEventId);
     const exBase = exId ? stripSlotSuffix(exId) : '';
-    const exGroup = toStr(excludeGroupId) || exBase;
+    const exGroup = toStr(excludeGroupId);
+    const exGroupBase = exGroup ? stripSlotSuffix(exGroup) : '';
+
+    const excludedExactSet = new Set([exId, exBase, exGroup, exGroupBase].filter(Boolean));
+    const excludedBaseSet = new Set([exBase, exGroupBase].filter(Boolean));
+
+    // Descubrir el id_grupo real en BD del evento editado para evitar auto-choques
+    if (exId || exBase) {
+      try {
+        const [selfRows] = await connOrPool.query(
+          `SELECT DISTINCT id_grupo FROM eventos WHERE id = ? OR id = ? LIMIT 5`,
+          [exId || '__none__', exBase || '__none__']
+        );
+        for (const sr of selfRows || []) {
+          const gid = toStr(sr?.id_grupo);
+          if (gid) {
+            excludedExactSet.add(gid);
+            const gBase = stripSlotSuffix(gid);
+            if (gBase) {
+              excludedExactSet.add(gBase);
+              excludedBaseSet.add(gBase);
+            }
+          }
+        }
+      } catch {
+        // continuar con exclusiones explícitas
+      }
+    }
 
     let sql = `
       SELECT id, id_grupo, nombre, nombre_salon,
@@ -79,9 +168,16 @@ export async function evaluateSlotsConflictsAgainstDb(
     `;
     const params = [minDate, maxDate];
 
-    if (exId || exGroup) {
-      sql += " AND id != ? AND id != ? AND COALESCE(id_grupo, '') != ? AND id NOT LIKE CONCAT(?, '_%')";
-      params.push(exId || '__none__', exBase || '__none__', exGroup || '__none__', exBase || '__none__');
+    const excludedExact = Array.from(excludedExactSet);
+    const excludedBases = Array.from(excludedBaseSet);
+    if (excludedExact.length > 0) {
+      const ph = excludedExact.map(() => '?').join(',');
+      sql += ` AND id NOT IN (${ph}) AND COALESCE(id_grupo, '') NOT IN (${ph})`;
+      params.push(...excludedExact, ...excludedExact);
+    }
+    for (const basePrefix of excludedBases) {
+      sql += " AND id NOT LIKE CONCAT(?, '_%')";
+      params.push(basePrefix);
     }
 
     const [rows] = await connOrPool.query(sql, params);
@@ -97,90 +193,182 @@ export async function evaluateSlotsConflictsAgainstDb(
     }));
   }
 
+  const seenDbResultKeys = new Set();
+
   for (let i = 0; i < slots.length; i++) {
-    if (overlapIndexes.has(i)) continue;
+    if (overlapSlotIndexes.has(i)) continue;
     const slot = slots[i];
+    const uiIdx = getUiSlotIndex(slot, i);
     const slotStatus = toStr(slot.status);
     const slotSalon = toStr(slot.salon);
-    const slotStartD = toIsoDate(slot.dateStart || slot.date || slot.eventDateStart);
-    const slotEndD = toIsoDate(slot.dateEnd || slot.endDate || slot.eventDateEnd || slotStartD);
+    const slotSalonNorm = normalizeSalonName(slotSalon);
+    const { start: slotStartD, end: slotEndD } = resolveSlotDateRange(slot);
     const slotStartT = toHHmmStr(slot.startTime || slot.hora_inicio);
     const slotEndT = toHHmmStr(slot.endTime || slot.hora_fin);
 
     if (
+      !slotSalonNorm ||
       !slotStartD ||
       !slotStartT ||
       !slotEndT ||
       NON_CONFLICTING_DRAFT_STATUSES.has(slotStatus) ||
       isSalonConflictDisabled(slotSalon, noConflictSalons)
     ) {
-      results.push({ index: i, ok: true, message: '', hint: '', slot });
+      results.push({ index: uiIdx, affectedIndexes: [uiIdx], ok: true, message: '', hint: '', slot });
       continue;
     }
 
-    const matchingDb = dbEvents.filter((e) => {
-      if (isSalonConflictDisabled(e.salon, noConflictSalons)) return false;
-      if (e.salon !== slotSalon) return false;
-      if (!e.date || e.date < slotStartD || e.date > slotEndD) return false;
-      return clockRangesOverlap(e.startTime, e.endTime, slotStartT, slotEndT);
-    });
+    const sameSalonDateDb = dbEvents
+      .filter((e) => {
+        if (isSalonConflictDisabled(e.salon, noConflictSalons)) return false;
+        if (normalizeSalonName(e.salon) !== slotSalonNorm) return false;
+        if (!e.date || e.date < slotStartD || e.date > slotEndD) return false;
+        return true;
+      })
+      .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime));
 
-    const maintenanceBlocks = matchingDb.filter((e) => e.status === 'Mantenimiento');
-    const hardBlocks = matchingDb.filter((e) => HARD_BLOCK_STATUSES.includes(e.status));
+    // Mantenimiento: traslape exacto (sin buffer de 1h)
+    const maintenanceBlocks = sameSalonDateDb.filter(
+      (e) =>
+        e.status === 'Mantenimiento' &&
+        clockRangesOverlap(e.startTime, e.endTime, slotStartT, slotEndT)
+    );
 
-    if (
-      maintenanceBlocks.length > 0 &&
-      slotStatus !== 'Lista de Espera' &&
-      slotStatus !== 'Mantenimiento'
-    ) {
-      results.push({
-        index: i,
-        ok: false,
-        message: 'Salón en Mantenimiento este día. Solo se permite Lista de Espera.',
-        hint: 'Mantenimiento activo: no se permite Confirmado ni Pre reserva.',
-        type: 'maintenance',
-        slot,
-      });
-      continue;
-    }
+    // Eventos comerciales (Confirmado / Pre reserva): traslape exacto vs margen < 1h
+    const commercialSameDay = sameSalonDateDb.filter((e) => HARD_BLOCK_STATUSES.includes(e.status));
+    const directHardBlocks = commercialSameDay.filter((e) =>
+      clockRangesOverlap(e.startTime, e.endTime, slotStartT, slotEndT)
+    );
+    const bufferHardBlocks = commercialSameDay.filter(
+      (e) =>
+        !clockRangesOverlap(e.startTime, e.endTime, slotStartT, slotEndT) &&
+        clockRangesOverlapWithBuffer(
+          e.startTime,
+          e.endTime,
+          slotStartT,
+          slotEndT,
+          INTER_EVENT_BUFFER_MINUTES
+        )
+    );
 
-    if (hardBlocks.length > 0) {
-      if (slotStatus === 'Mantenimiento') {
-        results.push({
-          index: i,
-          ok: false,
-          message:
-            'No puedes poner en Mantenimiento: ya hay una reserva Confirmada o Pre reserva en ese horario.',
-          hint: 'Mantenimiento solo se permite si no hay Confirmado ni Pre reserva cruzados.',
-          type: 'conflict',
-          slot,
-        });
-        continue;
+    if (maintenanceBlocks.length > 0 && slotStatus !== 'Mantenimiento') {
+      for (const m of maintenanceBlocks) {
+        const dedupeKey = `${uiIdx}|maintenance|${m.id}|${m.date}`;
+        if (seenDbResultKeys.has(dedupeKey)) continue;
+        seenDbResultKeys.add(dedupeKey);
+        const dateLabel = formatDisplayDate(m.date);
+        const timeLabel = m.startTime && m.endTime ? ` (${m.startTime}-${m.endTime})` : '';
+        if (HARD_BLOCK_STATUSES.includes(slotStatus)) {
+          results.push({
+            index: uiIdx,
+            affectedIndexes: [uiIdx],
+            ok: false,
+            message: `Salón "${slotSalon}" en Mantenimiento el ${dateLabel}${timeLabel}. Solo se permite Cotización, Seguimiento o Lista de Espera.`,
+            hint: 'Mantenimiento activo: no se permite Confirmado ni Pre reserva.',
+            type: 'maintenance',
+            conflictReason: 'maintenance',
+            conflictDate: m.date,
+            conflictingEvents: [m],
+            slot,
+          });
+        } else {
+          results.push({
+            index: uiIdx,
+            affectedIndexes: [uiIdx],
+            ok: true,
+            message: '',
+            hint: `Aviso: "${slotSalon}" tiene Mantenimiento el ${dateLabel}${timeLabel}. Recomendado: Lista de Espera.`,
+            type: 'warning',
+            conflictReason: 'maintenance',
+            conflictDate: m.date,
+            conflictingEvents: [m],
+            slot,
+          });
+        }
       }
-      if (slotStatus === 'Confirmado' || slotStatus === 'Pre reserva') {
-        results.push({
-          index: i,
-          ok: false,
-          message: `Ya hay un evento ${hardBlocks[0]?.name || 'Confirmado/Pre reserva'} en ese horario en el salón ${slotSalon}.`,
-          hint: 'Solo puede existir un Confirmado o Pre reserva por horario. Usa Lista de Espera.',
-          type: 'conflict',
-          conflictingEvents: hardBlocks,
-          slot,
-        });
-        continue;
-      }
-      results.push({
-        index: i,
-        ok: true,
-        hint: `Hay cruce con ${hardBlocks.length} evento(s) Confirmado/Pre reserva. Recomendado: Lista de Espera.`,
-        type: 'warning',
-        conflictingEvents: hardBlocks,
-        slot,
-      });
       continue;
     }
 
-    results.push({ index: i, ok: true, message: '', hint: '', slot });
+    if (slotStatus === 'Mantenimiento') {
+      if (directHardBlocks.length > 0) {
+        for (const ev of directHardBlocks) {
+          const dedupeKey = `${uiIdx}|maint_vs_event|${ev.id}|${ev.date}`;
+          if (seenDbResultKeys.has(dedupeKey)) continue;
+          seenDbResultKeys.add(dedupeKey);
+          results.push({
+            index: uiIdx,
+            affectedIndexes: [uiIdx],
+            ok: false,
+            message: `No puedes poner en Mantenimiento "${slotSalon}" el ${formatDisplayDate(ev.date)}: ya existe "${ev.name || 'Reserva'}" (${ev.status}, ${ev.startTime}-${ev.endTime}).`,
+            hint: 'Mantenimiento solo se permite si no hay Confirmado ni Pre reserva cruzados.',
+            type: 'conflict',
+            conflictReason: 'overlap',
+            conflictDate: ev.date,
+            conflictingEvents: [ev],
+            slot,
+          });
+        }
+      } else {
+        results.push({ index: uiIdx, affectedIndexes: [uiIdx], ok: true, message: '', hint: '', slot });
+      }
+      continue;
+    }
+
+    const commercialHits = [
+      ...directHardBlocks.map((ev) => ({ ev, isDirect: true })),
+      ...bufferHardBlocks.map((ev) => ({ ev, isDirect: false })),
+    ];
+
+    if (commercialHits.length > 0) {
+      for (const { ev, isDirect } of commercialHits) {
+        const reason = isDirect ? 'overlap' : 'buffer';
+        const dateLabel = formatDisplayDate(ev.date);
+        const evName = ev.name || 'Confirmado/Pre reserva';
+        const dedupeKey = `${uiIdx}|${reason}|${ev.id}|${ev.date}`;
+        if (seenDbResultKeys.has(dedupeKey)) continue;
+        seenDbResultKeys.add(dedupeKey);
+
+        if (HARD_BLOCK_STATUSES.includes(slotStatus)) {
+          const message = isDirect
+            ? `Conflicto en "${slotSalon}" el ${dateLabel}: ya existe "${evName}" (${ev.status}, ${ev.startTime}-${ev.endTime}).`
+            : `Margen insuficiente (mín. 1 h entre eventos) en "${slotSalon}" el ${dateLabel}: "${evName}" (${ev.status}) es de ${ev.startTime} a ${ev.endTime}.`;
+          const hint = isDirect
+            ? 'Solo puede existir un Confirmado o Pre reserva por horario. Usa Lista de Espera.'
+            : 'Debe existir al menos 1 hora de separación entre eventos distintos en el mismo salón.';
+          results.push({
+            index: uiIdx,
+            affectedIndexes: [uiIdx],
+            ok: false,
+            message,
+            hint,
+            type: 'conflict',
+            conflictReason: reason,
+            conflictDate: ev.date,
+            conflictingEvents: [ev],
+            slot,
+          });
+        } else {
+          const hint = isDirect
+            ? `Cruce en "${slotSalon}" el ${dateLabel} con "${evName}" (${ev.status}, ${ev.startTime}-${ev.endTime}). Recomendado: Lista de Espera.`
+            : `Aviso de margen (< 1 h) en "${slotSalon}" el ${dateLabel} con "${evName}" (${ev.status}, ${ev.startTime}-${ev.endTime}).`;
+          results.push({
+            index: uiIdx,
+            affectedIndexes: [uiIdx],
+            ok: true,
+            message: '',
+            hint,
+            type: 'warning',
+            conflictReason: reason,
+            conflictDate: ev.date,
+            conflictingEvents: [ev],
+            slot,
+          });
+        }
+      }
+      continue;
+    }
+
+    results.push({ index: uiIdx, affectedIndexes: [uiIdx], ok: true, message: '', hint: '', slot });
   }
 
   const hardConflicts = results.filter((r) => !r.ok);

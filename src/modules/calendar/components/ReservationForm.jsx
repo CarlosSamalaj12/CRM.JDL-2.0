@@ -42,6 +42,9 @@ export default function ReservationForm() {
   const [showQuoteModal, setShowQuoteModal] = useState(false);
   const [validationErrors, setValidationErrors] = useState([]);
   const [slotConflicts, setSlotConflicts] = useState([]);
+  const [slotWarnings, setSlotWarnings] = useState([]);
+  const [checkingConflicts, setCheckingConflicts] = useState(false);
+  const conflictCheckSeqRef = useRef(0);
   const [confirmConfig, setConfirmConfig] = useState({ isOpen: false, type: null, message: '', title: '', isDanger: true });
   const [informeTransferModal, setInformeTransferModal] = useState({
     isOpen: false,
@@ -248,18 +251,37 @@ export default function ReservationForm() {
     return () => { active = false; };
   }, [id, events, navigate, pastEventEditGraceDays]);
 
+  const currentEventMeta = useMemo(() => {
+    if (!id) return null;
+    return (events || []).find(ev => String(ev.id) === String(id)) || null;
+  }, [events, id]);
+
+  const resolvedExcludeGroupId = useMemo(() => {
+    if (!id) return null;
+    const stripSuffix = (v) => String(v || '').trim().replace(/_(s|slot)\d+.*$/, '');
+    const rawGroup = String(currentEventMeta?.groupId || formData.groupId || '').trim();
+    return rawGroup || stripSuffix(id) || null;
+  }, [id, currentEventMeta, formData.groupId]);
+
   const comparableEvents = useMemo(() => {
     if (!id) return events || [];
-    const current = events?.find(ev => String(ev.id) === String(id));
-    const targetGroupId = String(current?.groupId || formData.groupId || id || '').trim();
+    const stripSuffix = (v) => String(v || '').trim().replace(/_(s|slot)\d+.*$/, '');
+    const rawId = String(id || '').trim();
+    const baseId = stripSuffix(rawId);
+    const groupId = String(currentEventMeta?.groupId || formData.groupId || '').trim();
+    const groupBase = stripSuffix(groupId);
+    const selfKeys = new Set([rawId, baseId, groupId, groupBase].filter(Boolean));
+
     return (events || []).filter(ev => {
       const evId = String(ev.id || '').trim();
+      const evBase = stripSuffix(evId);
       const evGroupId = String(ev.groupId || '').trim();
-      if (evId === String(id)) return false;
-      if (targetGroupId && (evGroupId === targetGroupId || evId === targetGroupId)) return false;
+      const evGroupBase = stripSuffix(evGroupId);
+      if (selfKeys.has(evId) || (evBase && selfKeys.has(evBase))) return false;
+      if (evGroupId && (selfKeys.has(evGroupId) || (evGroupBase && selfKeys.has(evGroupBase)))) return false;
       return true;
     });
-  }, [events, id, formData.groupId]);
+  }, [events, id, currentEventMeta, formData.groupId]);
 
   useEffect(() => {
     if (!id && salones?.length > 0 && !formData.salon && slots?.[0]?.salon === '') {
@@ -269,12 +291,67 @@ export default function ReservationForm() {
     }
   }, [id, salones, formData.salon, slots]);
 
+  // Validación híbrida: 1) evaluación instantánea local con caché + 2) verificación autoritativa en BD (debounce 400ms)
   useEffect(() => {
-    if (events && slots.length > 0) {
-      const conflicts = conflictService.checkAllSlots(slots, comparableEvents, id, salonConflictDisabled);
-      setSlotConflicts(conflicts.filter(r => !r.ok));
+    if (!slots || slots.length === 0) {
+      setSlotConflicts([]);
+      setSlotWarnings([]);
+      setCheckingConflicts(false);
+      return;
     }
-  }, [slots, events, id, comparableEvents, salonConflictDisabled]);
+
+    const localResults = conflictService.checkAllSlots(slots, comparableEvents, id, salonConflictDisabled);
+    setSlotConflicts(localResults.filter(r => !r.ok));
+    setSlotWarnings(localResults.filter(r => r.ok && r.type === 'warning'));
+
+    const checkableSlots = slots
+      .map((s, idx) => ({
+        slotIndex: idx,
+        salon: String(s.salon || '').trim(),
+        dateStart: s.dateStart || formData.date || '',
+        dateEnd: s.dateEnd || s.dateStart || formData.endDate || formData.date || '',
+        startTime: s.startTime || '',
+        endTime: s.endTime || '',
+        status: s.status || formData.status || 'Reserva sin Cotizacion',
+      }))
+      .filter(s => s.salon && s.dateStart && isValidClockTime(s.startTime) && isValidClockTime(s.endTime));
+
+    if (checkableSlots.length === 0 || typeof eventService?.checkConflicts !== 'function') {
+      setCheckingConflicts(false);
+      return;
+    }
+
+    const seq = ++conflictCheckSeqRef.current;
+    setCheckingConflicts(true);
+
+    const timer = setTimeout(async () => {
+      try {
+        const res = await eventService.checkConflicts(checkableSlots, {
+          excludeEventId: id || null,
+          excludeGroupId: resolvedExcludeGroupId || null,
+        });
+        if (conflictCheckSeqRef.current !== seq) return;
+        if (res && typeof res === 'object') {
+          const dbHard = Array.isArray(res.hardConflicts)
+            ? res.hardConflicts
+            : (Array.isArray(res.results) ? res.results.filter(r => !r.ok) : []);
+          const dbWarnings = Array.isArray(res.warnings)
+            ? res.warnings
+            : (Array.isArray(res.results) ? res.results.filter(r => r.ok && r.type === 'warning') : []);
+          setSlotConflicts(dbHard);
+          setSlotWarnings(dbWarnings);
+        }
+      } catch {
+        // Si falla la red, mantenemos los resultados instantáneos locales sin interrumpir la edición
+      } finally {
+        if (conflictCheckSeqRef.current === seq) {
+          setCheckingConflicts(false);
+        }
+      }
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [slots, comparableEvents, id, resolvedExcludeGroupId, salonConflictDisabled, formData.date, formData.endDate, formData.status]);
 
 
   const initialSnapshotRef = useRef('');
@@ -395,6 +472,7 @@ export default function ReservationForm() {
             : seriesSlots.reduce((acc, slot) => acc + Math.max(0, Number(slot?.pax || 0)), 0));
 
         const loadedFData = {
+          groupId: existingEvent.groupId || '',
           name: existingEvent.name || '',
           salon: firstSlot.salon || existingEvent.salon || '',
           status: existingEvent.status || 'Reserva sin Cotizacion',
@@ -1008,19 +1086,19 @@ export default function ReservationForm() {
     }
 
     const conflictCheck = conflictService.checkAllSlots(slots, comparableEvents, id, salonConflictDisabled);
-    const hasConflicts = conflictCheck.some(r => !r.ok);
-    const hardConflicts = conflictCheck.filter(r => r.type === 'conflict' && !r.ok);
+    const blockingConflicts = conflictCheck.filter(r => !r.ok);
+    const hardConflicts = blockingConflicts.filter(r => r.type === 'conflict');
     
     if (hardConflicts.length > 0) {
       showNotification(`Conflicto: ${hardConflicts[0].message}`, 'error');
-      setSlotConflicts(conflictCheck);
+      setSlotConflicts(blockingConflicts);
       return;
     }
 
-    if (hasConflicts) {
-      const warningMsg = conflictCheck.find(r => r.hint)?.hint || 'Hay conflictos de horario';
-      setSlotConflicts(conflictCheck);
-      showNotification(warningMsg, 'error');
+    if (blockingConflicts.length > 0) {
+      const blockMsg = blockingConflicts[0]?.message || blockingConflicts[0]?.hint || 'Hay conflictos de horario';
+      setSlotConflicts(blockingConflicts);
+      showNotification(blockMsg, 'error');
       return;
     }
 
@@ -1395,9 +1473,9 @@ export default function ReservationForm() {
       {saving && <LoadingSpinner mensaje={!id && !createdEventId ? "Creando reserva..." : "Guardando cambios..."} />}
 
       {isMobileView ? (
-        <ReservationMobileView PIPELINE_STEPS={PIPELINE_STEPS} addSlotRow={addSlotRow} currentIdx={currentIdx} formData={formData} getDurationHours={getDurationHours} getShiftLabel={getShiftLabel} handleBack={handleBack} handleCancelEventClick={handleCancelEventClick} handleChange={handleChange} handleMaintenance={handleMaintenance} handleOpenAppointments={handleOpenAppointments} handleOpenHistory={handleOpenHistory} handleOpenQuote={handleOpenQuote} handleReleaseMaintenance={handleReleaseMaintenance} handleSave={handleSave} handleSlotChange={handleSlotChange} handleStepClick={handleStepClick} id={id} removeSlotRow={removeSlotRow} salones={salones} saving={saving} setFormData={setFormData} setPrincipalSlot={setPrincipalSlot} setShowMobileMoreMenu={setShowMobileMoreMenu} setSlots={setSlots} showMobileMoreMenu={showMobileMoreMenu} slotConflicts={slotConflicts} slots={slots} users={users} validationErrors={validationErrors} />
+        <ReservationMobileView PIPELINE_STEPS={PIPELINE_STEPS} addSlotRow={addSlotRow} checkingConflicts={checkingConflicts} currentIdx={currentIdx} formData={formData} getDurationHours={getDurationHours} getShiftLabel={getShiftLabel} handleBack={handleBack} handleCancelEventClick={handleCancelEventClick} handleChange={handleChange} handleMaintenance={handleMaintenance} handleOpenAppointments={handleOpenAppointments} handleOpenHistory={handleOpenHistory} handleOpenQuote={handleOpenQuote} handleReleaseMaintenance={handleReleaseMaintenance} handleSave={handleSave} handleSlotChange={handleSlotChange} handleStepClick={handleStepClick} id={id} removeSlotRow={removeSlotRow} salones={salones} saving={saving} setFormData={setFormData} setPrincipalSlot={setPrincipalSlot} setShowMobileMoreMenu={setShowMobileMoreMenu} setSlots={setSlots} showMobileMoreMenu={showMobileMoreMenu} slotConflicts={slotConflicts} slotWarnings={slotWarnings} slots={slots} users={users} validationErrors={validationErrors} />
       ) : (
-        <ReservationDesktopView PIPELINE_STEPS={PIPELINE_STEPS} addSlotRow={addSlotRow} applyEventStatus={applyEventStatus} calculatedJornadas={calculatedJornadas} currentIdx={currentIdx} formData={formData} formattedHeaderDate={formattedHeaderDate} getBentoStatusColor={getBentoStatusColor} handleBack={handleBack} handleCancelEventClick={handleCancelEventClick} handleChange={handleChange} handleConfirmAllSlots={handleConfirmAllSlots} handleMaintenance={handleMaintenance} handleOpenAppointments={handleOpenAppointments} handleOpenHistory={handleOpenHistory} handleOpenQuote={handleOpenQuote} handleReleaseMaintenance={handleReleaseMaintenance} handleSave={handleSave} handleSlotChange={handleSlotChange} handleStepClick={handleStepClick} hasChanges={hasChanges} id={id} principalSlot={principalSlot} removeSlotRow={removeSlotRow} renderStageIcon={renderStageIcon} salones={salones} saving={saving} setFormData={setFormData} setPrincipalSlot={setPrincipalSlot} setSlots={setSlots} slotConflicts={slotConflicts} slots={slots} sumaPaxSalones={sumaPaxSalones} users={users} validationErrors={validationErrors} />
+        <ReservationDesktopView PIPELINE_STEPS={PIPELINE_STEPS} addSlotRow={addSlotRow} applyEventStatus={applyEventStatus} calculatedJornadas={calculatedJornadas} checkingConflicts={checkingConflicts} currentIdx={currentIdx} formData={formData} formattedHeaderDate={formattedHeaderDate} getBentoStatusColor={getBentoStatusColor} handleBack={handleBack} handleCancelEventClick={handleCancelEventClick} handleChange={handleChange} handleConfirmAllSlots={handleConfirmAllSlots} handleMaintenance={handleMaintenance} handleOpenAppointments={handleOpenAppointments} handleOpenHistory={handleOpenHistory} handleOpenQuote={handleOpenQuote} handleReleaseMaintenance={handleReleaseMaintenance} handleSave={handleSave} handleSlotChange={handleSlotChange} handleStepClick={handleStepClick} hasChanges={hasChanges} id={id} principalSlot={principalSlot} removeSlotRow={removeSlotRow} renderStageIcon={renderStageIcon} salones={salones} saving={saving} setFormData={setFormData} setPrincipalSlot={setPrincipalSlot} setSlots={setSlots} slotConflicts={slotConflicts} slotWarnings={slotWarnings} slots={slots} sumaPaxSalones={sumaPaxSalones} users={users} validationErrors={validationErrors} />
       )}
 
 

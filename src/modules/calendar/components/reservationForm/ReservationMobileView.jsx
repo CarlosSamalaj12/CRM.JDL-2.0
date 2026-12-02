@@ -2,7 +2,29 @@ import { STATUS_META } from '../../constants';
 import SellerSelector from '../SellerSelector';
 import { isMaintenanceStatus } from './reservationFormUtils';
 
-export default function ReservationMobileView({ PIPELINE_STEPS, addSlotRow, currentIdx, formData, getDurationHours, getShiftLabel, handleBack, handleCancelEventClick, handleChange, handleMaintenance, handleOpenAppointments, handleOpenHistory, handleOpenQuote, handleReleaseMaintenance, handleSave, handleSlotChange, handleStepClick, id, removeSlotRow, salones, saving, setFormData, setPrincipalSlot, setShowMobileMoreMenu, setSlots, showMobileMoreMenu, slotConflicts, slots, users, validationErrors }) {
+export default function ReservationMobileView({ PIPELINE_STEPS, addSlotRow, checkingConflicts = false, currentIdx, formData, getDurationHours, getShiftLabel, handleBack, handleCancelEventClick, handleChange, handleMaintenance, handleOpenAppointments, handleOpenHistory, handleOpenQuote, handleReleaseMaintenance, handleSave, handleSlotChange, handleStepClick, id, removeSlotRow, salones, saving, setFormData, setPrincipalSlot, setShowMobileMoreMenu, setSlots, showMobileMoreMenu, slotConflicts = [], slotWarnings = [], slots, users, validationErrors }) {
+  const conflictRowIndexes = new Set();
+  for (const c of slotConflicts) {
+    if (Array.isArray(c?.affectedIndexes) && c.affectedIndexes.length > 0) {
+      c.affectedIndexes.forEach((idx) => conflictRowIndexes.add(idx));
+    } else if (Number.isInteger(c?.index)) {
+      conflictRowIndexes.add(c.index);
+    }
+  }
+  const warningRowIndexes = new Set();
+  for (const w of slotWarnings) {
+    if (Array.isArray(w?.affectedIndexes) && w.affectedIndexes.length > 0) {
+      w.affectedIndexes.forEach((idx) => warningRowIndexes.add(idx));
+    } else if (Number.isInteger(w?.index)) {
+      warningRowIndexes.add(w.index);
+    }
+  }
+  const formatConflictLine = (r) => {
+    const text = r.message || r.hint || 'Conflicto de horario detectado';
+    if (Array.isArray(r.affectedIndexes) && r.affectedIndexes.length > 1) return text;
+    if (Number.isInteger(r.index) && r.index >= 0) return `Fila ${r.index + 1}: ${text}`;
+    return text;
+  };
   return (
         <div className="res-mobile-root">
           {/* 1. Header */}
@@ -224,12 +246,47 @@ export default function ReservationMobileView({ PIPELINE_STEPS, addSlotRow, curr
               </button>
             </div>
 
+            {checkingConflicts && (
+              <div className="res-mobile-conflict-checking">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <span>Verificando disponibilidad en tiempo real...</span>
+              </div>
+            )}
+
             {slotConflicts.length > 0 && (
-              <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '10px', padding: '10px', fontSize: '11.5px' }}>
-                <div style={{ fontWeight: '800', color: '#dc2626', marginBottom: '4px' }}>⚠️ Conflictos de salón detectados:</div>
+              <div className="res-mobile-conflict-box is-error">
+                <div className="res-mobile-conflict-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                  <span>Conflictos de salón detectados:</span>
+                </div>
                 {slotConflicts.map((r, i) => (
-                  <div key={i} style={{ color: '#991b1b', marginBottom: '2px' }}>
-                    Salón {r.index + 1}: {r.message || r.hint}
+                  <div key={i} className="res-mobile-conflict-item">
+                    • {formatConflictLine(r)}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {slotWarnings.length > 0 && (
+              <div className="res-mobile-conflict-box is-warning">
+                <div className="res-mobile-conflict-title">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#b45309" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                  <span>Avisos de disponibilidad:</span>
+                </div>
+                {slotWarnings.map((r, i) => (
+                  <div key={i} className="res-mobile-conflict-item">
+                    • {formatConflictLine(r)}
                   </div>
                 ))}
               </div>
@@ -238,13 +295,15 @@ export default function ReservationMobileView({ PIPELINE_STEPS, addSlotRow, curr
             {/* Tarjetas de Salón */}
             {slots.map((slot, index) => {
               const isPrincipal = slot.isPrincipal === true;
+              const hasConflict = conflictRowIndexes.has(index);
+              const hasWarning = !hasConflict && warningRowIndexes.has(index);
               const durationHours = getDurationHours(slot.startTime, slot.endTime);
               const shiftLabel = getShiftLabel(slot.startTime);
 
               return (
                 <div
                   key={index}
-                  className={`res-mobile-salon-card ${isPrincipal ? 'is-principal' : ''}`}
+                  className={`res-mobile-salon-card ${isPrincipal ? 'is-principal' : ''} ${hasConflict ? 'is-conflict' : hasWarning ? 'is-warning' : ''}`}
                 >
                   <div className="res-mobile-salon-card-header">
                     <div className="res-mobile-salon-card-left">

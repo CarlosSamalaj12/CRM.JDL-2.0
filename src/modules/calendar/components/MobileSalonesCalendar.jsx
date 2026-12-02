@@ -76,8 +76,8 @@ export default function MobileSalonesCalendar({
       
       // Obtener eventos del día para extraer los puntos de colores por estado
       const dayEvts = (events || []).filter(e => {
-        if (e.status === 'Cancelado') return false;
-        return e.date === iso || (e.date <= iso && e.endDate >= iso);
+        if (e.status === 'Cancelado' || e.status === 'Perdido' || e.status === 'Mantenimiento Realizado') return false;
+        return String(e.date || '').slice(0, 10) === iso;
       });
 
       // Estados únicos presentes en el día
@@ -111,20 +111,12 @@ export default function MobileSalonesCalendar({
     return activeSalones.map(salonName => {
       const capacity = salonCapacities[salonName] || 0;
 
-      // Eventos que ocupan este salón en la fecha seleccionada
+      // Eventos que ocupan este salón en la fecha seleccionada (fila diaria exacta + salón exacto)
+      const target = salonName.trim().toLowerCase();
       const salonEvents = (events || []).filter(e => {
-        if (e.status === 'Cancelado') return false;
-        const inDate = e.date === selectedDateStr || (e.date <= selectedDateStr && e.endDate >= selectedDateStr);
-        if (!inDate) return false;
-
-        const mainSalon = String(e.salon || '').trim().toLowerCase();
-        const target = salonName.trim().toLowerCase();
-        if (mainSalon === target) return true;
-
-        if (Array.isArray(e.salones)) {
-          return e.salones.some(s => String(s || '').trim().toLowerCase() === target);
-        }
-        return false;
+        if (e.status === 'Cancelado' || e.status === 'Perdido' || e.status === 'Mantenimiento Realizado') return false;
+        if (String(e.date || '').slice(0, 10) !== selectedDateStr) return false;
+        return String(e.salon || '').trim().toLowerCase() === target;
       });
 
       // ¿Tiene evento de Mantenimiento?
@@ -178,37 +170,15 @@ export default function MobileSalonesCalendar({
         };
       }
 
-      // Hay eventos: ordenamos cronológicamente y calculamos los intervalos libres
+      // Hay eventos: ordenamos cronológicamente y calculamos intervalos libres respetando 1h de margen en Confirmado / Pre reserva
       const sortedEvents = [...salonEvents].sort((a, b) => {
         return (a.startTime || '06:00').localeCompare(b.startTime || '06:00');
       });
 
-      // Construir timeline combinando slots libres y eventos ocupados
-      const timeline = [];
-      let currentPointer = dayStartMin;
-
-      sortedEvents.forEach(evt => {
-        const evStart = Math.max(dayStartMin, timeToMinutes(evt.startTime || '06:00'));
-        const evEnd = Math.min(dayEndMin, timeToMinutes(evt.endTime || '24:00'));
-
-        // Hueco libre previo al evento
-        if (evStart > currentPointer) {
-          const gapMinutes = evStart - currentPointer;
-          if (gapMinutes >= MIN_SLOT_MINUTES) {
-            timeline.push({
-              type: 'free',
-              startTime: minutesToTime(currentPointer),
-              endTime: minutesToTime(evStart),
-              durationHours: Math.round((gapMinutes / 60) * 10) / 10
-            });
-          }
-        }
-
-        // Vendedor resuelto
+      const eventBlocks = sortedEvents.map(evt => {
         const sellerName = usersMap.get(String(evt.userId)) || evt.seller || 'Ventas';
         const quoteTotal = evt.quote?.total || (evt.quote ? Number(evt.quote) : 0);
-
-        timeline.push({
+        return {
           type: 'event',
           id: evt.id,
           name: evt.name || 'Evento sin título',
@@ -221,23 +191,62 @@ export default function MobileSalonesCalendar({
           client: evt.clientName || evt.client || '',
           seller: sellerName,
           notes: evt.notes || ''
-        });
-
-        currentPointer = Math.max(currentPointer, evEnd);
+        };
       });
 
-      // Hueco libre final después del último evento
-      if (currentPointer < dayEndMin) {
-        const gapMinutes = dayEndMin - currentPointer;
+      const HARD_BUFFER_STATUSES = new Set(['Confirmado', 'Pre reserva']);
+      const rawBlocked = sortedEvents
+        .map(evt => {
+          const evStart = Math.max(dayStartMin, timeToMinutes(evt.startTime || '06:00'));
+          const evEnd = Math.min(dayEndMin, timeToMinutes(evt.endTime || '24:00'));
+          const buffer = HARD_BUFFER_STATUSES.has(evt.status) ? 60 : 0;
+          return {
+            start: Math.max(dayStartMin, evStart - buffer),
+            end: Math.min(dayEndMin, evEnd + buffer)
+          };
+        })
+        .sort((a, b) => a.start - b.start);
+
+      const mergedBlocked = [];
+      for (const b of rawBlocked) {
+        if (mergedBlocked.length === 0 || b.start > mergedBlocked[mergedBlocked.length - 1].end) {
+          mergedBlocked.push({ ...b });
+        } else {
+          mergedBlocked[mergedBlocked.length - 1].end = Math.max(mergedBlocked[mergedBlocked.length - 1].end, b.end);
+        }
+      }
+
+      const freeBlocks = [];
+      let freePtr = dayStartMin;
+      for (const b of mergedBlocked) {
+        if (b.start > freePtr) {
+          const gapMinutes = b.start - freePtr;
+          if (gapMinutes >= MIN_SLOT_MINUTES) {
+            freeBlocks.push({
+              type: 'free',
+              startTime: minutesToTime(freePtr),
+              endTime: minutesToTime(b.start),
+              durationHours: Math.round((gapMinutes / 60) * 10) / 10
+            });
+          }
+        }
+        freePtr = Math.max(freePtr, b.end);
+      }
+      if (freePtr < dayEndMin) {
+        const gapMinutes = dayEndMin - freePtr;
         if (gapMinutes >= MIN_SLOT_MINUTES) {
-          timeline.push({
+          freeBlocks.push({
             type: 'free',
-            startTime: minutesToTime(currentPointer),
+            startTime: minutesToTime(freePtr),
             endTime: minutesToTime(dayEndMin),
             durationHours: Math.round((gapMinutes / 60) * 10) / 10
           });
         }
       }
+
+      const timeline = [...eventBlocks, ...freeBlocks].sort((a, b) => (
+        timeToMinutes(a.startTime) - timeToMinutes(b.startTime)
+      ));
 
       const hasFreeSlots = timeline.some(t => t.type === 'free');
       const isFullDay = !hasFreeSlots;
