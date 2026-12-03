@@ -13,10 +13,269 @@ const ALL_VERSIONS_ROLES = new Set([
   'coordinador',
 ]);
 
-function createHttpError(status, message) {
+function createHttpError(status, message, extra = {}) {
   const err = new Error(message);
   err.status = status;
+  if (extra.code) err.code = extra.code;
+  if (extra.details) err.details = extra.details;
   return err;
+}
+
+const MAX_DECIMAL_10_2 = 99999999.99;
+
+function isValidIsoCalendarDate(dateStr) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() + 1 === m &&
+    dt.getUTCDate() === d
+  );
+}
+
+function parsePositiveIntValue(value, fieldName, { nullable = false } = {}) {
+  if (value === null || value === undefined || value === '') {
+    if (nullable) return null;
+    throw createHttpError(400, `${fieldName} es obligatorio y debe ser un entero positivo`);
+  }
+  const num = typeof value === 'number' ? value : Number(String(value).trim());
+  if (!Number.isSafeInteger(num) || num <= 0) {
+    throw createHttpError(400, `${fieldName} inválido (${value})`);
+  }
+  return num;
+}
+
+function normalizeCantidadTotalValue(value) {
+  if (value === null || value === undefined || value === '') return 0;
+  const num = typeof value === 'number' ? value : Number(String(value).trim());
+  if (!Number.isFinite(num)) {
+    throw createHttpError(400, `cantidad_total inválida (${value})`);
+  }
+  if (num < 0) {
+    throw createHttpError(400, 'cantidad_total no puede ser negativa');
+  }
+  if (num > MAX_DECIMAL_10_2) {
+    throw createHttpError(400, `cantidad_total excede el límite permitido (${MAX_DECIMAL_10_2})`);
+  }
+  return Math.round(num * 100) / 100;
+}
+
+function normalizeMenuDetalleItem(item, index = 0) {
+  if (!item || typeof item !== 'object') {
+    throw createHttpError(400, `Ítem #${index + 1} inválido`);
+  }
+  const ingrediente_id = parsePositiveIntValue(item.ingrediente_id, `items[${index}].ingrediente_id`);
+  const opcion_id = parsePositiveIntValue(item.opcion_id, `items[${index}].opcion_id`, { nullable: true });
+  const menu_item_id = parsePositiveIntValue(item.menu_item_id, `items[${index}].menu_item_id`, { nullable: true });
+  const metodoRaw = item.metodo_preparacion === null || item.metodo_preparacion === undefined
+    ? ''
+    : String(item.metodo_preparacion).trim();
+  if (metodoRaw.length > 100) {
+    throw createHttpError(400, `El método de preparación del ítem #${index + 1} excede 100 caracteres`);
+  }
+  const notasRaw = item.notas === null || item.notas === undefined ? '' : String(item.notas);
+  const cantidad_total = normalizeCantidadTotalValue(item.cantidad_total);
+
+  return {
+    menu_item_id,
+    ingrediente_id,
+    ingrediente_nombre: item.ingrediente_nombre ? String(item.ingrediente_nombre).trim() : null,
+    opcion_id,
+    opcion_nombre: item.opcion_nombre ? String(item.opcion_nombre).trim() : null,
+    metodo_preparacion: metodoRaw || null,
+    cantidad_total,
+    notas: notasRaw.trim().length > 0 ? notasRaw : null,
+  };
+}
+
+function mapDatabaseWriteError(error, context = 'guardar el detalle del día') {
+  if (error?.status) return error;
+  const code = error?.code || '';
+  const errno = error?.errno;
+
+  if (code === 'ER_NO_REFERENCED_ROW_2' || code === 'ER_NO_REFERENCED_ROW' || errno === 1452) {
+    return createHttpError(
+      409,
+      `No se pudo ${context} porque uno o más elementos referenciados (día, menú, ingrediente u opción) ya no existen en el catálogo.`,
+      { code: 'FOREIGN_KEY_VIOLATION' }
+    );
+  }
+  if (code === 'ER_DATA_TOO_LONG' || errno === 1406) {
+    return createHttpError(
+      400,
+      `No se pudo ${context} porque uno de los textos excede la longitud máxima permitida.`,
+      { code: 'DATA_TOO_LONG' }
+    );
+  }
+  if (code === 'ER_WARN_DATA_OUT_OF_RANGE' || errno === 1264) {
+    return createHttpError(
+      400,
+      `No se pudo ${context} porque una cantidad excede el rango numérico permitido.`,
+      { code: 'OUT_OF_RANGE' }
+    );
+  }
+  if (
+    code === 'ER_TRUNCATED_WRONG_VALUE' ||
+    code === 'ER_TRUNCATED_WRONG_VALUE_FOR_FIELD' ||
+    code === 'ER_WRONG_VALUE' ||
+    errno === 1292 ||
+    errno === 1366
+  ) {
+    return createHttpError(
+      400,
+      `No se pudo ${context} debido a un formato inválido de fecha o número.`,
+      { code: 'INVALID_DATA_FORMAT' }
+    );
+  }
+  if (code === 'ER_LOCK_DEADLOCK' || code === 'ER_LOCK_WAIT_TIMEOUT' || errno === 1213 || errno === 1205) {
+    return createHttpError(
+      503,
+      `La base de datos estaba ocupada al ${context}. Intenta guardar nuevamente.`,
+      { code: 'DB_BUSY' }
+    );
+  }
+  return error;
+}
+
+async function validateCatalogReferences(conn, { menus = [], items = [] }) {
+  const missingMenus = [];
+  const missingIngredientes = [];
+  const missingOpciones = [];
+  const mismatchedOpciones = [];
+
+  const uniqueMenuIds = [...new Set(menus.map((m) => m.menu_id).filter(Boolean))];
+  if (uniqueMenuIds.length > 0) {
+    const placeholders = uniqueMenuIds.map(() => '?').join(',');
+    const [existingMenus] = await conn.query(
+      `SELECT id FROM cat_menus WHERE id IN (${placeholders})`,
+      uniqueMenuIds
+    );
+    const validMenuSet = new Set(existingMenus.map((r) => Number(r.id)));
+    const seenMissingMenu = new Set();
+    for (const m of menus) {
+      if (m.menu_id && !validMenuSet.has(Number(m.menu_id)) && !seenMissingMenu.has(m.menu_id)) {
+        seenMissingMenu.add(m.menu_id);
+        missingMenus.push({
+          id: m.menu_id,
+          nombre: m.menu_nombre || null,
+          fecha_evento: m.fecha_evento || null,
+        });
+      }
+    }
+  }
+
+  const uniqueIngIds = [...new Set(items.map((it) => it.ingrediente_id).filter(Boolean))];
+  let validIngSet = new Set();
+  if (uniqueIngIds.length > 0) {
+    const placeholders = uniqueIngIds.map(() => '?').join(',');
+    const [existingIngs] = await conn.query(
+      `SELECT id FROM cat_ingredientes WHERE id IN (${placeholders})`,
+      uniqueIngIds
+    );
+    validIngSet = new Set(existingIngs.map((r) => Number(r.id)));
+    const seenMissingIng = new Set();
+    for (const it of items) {
+      if (!validIngSet.has(Number(it.ingrediente_id)) && !seenMissingIng.has(it.ingrediente_id)) {
+        seenMissingIng.add(it.ingrediente_id);
+        missingIngredientes.push({
+          id: it.ingrediente_id,
+          nombre: it.ingrediente_nombre || null,
+          fecha_evento: it.fecha_evento || null,
+        });
+      }
+    }
+  }
+
+  const uniqueOpcIds = [...new Set(items.map((it) => it.opcion_id).filter(Boolean))];
+  if (uniqueOpcIds.length > 0) {
+    const placeholders = uniqueOpcIds.map(() => '?').join(',');
+    const [existingOpcs] = await conn.query(
+      `SELECT id, ingrediente_id, nombre_opcion FROM cat_opciones_ingrediente WHERE id IN (${placeholders})`,
+      uniqueOpcIds
+    );
+    const opcMap = new Map(existingOpcs.map((r) => [Number(r.id), r]));
+    const seenMissingOpc = new Set();
+    const seenMismatchOpc = new Set();
+    for (const it of items) {
+      if (!it.opcion_id) continue;
+      const opcRow = opcMap.get(Number(it.opcion_id));
+      if (!opcRow) {
+        if (!seenMissingOpc.has(it.opcion_id)) {
+          seenMissingOpc.add(it.opcion_id);
+          missingOpciones.push({
+            id: it.opcion_id,
+            nombre: it.opcion_nombre || null,
+            ingrediente_id: it.ingrediente_id,
+            ingrediente_nombre: it.ingrediente_nombre || null,
+            fecha_evento: it.fecha_evento || null,
+          });
+        }
+      } else if (
+        validIngSet.has(Number(it.ingrediente_id)) &&
+        Number(opcRow.ingrediente_id) !== Number(it.ingrediente_id)
+      ) {
+        const key = `${it.ingrediente_id}:${it.opcion_id}`;
+        if (!seenMismatchOpc.has(key)) {
+          seenMismatchOpc.add(key);
+          mismatchedOpciones.push({
+            id: it.opcion_id,
+            nombre: it.opcion_nombre || opcRow.nombre_opcion || null,
+            ingrediente_id: it.ingrediente_id,
+            ingrediente_nombre: it.ingrediente_nombre || null,
+            fecha_evento: it.fecha_evento || null,
+          });
+        }
+      }
+    }
+  }
+
+  if (
+    missingMenus.length > 0 ||
+    missingIngredientes.length > 0 ||
+    missingOpciones.length > 0 ||
+    mismatchedOpciones.length > 0
+  ) {
+    const partes = [];
+    if (missingIngredientes.length > 0) {
+      const lista = missingIngredientes
+        .map((x) => (x.nombre ? `"${x.nombre}" (#${x.id})` : `#${x.id}`))
+        .join(', ');
+      partes.push(`ingrediente(s) eliminado(s): ${lista}`);
+    }
+    if (missingOpciones.length > 0) {
+      const lista = missingOpciones
+        .map((x) => (x.nombre ? `"${x.nombre}" (#${x.id})` : `#${x.id}`))
+        .join(', ');
+      partes.push(`opción(es) eliminada(s): ${lista}`);
+    }
+    if (mismatchedOpciones.length > 0) {
+      const lista = mismatchedOpciones
+        .map((x) => (x.nombre ? `"${x.nombre}" (#${x.id})` : `#${x.id}`))
+        .join(', ');
+      partes.push(`opción(es) no corresponde(n) al ingrediente: ${lista}`);
+    }
+    if (missingMenus.length > 0) {
+      const lista = missingMenus
+        .map((x) => (x.nombre ? `"${x.nombre}" (#${x.id})` : `#${x.id}`))
+        .join(', ');
+      partes.push(`menú(s) eliminado(s): ${lista}`);
+    }
+
+    throw createHttpError(
+      409,
+      `No se puede guardar el informe porque contiene referencias que ya no existen en el catálogo (${partes.join('; ')}). Quita o actualiza esos elementos e intenta nuevamente.`,
+      {
+        code: 'CATALOG_REFERENCE_INVALID',
+        details: {
+          missingMenus,
+          missingIngredientes,
+          missingOpciones,
+          mismatchedOpciones,
+        },
+      }
+    );
+  }
 }
 
 export function toIsoDate(value) {
@@ -489,6 +748,189 @@ export async function deleteInforme(id) {
   await pool.query('DELETE FROM informes_eventos WHERE id = ?', [id]);
 }
 
+export async function saveInformeCompleto(
+  { id_ocupacion, source_informe_id = null, dias = [] },
+  userId = null
+) {
+  const idOcupacion = String(id_ocupacion || '').trim();
+  if (!idOcupacion) {
+    throw createHttpError(400, 'El id_ocupacion es obligatorio');
+  }
+  if (!Array.isArray(dias) || dias.length === 0) {
+    throw createHttpError(400, 'Debes incluir al menos un día con fecha válida para guardar el informe');
+  }
+
+  const normalizedSourceId = parsePositiveIntValue(source_informe_id, 'source_informe_id', {
+    nullable: true,
+  });
+
+  const normalizedDias = dias.map((dia, diaIndex) => {
+    const fechaEvento = toIsoDate(dia.fecha_evento);
+    if (!fechaEvento || !isValidIsoCalendarDate(fechaEvento)) {
+      throw createHttpError(400, `La fecha del día #${diaIndex + 1} no es válida`);
+    }
+    const menuId = parsePositiveIntValue(dia.menu_id, `dias[${diaIndex}].menu_id`, {
+      nullable: true,
+    });
+    const descMontaje =
+      dia.descripcion_montaje === null || dia.descripcion_montaje === undefined
+        ? null
+        : typeof dia.descripcion_montaje === 'string'
+          ? dia.descripcion_montaje
+          : JSON.stringify(dia.descripcion_montaje);
+    const comentarioMenu =
+      dia.comentario_menu && String(dia.comentario_menu).trim().length > 0
+        ? String(dia.comentario_menu)
+        : null;
+    const rawItems = Array.isArray(dia.items) ? dia.items : [];
+    const items = rawItems.map((it, idx) => ({
+      ...normalizeMenuDetalleItem(it, idx),
+      fecha_evento: fechaEvento,
+    }));
+
+    return {
+      fecha_evento: fechaEvento,
+      menu_id: menuId,
+      menu_nombre: dia.menu_nombre ? String(dia.menu_nombre).trim() : null,
+      descripcion_montaje: descMontaje,
+      comentario_menu: comentarioMenu,
+      items,
+    };
+  });
+
+  const allMenusToCheck = normalizedDias
+    .filter((d) => d.menu_id !== null)
+    .map((d) => ({
+      menu_id: d.menu_id,
+      menu_nombre: d.menu_nombre,
+      fecha_evento: d.fecha_evento,
+    }));
+  const allItemsToCheck = normalizedDias.flatMap((d) => d.items);
+
+  const baseId = stripSlotSuffix(idOcupacion);
+  const conn = await pool.getConnection();
+  let informeId;
+  let nextVersion;
+  const createdDias = [];
+  let totalItems = 0;
+  let imagenesCopiadas = 0;
+
+  try {
+    await conn.beginTransaction();
+
+    // 1. Pre-validar integridad referencial del catálogo ANTES de crear versión o días
+    await validateCatalogReferences(conn, {
+      menus: allMenusToCheck,
+      items: allItemsToCheck,
+    });
+
+    // 2. Calcular nueva versión con bloqueo FOR UPDATE para evitar colisiones concurrentes
+    const [existing] = await conn.query(
+      'SELECT COALESCE(MAX(version), 0) AS max_ver FROM informes_eventos WHERE id_ocupacion = ? OR id_ocupacion = ? OR id_ocupacion LIKE CONCAT(?, "_%") FOR UPDATE',
+      [idOcupacion, baseId, baseId]
+    );
+    nextVersion = (existing[0]?.max_ver || 0) + 1;
+
+    const [infResult] = await conn.query(
+      'INSERT INTO informes_eventos (id_ocupacion, version) VALUES (?, ?)',
+      [idOcupacion, nextVersion]
+    );
+    informeId = infResult.insertId;
+
+    // 3. Insertar todos los días y sus ítems secuencialmente dentro de la misma transacción
+    for (const dia of normalizedDias) {
+      const [diaResult] = await conn.query(
+        'INSERT INTO informe_dias_detalle (informe_id, fecha_evento, menu_id, descripcion_montaje, comentario_menu) VALUES (?, ?, ?, ?, ?)',
+        [
+          informeId,
+          dia.fecha_evento,
+          dia.menu_id,
+          dia.descripcion_montaje,
+          dia.comentario_menu,
+        ]
+      );
+      const diaId = diaResult.insertId;
+      let itemsInsertados = 0;
+
+      if (dia.items.length > 0) {
+        const values = dia.items.map((item) => [
+          diaId,
+          item.menu_item_id,
+          item.ingrediente_id,
+          item.opcion_id,
+          item.metodo_preparacion,
+          item.cantidad_total,
+          item.notas,
+        ]);
+        const [itemsResult] = await conn.query(
+          'INSERT INTO informe_dia_menu_detalle (dia_id, menu_item_id, ingrediente_id, opcion_id, metodo_preparacion, cantidad_total, notas) VALUES ?',
+          [values]
+        );
+        itemsInsertados = itemsResult.affectedRows || dia.items.length;
+        totalItems += itemsInsertados;
+      }
+
+      createdDias.push({
+        id: diaId,
+        informe_id: informeId,
+        fecha_evento: dia.fecha_evento,
+        menu_id: dia.menu_id,
+        descripcion_montaje: dia.descripcion_montaje,
+        comentario_menu: dia.comentario_menu,
+        items_insertados: itemsInsertados,
+      });
+    }
+
+    // 4. Copiar imágenes de la versión origen dentro de la misma transacción (sin re-subir Base64 desde el cliente)
+    if (normalizedSourceId && Number(normalizedSourceId) !== Number(informeId)) {
+      const [srcRows] = await conn.query('SELECT id FROM informes_eventos WHERE id = ?', [
+        normalizedSourceId,
+      ]);
+      if (srcRows.length > 0) {
+        const [imgCopyRes] = await conn.query(
+          `INSERT INTO informe_imagenes (informe_id, dia_id, url, descripcion)
+           SELECT ?, NULL, url, descripcion
+           FROM informe_imagenes
+           WHERE informe_id = ?
+           ORDER BY created_at ASC, id ASC`,
+          [informeId, normalizedSourceId]
+        );
+        imagenesCopiadas = imgCopyRes.affectedRows || 0;
+      }
+    }
+
+    await conn.commit();
+  } catch (error) {
+    try {
+      await conn.rollback();
+    } catch {
+      // ignore rollback error
+    }
+    throw mapDatabaseWriteError(error, 'guardar el informe completo');
+  } finally {
+    conn.release();
+  }
+
+  try {
+    await pool.query(
+      'INSERT INTO informe_historial (informe_id, usuario_id, accion, descripcion) VALUES (?, ?, ?, ?)',
+      [informeId, userId, 'CREAR_VERSION', `Se creó la versión ${nextVersion}`]
+    );
+  } catch {
+    // no crítico
+  }
+
+  return {
+    id: informeId,
+    id_ocupacion: idOcupacion,
+    version: nextVersion,
+    total_dias: createdDias.length,
+    total_items: totalItems,
+    imagenes_copiadas: imagenesCopiadas,
+    dias: createdDias,
+  };
+}
+
 export async function createInformeDia({
   informe_id,
   fecha_evento,
@@ -496,32 +938,57 @@ export async function createInformeDia({
   descripcion_montaje,
   comentario_menu,
 }) {
-  const [result] = await pool.query(
-    'INSERT INTO informe_dias_detalle (informe_id, fecha_evento, menu_id, descripcion_montaje, comentario_menu) VALUES (?, ?, ?, ?, ?)',
-    [
-      informe_id,
-      fecha_evento,
-      menu_id || null,
-      descripcion_montaje || null,
-      comentario_menu || null,
-    ]
-  );
+  const informeIdNum = parsePositiveIntValue(informe_id, 'informe_id');
+  const menuIdNum = parsePositiveIntValue(menu_id, 'menu_id', { nullable: true });
+  const fechaIso = toIsoDate(fecha_evento);
+  if (!fechaIso || !isValidIsoCalendarDate(fechaIso)) {
+    throw createHttpError(400, 'fecha_evento debe tener formato válido YYYY-MM-DD');
+  }
+  const descStr =
+    descripcion_montaje === null || descripcion_montaje === undefined
+      ? null
+      : typeof descripcion_montaje === 'string'
+        ? descripcion_montaje
+        : JSON.stringify(descripcion_montaje);
 
-  const [infRows] = await pool.query('SELECT id_ocupacion FROM informes_eventos WHERE id = ?', [
-    informe_id,
+  const [infRows] = await pool.query('SELECT id, id_ocupacion FROM informes_eventos WHERE id = ?', [
+    informeIdNum,
   ]);
+  if (infRows.length === 0) {
+    throw createHttpError(404, 'El informe especificado no existe');
+  }
 
-  return {
-    diaData: {
-      id: result.insertId,
-      informe_id,
-      fecha_evento,
-      menu_id,
-      descripcion_montaje,
-      comentario_menu,
-    },
-    idOcupacion: infRows[0]?.id_ocupacion || null,
-  };
+  if (menuIdNum !== null) {
+    const [menuRows] = await pool.query('SELECT id FROM cat_menus WHERE id = ?', [menuIdNum]);
+    if (menuRows.length === 0) {
+      throw createHttpError(
+        409,
+        `El menú asignado (#${menuIdNum}) ya no existe en el catálogo.`,
+        { code: 'CATALOG_REFERENCE_INVALID', details: { missingMenus: [{ id: menuIdNum }] } }
+      );
+    }
+  }
+
+  try {
+    const [result] = await pool.query(
+      'INSERT INTO informe_dias_detalle (informe_id, fecha_evento, menu_id, descripcion_montaje, comentario_menu) VALUES (?, ?, ?, ?, ?)',
+      [informeIdNum, fechaIso, menuIdNum, descStr, comentario_menu || null]
+    );
+
+    return {
+      diaData: {
+        id: result.insertId,
+        informe_id: informeIdNum,
+        fecha_evento: fechaIso,
+        menu_id: menuIdNum,
+        descripcion_montaje: descStr,
+        comentario_menu: comentario_menu || null,
+      },
+      idOcupacion: infRows[0]?.id_ocupacion || null,
+    };
+  } catch (error) {
+    throw mapDatabaseWriteError(error, 'crear el día del informe');
+  }
 }
 
 export async function deleteInformeDia(id) {
@@ -543,24 +1010,45 @@ export async function getDiaMenuDetalle(diaId) {
 }
 
 export async function saveDiaMenuDetalle(diaId, items) {
+  const diaIdNum = parsePositiveIntValue(diaId, 'dia_id');
+  if (!Array.isArray(items)) {
+    throw createHttpError(400, 'Se requiere un arreglo "items"');
+  }
+
+  const normalizedItems = items.map((it, idx) => normalizeMenuDetalleItem(it, idx));
+
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
-    await conn.query('DELETE FROM informe_dia_menu_detalle WHERE dia_id = ?', [diaId]);
 
-    if (items.length === 0) {
+    const [diaRows] = await conn.query(
+      'SELECT id FROM informe_dias_detalle WHERE id = ? FOR UPDATE',
+      [diaIdNum]
+    );
+    if (diaRows.length === 0) {
+      throw createHttpError(404, `El día del informe (#${diaIdNum}) no existe`);
+    }
+
+    // Validar catálogo ANTES de borrar los ítems existentes del día
+    if (normalizedItems.length > 0) {
+      await validateCatalogReferences(conn, { items: normalizedItems });
+    }
+
+    await conn.query('DELETE FROM informe_dia_menu_detalle WHERE dia_id = ?', [diaIdNum]);
+
+    if (normalizedItems.length === 0) {
       await conn.commit();
       return { insertados: 0, created: false };
     }
 
-    const values = items.map((item) => [
-      diaId,
-      item.menu_item_id || null,
+    const values = normalizedItems.map((item) => [
+      diaIdNum,
+      item.menu_item_id,
       item.ingrediente_id,
-      item.opcion_id || null,
-      item.metodo_preparacion || null,
-      item.cantidad_total || 0,
-      item.notas || null,
+      item.opcion_id,
+      item.metodo_preparacion,
+      item.cantidad_total,
+      item.notas,
     ]);
 
     const [result] = await conn.query(
@@ -571,8 +1059,12 @@ export async function saveDiaMenuDetalle(diaId, items) {
     await conn.commit();
     return { insertados: result.affectedRows, created: true };
   } catch (error) {
-    await conn.rollback();
-    throw error;
+    try {
+      await conn.rollback();
+    } catch {
+      // ignore rollback error
+    }
+    throw mapDatabaseWriteError(error, 'guardar detalle del día');
   } finally {
     conn.release();
   }

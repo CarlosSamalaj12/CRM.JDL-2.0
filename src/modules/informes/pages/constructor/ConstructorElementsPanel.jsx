@@ -105,13 +105,16 @@ export default function ConstructorElementsPanel({ activeDay, categoriaActiva, c
                         type="button"
                         className={`pos-alerta-btn ${active ? 'active' : ''}`}
                         onClick={() => {
-                          const current = diaActivo.alertas || [];
-                          const updated = active
-                            ? current.filter(x => x !== a.label)
-                            : [...current, a.label];
-                          const nd = [...dias];
-                          nd[activeDay].alertas = updated;
-                          setDias(nd);
+                          setDias(prev => {
+                            const nd = [...prev];
+                            if (!nd[activeDay]) return prev;
+                            const current = nd[activeDay].alertas || [];
+                            const updated = current.includes(a.label)
+                              ? current.filter(x => x !== a.label)
+                              : [...current, a.label];
+                            nd[activeDay] = { ...nd[activeDay], alertas: updated };
+                            return nd;
+                          });
                         }}
                       >
                         <span className="pos-alerta-emoji">{a.emoji}</span>
@@ -130,9 +133,13 @@ export default function ConstructorElementsPanel({ activeDay, categoriaActiva, c
                       placeholder="Ej: Alérgico al maní, Diabetes, Hipertensión..."
                       value={diaActivo.alertaCustom || ''}
                       onChange={e => {
-                        const nd = [...dias];
-                        nd[activeDay].alertaCustom = e.target.value;
-                        setDias(nd);
+                        const val = e.target.value;
+                        setDias(prev => {
+                          const nd = [...prev];
+                          if (!nd[activeDay]) return prev;
+                          nd[activeDay] = { ...nd[activeDay], alertaCustom: val };
+                          return nd;
+                        });
                       }}
                     />
                   </div>

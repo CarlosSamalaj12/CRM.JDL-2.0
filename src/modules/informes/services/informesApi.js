@@ -1,5 +1,34 @@
 import { apiUrl, authFetch } from './informesHttp';
 
+async function buildApiError(response, fallbackMsg) {
+  let msg = fallbackMsg;
+  let code = null;
+  let details = null;
+  try {
+    const body = await response.json();
+    const rawMsg = body?.message || body?.error?.message || (typeof body?.error === 'string' ? body.error : null);
+    if (typeof rawMsg === 'string' && rawMsg.trim()) {
+      msg = rawMsg.trim();
+    }
+    if (Array.isArray(body?.errors) && body.errors.length > 0) {
+      const first = body.errors[0];
+      const fieldMsg = first?.message ? String(first.message).trim() : '';
+      if (fieldMsg && !msg.includes(fieldMsg)) {
+        msg = first?.field ? `${fieldMsg} (${first.field})` : fieldMsg;
+      }
+    }
+    code = body?.code || body?.error?.code || null;
+    details = body?.details || body?.error?.details || null;
+  } catch {
+    // mantener fallback si el cuerpo no es JSON
+  }
+  const err = new Error(msg);
+  err.status = response.status;
+  if (code) err.code = code;
+  if (details) err.details = details;
+  return err;
+}
+
 export async function fetchEvents(date) {
   const url = date ? `${apiUrl}/api/events?date=${date}` : `${apiUrl}/api/events`;
   const response = await authFetch(url);
@@ -37,7 +66,18 @@ export async function createInforme(id_ocupacion) {
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify({ id_ocupacion }),
   });
-  if (!response.ok) throw new Error('Error al crear informe');
+  if (!response.ok) throw await buildApiError(response, 'Error al crear informe');
+  return response.json();
+}
+
+export async function saveInformeCompleto(payload) {
+  const token = localStorage.getItem('token');
+  const response = await authFetch(`${apiUrl}/api/informes/completo`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw await buildApiError(response, 'Error al guardar el informe');
   return response.json();
 }
 
@@ -133,7 +173,7 @@ export async function saveMetadatosEvento(id, data) {
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(data),
   });
-  if (!response.ok) throw new Error('Error al guardar metadatos');
+  if (!response.ok) throw await buildApiError(response, 'Error al guardar metadatos');
   return response.json();
 }
 
@@ -154,7 +194,7 @@ export async function createInformeDia(data) {
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(data),
   });
-  if (!response.ok) throw new Error('Error al crear día del informe');
+  if (!response.ok) throw await buildApiError(response, 'Error al crear día del informe');
   return response.json();
 }
 
@@ -164,19 +204,19 @@ export async function deleteInformeDias(informeId) {
     method: 'DELETE',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
-  if (!response.ok) throw new Error('Error al eliminar días del informe');
+  if (!response.ok) throw await buildApiError(response, 'Error al eliminar días del informe');
   return response.json();
 }
 
 export async function getMenuDetalle(menuId) {
   const response = await authFetch(`${apiUrl}/api/catalog/menus/${menuId}/detalle`);
-  if (!response.ok) throw new Error('Error al cargar detalle del menú');
+  if (!response.ok) throw await buildApiError(response, 'Error al cargar detalle del menú');
   return response.json();
 }
 
 export async function getDiaMenuDetalle(diaId) {
   const response = await authFetch(`${apiUrl}/api/informes/dias/${diaId}/detalle`);
-  if (!response.ok) throw new Error('Error al cargar detalle del día');
+  if (!response.ok) throw await buildApiError(response, 'Error al cargar detalle del día');
   return response.json();
 }
 
@@ -187,7 +227,7 @@ export async function saveDiaMenuDetalle(diaId, items) {
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify({ items }),
   });
-  if (!response.ok) throw new Error('Error al guardar detalle del día');
+  if (!response.ok) throw await buildApiError(response, 'Error al guardar detalle del día');
   return response.json();
 }
 

@@ -8,7 +8,12 @@ function getIo(req) {
 
 function forwardError(res, error, next) {
   if (error?.status) {
-    return res.status(error.status).json({ message: error.message });
+    return res.status(error.status).json({
+      ok: false,
+      message: error.message,
+      ...(error.code ? { code: error.code } : {}),
+      ...(error.details ? { details: error.details } : {}),
+    });
   }
   return next(error);
 }
@@ -20,6 +25,29 @@ export async function createInforme(req, res, next) {
       req.user?.id || null
     );
     return res.status(201).json(informeData);
+  } catch (error) {
+    return forwardError(res, error, next);
+  }
+}
+
+export async function saveInformeCompleto(req, res, next) {
+  try {
+    const result = await informeService.saveInformeCompleto(req.body, req.user?.id || null);
+    const io = getIo(req);
+    if (io) {
+      if (result.id_ocupacion && Array.isArray(result.dias)) {
+        for (const diaData of result.dias) {
+          io.to(`evento:${result.id_ocupacion}`).emit('informe:dia-created', diaData);
+        }
+      }
+      io.emit('state-updated', {
+        type: 'informes',
+        id: result.id,
+        id_ocupacion: result.id_ocupacion,
+        timestamp: Date.now(),
+      });
+    }
+    return res.status(201).json(result);
   } catch (error) {
     return forwardError(res, error, next);
   }

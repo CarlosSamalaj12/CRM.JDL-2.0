@@ -87,9 +87,12 @@ export default function ConstructorTicketPanel({ activeDay, cambiarItem, crmFech
                     type="date"
                     value={String(diaActivo.fecha || '').slice(0, 10)}
                     onChange={e => {
-                      const nd = [...dias];
-                      nd[activeDay] = { ...nd[activeDay], fecha: e.target.value };
-                      setDias(nd);
+                      const val = e.target.value;
+                      setDias(prev => {
+                        const nd = [...prev];
+                        nd[activeDay] = { ...nd[activeDay], fecha: val };
+                        return nd;
+                      });
                     }}
                     style={{
                       width: '100%', padding: '0.35rem 0.5rem',
@@ -112,9 +115,12 @@ export default function ConstructorTicketPanel({ activeDay, cambiarItem, crmFech
                     type="text"
                     value={diaActivo.salon || ''}
                     onChange={e => {
-                      const nd = [...dias];
-                      nd[activeDay] = { ...nd[activeDay], salon: e.target.value };
-                      setDias(nd);
+                      const val = e.target.value;
+                      setDias(prev => {
+                        const nd = [...prev];
+                        nd[activeDay] = { ...nd[activeDay], salon: val };
+                        return nd;
+                      });
                     }}
                     placeholder="Salón..."
                     list="salones-dia-list"
@@ -139,9 +145,12 @@ export default function ConstructorTicketPanel({ activeDay, cambiarItem, crmFech
                     type="text"
                     value={diaActivo.horario || ''}
                     onChange={e => {
-                      const nd = [...dias];
-                      nd[activeDay] = { ...nd[activeDay], horario: e.target.value };
-                      setDias(nd);
+                      const val = e.target.value;
+                      setDias(prev => {
+                        const nd = [...prev];
+                        nd[activeDay] = { ...nd[activeDay], horario: val };
+                        return nd;
+                      });
                     }}
                     placeholder="Horario..."
                     style={{
@@ -174,7 +183,11 @@ export default function ConstructorTicketPanel({ activeDay, cambiarItem, crmFech
                   )}
                 </span>
                 <button className="pos-ticket-remove" onClick={() => {
-                  const nd = [...dias]; nd[activeDay].menuAsignado = null; setDias(nd);
+                  setDias(prev => {
+                    const nd = [...prev];
+                    if (nd[activeDay]) nd[activeDay] = { ...nd[activeDay], menuAsignado: null };
+                    return nd;
+                  });
                 }}><IconX size={12} /></button>
               </div>
             )}
@@ -196,7 +209,13 @@ export default function ConstructorTicketPanel({ activeDay, cambiarItem, crmFech
                   )}
                 </span>
                 <button className="pos-ticket-remove" onClick={() => {
-                  const nd = [...dias]; nd[activeDay].platillo = null; nd[activeDay].platilloDetalle = null; nd[activeDay].selectedItems = []; setDias(nd);
+                  setDias(prev => {
+                    const nd = [...prev];
+                    if (nd[activeDay]) {
+                      nd[activeDay] = { ...nd[activeDay], platillo: null, platilloDetalle: null, selectedItems: [] };
+                    }
+                    return nd;
+                  });
                 }}><IconX size={12} /></button>
               </div>
             )}
@@ -246,12 +265,26 @@ export default function ConstructorTicketPanel({ activeDay, cambiarItem, crmFech
                             <input
                               type="number"
                               min="1"
+                              max="99999999"
                               className="pos-ticket-qty-input"
                               value={item.cantidad ?? 1}
                               onChange={(e) => {
                                 const raw = e.target.value;
-                                const val = raw === '' ? '' : Math.max(1, Number(raw));
+                                if (raw === '') {
+                                  cambiarItem(item.comp_id, 'cantidad', '');
+                                  return;
+                                }
+                                const parsed = Number(raw);
+                                if (!Number.isFinite(parsed)) return;
+                                const val = Math.min(99999999, Math.max(1, parsed));
                                 cambiarItem(item.comp_id, 'cantidad', val);
+                              }}
+                              onBlur={(e) => {
+                                const raw = e.target.value;
+                                const parsed = Number(raw);
+                                if (raw === '' || !Number.isFinite(parsed) || parsed < 1) {
+                                  cambiarItem(item.comp_id, 'cantidad', 1);
+                                }
                               }}
                               title="Editar cantidad"
                             />
@@ -351,9 +384,12 @@ export default function ConstructorTicketPanel({ activeDay, cambiarItem, crmFech
               <textarea
                 value={diaActivo.comentarioMenu || ''}
                 onChange={e => {
-                  const nd = [...dias];
-                  nd[activeDay] = {...nd[activeDay], comentarioMenu: e.target.value};
-                  setDias(nd);
+                  const val = e.target.value;
+                  setDias(prev => {
+                    const nd = [...prev];
+                    nd[activeDay] = { ...nd[activeDay], comentarioMenu: val };
+                    return nd;
+                  });
                 }}
                 placeholder="Notas, observaciones o comentarios sobre el menú..."
                 rows={2}

@@ -97,7 +97,16 @@ export async function deleteOpcionIngrediente(id) {
   const response = await authFetch(`${apiUrl}/api/catalog/opciones/${id}`, {
     method: 'DELETE',
   });
-  if (!response.ok) throw new Error('Error al eliminar opción');
+  if (!response.ok) {
+    let msg = 'Error al eliminar opción';
+    try {
+      const body = await response.json();
+      if (body?.message) msg = body.message;
+    } catch { /* cuerpo JSON opcional */ }
+    const err = new Error(msg);
+    err.status = response.status;
+    throw err;
+  }
   return response.json();
 }
 

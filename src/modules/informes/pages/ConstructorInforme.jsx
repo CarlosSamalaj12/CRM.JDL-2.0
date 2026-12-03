@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo, useRef, useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { createInforme, createInformeDia, saveDiaMenuDetalle, getPlatillos, getPlatilloDetalle, fetchEventById, getIngredientes, getMenus, getAllOpcionesIngredientes, getCategorias, createIngrediente, getHistorial, getInformesByOcupacion, getInformeById, getImagenes, createImagen, uploadImagen, updateImagen, deleteImagen, getEquipos, getSillas, getMesas, saveMetadatosEvento } from '../services/api.js';
+import { createInforme, saveInformeCompleto, getPlatillos, getPlatilloDetalle, fetchEventById, getIngredientes, getMenus, getAllOpcionesIngredientes, getCategorias, createIngrediente, getHistorial, getInformesByOcupacion, getInformeById, getImagenes, createImagen, uploadImagen, updateImagen, deleteImagen, getEquipos, getSillas, getMesas, saveMetadatosEvento } from '../services/api.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSocket } from '../context/SocketContext.jsx';
@@ -13,7 +13,7 @@ import { loadState as loadCrmState } from '../../../services/stateService.js';
 import salonService from '../../../services/salonService.js';
 import ImageLightboxModal from '../components/ImageLightboxModal.jsx';
 import '../styles.css';
-import { CATEGORIAS, TIPOS_MONTAJE, sortItemsByTiempoComida, compressImage, dataURLtoFile, crearDiaVacio, mapCategoriaToTiempoComida, sumarDias } from './constructor/constructorUtils';
+import { CATEGORIAS, TIPOS_MONTAJE, sortItemsByTiempoComida, compressImage, dataURLtoFile, crearDiaVacio, mapCategoriaToTiempoComida, sumarDias, prepareInformeCompletoDias } from './constructor/constructorUtils';
 import ConstructorTicketPanel from './constructor/ConstructorTicketPanel';
 import ConstructorElementsPanel from './constructor/ConstructorElementsPanel';
 import ConstructorModals from './constructor/ConstructorModals';
@@ -35,7 +35,9 @@ export default function ConstructorInforme() {
 
   // State principal
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [saveError, setSaveError] = useState(null);
   const [informeId, setInformeId] = useState(null);
   const [evento, setEvento] = useState(null);
   const [dias, setDias] = useState([crearDiaVacio()]);
@@ -44,12 +46,20 @@ export default function ConstructorInforme() {
   const [showReassignModal, setShowReassignModal] = useState(false);
 
   const initialDiasSnapshotRef = useRef('');
+  const savingRef = useRef(false);
+  const userEditedRef = useRef(false);
+
+  const updateDiasByUser = (updater) => {
+    userEditedRef.current = true;
+    setSaveError(null);
+    setDias(updater);
+  };
 
   useEffect(() => {
-    if (!loading && dias) {
+    if (!loading && dias && !initialDiasSnapshotRef.current) {
       initialDiasSnapshotRef.current = JSON.stringify(dias);
     }
-  }, [loading]);
+  }, [loading, dias]);
 
   const hasChanges = useMemo(() => {
     if (loading || !dias) return false;
@@ -532,7 +542,10 @@ export default function ConstructorInforme() {
                 }
 
                 mappedDias.sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
-                setDias(mappedDias);
+                if (!userEditedRef.current) {
+                  initialDiasSnapshotRef.current = JSON.stringify(mappedDias);
+                  setDias(mappedDias);
+                }
               }
             } catch (err) {
               if (err.status === 404 || err.message?.includes('no encontrado')) {
@@ -630,7 +643,11 @@ export default function ConstructorInforme() {
             salon, horario,
           };
         });
-        setDias(diasCargados.length > 0 ? diasCargados : [crearDiaVacio()]);
+        const nextDias = diasCargados.length > 0 ? diasCargados : [crearDiaVacio()];
+        userEditedRef.current = false;
+        initialDiasSnapshotRef.current = JSON.stringify(nextDias);
+        setSaveError(null);
+        setDias(nextDias);
       }
       toast.success(`Editando versión ${data.version || 1}`);
     } catch (err) {
@@ -644,93 +661,78 @@ export default function ConstructorInforme() {
     }
   };
 
-  // ─── Crear / Guardar informe ───
+  // ─── Crear / Guardar informe (transacción atómica en backend) ───
   const handleSaveFullInforme = async () => {
-    setLoading(true);
+    if (savingRef.current) return;
+    setSaveError(null);
+
+    const prepared = prepareInformeCompletoDias(dias, (dia) => ({
+      menu_id: dia.menuAsignado?.id ?? null,
+      menu_nombre: dia.menuAsignado?.nombre_menu || null,
+      descripcion_montaje: JSON.stringify({
+        _v: 2,
+        salon: dia.salon || (dia.montaje && dia.montaje.map(m => m.salon).filter(Boolean).join(', ')) || (dia.montaje && dia.montaje[0]?.salon) || '',
+        horario: dia.horario || (dia.montaje && dia.montaje.find(m => m.horario)?.horario) || (dia.montaje && dia.montaje[0]?.horario) || '',
+        montajes: dia.montaje || [],
+        alertas: dia.alertas || [],
+        alertaCustom: dia.alertaCustom || '',
+        tiempo_comida: dia.tiempoComida || null,
+        items_tiempo_comida: (dia.selectedItems || []).map(it => it.tiempoComida || null),
+      }),
+      comentario_menu: dia.comentarioMenu || null,
+    }));
+
+    if (!prepared.ok) {
+      setSaveError(prepared.error);
+      toast.error(prepared.error);
+      return;
+    }
+
+    savingRef.current = true;
+    setSaving(true);
     try {
-      // Cada guardado crea una nueva versión (la anterior se conserva intacta)
-      const res = await createInforme(id_ocupacion);
+      // Un solo endpoint transaccional crea la nueva versión, días, detalles de menú
+      // y copia imágenes de la versión anterior en MariaDB (todo o nada).
+      const res = await saveInformeCompleto({
+        id_ocupacion,
+        source_informe_id: informeId || null,
+        dias: prepared.diasPayload,
+      });
+
       const targetId = res.id;
-      const oldInformeId = informeId;
+      const savedVersion = res.version || 1;
+      const diasGuardados = res.total_dias || prepared.diasPayload.length;
+
       setInformeId(targetId);
-      setVersionActiva(res.version || 1);
+      setVersionActiva(savedVersion);
 
-      // Guardar todos los días EN PARALELO en vez de secuencialmente
-      const diasValidos = dias.filter(dia => !!dia.fecha);
-      await Promise.all(diasValidos.map(async (dia) => {
-        const diaRes = await createInformeDia({
-          informe_id: targetId, fecha_evento: dia.fecha,
-          menu_id: dia.menuAsignado?.id || null,
-          descripcion_montaje: JSON.stringify({
-            _v: 2,
-            salon: dia.salon || (dia.montaje && dia.montaje.map(m => m.salon).filter(Boolean).join(', ')) || (dia.montaje && dia.montaje[0]?.salon) || '',
-            horario: dia.horario || (dia.montaje && dia.montaje.find(m => m.horario)?.horario) || (dia.montaje && dia.montaje[0]?.horario) || '',
-            montajes: dia.montaje || [],
-            alertas: dia.alertas || [],
-            alertaCustom: dia.alertaCustom || '',
-            tiempo_comida: dia.tiempoComida || null,
-            items_tiempo_comida: (dia.selectedItems || []).map(it => it.tiempoComida || null),
-          }),
-          comentario_menu: dia.comentarioMenu || null,
-        });
-
-        if (dia.selectedItems.length > 0) {
-          await saveDiaMenuDetalle(diaRes.id, dia.selectedItems.map(item => ({
-            menu_item_id: null, ingrediente_id: item.ingrediente_id,
-            opcion_id: item.opcion_id,
-            metodo_preparacion: item.metodo_preparacion,
-            cantidad_total: item.cantidad, notas: item.notas || '',
-          })));
+      // Actualizar metadata del evento si hay alertas (no bloquea el guardado exitoso)
+      try {
+        const tiene_alertas = dias.some(d => (d.alertas || []).length > 0 || d.alertaCustom?.trim());
+        const allAlertas = new Set();
+        for (const d of dias) {
+          (d.alertas || []).forEach(a => allAlertas.add(a));
+          if (d.alertaCustom?.trim()) allAlertas.add(d.alertaCustom.trim());
         }
-      }));
+        const alertas_text = allAlertas.size > 0 ? [...allAlertas].join(', ') : null;
+        await saveMetadatosEvento(id_ocupacion, { tiene_alertas, alertas_text });
+      } catch (metaErr) {
+        console.error('Error al guardar metadatos de alertas:', metaErr);
+        toast.warning('Las alertas se guardaron en el informe pero no se marcaron en la vista general');
+      }
 
-      const diasGuardados = diasValidos.length;
-
-      // Actualizar metadata del evento si hay alertas (en paralelo con imágenes)
-      const metadataPromise = (async () => {
-        try {
-          const tiene_alertas = dias.some(d => (d.alertas || []).length > 0 || d.alertaCustom?.trim());
-          const allAlertas = new Set();
-          for (const d of dias) {
-            (d.alertas || []).forEach(a => allAlertas.add(a));
-            if (d.alertaCustom?.trim()) allAlertas.add(d.alertaCustom.trim());
-          }
-          const alertas_text = allAlertas.size > 0 ? [...allAlertas].join(', ') : null;
-          await saveMetadatosEvento(id_ocupacion, { tiene_alertas, alertas_text });
-        } catch (err) {
-          console.error('Error al guardar metadatos de alertas:', err);
-          toast.warning('Las alertas se guardaron en el informe pero no se marcaron en la vista general');
-        }
-      })();
-
-      // Re-asignar imágenes del informe anterior al nuevo (en paralelo con metadata)
-      const imagenesPromise = (async () => {
-        if (oldInformeId && Number(oldInformeId) !== Number(targetId)) {
-          try {
-            const oldImgs = await getImagenes(oldInformeId);
-            if (oldImgs.length > 0) {
-              await Promise.all(oldImgs.map(img =>
-                createImagen(targetId, { url: img.url, descripcion: img.descripcion || '' })
-              ));
-            }
-          } catch (imgErr) {
-            console.error('Error al copiar imágenes al nuevo informe:', imgErr);
-          }
-        }
-      })();
-
-      await Promise.all([metadataPromise, imagenesPromise]);
-
-      const versionStr = versionActiva ? ` v${versionActiva}` : '';
+      const versionStr = savedVersion ? ` v${savedVersion}` : '';
       toast.success(`¡Informe${versionStr} guardado! (${diasGuardados} día(s))`, {
         action: { label: 'Ver', onClick: () => navigate(`/informe/${targetId}`) }
       });
       navigate(`/informe/${targetId}`);
     } catch (err) {
-      toast.error('Error al guardar: ' + (err.message || ''));
-      setError('Error al guardar: ' + (err.message || ''));
+      const msg = err.message || 'Error desconocido al guardar el informe';
+      setSaveError(msg);
+      toast.error('Error al guardar: ' + msg);
     } finally {
-      setLoading(false);
+      savingRef.current = false;
+      setSaving(false);
     }
   };
 
@@ -742,35 +744,56 @@ export default function ConstructorInforme() {
         console.error('agregarItem: ingrediente inválido', ingrediente);
         return;
       }
-      const newDias = [...dias];
-      if (!newDias[activeDay]) {
-        console.error('agregarItem: activeDay sin día', { activeDay, diasLength: newDias.length });
-        toast.error('Error interno: día activo no disponible');
-        return;
-      }
-      const items = [...newDias[activeDay].selectedItems];
-      const exists = items.find(i => i.ingrediente_id === ingrediente.id && i.opcion_id === (opcionId || null));
-      if (exists) {
-        exists.cantidad = (exists.cantidad || 0) + cantidad;
-        if (notas) exists.notas = notas;
-      } else {
-        const opc = opcionId ? opcionesIng[ingrediente.id]?.find(o => o.id === opcionId) : null;
-        items.push({
-          comp_id: Date.now(),
-          ingrediente_id: ingrediente.id,
-          ingrediente_nombre: ingrediente.nombre,
-          opcion_id: opcionId || null,
-          opcion_nombre: opc?.nombre_opcion || null,
-          tipo: ingrediente.tipo,
-          metodo_preparacion: metodo || '',
-          cantidad,
-          notas,
-          tiempoComida: null,
-          dbId: null,
-        });
-      }
-      newDias[activeDay].selectedItems = sortItemsByTiempoComida(items, customTiempoComidaOrder);
-      setDias(newDias);
+      const normalizedOpcId =
+        opcionId !== null && opcionId !== undefined && String(opcionId).trim() !== ''
+          ? Number(opcionId)
+          : null;
+      const safeOpcId = Number.isSafeInteger(normalizedOpcId) && normalizedOpcId > 0 ? normalizedOpcId : null;
+      const parsedQty = Number(cantidad);
+      const safeQty = Number.isFinite(parsedQty) && parsedQty > 0 ? Math.min(parsedQty, 99999999.99) : 1;
+      const safeMetodo = String(metodo || '').trim().slice(0, 100);
+      const opc = safeOpcId
+        ? (opcionesIng[ingrediente.id] || opcionesIng[String(ingrediente.id)] || []).find(
+            (o) => Number(o.id) === safeOpcId
+          )
+        : null;
+
+      updateDiasByUser((prev) => {
+        if (!prev[activeDay]) {
+          console.error('agregarItem: activeDay sin día', { activeDay, diasLength: prev.length });
+          toast.error('Error interno: día activo no disponible');
+          return prev;
+        }
+        const next = [...prev];
+        const currentDay = next[activeDay];
+        const items = currentDay.selectedItems.map((it) => ({ ...it }));
+        const exists = items.find(
+          (i) => Number(i.ingrediente_id) === Number(ingrediente.id) && (i.opcion_id ?? null) === safeOpcId
+        );
+        if (exists) {
+          exists.cantidad = Math.min((Number(exists.cantidad) || 0) + safeQty, 99999999.99);
+          if (notas) exists.notas = notas;
+        } else {
+          items.push({
+            comp_id: Date.now() + Math.random(),
+            ingrediente_id: Number(ingrediente.id),
+            ingrediente_nombre: ingrediente.nombre,
+            opcion_id: safeOpcId,
+            opcion_nombre: opc?.nombre_opcion || null,
+            tipo: ingrediente.tipo,
+            metodo_preparacion: safeMetodo,
+            cantidad: safeQty,
+            notas: notas || '',
+            tiempoComida: null,
+            dbId: null,
+          });
+        }
+        next[activeDay] = {
+          ...currentDay,
+          selectedItems: sortItemsByTiempoComida(items, customTiempoComidaOrder),
+        };
+        return next;
+      });
     } catch (err) {
       console.error('Error en agregarItem:', err);
       toast.error('Error al agregar item: ' + (err.message || ''));
@@ -779,19 +802,32 @@ export default function ConstructorInforme() {
 
   const eliminarItem = (compId) => {
     try {
-      if (!dias[activeDay]) { console.error('eliminarItem: activeDay sin día'); return; }
-      const newDias = [...dias];
-      newDias[activeDay].selectedItems = newDias[activeDay].selectedItems.filter(i => i.comp_id !== compId);
-      setDias(newDias);
+      updateDiasByUser((prev) => {
+        if (!prev[activeDay]) return prev;
+        const next = [...prev];
+        next[activeDay] = {
+          ...next[activeDay],
+          selectedItems: next[activeDay].selectedItems.filter(i => i.comp_id !== compId),
+        };
+        return next;
+      });
     } catch (err) {
       console.error('Error en eliminarItem:', err);
     }
   };
 
   const cambiarItem = (compId, field, value) => {
-    const newDias = [...dias];
-    const item = newDias[activeDay].selectedItems.find(i => i.comp_id === compId);
-    if (item) { item[field] = value; setDias(newDias); }
+    updateDiasByUser((prev) => {
+      if (!prev[activeDay]) return prev;
+      const next = [...prev];
+      next[activeDay] = {
+        ...next[activeDay],
+        selectedItems: next[activeDay].selectedItems.map((item) =>
+          item.comp_id === compId ? { ...item, [field]: value } : item
+        ),
+      };
+      return next;
+    });
   };
 
   const handleDragStart = (idx) => {
@@ -810,12 +846,17 @@ export default function ConstructorInforme() {
       setDragOverIdx(null);
       return;
     }
-    const nd = [...dias];
-    const items = [...nd[activeDay].selectedItems];
-    const [moved] = items.splice(dragIdx, 1);
-    items.splice(dragOverIdx, 0, moved);
-    nd[activeDay].selectedItems = items;
-    setDias(nd);
+    const fromIdx = dragIdx;
+    const toIdx = dragOverIdx;
+    updateDiasByUser((prev) => {
+      if (!prev[activeDay]) return prev;
+      const nd = [...prev];
+      const items = [...nd[activeDay].selectedItems];
+      const [moved] = items.splice(fromIdx, 1);
+      items.splice(toIdx, 0, moved);
+      nd[activeDay] = { ...nd[activeDay], selectedItems: items };
+      return nd;
+    });
     setDragIdx(null);
     setDragOverIdx(null);
   };
@@ -826,30 +867,42 @@ export default function ConstructorInforme() {
   };
 
   const handleItemTiempoComida = (compId, value) => {
-    const nd = [...dias];
-    const item = nd[activeDay].selectedItems.find(i => i.comp_id === compId);
-    if (!item) return;
-    item.tiempoComida = value || null;
-    // No ordenamos automáticamente para que el ítem no se mueva mientras editas
-    setDias(nd);
+    updateDiasByUser((prev) => {
+      if (!prev[activeDay]) return prev;
+      const nd = [...prev];
+      nd[activeDay] = {
+        ...nd[activeDay],
+        selectedItems: nd[activeDay].selectedItems.map((item) =>
+          item.comp_id === compId ? { ...item, tiempoComida: value || null } : item
+        ),
+      };
+      return nd;
+    });
   };
 
   // ─── Seleccionar platillo │ menú │ ingrediente ───
   const seleccionarPlatillo = async (platillo) => {
-    const newDias = [...dias];
-    newDias[activeDay].platillo = { id: platillo.id, nombre_platillo: platillo.nombre_platillo, categoria_nombre: platillo.categoria_nombre };
-    newDias[activeDay].selectedItems = [];
-    if (!newDias[activeDay].tiempoComida && platillo.categoria_nombre) {
-      newDias[activeDay].tiempoComida = mapCategoriaToTiempoComida(platillo.categoria_nombre);
-    }
-    setDias(newDias);
+    const targetDayIdx = activeDay;
+    updateDiasByUser((prev) => {
+      if (!prev[targetDayIdx]) return prev;
+      const newDias = [...prev];
+      const cur = newDias[targetDayIdx];
+      newDias[targetDayIdx] = {
+        ...cur,
+        platillo: { id: platillo.id, nombre_platillo: platillo.nombre_platillo, categoria_nombre: platillo.categoria_nombre },
+        selectedItems: [],
+        tiempoComida: !cur.tiempoComida && platillo.categoria_nombre
+          ? mapCategoriaToTiempoComida(platillo.categoria_nombre)
+          : cur.tiempoComida,
+      };
+      return newDias;
+    });
     try {
       const det = await getPlatilloDetalle(platillo.id);
-      const upd = [...newDias];
-      upd[activeDay].platilloDetalle = det;
-      upd[activeDay].selectedItems = (det.componentes || []).map(c => ({
-        comp_id: c.id, ingrediente_id: c.ingrediente_id,
-        ingrediente_nombre: c.ingrediente_nombre, opcion_id: c.opcion_id,
+      const mappedItems = (det.componentes || []).map(c => ({
+        comp_id: c.id, ingrediente_id: Number(c.ingrediente_id),
+        ingrediente_nombre: c.ingrediente_nombre,
+        opcion_id: c.opcion_id ? Number(c.opcion_id) : null,
         opcion_nombre: c.opcion_nombre, tipo: c.tipo_componente,
         metodo_preparacion: '',
         cantidad: ['proteina', 'proteína', 'carne', 'carnes', 'aves', 'plato fuerte'].includes(String(c.tipo_componente || '').toLowerCase())
@@ -858,18 +911,33 @@ export default function ConstructorInforme() {
         notas: '',
         tiempoComida: null, dbId: null,
       }));
-      upd[activeDay].selectedItems = sortItemsByTiempoComida(upd[activeDay].selectedItems, customTiempoComidaOrder);
-      setDias(upd);
+      updateDiasByUser((prev) => {
+        if (!prev[targetDayIdx]) return prev;
+        const upd = [...prev];
+        upd[targetDayIdx] = {
+          ...upd[targetDayIdx],
+          platilloDetalle: det,
+          selectedItems: sortItemsByTiempoComida(mappedItems, customTiempoComidaOrder),
+        };
+        return upd;
+      });
     } catch { /* */ }
   };
 
   const seleccionarMenu = (menu) => {
-    const newDias = [...dias];
-    newDias[activeDay].menuAsignado = menu;
-    if (!newDias[activeDay].tiempoComida && menu.categoria_nombre) {
-      newDias[activeDay].tiempoComida = mapCategoriaToTiempoComida(menu.categoria_nombre);
-    }
-    setDias(newDias);
+    updateDiasByUser((prev) => {
+      if (!prev[activeDay]) return prev;
+      const newDias = [...prev];
+      const cur = newDias[activeDay];
+      newDias[activeDay] = {
+        ...cur,
+        menuAsignado: menu,
+        tiempoComida: !cur.tiempoComida && menu.categoria_nombre
+          ? mapCategoriaToTiempoComida(menu.categoria_nombre)
+          : cur.tiempoComida,
+      };
+      return newDias;
+    });
   };
 
   const toggleIngrediente = (ing) => {
@@ -902,24 +970,23 @@ export default function ConstructorInforme() {
 
   // ─── Días ───
   const addDia = () => {
-    const currentDates = new Set(dias.map(d => String(d.fecha).slice(0, 10)));
-    const nextCrmDay = (crmDaysRef.current || []).find(cd => !currentDates.has(cd.fecha));
-    if (nextCrmDay) {
-      setDias([...dias, {
-        ...crearDiaVacio(nextCrmDay.fecha),
-        salon: nextCrmDay.salon || '',
-        horario: nextCrmDay.horario || ''
-      }]);
-    } else {
-      const ultimaFecha = dias[dias.length - 1]?.fecha;
-      setDias([...dias, crearDiaVacio(sumarDias(ultimaFecha, 1))]);
-    }
+    updateDiasByUser((prev) => {
+      const currentDates = new Set(prev.map(d => String(d.fecha).slice(0, 10)));
+      const nextCrmDay = (crmDaysRef.current || []).find(cd => !currentDates.has(cd.fecha));
+      const newDay = nextCrmDay
+        ? {
+            ...crearDiaVacio(nextCrmDay.fecha),
+            salon: nextCrmDay.salon || '',
+            horario: nextCrmDay.horario || '',
+          }
+        : crearDiaVacio(sumarDias(prev[prev.length - 1]?.fecha, 1));
+      return [...prev, newDay];
+    });
     setActiveDay(dias.length);
   };
   const removeDia = (i) => {
-    const nd = dias.filter((_, idx) => idx !== i);
-    setDias(nd);
-    if (activeDay >= nd.length) setActiveDay(Math.max(0, nd.length - 1));
+    updateDiasByUser((prev) => prev.filter((_, idx) => idx !== i));
+    setActiveDay((curr) => (curr >= dias.length - 1 ? Math.max(0, dias.length - 2) : curr));
   };
 
   // ─── Imágenes ───
@@ -1024,18 +1091,24 @@ export default function ConstructorInforme() {
   };
 
   const handleGuardarMontaje = () => {
-    const newDias = [...dias];
     if (!montajeData.salon?.trim()) { toast.info('Indica el nombre del salón'); return; }
     const entry = { ...montajeData, salon: montajeData.salon.trim() };
-    if (montajeEditIdx !== null) {
-      newDias[activeDay].montaje[montajeEditIdx] = entry;
-    } else {
-      newDias[activeDay].montaje = [...(newDias[activeDay].montaje || []), entry];
-    }
-    setDias(newDias);
+    const editIdx = montajeEditIdx;
+    updateDiasByUser((prev) => {
+      if (!prev[activeDay]) return prev;
+      const newDias = [...prev];
+      const currentMontajes = [...(newDias[activeDay].montaje || [])];
+      if (editIdx !== null) {
+        currentMontajes[editIdx] = entry;
+      } else {
+        currentMontajes.push(entry);
+      }
+      newDias[activeDay] = { ...newDias[activeDay], montaje: currentMontajes };
+      return newDias;
+    });
     setMontajeData({});
     setMontajeEditIdx(null);
-    toast.success(montajeEditIdx !== null ? 'Montaje actualizado' : 'Montaje agregado');
+    toast.success(editIdx !== null ? 'Montaje actualizado' : 'Montaje agregado');
   };
 
   const editarMontaje = (idx) => {
@@ -1044,9 +1117,15 @@ export default function ConstructorInforme() {
   };
 
   const eliminarMontaje = (idx) => {
-    const newDias = [...dias];
-    newDias[activeDay].montaje = (newDias[activeDay].montaje || []).filter((_, i) => i !== idx);
-    setDias(newDias);
+    updateDiasByUser((prev) => {
+      if (!prev[activeDay]) return prev;
+      const newDias = [...prev];
+      newDias[activeDay] = {
+        ...newDias[activeDay],
+        montaje: (newDias[activeDay].montaje || []).filter((_, i) => i !== idx),
+      };
+      return newDias;
+    });
     if (montajeEditIdx === idx) { setMontajeData({}); setMontajeEditIdx(null); }
     toast.success('Montaje eliminado');
   };
@@ -1117,7 +1196,7 @@ export default function ConstructorInforme() {
   // Función ejecutiva para trasladar el contenido de un día desfasado a una fecha válida de la reserva
   const trasladarDiaAFecha = (diaIndex, targetFecha) => {
     const targetCrmSlot = (crmDaysRef.current || []).find(cd => cd.fecha === targetFecha);
-    setDias(prev => {
+    updateDiasByUser(prev => {
       const next = [...prev];
       const source = next[diaIndex];
       if (!source) return prev;
@@ -1164,10 +1243,49 @@ export default function ConstructorInforme() {
   };
 
   if (loading) return <p className="status-message">Cargando...</p>;
-  if (error && !informeId) return <p className="status-message status-error">{error}</p>;
+  if (error && !evento) return <p className="status-message status-error">{error}</p>;
 
   return (
     <div className="pos-page">
+      {saveError && (
+        <div
+          role="alert"
+          style={{
+            margin: '12px 16px 0 16px',
+            background: '#fef2f2',
+            border: '1.5px solid #fecaca',
+            borderRadius: '10px',
+            padding: '10px 14px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            color: '#991b1b',
+            fontSize: '13px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <IconAlertCircle size={16} strokeWidth={2} />
+            <span>{saveError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSaveError(null)}
+            aria-label="Cerrar aviso de error"
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#991b1b',
+              cursor: 'pointer',
+              padding: '2px',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <IconX size={14} />
+          </button>
+        </div>
+      )}
       {/* ─── BANNER ASISTENTE DE REPROGRAMACIÓN / DESFASE DE FECHAS ─── */}
       {diasDesfasados.length > 0 && crmFechas.length > 0 && (
         <div style={{
@@ -1278,8 +1396,7 @@ export default function ConstructorInforme() {
                     alertaCustom: source.alertaCustom || '',
                     tiempoComida: source.tiempoComida || null,
                   };
-                  const nd = [...dias, dup];
-                  setDias(nd);
+                  updateDiasByUser((prev) => [...prev, dup]);
                   setActiveDay(idx);
                 }} title="Duplicar día" style={{
                   display:'inline-flex', alignItems:'center', justifyContent:'center',
@@ -1303,7 +1420,7 @@ export default function ConstructorInforme() {
       {/* ─── CUERPO: 3 COLUMNAS ─── */}
       <div className="pos-body-3col">
         {/* COLUMNA IZQUIERDA: TICKET */}
-        <ConstructorTicketPanel activeDay={activeDay} cambiarItem={cambiarItem} crmFechas={crmFechas} diaActivo={diaActivo} dias={dias} dragIdx={dragIdx} dragOverIdx={dragOverIdx} eliminarItem={eliminarItem} handleDragEnd={handleDragEnd} handleDragOver={handleDragOver} handleDragStart={handleDragStart} handleDrop={handleDrop} handleItemTiempoComida={handleItemTiempoComida} informeId={informeId} openTcPopover={openTcPopover} salonesList={salonesList} setDias={setDias} setOpenTcPopover={setOpenTcPopover} setShowOrdenModal={setShowOrdenModal} trasladarDiaAFecha={trasladarDiaAFecha} />
+        <ConstructorTicketPanel activeDay={activeDay} cambiarItem={cambiarItem} crmFechas={crmFechas} diaActivo={diaActivo} dias={dias} dragIdx={dragIdx} dragOverIdx={dragOverIdx} eliminarItem={eliminarItem} handleDragEnd={handleDragEnd} handleDragOver={handleDragOver} handleDragStart={handleDragStart} handleDrop={handleDrop} handleItemTiempoComida={handleItemTiempoComida} informeId={informeId} openTcPopover={openTcPopover} salonesList={salonesList} setDias={updateDiasByUser} setOpenTcPopover={setOpenTcPopover} setShowOrdenModal={setShowOrdenModal} trasladarDiaAFecha={trasladarDiaAFecha} />
 
         {/* COLUMNA CENTRO: CATEGORÍAS */}
         <div className="pos-categorias">
@@ -1323,7 +1440,7 @@ export default function ConstructorInforme() {
         </div>
 
         {/* COLUMNA DERECHA: ELEMENTOS */}
-        <ConstructorElementsPanel activeDay={activeDay} categoriaActiva={categoriaActiva} configEquipos={configEquipos} configMesas={configMesas} configSillas={configSillas} configTiposMontaje={configTiposMontaje} diaActivo={diaActivo} dias={dias} editarMontaje={editarMontaje} elementosFiltrados={elementosFiltrados} eliminarMontaje={eliminarMontaje} fileInputRef={fileInputRef} handleAddImagen={handleAddImagen} handleDeleteImagen={handleDeleteImagen} handleGuardarMontaje={handleGuardarMontaje} handleUpdateImagenDescripcion={handleUpdateImagenDescripcion} handleUploadImagen={handleUploadImagen} imagenDesc={imagenDesc} imagenes={imagenes} montajeData={montajeData} montajeEditIdx={montajeEditIdx} previewUrl={previewUrl} salonesList={salonesList} searchElemento={searchElemento} seleccionarMenu={seleccionarMenu} seleccionarPlatillo={seleccionarPlatillo} selectedFile={selectedFile} setDias={setDias} setImagenDesc={setImagenDesc} setLightboxIndex={setLightboxIndex} setLightboxOpen={setLightboxOpen} setMontajeData={setMontajeData} setMontajeEditIdx={setMontajeEditIdx} setNewIngNombre={setNewIngNombre} setNewIngTipo={setNewIngTipo} setSearchElemento={setSearchElemento} setSelectedFile={setSelectedFile} setShowNewIngModal={setShowNewIngModal} setUrlInput={setUrlInput} toggleIngrediente={toggleIngrediente} uploadingImg={uploadingImg} urlInput={urlInput} />
+        <ConstructorElementsPanel activeDay={activeDay} categoriaActiva={categoriaActiva} configEquipos={configEquipos} configMesas={configMesas} configSillas={configSillas} configTiposMontaje={configTiposMontaje} diaActivo={diaActivo} dias={dias} editarMontaje={editarMontaje} elementosFiltrados={elementosFiltrados} eliminarMontaje={eliminarMontaje} fileInputRef={fileInputRef} handleAddImagen={handleAddImagen} handleDeleteImagen={handleDeleteImagen} handleGuardarMontaje={handleGuardarMontaje} handleUpdateImagenDescripcion={handleUpdateImagenDescripcion} handleUploadImagen={handleUploadImagen} imagenDesc={imagenDesc} imagenes={imagenes} montajeData={montajeData} montajeEditIdx={montajeEditIdx} previewUrl={previewUrl} salonesList={salonesList} searchElemento={searchElemento} seleccionarMenu={seleccionarMenu} seleccionarPlatillo={seleccionarPlatillo} selectedFile={selectedFile} setDias={updateDiasByUser} setImagenDesc={setImagenDesc} setLightboxIndex={setLightboxIndex} setLightboxOpen={setLightboxOpen} setMontajeData={setMontajeData} setMontajeEditIdx={setMontajeEditIdx} setNewIngNombre={setNewIngNombre} setNewIngTipo={setNewIngTipo} setSearchElemento={setSearchElemento} setSelectedFile={setSelectedFile} setShowNewIngModal={setShowNewIngModal} setUrlInput={setUrlInput} toggleIngrediente={toggleIngrediente} uploadingImg={uploadingImg} urlInput={urlInput} />
       </div>
 
       {/* ─── BOTTOM ACTIONS ─── */}
@@ -1338,14 +1455,14 @@ export default function ConstructorInforme() {
         <button 
           className="pos-bottom-btn pos-bottom-btn-primary" 
           onClick={handleSaveFullInforme} 
-          disabled={loading || !hasChanges}
+          disabled={loading || saving || !hasChanges}
           style={{
-            opacity: (loading || !hasChanges) ? 0.55 : 1,
-            cursor: (loading || !hasChanges) ? 'not-allowed' : 'pointer',
-            boxShadow: (loading || !hasChanges) ? 'none' : undefined
+            opacity: (loading || saving || !hasChanges) ? 0.55 : 1,
+            cursor: (loading || saving || !hasChanges) ? 'not-allowed' : 'pointer',
+            boxShadow: (loading || saving || !hasChanges) ? 'none' : undefined
           }}
         >
-          <IconFileText size={15} /> {loading ? 'Guardando...' : (informeId ? 'Guardar' : 'Crear Informe')}
+          <IconFileText size={15} /> {saving ? 'Guardando...' : (informeId ? 'Guardar' : 'Crear Informe')}
         </button>
       </div>
 

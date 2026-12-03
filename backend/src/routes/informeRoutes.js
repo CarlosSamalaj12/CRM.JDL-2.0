@@ -4,9 +4,11 @@ import { authenticate, optionalAuthenticate, authorizeRoles } from '../middlewar
 import { validate } from '../middlewares/validate.js';
 import {
   createInformeSchema,
+  saveInformeCompletoSchema,
   informeByEventQuerySchema,
   updateInformeSchema,
   createInformeDiaSchema,
+  diaIdParamSchema,
   saveDiaMenuDetalleSchema,
   updateDiaMenuItemSchema,
   resolveConflictsSchema,
@@ -24,6 +26,13 @@ router.post(
   authorizeRoles(...EDIT_ROLES),
   validate(createInformeSchema),
   informeController.createInforme
+);
+router.post(
+  '/completo',
+  authenticate,
+  authorizeRoles(...EDIT_ROLES),
+  validate(saveInformeCompletoSchema),
+  informeController.saveInformeCompleto
 );
 router.get('/', authenticate, informeController.getInformes);
 
@@ -84,11 +93,17 @@ router.delete(
 );
 
 // Detalle personalizado del menú por día
-router.get('/dias/:dia_id/detalle', authenticate, informeController.getDiaMenuDetalle);
+router.get(
+  '/dias/:dia_id/detalle',
+  authenticate,
+  validate(diaIdParamSchema, 'params'),
+  informeController.getDiaMenuDetalle
+);
 router.post(
   '/dias/:dia_id/detalle',
   authenticate,
   authorizeRoles(...EDIT_ROLES),
+  validate(diaIdParamSchema, 'params'),
   validate(saveDiaMenuDetalleSchema),
   informeController.saveDiaMenuDetalle
 );

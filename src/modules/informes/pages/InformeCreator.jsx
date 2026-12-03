@@ -1,13 +1,12 @@
-import { useEffect, useState, useMemo, useContext } from 'react';
+import { useEffect, useState, useMemo, useContext, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  createInforme,
-  createInformeDia,
-  saveDiaMenuDetalle,
+  saveInformeCompleto,
   getPlatillos,
   getPlatilloDetalle,
   fetchEventById,
 } from '../services/api.js';
+import { prepareInformeCompletoDias } from './constructor/constructorUtils';
 import { useToast } from '../context/ToastContext.jsx';
 import { InformeActionsContext } from '../components/ReportsLayout.jsx';
 import {
@@ -72,12 +71,15 @@ export default function InformeCreator() {
   const toast = useToast();
 
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [saveError, setSaveError] = useState(null);
   const [informeId, setInformeId] = useState(null);
   const [platillos, setPlatillos] = useState([]);
   const [evento, setEvento] = useState(null);
   const [dias, setDias] = useState([crearDiaVacio()]);
   const [activeDay, setActiveDay] = useState(0);
+  const savingRef = useRef(false);
 
   useEffect(() => { if (id_ocupacion) loadInitialData(); }, []);
 
@@ -187,54 +189,48 @@ export default function InformeCreator() {
     }
   };
 
-  // ─── Guardar informe ───
+  // ─── Guardar informe (transacción atómica en backend) ───
   const handleSaveFullInforme = async () => {
-    setLoading(true);
-    try {
-      let targetId = informeId;
-      if (!targetId) {
-        const res = await createInforme(id_ocupacion);
-        targetId = res.id;
-        setInformeId(targetId);
-      }
+    if (savingRef.current) return;
+    setSaveError(null);
 
-      let diasGuardados = 0;
-      for (let i = 0; i < dias.length; i++) {
-        const dia = dias[i];
-        if (!dia.fecha) continue;
+    const prepared = prepareInformeCompletoDias(dias, (dia) => {
+      const catNombre = dia.platillo?.categoria_nombre || '';
+      const tc = mapCategoriaToTiempoComida(catNombre);
+      const itemsTc = (dia.selectedItems || []).map(() => tc);
 
-        const catNombre = dia.platillo?.categoria_nombre || '';
-        const tc = mapCategoriaToTiempoComida(catNombre);
-        const itemsTc = dia.selectedItems.map(() => tc);
-
-        const descripcionMontaje = JSON.stringify({
+      return {
+        menu_id: null,
+        descripcion_montaje: JSON.stringify({
           _v: 2,
           salon: dia.salon || '',
           horario: dia.horario || '',
           nombre_platillo: dia.platillo?.nombre_platillo || '',
           tiempo_comida: tc,
           items_tiempo_comida: itemsTc,
-        });
+        }),
+        comentario_menu: null,
+      };
+    });
 
-        const diaRes = await createInformeDia({
-          informe_id: targetId,
-          fecha_evento: dia.fecha,
-          menu_id: null,
-          descripcion_montaje: descripcionMontaje,
-        });
-        diasGuardados++;
+    if (!prepared.ok) {
+      setSaveError(prepared.error);
+      toast.error(prepared.error);
+      return;
+    }
 
-        if (dia.selectedItems.length > 0) {
-          await saveDiaMenuDetalle(diaRes.id, dia.selectedItems.map(item => ({
-            menu_item_id: null,
-            ingrediente_id: item.ingrediente_id,
-            opcion_id: item.opcion_id,
-            metodo_preparacion: item.metodo_preparacion,
-            cantidad_total: item.cantidad,
-            notas: item.notas || '',
-          })));
-        }
-      }
+    savingRef.current = true;
+    setSaving(true);
+    try {
+      const res = await saveInformeCompleto({
+        id_ocupacion,
+        source_informe_id: informeId || null,
+        dias: prepared.diasPayload,
+      });
+
+      const targetId = res.id;
+      const diasGuardados = res.total_dias || prepared.diasPayload.length;
+      setInformeId(targetId);
 
       toast.success(`¡Informe creado con éxito! (${diasGuardados} día(s) guardados)`, {
         action: {
@@ -245,10 +241,11 @@ export default function InformeCreator() {
       navigate(targetId ? `/informe/${targetId}` : '/kanban');
     } catch (err) {
       const msg = err.message || 'Error desconocido';
-      setError('Error al guardar el informe: ' + msg);
+      setSaveError('Error al guardar el informe: ' + msg);
       toast.error('Error al guardar el informe: ' + msg);
     } finally {
-      setLoading(false);
+      savingRef.current = false;
+      setSaving(false);
     }
   };
 
@@ -288,11 +285,39 @@ export default function InformeCreator() {
   // ═══════════════════════════════════════════════════════════════
   // RENDER
   // ═══════════════════════════════════════════════════════════════
-  if (error) return <p className="status-message status-error">{error}</p>;
+  if (error && !evento) return <p className="status-message status-error">{error}</p>;
   if (loading && !evento) return <p className="status-message">Cargando datos...</p>;
 
   return (
     <div className="informe-creator-pos">
+      {saveError && (
+        <div
+          role="alert"
+          style={{
+            margin: '10px 12px 0 12px',
+            background: '#fef2f2',
+            border: '1.5px solid #fecaca',
+            borderRadius: '10px',
+            padding: '10px 14px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            color: '#991b1b',
+            fontSize: '13px',
+          }}
+        >
+          <span>{saveError}</span>
+          <button
+            type="button"
+            onClick={() => setSaveError(null)}
+            aria-label="Cerrar aviso de error"
+            style={{ background: 'transparent', border: 'none', color: '#991b1b', cursor: 'pointer', padding: '2px' }}
+          >
+            <IconX size={14} />
+          </button>
+        </div>
+      )}
       {/* ─── PESTAÑAS DE DÍAS ─── */}
       <div className="pos-tabs">
         {dias.map((_, i) => (
@@ -506,11 +531,25 @@ export default function InformeCreator() {
                                     <input
                                       type="number"
                                       min="0"
+                                      max="99999999"
                                       step="0.1"
-                                      value={sel.cantidad}
+                                      value={sel.cantidad ?? 1}
                                       onChange={e => {
                                         const raw = e.target.value;
-                                        handleItemChange(comp.id, 'cantidad', raw === '' ? '' : parseFloat(raw) || 0);
+                                        if (raw === '') {
+                                          handleItemChange(comp.id, 'cantidad', '');
+                                          return;
+                                        }
+                                        const parsed = parseFloat(raw);
+                                        if (!Number.isFinite(parsed)) return;
+                                        handleItemChange(comp.id, 'cantidad', Math.min(99999999, Math.max(0, parsed)));
+                                      }}
+                                      onBlur={e => {
+                                        const raw = e.target.value;
+                                        const parsed = parseFloat(raw);
+                                        if (raw === '' || !Number.isFinite(parsed) || parsed < 0) {
+                                          handleItemChange(comp.id, 'cantidad', 1);
+                                        }
                                       }}
                                       className="pos-qty-input"
                                       title="Cantidad"
@@ -531,9 +570,9 @@ export default function InformeCreator() {
 
           {/* Botón guardar */}
           <div className="pos-actions">
-            <button onClick={handleSaveFullInforme} className="btn-success" disabled={loading} style={{ width: '100%' }}>
+            <button onClick={handleSaveFullInforme} className="btn-success" disabled={loading || saving} style={{ width: '100%' }}>
               <IconFileText size={16} />
-              {loading ? 'Guardando…' : 'Guardar Informe'}
+              {saving ? 'Guardando…' : 'Guardar Informe'}
             </button>
           </div>
         </div>

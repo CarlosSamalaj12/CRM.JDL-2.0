@@ -186,3 +186,129 @@ export function sumarDias(fechaStr, dias) {
   d.setDate(d.getDate() + dias);
   return d.toISOString().slice(0, 10);
 }
+
+const MAX_DECIMAL_10_2 = 99999999.99;
+
+export function isValidIsoCalendarDate(dateStr) {
+  const clean = String(dateStr || '').trim().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(clean)) return false;
+  const [y, m, d] = clean.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() + 1 === m &&
+    dt.getUTCDate() === d
+  );
+}
+
+/**
+ * Valida y normaliza días e ítems antes de enviar a POST /api/informes/completo.
+ * Retorna { ok: true, diasPayload } o { ok: false, error }.
+ */
+export function prepareInformeCompletoDias(dias, buildDayMeta) {
+  if (!Array.isArray(dias) || dias.length === 0) {
+    return { ok: false, error: 'Debes configurar al menos un día con fecha válida antes de guardar.' };
+  }
+
+  const diasPayload = [];
+  for (let i = 0; i < dias.length; i++) {
+    const dia = dias[i];
+    const rawFecha = String(dia?.fecha || '').trim();
+    if (!rawFecha) continue;
+
+    const fechaIso = rawFecha.slice(0, 10);
+    if (!isValidIsoCalendarDate(fechaIso)) {
+      return { ok: false, error: `La fecha del Día ${i + 1} (${rawFecha}) no es válida.` };
+    }
+
+    const rawItems = Array.isArray(dia.selectedItems) ? dia.selectedItems : [];
+    const normalizedItems = [];
+
+    for (let j = 0; j < rawItems.length; j++) {
+      const item = rawItems[j];
+      const itemLabel = item?.ingrediente_nombre || `ítem #${j + 1}`;
+      const ingId = Number(item?.ingrediente_id);
+      if (!Number.isSafeInteger(ingId) || ingId <= 0) {
+        return {
+          ok: false,
+          error: `Día ${i + 1}: el elemento "${itemLabel}" no tiene un ingrediente válido.`,
+        };
+      }
+
+      let opcId = null;
+      if (item?.opcion_id !== null && item?.opcion_id !== undefined && String(item.opcion_id).trim() !== '') {
+        const parsedOpc = Number(item.opcion_id);
+        if (!Number.isSafeInteger(parsedOpc) || parsedOpc <= 0) {
+          return {
+            ok: false,
+            error: `Día ${i + 1}: la opción seleccionada para "${itemLabel}" no es válida.`,
+          };
+        }
+        opcId = parsedOpc;
+      }
+
+      const rawQty = item?.cantidad;
+      let cantidad = 1;
+      if (rawQty !== '' && rawQty !== null && rawQty !== undefined) {
+        const parsedQty = Number(rawQty);
+        if (!Number.isFinite(parsedQty) || parsedQty < 0) {
+          return {
+            ok: false,
+            error: `Día ${i + 1}: la cantidad de "${itemLabel}" debe ser un número válido mayor o igual a 0.`,
+          };
+        }
+        if (parsedQty > MAX_DECIMAL_10_2) {
+          return {
+            ok: false,
+            error: `Día ${i + 1}: la cantidad de "${itemLabel}" excede el límite permitido.`,
+          };
+        }
+        cantidad = Math.round(parsedQty * 100) / 100;
+      }
+
+      const metodo = item?.metodo_preparacion ? String(item.metodo_preparacion).trim() : '';
+      if (metodo.length > 100) {
+        return {
+          ok: false,
+          error: `Día ${i + 1}: el método de preparación de "${itemLabel}" no puede exceder 100 caracteres.`,
+        };
+      }
+
+      normalizedItems.push({
+        menu_item_id: null,
+        ingrediente_id: ingId,
+        ingrediente_nombre: item?.ingrediente_nombre || null,
+        opcion_id: opcId,
+        opcion_nombre: item?.opcion_nombre || null,
+        metodo_preparacion: metodo || null,
+        cantidad_total: cantidad,
+        notas: item?.notas ? String(item.notas) : '',
+      });
+    }
+
+    const meta = buildDayMeta(dia, i);
+    const menuIdRaw = meta.menu_id;
+    const menuId =
+      menuIdRaw !== null && menuIdRaw !== undefined && String(menuIdRaw).trim() !== ''
+        ? Number(menuIdRaw)
+        : null;
+    if (menuId !== null && (!Number.isSafeInteger(menuId) || menuId <= 0)) {
+      return { ok: false, error: `Día ${i + 1}: el menú asignado no es válido.` };
+    }
+
+    diasPayload.push({
+      fecha_evento: fechaIso,
+      menu_id: menuId,
+      menu_nombre: meta.menu_nombre || null,
+      descripcion_montaje: meta.descripcion_montaje ?? null,
+      comentario_menu: meta.comentario_menu ?? null,
+      items: normalizedItems,
+    });
+  }
+
+  if (diasPayload.length === 0) {
+    return { ok: false, error: 'Debes configurar al menos un día con fecha válida antes de guardar.' };
+  }
+
+  return { ok: true, diasPayload };
+}

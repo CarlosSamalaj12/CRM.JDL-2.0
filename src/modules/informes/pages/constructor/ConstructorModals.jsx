@@ -82,7 +82,7 @@ export default function ConstructorModals({ agregarItem, cargarVersion, creating
               )}
 
               <label>Cantidad</label>
-              <input type="number" min="0.5" step="0.5" value={modalQty} onChange={e => setModalQty(e.target.value)} />
+              <input type="number" min="0.5" max="99999999" step="0.5" value={modalQty} onChange={e => setModalQty(e.target.value)} />
 
               <label>Notas</label>
               <input type="text" value={modalNotas} onChange={e => setModalNotas(e.target.value)} placeholder="Ej: Sin cebolla, bien cocido..." />
@@ -90,7 +90,11 @@ export default function ConstructorModals({ agregarItem, cargarVersion, creating
             <div className="pos-modal-footer">
               <button className="btn-secondary" onClick={() => setModalOpciones(null)}>Cancelar</button>
               <button className="btn-primary" onClick={() => {
-                agregarItem(modalOpciones, modalOpc || null, modalPrep, parseFloat(modalQty) || 1, modalNotas);
+                const parsedOpc = modalOpc !== '' && modalOpc !== null && modalOpc !== undefined ? Number(modalOpc) : null;
+                const safeOpc = Number.isSafeInteger(parsedOpc) && parsedOpc > 0 ? parsedOpc : null;
+                const parsedQty = parseFloat(modalQty);
+                const safeQty = Number.isFinite(parsedQty) && parsedQty > 0 ? Math.min(parsedQty, 99999999.99) : 1;
+                agregarItem(modalOpciones, safeOpc, String(modalPrep || '').trim().slice(0, 100), safeQty, modalNotas);
                 setModalOpciones(null);
               }}><IconCheckCircle size={14} /> Agregar</button>
             </div>

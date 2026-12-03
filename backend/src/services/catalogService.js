@@ -197,6 +197,17 @@ export async function deleteOpcionIngrediente(id) {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
+    const [[usage]] = await conn.query(
+      'SELECT COUNT(*) AS total FROM informe_dia_menu_detalle WHERE opcion_id = ?',
+      [id]
+    );
+    const totalEnInformes = Number(usage?.total || 0);
+    if (totalEnInformes > 0) {
+      throw createHttpError(
+        409,
+        `No se puede eliminar esta opción porque está siendo utilizada en ${totalEnInformes} registro(s) de informes.`
+      );
+    }
     await conn.query('UPDATE menu_items SET opcion_id = NULL WHERE opcion_id = ?', [id]);
     await conn.query('UPDATE platillo_componentes SET opcion_id = NULL WHERE opcion_id = ?', [id]);
     await conn.query('DELETE FROM cat_opciones_ingrediente WHERE id = ?', [id]);
