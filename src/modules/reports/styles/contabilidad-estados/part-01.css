@@ -152,13 +152,28 @@
   }
     .acct-secondary-filters-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(140px, 0.92fr)) minmax(190px, 1.32fr) repeat(3, minmax(145px, 1fr));
+    gap: 14px;
+    align-items: end;
+    width: 100%;
+    box-sizing: border-box;
+  }
+    @media (max-width: 1240px) {
+    .acct-secondary-filters-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+    @media (max-width: 920px) {
+    .acct-secondary-filters-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
     .acct-filter-group {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
+    min-width: 0;
+    width: 100%;
   }
     .acct-filter-group label {
     font-size: 10.5px;
@@ -166,16 +181,57 @@
     color: #64748b;
     text-transform: uppercase;
     letter-spacing: 0.04em;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
     .acct-filter-group input,
   .acct-filter-group select {
-    padding: 7px 10px !important;
-    border-radius: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    box-sizing: border-box !important;
+    padding: 0 12px !important;
+    border-radius: 10px !important;
     border: 1px solid #cbd5e1 !important;
-    font-size: 12px !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
     color: #0f172a !important;
     background: #ffffff !important;
-    min-height: 36px !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color-scheme: light;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+    .acct-filter-group select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 32px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 10px center !important;
+    background-size: 14px 14px !important;
+    cursor: pointer;
+  }
+    .acct-filter-group input:hover,
+  .acct-filter-group select:hover {
+    border-color: #94a3b8 !important;
+  }
+    .acct-filter-group input:focus,
+  .acct-filter-group select:focus {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
+    outline: none;
+  }
+    .acct-filter-group .bento-sel-container {
+    width: 100%;
+    min-width: 0;
+  }
+    .acct-filter-group .bento-sel-label {
+    font-size: 12.5px;
   }
     .acct-active-tags-row {
     display: flex;

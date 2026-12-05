@@ -1,4 +1,5 @@
-import { Hotel, Layers, Package, Utensils } from 'lucide-react';
+import { Home, Hotel, Package, Utensils } from 'lucide-react';
+import { computeEventCategoryBreakdown } from './contabilidadCategoryTotals';
 
 
 export function formatMoney(amount) {
@@ -114,53 +115,38 @@ export function getAccountToneStyles(tone) {
   }
 }
 
-export function categorizeQuoteItems(items = []) {
-  const sections = {
-    alimentosBebidas: { title: 'Alimentos & Bebidas', items: [], subtotal: 0, Icon: Utensils, color: '#0284c7' },
-    habitaciones: { title: 'Habitaciones / Hospedaje', items: [], subtotal: 0, Icon: Hotel, color: '#7c3aed' },
-    miscelaneos: { title: 'Misceláneos & Servicios del Evento', items: [], subtotal: 0, Icon: Package, color: '#16a34a' },
-    otros: { title: 'Otros Servicios', items: [], subtotal: 0, Icon: Layers, color: '#64748b' }
-  };
+const SECTION_ICON_MAP = {
+  alimentosBebidas: Utensils,
+  hospedajeJdl: Hotel,
+  hospedajeTerceros: Home,
+  miscelaneos: Package,
+};
 
-  const normalizeText = (str) => String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+export function categorizeQuoteItems(items = [], quoteOrOptions = null) {
+  const quote = quoteOrOptions && Array.isArray(quoteOrOptions.items)
+    ? quoteOrOptions
+    : { ...(quoteOrOptions || {}), items: Array.isArray(items) ? items : [] };
+  const breakdown = computeEventCategoryBreakdown(quote, {
+    fallbackTotalGtq: quoteOrOptions?.fallbackTotalGtq || 0,
+    fallbackExchangeRate: quoteOrOptions?.exchangeRate || 7.75,
+    eventDate: quoteOrOptions?.eventDate || '',
+  });
 
-  for (const item of items) {
-    const cat = normalizeText(item.category);
-    const name = normalizeText(item.name);
-    const qty = Number(item.qty || item.quantity || 1);
-    const price = Number(item.price || item.unitPrice || 0);
-    const total = Number(item.total || (qty * price));
-
-    const itemObj = { ...item, qty, price, total };
-
-    if (
-      cat.includes('alimento') || cat.includes('bebida') || cat.includes('comida') ||
-      cat.includes('menu') || cat.includes('catering') || cat.includes('bar') || cat.includes('coctel') ||
-      name.includes('alimento') || name.includes('bebida') || name.includes('menu') || name.includes('comida') ||
-      name.includes('descorche') || name.includes('plato') || name.includes('cena') || name.includes('almuerzo')
-    ) {
-      sections.alimentosBebidas.items.push(itemObj);
-      sections.alimentosBebidas.subtotal += total;
-    } else if (
-      cat.includes('habitacion') || cat.includes('hospedaje') || cat.includes('hotel') || cat.includes('alojamiento') ||
-      name.includes('habitacion') || name.includes('hospedaje') || name.includes('hotel') || name.includes('noche')
-    ) {
-      sections.habitaciones.items.push(itemObj);
-      sections.habitaciones.subtotal += total;
-    } else if (
-      cat.includes('miscelaneo') || cat.includes('salon') || cat.includes('mobiliario') ||
-      cat.includes('audio') || cat.includes('decoracion') || cat.includes('montaje') ||
-      name.includes('salon') || name.includes('silla') || name.includes('mesa') || name.includes('audio') ||
-      name.includes('luces') || name.includes('dj') || name.includes('decoracion')
-    ) {
-      sections.miscelaneos.items.push(itemObj);
-      sections.miscelaneos.subtotal += total;
-    } else {
-      sections.otros.items.push(itemObj);
-      sections.otros.subtotal += total;
-    }
+  const sections = {};
+  for (const sec of breakdown.sections) {
+    sections[sec.key] = {
+      key: sec.key,
+      title: sec.title,
+      items: sec.items,
+      subtotal: sec.subtotalGtq,
+      grossSubtotal: sec.grossGtq,
+      pct: sec.pct,
+      Icon: SECTION_ICON_MAP[sec.key] || Package,
+      color: sec.color,
+      softBg: sec.softBg,
+      border: sec.border,
+    };
   }
-
   return sections;
 }
 

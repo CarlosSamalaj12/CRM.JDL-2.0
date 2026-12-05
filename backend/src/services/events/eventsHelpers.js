@@ -1,11 +1,13 @@
 import pool from '../../config/db.js';
 
 export const HARD_BLOCK_STATUSES = ['Confirmado', 'Pre reserva'];
+export const BLOCKING_STATUSES = ['Confirmado', 'Pre reserva', 'Mantenimiento'];
 export const INTER_EVENT_BUFFER_MINUTES = 60;
 export const NON_CONFLICTING_DRAFT_STATUSES = new Set([
   'Cancelado',
   'Perdido',
   'Mantenimiento Realizado',
+  'Realizado',
 ]);
 
 export const TIENE_INFORME_DIA_SQL = `

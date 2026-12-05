@@ -199,7 +199,7 @@ export default function SettingsGlobalGoals({ inline, onBack }) {
   }
 
   return (
-    <div className="modalBackdrop" id="globalGoalsBackdrop" hidden onClick={(e) => { if (globalGoalsModalRef.current && !globalGoalsModalRef.current.contains(e.target)) handleClose(); }}>
+    <div className="modalBackdrop" id="globalGoalsBackdrop" hidden>
       <div ref={globalGoalsModalRef} className="modal" role="dialog" aria-modal="true" aria-labelledby="globalGoalsTitle">
         <div className="modalHeader">
           <div>

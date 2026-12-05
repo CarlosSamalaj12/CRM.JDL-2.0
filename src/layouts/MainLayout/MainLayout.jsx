@@ -397,7 +397,8 @@ export default function MainLayout() {
       await eventService.updateStatus(eventId, status, { applyToGroup: true });
     } catch (err) {
       console.error('Error actualizando estado:', err);
-      toast('Error al actualizar el estado');
+      const conflictMsg = err?.data?.message || err?.message || 'Error al actualizar el estado';
+      toast(conflictMsg);
       // Revertir trayendo únicamente esa reserva
       refreshEvent(eventId);
       throw err;

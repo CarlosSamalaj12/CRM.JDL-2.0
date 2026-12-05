@@ -17,20 +17,66 @@ function parseOptionalInt(value) {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
+function parseGoalTiers(raw) {
+  if (Array.isArray(raw)) return raw;
+  if (!raw || typeof raw !== 'string') return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function normalizeUserRow(u) {
+  const name = toStr(u.nombre || u.nombre_completo).trim();
+  const fullName = toStr(u.nombre_completo || u.nombre).trim();
+  return {
+    id: u.id,
+    nombre: name,
+    name,
+    fullName,
+    username: toStr(u.nombre_usuario).trim(),
+    email: toStr(u.email || u.correo).trim(),
+    phone: toStr(u.telefono).trim(),
+    rol: toStr(u.rol || 'vendedor').trim(),
+    role: toStr(u.rol || 'vendedor').trim(),
+    activo: Number(u.activo) !== 0 ? 1 : 0,
+    active: Number(u.activo) !== 0,
+    equipo_id: u.equipo_id ? Number(u.equipo_id) : null,
+    teamId: u.equipo_id ? Number(u.equipo_id) : null,
+    canAuthorizeDiscount: Number(u.puede_autorizar_descuento) === 1,
+    canUseChecklist: Number(u.puede_usar_checklist) === 1,
+    salesTargetEnabled: Number(u.influye_meta_ventas) === 1,
+    goalTiers: parseGoalTiers(u.tiers_comision_json),
+    avatar_data_url: u.avatar_data_url || null,
+    avatarDataUrl: u.avatar_data_url || '',
+    fecha_creacion: u.fecha_creacion || u.creado_en || null,
+  };
+}
+
 export async function listUsers() {
   const [rows] = await pool.query(
     `SELECT
        id,
        nombre,
+       nombre_completo,
+       nombre_usuario,
        correo AS email,
+       telefono,
        rol,
        activo,
+       equipo_id,
+       puede_autorizar_descuento,
+       puede_usar_checklist,
+       influye_meta_ventas,
+       tiers_comision_json,
        avatar_data_url,
        creado_en AS fecha_creacion
      FROM usuarios
-     ORDER BY nombre ASC`
+     ORDER BY COALESCE(NULLIF(nombre_completo, ''), nombre) ASC`
   );
-  return rows;
+  return rows.map(normalizeUserRow);
 }
 
 export async function getUserMedia(id) {

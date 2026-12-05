@@ -1,106 +1,199 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { ArrowLeft, Users, UserCheck, Shield, Layers } from 'lucide-react';
+import { getUsers, getEquipos } from '../../services/api.js';
+import socketService from '../../services/socketService.js';
+import { useDataSync } from '../../hooks/useDataSync.js';
 import SettingsUsers from './SettingsUsers';
 import SettingsEquipos from './SettingsEquipos';
 import UserModal from './UserModal';
 
 export default function SettingsUsuariosManager({ inline, onBack, initialTab = 'usuarios' }) {
   const [activeTab, setActiveTab] = useState(initialTab || 'usuarios'); // 'usuarios' | 'equipos'
+  const [users, setUsers] = useState([]);
+  const [equipos, setEquipos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [isLiveConnected, setIsLiveConnected] = useState(() => Boolean(socketService.getConnectionStatus?.()));
+
+  const fetchSummary = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
+    try {
+      const [usersData, teamsData] = await Promise.all([
+        getUsers().catch(() => null),
+        getEquipos().catch(() => null),
+      ]);
+      if (Array.isArray(usersData)) setUsers(usersData);
+      if (Array.isArray(teamsData)) setEquipos(teamsData);
+    } finally {
+      if (!silent) setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchSummary({ silent: false });
+  }, [fetchSummary]);
+
+  useEffect(() => {
+    socketService.connect();
+    setIsLiveConnected(Boolean(socketService.getConnectionStatus?.()));
+    const unsubConnect = socketService.on('connect', () => setIsLiveConnected(true));
+    const unsubDisconnect = socketService.on('disconnect', () => setIsLiveConnected(false));
+
+    const handleUsersUpdated = () => fetchSummary({ silent: true });
+    window.addEventListener('usersUpdated', handleUsersUpdated);
+
+    return () => {
+      unsubConnect();
+      unsubDisconnect();
+      window.removeEventListener('usersUpdated', handleUsersUpdated);
+    };
+  }, [fetchSummary]);
+
+  useDataSync('usuario', () => fetchSummary({ silent: true }));
+  useDataSync('equipo_trabajo', () => fetchSummary({ silent: true }));
+
+  const kpis = useMemo(() => {
+    const safeUsers = Array.isArray(users) ? users : [];
+    const safeTeams = Array.isArray(equipos) ? equipos : [];
+    const totalUsers = safeUsers.length;
+    const activeUsers = safeUsers.filter((u) => u.active !== false && Number(u.activo ?? 1) !== 0).length;
+    const activePct = totalUsers > 0 ? Math.round((activeUsers / totalUsers) * 100) : 0;
+    const adminAndSales = safeUsers.filter((u) => {
+      const r = String(u.role || u.rol || '').toLowerCase();
+      return r === 'admin' || r === 'vendedor';
+    }).length;
+    return {
+      totalUsers,
+      activeUsers,
+      activePct,
+      adminAndSales,
+      totalTeams: safeTeams.length,
+    };
+  }, [users, equipos]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, gap: '10px', width: '100%' }}>
-      {/* ── STICKY TOP HEADER WITH LIGHT BLUE SWITCHER ── */}
-      <div
-        style={{
-          flexShrink: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-          background: '#ffffff',
-          paddingBottom: '8px',
-          borderBottom: '1.5px solid #cbd5e1'
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+    <div className="ua-shell">
+      {/* ── CABECERA EJECUTIVA STITCH MCP ── */}
+      <div className="ua-header">
+        <div className="ua-header-top">
+          <div className="ua-header-left">
             {onBack && (
               <button
                 type="button"
-                className="settings-secondary-btn"
+                className="ua-back-btn"
                 onClick={onBack}
-                style={{ padding: '4px 10px', fontSize: '11.5px', background: '#ffffff', borderColor: '#cbd5e1', color: '#334155' }}
               >
-                ← Volver a Ajustes
+                <ArrowLeft size={14} strokeWidth={2.2} />
+                <span>Volver a Ajustes</span>
               </button>
             )}
-            <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#0f172a', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              Gestión de Accesos, Usuarios y Equipos
-            </h2>
+            <h2 className="ua-title">Gestión de Accesos, Usuarios y Equipos</h2>
+            <span className={`ua-live-pill ${isLiveConnected ? '' : 'is-offline'}`}>
+              <span className="ua-live-dot" />
+              <span>{isLiveConnected ? 'Sincronizado en vivo' : 'Reconectando...'}</span>
+            </span>
           </div>
 
-          {/* Switcher Limpio: Usuarios - Equipos */}
-          <div
-            style={{
-              display: 'inline-flex',
-              background: '#e0f2fe',
-              borderRadius: '10px',
-              padding: '4px',
-              gap: '4px',
-              border: '1px solid #bae6fd'
-            }}
-          >
+          <div className="ua-tab-switcher" role="tablist" aria-label="Secciones de accesos">
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'usuarios'}
+              className={`ua-tab-btn ${activeTab === 'usuarios' ? 'is-active' : ''}`}
               onClick={() => setActiveTab('usuarios')}
-              style={{
-                padding: '7px 22px',
-                fontSize: '13px',
-                fontWeight: 800,
-                borderRadius: '7px',
-                border: 'none',
-                cursor: 'pointer',
-                background: activeTab === 'usuarios' ? '#0284c7' : 'transparent',
-                color: activeTab === 'usuarios' ? '#ffffff' : '#0369a1',
-                boxShadow: activeTab === 'usuarios' ? '0 2px 6px rgba(2, 132, 199, 0.25)' : 'none',
-                transition: 'all 0.15s ease'
-              }}
             >
-              Usuarios
+              <Users size={15} strokeWidth={1.9} />
+              <span>Usuarios</span>
+              <span className="ua-tab-count">{kpis.totalUsers}</span>
             </button>
 
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'equipos'}
+              className={`ua-tab-btn ${activeTab === 'equipos' ? 'is-active' : ''}`}
               onClick={() => setActiveTab('equipos')}
-              style={{
-                padding: '7px 22px',
-                fontSize: '13px',
-                fontWeight: 800,
-                borderRadius: '7px',
-                border: 'none',
-                cursor: 'pointer',
-                background: activeTab === 'equipos' ? '#0284c7' : 'transparent',
-                color: activeTab === 'equipos' ? '#ffffff' : '#0369a1',
-                boxShadow: activeTab === 'equipos' ? '0 2px 6px rgba(2, 132, 199, 0.25)' : 'none',
-                transition: 'all 0.15s ease'
-              }}
             >
-              Equipos
+              <Layers size={15} strokeWidth={1.9} />
+              <span>Equipos</span>
+              <span className="ua-tab-count">{kpis.totalTeams}</span>
             </button>
           </div>
         </div>
 
-        <p style={{ fontSize: '11.5px', color: '#64748b', margin: '0' }}>
+        <p className="ua-subtitle">
           {activeTab === 'usuarios'
-            ? 'Administra las cuentas de usuario, asigna roles (Admin, Vendedor, Recepcionista) y controla accesos.'
-            : 'Organiza el equipo en áreas de trabajo (ej: Bodega, Contabilidad, Ventas) para asignación de tareas.'}
+            ? 'Administra las cuentas de usuario, asigna roles operativos, permisos especiales y controla accesos en tiempo real.'
+            : 'Organiza al personal en áreas operativas (Bodega, Contabilidad, Ventas, Mantenimiento) para asignación de tareas.'}
         </p>
       </div>
 
-      {/* ── TAB CONTENT (EXCLUSIVO 1 TABLA A LA VEZ CON SCROLL INTERNO) ── */}
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      {/* ── FILA DE 4 KPIs EJECUTIVOS ── */}
+      <div className="ua-kpi-grid">
+        <div className="ua-kpi-card">
+          <div className="ua-kpi-icon ua-kpi-icon--blue">
+            <Users size={18} strokeWidth={1.8} />
+          </div>
+          <div className="ua-kpi-body">
+            <span className="ua-kpi-label">Total Usuarios</span>
+            <div className="ua-kpi-value-row">
+              <span className="ua-kpi-value">{loading && kpis.totalUsers === 0 ? '—' : kpis.totalUsers}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="ua-kpi-card">
+          <div className="ua-kpi-icon ua-kpi-icon--emerald">
+            <UserCheck size={18} strokeWidth={1.8} />
+          </div>
+          <div className="ua-kpi-body">
+            <span className="ua-kpi-label">Usuarios Activos</span>
+            <div className="ua-kpi-value-row">
+              <span className="ua-kpi-value">{loading && kpis.totalUsers === 0 ? '—' : kpis.activeUsers}</span>
+              {kpis.totalUsers > 0 && <span className="ua-kpi-sub">{kpis.activePct}%</span>}
+            </div>
+          </div>
+        </div>
+
+        <div className="ua-kpi-card">
+          <div className="ua-kpi-icon ua-kpi-icon--indigo">
+            <Shield size={18} strokeWidth={1.8} />
+          </div>
+          <div className="ua-kpi-body">
+            <span className="ua-kpi-label">Admin y Ventas</span>
+            <div className="ua-kpi-value-row">
+              <span className="ua-kpi-value">{loading && kpis.totalUsers === 0 ? '—' : kpis.adminAndSales}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="ua-kpi-card">
+          <div className="ua-kpi-icon ua-kpi-icon--sky">
+            <Layers size={18} strokeWidth={1.8} />
+          </div>
+          <div className="ua-kpi-body">
+            <span className="ua-kpi-label">Equipos de Trabajo</span>
+            <div className="ua-kpi-value-row">
+              <span className="ua-kpi-value">{loading && kpis.totalTeams === 0 ? '—' : kpis.totalTeams}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── CONTENIDO DE PESTAÑA ACTIVA ── */}
+      <div className="ua-content-area">
         {activeTab === 'usuarios' ? (
-          <SettingsUsers />
+          <SettingsUsers
+            externalUsers={users}
+            externalEquipos={equipos}
+            externalLoading={loading}
+            onRequestRefresh={() => fetchSummary({ silent: true })}
+          />
         ) : (
-          <SettingsEquipos />
+          <SettingsEquipos
+            externalEquipos={equipos}
+            externalLoading={loading}
+            onRequestRefresh={() => fetchSummary({ silent: true })}
+          />
         )}
       </div>
 

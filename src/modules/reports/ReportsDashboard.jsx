@@ -16,7 +16,6 @@ import {
   IconBuilding,
   IconKanban,
   IconDownload,
-  IconChevronLeft,
   IconTrash
 } from './dashboard/dashboardHelpers';
 import DashboardGoalsBentoGrid from './dashboard/DashboardGoalsBentoGrid';
@@ -86,7 +85,11 @@ export default function ReportsDashboard({ onClose }) {
         const { from, to } = getDateRange();
         const res = await getHabitacionesApi({ desde: from, hasta: to, estado: 'Confirmada' });
         if (!isCancelled) {
-          const sum = (res?.reservas || []).reduce((acc, r) => acc + Number(r.monto_total || 0), 0);
+          const sum = (res?.reservas || []).reduce((acc, r) => {
+            const checkIn = String(r.fecha_check_in || '').trim().slice(0, 10);
+            if (!checkIn || (from && checkIn < from) || (to && checkIn > to)) return acc;
+            return acc + Number(r.monto_total || 0);
+          }, 0);
           setHabitacionesTotal(sum);
         }
       } catch (err) {
@@ -554,11 +557,14 @@ export default function ReportsDashboard({ onClose }) {
           </button>
           <button
             type="button"
-            className="reports-btn-back rd-btn"
+            className="reports-btn-back"
             onClick={() => { if (onClose) onClose(); else navigate(-1); }}
             title="Volver a la selección de reportes"
           >
-            <IconChevronLeft size={16} />
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
             <span>Volver a Reportes</span>
           </button>
         </div>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
-import { loadState as loadCrmState, invalidateStateCache } from '../../services/stateService';
-import { getEquipos, updateUserEquipo, updateUser, createUser, deleteUser, toggleUserActive, api } from '../../services/api.js';
+import { invalidateStateCache } from '../../services/stateService';
+import { getUsers, getEquipos, updateUserEquipo, updateUser, createUser, api } from '../../services/api.js';
 import toast from 'react-hot-toast';
 
 const ROLE_LABELS = {
@@ -39,6 +39,8 @@ export default function UserModal({ onClose }) {
   const [canUseChecklist, setCanUseChecklist] = useState(false);
 
   const [isOpen, setIsOpen] = useState(false);
+  const backdropRef = useRef(null);
+  const hydratedUserIdRef = useRef('');
 
   const formatNumberWithCommas = (value) => {
     if (value === null || value === undefined || value === '') return '';
@@ -63,14 +65,13 @@ export default function UserModal({ onClose }) {
 
   const fetchUsers = async () => {
     try {
-      setLoading(true);
-      const state = await loadCrmState();
-      const allUsers = state?.users || [];
-      setUsers(allUsers);
+      const allUsers = await getUsers();
+      const safeList = Array.isArray(allUsers) ? allUsers : [];
+      setUsers(safeList);
+      return safeList;
     } catch (err) {
-      console.error('Error fetching users from state:', err);
-    } finally {
-      setLoading(false);
+      console.error('Error fetching users:', err);
+      return [];
     }
   };
 
@@ -85,6 +86,7 @@ export default function UserModal({ onClose }) {
   };
 
   function resetForm() {
+    hydratedUserIdRef.current = '';
     setSelectedUserId('');
     setFullName('');
     setEmail('');
@@ -106,13 +108,14 @@ export default function UserModal({ onClose }) {
 
   useEffect(() => {
     const handleOpenAddUser = () => {
-      setIsOpen(true);
       resetForm();
+      setIsOpen(true);
       fetchUsers();
       loadEquipos();
     };
 
     const handleEditUser = (e) => {
+      hydratedUserIdRef.current = '';
       setIsOpen(true);
       if (e.detail && e.detail.userId) {
         setSelectedUserId(e.detail.userId);
@@ -124,56 +127,60 @@ export default function UserModal({ onClose }) {
     window.addEventListener('openAddUser', handleOpenAddUser);
     window.addEventListener('editUser', handleEditUser);
 
-    fetchUsers();
-    loadEquipos();
-
     return () => {
       window.removeEventListener('openAddUser', handleOpenAddUser);
       window.removeEventListener('editUser', handleEditUser);
     };
   }, []);
 
-  // When a user is selected to be edited
+  // Hidratar formulario una sola vez por sesión de edición (sin sobrescribir cambios en curso si users se refresca)
   useEffect(() => {
     let cancelled = false;
+    if (!isOpen) return undefined;
+
     if (selectedUserId) {
-      const user = users.find(u => u.id === selectedUserId);
+      if (hydratedUserIdRef.current === selectedUserId) return undefined;
+      const user = users.find((u) => u.id === selectedUserId);
       if (user) {
+        hydratedUserIdRef.current = selectedUserId;
         setFullName(user.fullName || user.name || '');
         setEmail(user.email || '');
         setPhone(user.phone || '');
-        setRole(user.role || 'vendedor');
-        setActive(user.active !== false);
+        setRole(user.role || user.rol || 'vendedor');
+        setActive(user.active !== false && Number(user.activo ?? 1) !== 0);
         setSalesTargetEnabled(user.salesTargetEnabled === true);
-        setGoalTiers(user.goalTiers || []);
+        setGoalTiers(Array.isArray(user.goalTiers) ? user.goalTiers : []);
         setCanAuthorizeDiscount(user.canAuthorizeDiscount === true);
         setCanUseChecklist(user.canUseChecklist === true);
-        setAvatarDataUrl('');
+        setAvatarDataUrl(user.avatarDataUrl || '');
         setSignatureDataUrl('');
         setTeamId(user.teamId ? String(user.teamId) : '');
 
         // Fetch avatar and signature on demand
         api.get(`/api/usuarios/${selectedUserId}/media`)
-          .then(res => {
+          .then((res) => {
             if (cancelled) return;
             if (res) {
               setAvatarDataUrl(res.avatar_data_url || '');
               setSignatureDataUrl(res.firma_data_url || '');
             }
           })
-          .catch(err => {
+          .catch((err) => {
             console.error('Error fetching user media in UserModal:', err);
           });
       }
-    } else {
-      resetForm();
     }
     return () => {
       cancelled = true;
     };
-  }, [selectedUserId, users]);
+  }, [isOpen, selectedUserId, users]);
 
   const handleClose = () => {
+    const backdrop = backdropRef.current;
+    if (backdrop) {
+      backdrop.hidden = true;
+    }
+    hydratedUserIdRef.current = '';
     setIsOpen(false);
     if (onClose) onClose();
   };
@@ -389,10 +396,9 @@ export default function UserModal({ onClose }) {
 
   return ReactDOM.createPortal(
     <div
+      ref={backdropRef}
+      hidden={!isOpen}
       className="settings-user-modal-overlay"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) handleClose();
-      }}
     >
       <div className="settings-user-modal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
         {/* CABECERA DINÁMICA */}

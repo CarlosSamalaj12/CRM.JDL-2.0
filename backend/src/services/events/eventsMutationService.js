@@ -1,6 +1,9 @@
 import { applyInformeResolutionsInternal } from '../informeService.js';
 import { asSafeDate, asSafeTime, createHttpError, stripSlotSuffix, toIsoDate, toStr, touchPosiblesVentasSeguimiento } from './eventsHelpers.js';
-import { evaluateSlotsConflictsAgainstDb } from './eventsConflictAndReservationService.js';
+import {
+  evaluateSlotsConflictsAgainstDb,
+  validateStatusTransitionConflicts,
+} from './eventsConflictAndReservationService.js';
 import pool from '../../config/db.js';
 import { saveEventQuote } from '../eventsQuoteService.js';
 
@@ -424,19 +427,41 @@ export async function updateEvent(id, body = {}, user = null) {
       const incomingIds = expanded.map((s) => toStr(s?.id)).filter(Boolean);
       if (incomingIds.length > 0) {
         const placeholders = incomingIds.map(() => '?').join(',');
-        await conn.query(
-          `DELETE FROM eventos WHERE (id_grupo = ? OR id = ?) AND id NOT IN (${placeholders})`,
-          [groupId, groupId, ...incomingIds]
-        );
+        if (baseId) {
+          await conn.query(
+            `DELETE FROM eventos WHERE (id_grupo = ? OR id = ? OR id = ? OR id LIKE CONCAT(?, '_%')) AND id NOT IN (${placeholders})`,
+            [groupId, groupId, baseId, baseId, ...incomingIds]
+          );
+        } else {
+          await conn.query(
+            `DELETE FROM eventos WHERE (id_grupo = ? OR id = ?) AND id NOT IN (${placeholders})`,
+            [groupId, groupId, ...incomingIds]
+          );
+        }
+        try {
+          await conn.query(
+            `DELETE FROM reserva_salones_fechas WHERE reserva_id = ? AND id NOT IN (${placeholders})`,
+            [baseId || groupId, ...incomingIds]
+          );
+        } catch {
+          // table may not exist in older schemas
+        }
       }
     }
 
     if (!hasScheduleOrSalonFields) {
       const safeStatus = toStr(eventData?.status);
       if (safeStatus) {
+        const { resolvedGroupId } = await validateStatusTransitionConflicts(
+          conn,
+          rawId,
+          baseId,
+          safeStatus,
+          { updateAllSlots: true, groupId }
+        );
         await conn.query(
-          `UPDATE eventos SET estado = ? WHERE id = ? OR id_grupo = ? OR id LIKE CONCAT(?, '_%')`,
-          [safeStatus, rawId, groupId, baseId]
+          `UPDATE eventos SET estado = ? WHERE id = ? OR id = ? OR id_grupo = ? OR id_grupo = ? OR id LIKE CONCAT(?, '_%')`,
+          [safeStatus, rawId, baseId, groupId, resolvedGroupId || groupId, baseId]
         );
       }
     } else {

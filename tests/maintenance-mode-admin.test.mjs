@@ -50,4 +50,35 @@ describe('Sistema de Mantenimiento y Acceso de Administrador JDL-ADMIN-2026', ()
     assert.ok(stateServiceCode.includes('export async function disableMaintenanceApi'), 'stateService debe exportar disableMaintenanceApi');
     assert.ok(stateServiceCode.includes('/api/maintenance/disable'), 'disableMaintenanceApi debe llamar a /api/maintenance/disable');
   });
+
+  it('Un código admin erróneo en evento de fecha pasada o mantenimiento NO cierra sesión ni redirige al login', () => {
+    const apiCode = fs.readFileSync(path.join(rootDir, 'src/services/api.js'), 'utf-8');
+    const maintSvcCode = fs.readFileSync(path.join(rootDir, 'src/services/maintenanceService.js'), 'utf-8');
+    const ctrlCode = fs.readFileSync(path.join(rootDir, 'backend/src/controllers/systemController.js'), 'utf-8');
+    const formUtilsCode = fs.readFileSync(
+      path.join(rootDir, 'src/modules/calendar/components/reservationForm/reservationFormUtils.js'),
+      'utf-8'
+    );
+
+    assert.ok(
+      apiCode.includes("skipUnauthorizedRedirect || errorBody?.code === 'INVALID_ADMIN_CODE'"),
+      'api.js debe omitir onUnauthorized() cuando skipUnauthorizedRedirect=true o code=INVALID_ADMIN_CODE'
+    );
+    assert.ok(
+      maintSvcCode.includes("'/api/maintenance/verify-code', { code }, { skipUnauthorizedRedirect: true }"),
+      'verifyMaintenanceCodeApi debe pasar skipUnauthorizedRedirect: true'
+    );
+    assert.ok(
+      maintSvcCode.includes("'/api/maintenance/disable', { code }, { skipUnauthorizedRedirect: true }"),
+      'disableMaintenanceApi debe pasar skipUnauthorizedRedirect: true'
+    );
+    assert.ok(
+      ctrlCode.includes("code: 'INVALID_ADMIN_CODE'"),
+      'systemController debe etiquetar el 401 de código admin con code: INVALID_ADMIN_CODE'
+    );
+    assert.ok(
+      formUtilsCode.includes('Contraseña incorrecta'),
+      'reservationFormUtils debe informar que la contraseña/código es incorrecto'
+    );
+  });
 });

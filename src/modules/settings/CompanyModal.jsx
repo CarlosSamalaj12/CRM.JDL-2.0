@@ -205,7 +205,7 @@ export default function CompanyModal({ onClose }) {
   };
 
   return (
-    <div className="modalBackdrop" id="companyBackdrop" hidden onClick={(e) => { if (companyModalRef.current && !companyModalRef.current.contains(e.target)) handleClose(); }}>
+    <div className="modalBackdrop" id="companyBackdrop" hidden>
       <div ref={companyModalRef} className="modal" role="dialog" aria-modal="true" aria-labelledby="companyTitle">
         <div className="modalHeader">
           <div>

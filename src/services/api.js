@@ -21,12 +21,13 @@ class ApiClient {
   }
 
   async request(endpoint, options = {}) {
+    const { skipUnauthorizedRedirect = false, ...fetchOptions } = options;
     const url = `${this.baseUrl}${endpoint}`;
     const headers = {
-      ...options.headers,
+      ...fetchOptions.headers,
     };
 
-    const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+    const isFormData = typeof FormData !== 'undefined' && fetchOptions.body instanceof FormData;
     if (!isFormData && !headers['Content-Type']) {
       headers['Content-Type'] = 'application/json';
     }
@@ -37,7 +38,7 @@ class ApiClient {
     }
 
     try {
-      const response = await fetch(url, { ...options, headers });
+      const response = await fetch(url, { ...fetchOptions, headers });
 
       if (response.status === 304) {
         return null;
@@ -48,6 +49,13 @@ class ApiClient {
         if (errorBody?.code === 'VERSION_MISMATCH' && this.onUnauthorized) {
           this.onUnauthorized(errorBody);
           throw new ApiError(errorBody.message || 'Sesión expirada', 401, 'VERSION_MISMATCH');
+        }
+        if (skipUnauthorizedRedirect || errorBody?.code === 'INVALID_ADMIN_CODE') {
+          throw new ApiError(
+            errorBody.message || 'Código o contraseña incorrecta',
+            401,
+            errorBody?.code || 'AUTH_ERROR'
+          );
         }
         const currentToken = localStorage.getItem('token');
         if (this.token && currentToken && this.token !== currentToken) {
@@ -157,9 +165,14 @@ function ensureApiToken() {
   }
 }
 
+export async function getUsers() {
+  ensureApiToken();
+  return api.get('/api/users', { _t: Date.now() });
+}
+
 export async function getEquipos() {
   ensureApiToken();
-  return api.get('/api/equipos');
+  return api.get('/api/equipos', { _t: Date.now() });
 }
 
 export async function createEquipo(data) {

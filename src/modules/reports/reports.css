@@ -8,4 +8,6 @@
 @import './styles/contabilidad-estados.css';
 @import './styles/ventas-habitaciones.css';
 @import './styles/metas-buttons.css';
+@import './styles/ingresos-categorias.css';
+@import './styles/contabilidad-event-statement.css';
 @import './styles/mobile-unified-subreports.css';

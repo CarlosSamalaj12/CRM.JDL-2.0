@@ -5,7 +5,6 @@ import ReactDOM from 'react-dom';
 export default function ChecklistSubModals({ cancelTplChange, confirmTplChange, currentUser, handlePinSubmit, pinError, pinInput, setPinDisplay, setPinError, setPinInput, setShowPinDialog, showPinDialog, tplConfirm }) {
     const pinDialogContent = showPinDialog ? (
     <div
-      onClick={() => { setShowPinDialog(false); setPinError(''); setPinInput(''); setPinDisplay(''); }}
       style={{
         position: 'fixed', inset: 0, zIndex: 1000001,
         background: 'rgba(15,23,42,0.65)',

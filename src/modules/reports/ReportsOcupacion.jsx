@@ -110,8 +110,8 @@ export default function ReportsOcupacion({ onClose }) {
   });
 
   // Filtro de estado: multi-selección. Vacío = sin filtro (mostrar todos).
-  // Default igual al comportamiento previo: solo Pre reserva + Confirmado.
-  const [statusFilter, setStatusFilter] = useState(new Set([STATUS.PRERESERVA, STATUS.CONFIRMADO]));
+  // Por defecto muestra únicamente eventos Confirmados; el usuario puede sumar otros estados manualmente.
+  const [statusFilter, setStatusFilter] = useState(new Set([STATUS.CONFIRMADO]));
 
   const weekDays = useMemo(() => {
     const start = new Date(currentWeekStart + 'T00:00:00');
@@ -278,8 +278,11 @@ export default function ReportsOcupacion({ onClose }) {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <ReportInfo reportKey="ocupacion" />
-          <button className="reports-btn-back btn-exit" type="button" onClick={onClose} title="Volver a la selección de reportes">
-            <IconChevronLeft size={16} />
+          <button className="reports-btn-back" type="button" onClick={onClose} title="Volver a la selección de reportes">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
             <span>Volver a Reportes</span>
           </button>
         </div>

@@ -95,14 +95,6 @@ function IconDownload({ size = 14, color = 'currentColor' }) {
   );
 }
 
-function IconChevronLeft({ size = 14, color = 'currentColor' }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="15 18 9 12 15 6" />
-    </svg>
-  );
-}
-
 function getLocalDateStr(d) {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -642,12 +634,15 @@ th.right{text-align:right}</style></head><body>
           <ReportInfo reportKey="comisiones" />
 
           <button
-            className="reports-btn-back btn-exit"
+            className="reports-btn-back"
             type="button"
             onClick={onClose}
             title="Volver a la selección de reportes"
           >
-            <IconChevronLeft size={16} />
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
             <span>Volver a Reportes</span>
           </button>
         </div>

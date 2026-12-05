@@ -16,6 +16,7 @@ function handleError(res, error, fallbackMessage) {
 
 export async function getUsers(_req, res, next) {
   try {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     const rows = await userService.listUsers();
     return res.json(rows);
   } catch (error) {

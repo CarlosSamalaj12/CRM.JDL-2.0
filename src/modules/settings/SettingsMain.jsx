@@ -78,8 +78,8 @@ export default function SettingsMain() {
               <div className="reports-subtitle">Solo accesible por administradores</div>
             </div>
           </div>
-          <button className="btn-exit" type="button" onClick={() => navigate('/calendar')}>
-            <ArrowLeft size={16} />
+          <button className="reports-btn-back" type="button" onClick={() => navigate('/calendar')}>
+            <ArrowLeft size={16} strokeWidth={2.2} />
             <span>Volver</span>
           </button>
         </div>
@@ -157,8 +157,8 @@ export default function SettingsMain() {
           <div className="reports-subtitle">{subtitle || 'Ajustes del sistema'}</div>
         </div>
       </div>
-      <button className="btn-exit" type="button" onClick={closeView}>
-        <ArrowLeft size={16} />
+      <button className="reports-btn-back" type="button" onClick={closeView}>
+        <ArrowLeft size={16} strokeWidth={2.2} />
         <span>Volver</span>
       </button>
     </div>

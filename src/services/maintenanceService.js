@@ -16,7 +16,7 @@ export async function getMaintenanceStatusApi() {
  */
 export async function disableMaintenanceApi(code) {
   try {
-    return await api.post('/api/maintenance/disable', { code });
+    return await api.post('/api/maintenance/disable', { code }, { skipUnauthorizedRedirect: true });
   } catch (err) {
     if (err?.status === 404) {
       return api.put('/api/settings/maintenanceMode', { value: false });
@@ -30,7 +30,7 @@ export async function disableMaintenanceApi(code) {
  */
 export async function verifyMaintenanceCodeApi(code) {
   try {
-    await api.post('/api/maintenance/verify-code', { code });
+    await api.post('/api/maintenance/verify-code', { code }, { skipUnauthorizedRedirect: true });
     return true;
   } catch {
     return false;

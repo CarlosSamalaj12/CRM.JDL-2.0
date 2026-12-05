@@ -240,7 +240,7 @@ export default function ContabilidadDesktopView({ accounts, allAccounts, applied
             />
           </div>
 
-          <div className="acct-filter-group" style={{ minWidth: '200px' }}>
+          <div className="acct-filter-group acct-filter-group--seller">
             <label>Vendedor</label>
             <BentoSelect
               value={sellerFilter}
@@ -255,7 +255,6 @@ export default function ContabilidadDesktopView({ accounts, allAccounts, applied
               searchPlaceholder="Buscar vendedor..."
               headerTitle="VENDEDORES"
               kind="user"
-              minWidth={190}
             />
           </div>
 
@@ -334,7 +333,21 @@ export default function ContabilidadDesktopView({ accounts, allAccounts, applied
               </span>
             )}
 
-            {!appliedSearch && !sellerFilter && !dateFrom && !dateTo && statusTab === 'ALL' && (
+            {salonFilter && (
+              <span className="acct-tag-pill">
+                Salón: {salonFilter}
+                <button type="button" onClick={() => setSalonFilter('')}><X size={11} /></button>
+              </span>
+            )}
+
+            {institutionTypeFilter && (
+              <span className="acct-tag-pill">
+                Institución: {institutionTypeFilter}
+                <button type="button" onClick={() => setInstitutionTypeFilter('')}><X size={11} /></button>
+              </span>
+            )}
+
+            {!appliedSearch && !sellerFilter && !dateFrom && !dateTo && statusTab === 'ALL' && !salonFilter && !institutionTypeFilter && (
               <span style={{ fontSize: '11px', color: '#94a3b8', fontStyle: 'italic' }}>Ninguno (Mostrando cartera completa)</span>
             )}
           </div>

@@ -9,6 +9,7 @@ import conflictService from '../../../services/conflictService';
 import api from '../../../services/api';
 import { getSettingApi } from '../../../services/stateService';
 import { reservationKeyFromEvent, isEventSeriesInPast, getSeriesForEvent } from '../../../utils/eventSeriesInPast';
+import { formatLocalIsoDate, syncSlotsWithGlobalDateChange, syncGlobalDatesFromSlots } from '../../../utils/reservationDateSync';
 import AppointmentModal from './AppointmentModal';
 import HistoryPanel from './HistoryPanel';
 import QuoteModal from './QuoteModal';
@@ -125,19 +126,23 @@ export default function ReservationForm() {
     if (isNaN(start.getTime())) return;
 
     if (preset === 'same_day') {
-      setFormData(prev => ({ ...prev, endDate: prev.date }));
-      setSlots(prev => prev.map(s => ({ ...s, dateStart: formData.date, dateEnd: formData.date })));
+      const { nextDate, nextEndDate, nextSlots } = syncSlotsWithGlobalDateChange(formData, slots, 'endDate', formData.date);
+      setFormData(prev => ({ ...prev, date: nextDate, endDate: nextEndDate }));
+      setSlots(nextSlots);
     } else if (preset === 'weekend') {
       const end = new Date(start);
       end.setDate(end.getDate() + 2);
-      const endStr = end.toISOString().slice(0, 10);
-      setFormData(prev => ({ ...prev, endDate: endStr }));
-      setSlots(prev => prev.map(s => ({ ...s, dateStart: formData.date, dateEnd: endStr })));
+      const endStr = formatLocalIsoDate(end);
+      const { nextDate, nextEndDate, nextSlots } = syncSlotsWithGlobalDateChange(formData, slots, 'endDate', endStr);
+      setFormData(prev => ({ ...prev, date: nextDate, endDate: nextEndDate }));
+      setSlots(nextSlots);
     } else if (preset === 'teardown') {
       const curEnd = formData.endDate ? new Date(formData.endDate + 'T00:00:00') : new Date(start);
       curEnd.setDate(curEnd.getDate() + 1);
-      const endStr = curEnd.toISOString().slice(0, 10);
-      setFormData(prev => ({ ...prev, endDate: endStr }));
+      const endStr = formatLocalIsoDate(curEnd);
+      const { nextDate, nextEndDate, nextSlots } = syncSlotsWithGlobalDateChange(formData, slots, 'endDate', endStr);
+      setFormData(prev => ({ ...prev, date: nextDate, endDate: nextEndDate }));
+      setSlots(nextSlots);
     }
   };
 
@@ -279,6 +284,9 @@ export default function ReservationForm() {
       const evGroupBase = stripSuffix(evGroupId);
       if (selfKeys.has(evId) || (evBase && selfKeys.has(evBase))) return false;
       if (evGroupId && (selfKeys.has(evGroupId) || (evGroupBase && selfKeys.has(evGroupBase)))) return false;
+      for (const selfKey of selfKeys) {
+        if (evId.startsWith(`${selfKey}_`)) return false;
+      }
       return true;
     });
   }, [events, id, currentEventMeta, formData.groupId]);
@@ -567,17 +575,17 @@ export default function ReservationForm() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
     if (name === 'date' || name === 'endDate') {
-      const dateVal = name === 'date' ? value : formData.date;
-      const endVal = name === 'endDate' ? value : formData.endDate;
-      const newSlots = slots.map(s => ({
-        ...s,
-        dateStart: s.dateStart || dateVal,
-        dateEnd: s.dateEnd || endVal
+      const { nextDate, nextEndDate, nextSlots } = syncSlotsWithGlobalDateChange(formData, slots, name, value);
+      setFormData(prev => ({
+        ...prev,
+        date: nextDate,
+        endDate: nextEndDate,
       }));
-      setSlots(newSlots);
+      setSlots(nextSlots);
+      return;
     }
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
   const syncEventPaxFromSlots = useCallback(() => {
@@ -677,31 +685,26 @@ export default function ReservationForm() {
     } else {
       newSlots = slots.map((s, i) => i === index ? { ...s, [field]: val } : s);
     }
-    setSlots(newSlots);
+    let finalSlots = newSlots;
+    if (field === 'salon' || field === 'startTime' || field === 'endTime' || field === 'dateStart' || field === 'dateEnd') {
+      const { normalizedSlots, nextFormPatch } = syncGlobalDatesFromSlots(formData, newSlots, index, field);
+      finalSlots = normalizedSlots;
+      setFormData(prev => ({
+        ...prev,
+        ...nextFormPatch,
+      }));
+    }
+    setSlots(finalSlots);
     if (field === 'pax') {
       if (formData.paxCompartido === true) {
         setFormData(prev => ({ ...prev, pax: val }));
       } else if (formData.paxCompartido === 'principal' || formData.paxCompartido === 2) {
-        const principalSlot = newSlots.find(s => s.isPrincipal === true) || newSlots[0];
+        const principalSlot = finalSlots.find(s => s.isPrincipal === true) || finalSlots[0];
         const pPax = principalSlot ? Number(principalSlot.pax || 0) : 0;
         setFormData(prev => ({ ...prev, pax: pPax > 0 ? pPax : '' }));
       } else {
-        const total = newSlots.reduce((acc, slot) => acc + Math.max(0, Number(slot?.pax || 0)), 0);
+        const total = finalSlots.reduce((acc, slot) => acc + Math.max(0, Number(slot?.pax || 0)), 0);
         setFormData(prev => ({ ...prev, pax: total > 0 ? total : '' }));
-      }
-    }
-    if (field === 'salon' || field === 'startTime' || field === 'endTime' || field === 'dateStart' || field === 'dateEnd') {
-      // Sincronizar formData con el slot marcado como principal (no solo con el index 0)
-      const principal = newSlots.find((s) => s.isPrincipal === true) || newSlots[0];
-      if (principal) {
-        setFormData(prev => ({
-          ...prev,
-          startTime: principal.startTime || prev.startTime,
-          endTime: principal.endTime || prev.endTime,
-          salon: principal.salon || prev.salon,
-          date: principal.dateStart || prev.date,
-          endDate: principal.dateEnd || principal.dateStart || prev.endDate,
-        }));
       }
     }
   };

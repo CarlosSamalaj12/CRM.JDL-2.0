@@ -151,8 +151,9 @@ export default function HabitacionesModule() {
     const searchParam = f.searchQuery !== undefined ? f.searchQuery : searchQuery;
 
     try {
+      const hasCustomRange = Boolean(desdeParam || hastaParam);
       const res = await getHabitacionesApi({
-        mes: mesParam || undefined,
+        mes: !hasCustomRange && mesParam ? mesParam : undefined,
         vendedor: vendParam || undefined,
         tipo_habitacion: tipoHabParam || undefined,
         estado: estadoParam || undefined,
@@ -269,6 +270,16 @@ export default function HabitacionesModule() {
 
   const reservasFiltradas = useMemo(() => {
     const list = reservas.filter(r => {
+      // 0. Filtrado defensivo estricto por fecha de entrada (fecha_check_in) para evitar doble conteo entre meses
+      const checkIn = String(r.fecha_check_in || '').trim().slice(0, 10);
+      if (filterDesde || filterHasta) {
+        if (!checkIn) return false;
+        if (filterDesde && checkIn < filterDesde) return false;
+        if (filterHasta && checkIn > filterHasta) return false;
+      } else if (filterMes) {
+        if (!checkIn || !checkIn.startsWith(filterMes)) return false;
+      }
+
       // 1. Filtrado defensivo de Vendedor (por ID o por Nombre del vendedor)
       if (filterVendedor) {
         const selectedSeller = sellers.find(s => String(s.id) === String(filterVendedor));
@@ -325,7 +336,7 @@ export default function HabitacionesModule() {
       if (numA !== numB) return numB - numA;
       return String(b.no_folio || b.id || '').localeCompare(String(a.no_folio || a.id || ''), undefined, { numeric: true });
     });
-  }, [reservas, sellers, filterVendedor, filterTipoHab, filterEstado, filterModulo, filterFormaPago, filterEmpresa, filterSegmento, searchQuery]);
+  }, [reservas, sellers, filterMes, filterDesde, filterHasta, filterVendedor, filterTipoHab, filterEstado, filterModulo, filterFormaPago, filterEmpresa, filterSegmento, searchQuery]);
 
   // Métricas dinámicas calculadas sobre las reservas visibles/filtradas (KPIs reactivos al vendedor)
   const displayMetricas = useMemo(() => {

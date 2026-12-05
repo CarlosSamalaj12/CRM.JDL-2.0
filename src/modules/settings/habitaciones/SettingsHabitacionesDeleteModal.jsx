@@ -21,7 +21,6 @@ export default function SettingsHabitacionesDeleteModal({
     {deleteModal.isOpen && deleteModal.item && (
       <div
         className="hab-modal-backdrop"
-        onClick={handleCloseDeleteModal}
         style={{ animation: 'habModalFadeIn 0.15s ease-out' }}
       >
         <div

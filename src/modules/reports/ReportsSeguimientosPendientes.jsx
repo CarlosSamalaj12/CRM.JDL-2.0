@@ -56,14 +56,6 @@ function IconCalendar({ size = 16, color = 'currentColor' }) {
   );
 }
 
-function IconChevronLeft({ size = 16, color = 'currentColor' }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="15 18 9 12 15 6" />
-    </svg>
-  );
-}
-
 const PENDING_STATUSES = [
   { key: 'Reserva sin Cotizacion', label: 'Reserva sin Cot.', color: '#00A3FF' },
   { key: '1er Cotizacion', label: '1ra Cotización', color: '#007A64' },
@@ -255,8 +247,11 @@ export default function ReportsSeguimientosPendientes({ onClose }) {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <ReportInfo reportKey="seguimientos" />
-          <button className="reports-btn-back btn-exit" type="button" onClick={onClose} title="Volver a la selección de reportes">
-            <IconChevronLeft size={16} />
+          <button className="reports-btn-back" type="button" onClick={onClose} title="Volver a la selección de reportes">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
             <span>Volver a Reportes</span>
           </button>
         </div>

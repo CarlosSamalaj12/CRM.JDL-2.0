@@ -1,0 +1,1017 @@
+/**
+ * Ingresos por Categoría de Servicio — Rediseño Bento Financiero Ejecutivo (Stitch MCP)
+ * Strictly scoped with `.ric-*` inside `@layer modules`.
+ */
+@layer modules {
+  .ric-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Header Action Buttons (Excel + PDF alongside ReportInfo & reports-btn-back) ── */
+  .ric-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .ric-btn-excel {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    height: 36px !important;
+    padding: 0 14px !important;
+    border-radius: 9px !important;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+    border: 1px solid #047857 !important;
+    color: #ffffff !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25) !important;
+    transition: all 0.18s ease !important;
+    flex-shrink: 0 !important;
+  }
+
+  .ric-btn-excel:hover:not(:disabled) {
+    background: linear-gradient(135deg, #047857 0%, #065f46 100%) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35) !important;
+  }
+
+  .ric-btn-excel:disabled {
+    opacity: 0.6;
+    cursor: not-allowed !important;
+  }
+
+  .ric-btn-pdf {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    height: 36px !important;
+    padding: 0 14px !important;
+    border-radius: 9px !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #1e293b !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    transition: all 0.18s ease !important;
+    flex-shrink: 0 !important;
+  }
+
+  .ric-btn-pdf:hover {
+    background: #f8fafc !important;
+    border-color: #94a3b8 !important;
+    color: #0f172a !important;
+  }
+
+  /* ── Filter Bento Bar ── */
+  .ric-filter-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ric-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ric-presets-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ric-filter-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .ric-filter-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ric-control-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ric-select,
+  .ric-date-input {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .ric-select:focus,
+  .ric-date-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  .ric-segmented {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    gap: 2px;
+  }
+
+  .ric-segmented-btn {
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+
+  .ric-segmented-btn:hover {
+    color: #0f172a;
+  }
+
+  .ric-segmented-btn.is-active {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: #e2e8f0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  }
+
+  /* ── 4 KPI Bento Cards ── */
+  .ric-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .ric-kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .ric-kpi-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  }
+
+  .ric-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ric-kpi-eyebrow {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .ric-kpi-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ric-kpi-value {
+    font-size: 24px;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ric-kpi-value.is-text {
+    font-size: 19px;
+  }
+
+  .ric-kpi-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  .ric-kpi-sub.is-emerald {
+    color: #059669;
+    font-weight: 700;
+  }
+
+  /* ── Split 40/60 Analytics Bento Section ── */
+  .ric-analytics-grid {
+    display: grid;
+    grid-template-columns: minmax(290px, 4fr) minmax(0, 6fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .ric-panel-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .ric-panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ric-panel-eyebrow {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .ric-panel-title {
+    margin: 2px 0 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+  }
+
+  .ric-panel-hint {
+    font-size: 11.5px;
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  /* Donut Chart */
+  .ric-donut-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .ric-donut-svg-box {
+    position: relative;
+    width: 196px;
+    height: 196px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ric-donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+    padding: 16px;
+  }
+
+  .ric-donut-center-label {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+  }
+
+  .ric-donut-center-value {
+    font-size: 16px;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    margin-top: 2px;
+  }
+
+  .ric-donut-legend {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ric-legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: 9px;
+    border: 1px solid #f1f5f9;
+    background: #f8fafc;
+    cursor: pointer;
+    font-size: 11.5px;
+    transition: all 0.15s ease;
+    text-align: left;
+  }
+
+  .ric-legend-item:hover {
+    border-color: #cbd5e1;
+    background: #ffffff;
+  }
+
+  .ric-legend-item.is-selected {
+    background: #ffffff;
+    border-color: var(--cat-color, #2563eb);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--cat-color, #2563eb) 18%, transparent);
+  }
+
+  .ric-legend-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .ric-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .ric-legend-name {
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ric-legend-pct {
+    font-weight: 800;
+    color: #0f172a;
+    flex-shrink: 0;
+  }
+
+  /* Clickable Category Distribution Cards */
+  .ric-cat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .ric-cat-card {
+    width: 100%;
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 13px;
+    padding: 13px 15px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .ric-cat-card:hover {
+    border-color: var(--cat-color, #2563eb);
+    background: #fafbff;
+    transform: translateY(-1px);
+  }
+
+  .ric-cat-card.is-selected {
+    border-color: var(--cat-color, #7c3aed);
+    background: var(--cat-soft, #f5f3ff);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cat-color, #7c3aed) 14%, transparent);
+  }
+
+  .ric-cat-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ric-cat-card-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .ric-cat-icon-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ric-cat-name-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .ric-cat-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .ric-cat-active-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    color: #ffffff;
+    letter-spacing: 0.02em;
+  }
+
+  .ric-cat-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  .ric-cat-amount-box {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .ric-cat-amount {
+    font-size: 16.5px;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+  }
+
+  .ric-cat-share {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+  }
+
+  .ric-progress-track {
+    height: 7px;
+    border-radius: 999px;
+    background: #eef2f6;
+    overflow: hidden;
+  }
+
+  .ric-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ── Detailed Services Ledger ── */
+  .ric-ledger-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ric-cat-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ric-cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .ric-cat-pill:hover {
+    border-color: #cbd5e1;
+    color: #0f172a;
+  }
+
+  .ric-cat-pill.is-active {
+    background: var(--pill-color, #0f172a);
+    border-color: var(--pill-color, #0f172a);
+    color: #ffffff;
+  }
+
+  .ric-cat-pill-count {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    color: inherit;
+  }
+
+  .ric-cat-pill.is-active .ric-cat-pill-count {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  .ric-ledger-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ric-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 220px;
+    flex: 1 1 220px;
+  }
+
+  .ric-search-icon {
+    position: absolute;
+    left: 10px;
+    color: #94a3b8;
+    pointer-events: none;
+    display: flex;
+  }
+
+  .ric-search-input {
+    width: 100%;
+    height: 34px;
+    padding: 0 12px 0 32px;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 12.5px;
+    font-weight: 500;
+    outline: none;
+  }
+
+  .ric-search-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  .ric-summary-ribbon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 12.5px;
+    color: #334155;
+  }
+
+  .ric-summary-ribbon strong {
+    color: #0f172a;
+    font-weight: 800;
+  }
+
+  .ric-summary-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ric-link-btn {
+    background: transparent;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #2563eb;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .ric-link-btn:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+  }
+
+  /* Desktop Ledger Table */
+  .ric-table-desktop {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+  }
+
+  .ric-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  .ric-table thead th {
+    background: #f8fafc;
+    color: #475569;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .ric-table tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #1e293b;
+    vertical-align: middle;
+  }
+
+  .ric-table tbody tr:hover td {
+    background: #f8fafc;
+  }
+
+  .ric-table tfoot td {
+    padding: 11px 12px;
+    background: #f1f5f9;
+    border-top: 2px solid #cbd5e1;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .ric-event-title {
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.25;
+  }
+
+  .ric-event-sub {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .ric-service-name {
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .ric-service-tags {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 3px;
+  }
+
+  .ric-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1.5px 7px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: #f1f5f9;
+    color: #475569;
+  }
+
+  .ric-tag.is-cat {
+    border: 1px solid currentColor;
+    background: transparent;
+  }
+
+  .ric-tag.is-usd {
+    background: #ecfdf5;
+    color: #047857;
+  }
+
+  .ric-amount-cell {
+    text-align: right;
+    font-weight: 800;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+
+  .ric-discount-note {
+    font-size: 10px;
+    color: #d97706;
+    font-weight: 700;
+  }
+
+  .ric-seller-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Grouped by Event Accordion Cards */
+  .ric-event-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ric-event-group-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  .ric-event-group-head {
+    width: 100%;
+    background: #f8fafc;
+    border: none;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s ease;
+  }
+
+  .ric-event-group-head:hover {
+    background: #f1f5f9;
+  }
+
+  .ric-event-group-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .ric-chevron {
+    color: #64748b;
+    transition: transform 0.18s ease;
+    flex-shrink: 0;
+  }
+
+  .ric-chevron.is-open {
+    transform: rotate(90deg);
+  }
+
+  .ric-event-group-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .ric-event-group-total {
+    font-size: 15px;
+    font-weight: 900;
+    color: #0f172a;
+  }
+
+  .ric-event-group-items {
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ric-event-service-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) 90px 110px 130px;
+    gap: 10px;
+    align-items: center;
+    padding: 9px 16px 9px 40px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 12.5px;
+  }
+
+  .ric-event-service-row:last-child {
+    border-bottom: none;
+  }
+
+  /* Mobile Bento Cards (Hidden on Desktop, Shown on <= 768px) */
+  .ric-mobile-cards {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ric-mobile-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid var(--cat-color, #2563eb);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+
+  .ric-mobile-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ric-mobile-card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  /* Monthly Matrix Clickable Cells */
+  .ric-matrix-cell-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 5px 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+    text-align: right;
+    transition: all 0.15s ease;
+  }
+
+  .ric-matrix-cell-btn:hover {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+  }
+
+  .ric-matrix-cell-btn.is-active {
+    background: #dbeafe;
+    border-color: #3b82f6;
+    color: #1d4ed8;
+  }
+
+  .ric-empty-state {
+    padding: 36px 20px;
+    text-align: center;
+    color: #64748b;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ric-empty-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #334155;
+  }
+
+  /* ── Responsive Breakpoints ── */
+  @media (max-width: 1080px) {
+    .ric-kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ric-analytics-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .ric-kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .ric-kpi-card {
+      padding: 13px 14px;
+    }
+    .ric-kpi-value {
+      font-size: 18px;
+    }
+    .ric-kpi-value.is-text {
+      font-size: 15px;
+    }
+    .ric-table-desktop {
+      display: none;
+    }
+    .ric-mobile-cards {
+      display: flex;
+    }
+    .ric-event-service-row {
+      grid-template-columns: 1fr auto;
+      padding: 9px 14px;
+    }
+    .ric-event-service-qty-price {
+      display: none;
+    }
+    .ric-event-group-head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .ric-event-group-right {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .ric-donut-legend {
+      grid-template-columns: 1fr;
+    }
+    .ric-panel-card {
+      padding: 14px;
+    }
+    .ric-btn-excel > span,
+    .ric-btn-pdf > span {
+      display: none !important;
+    }
+    .ric-btn-excel,
+    .ric-btn-pdf {
+      width: 32px !important;
+      min-width: 32px !important;
+      max-width: 32px !important;
+      height: 32px !important;
+      padding: 0 !important;
+    }
+  }
+}

@@ -59,8 +59,8 @@ export async function requestPastEventEditAuthorization(ev) {
 
     await Swal.fire({
       icon: "error",
-      title: "Codigo invalido",
-      text: "No tienes autorizacion para editar eventos de fechas pasadas.",
+      title: "Contraseña incorrecta",
+      text: "El código de administrador ingresado es erróneo. Inténtalo nuevamente.",
       background: "#f8fbff",
       color: "#10243b",
       confirmButtonColor: "#2563eb",

@@ -120,24 +120,36 @@ export default function InformeCreator() {
     }
   };
 
+  useEffect(() => {
+    if (dias.length > 0 && activeDay >= dias.length) {
+      setActiveDay(dias.length - 1);
+    }
+  }, [dias.length, activeDay]);
+
   // ─── Seleccionar platillo para el día activo ───
   const handleSelectPlatillo = async (platillo) => {
     const diaIndex = activeDay;
-    const newDias = [...dias];
-    newDias[diaIndex] = {
-      ...newDias[diaIndex],
-      platillo: { id: platillo.id, nombre_platillo: platillo.nombre_platillo, categoria_nombre: platillo.categoria_nombre },
-      platilloDetalle: null,
-      selectedItems: [],
-      platilloSearch: '',
-    };
-    setDias(newDias);
+    setDias((prev) => {
+      if (!prev[diaIndex]) return prev;
+      const next = [...prev];
+      next[diaIndex] = {
+        ...next[diaIndex],
+        platillo: { id: platillo.id, nombre_platillo: platillo.nombre_platillo, categoria_nombre: platillo.categoria_nombre },
+        platilloDetalle: null,
+        selectedItems: [],
+        platilloSearch: '',
+      };
+      return next;
+    });
 
     try {
       const detalle = await getPlatilloDetalle(platillo.id);
-      const updated = [...newDias];
-      updated[diaIndex].platilloDetalle = detalle;
-      setDias(updated);
+      setDias((prev) => {
+        if (!prev[diaIndex] || prev[diaIndex].platillo?.id !== platillo.id) return prev;
+        const next = [...prev];
+        next[diaIndex] = { ...next[diaIndex], platilloDetalle: detalle };
+        return next;
+      });
     } catch {
       // Platillo seleccionado sin detalle
     }
@@ -146,47 +158,65 @@ export default function InformeCreator() {
   // ─── Quitar platillo del día activo ───
   const handleRemovePlatillo = () => {
     const diaIndex = activeDay;
-    const newDias = [...dias];
-    newDias[diaIndex] = {
-      ...newDias[diaIndex],
-      platillo: null,
-      platilloDetalle: null,
-      selectedItems: [],
-    };
-    setDias(newDias);
+    setDias((prev) => {
+      if (!prev[diaIndex]) return prev;
+      const next = [...prev];
+      next[diaIndex] = {
+        ...next[diaIndex],
+        platillo: null,
+        platilloDetalle: null,
+        selectedItems: [],
+      };
+      return next;
+    });
   };
 
   // ─── Toggle items seleccionados ───
   const handleToggleItems = (items) => {
     const diaIndex = activeDay;
-    const newDias = [...dias];
-    newDias[diaIndex].selectedItems = items;
-    setDias(newDias);
+    setDias((prev) => {
+      if (!prev[diaIndex]) return prev;
+      const next = [...prev];
+      next[diaIndex] = { ...next[diaIndex], selectedItems: items };
+      return next;
+    });
   };
 
   // ─── Cambiar campo de un item ───
   const handleItemChange = (compId, field, value) => {
     const diaIndex = activeDay;
-    const newDias = [...dias];
-    const target = newDias[diaIndex].selectedItems.find(s => s.comp_id === compId);
-    if (target) {
-      target[field] = value;
-      setDias(newDias);
-    }
+    setDias((prev) => {
+      if (!prev[diaIndex]) return prev;
+      const next = [...prev];
+      next[diaIndex] = {
+        ...next[diaIndex],
+        selectedItems: (next[diaIndex].selectedItems || []).map((s) =>
+          s.comp_id === compId ? { ...s, [field]: value } : s
+        ),
+      };
+      return next;
+    });
   };
 
   // ─── Agregar/quitar días ───
   const addDia = () => {
-    const ultimaFecha = dias[dias.length - 1]?.fecha;
-    setDias([...dias, crearDiaVacio(sumarDias(ultimaFecha, 1))]);
-    setActiveDay(dias.length);
+    let nextIdx = 0;
+    setDias((prev) => {
+      const ultimaFecha = prev[prev.length - 1]?.fecha;
+      nextIdx = prev.length;
+      return [...prev, crearDiaVacio(sumarDias(ultimaFecha, 1))];
+    });
+    setActiveDay(nextIdx);
   };
   const removeDia = (index) => {
-    const newDias = dias.filter((_, i) => i !== index);
-    setDias(newDias);
-    if (activeDay >= newDias.length) {
-      setActiveDay(Math.max(0, newDias.length - 1));
-    }
+    setDias((prev) => {
+      if (prev.length <= 1) return prev;
+      return prev.filter((_, i) => i !== index);
+    });
+    setActiveDay((curr) => {
+      if (index < curr) return Math.max(0, curr - 1);
+      return Math.max(0, Math.min(curr, dias.length - 2));
+    });
   };
 
   // ─── Guardar informe (transacción atómica en backend) ───
@@ -231,6 +261,15 @@ export default function InformeCreator() {
       const targetId = res.id;
       const diasGuardados = res.total_dias || prepared.diasPayload.length;
       setInformeId(targetId);
+
+      const cleanedMenus = res.cleaned_references?.menus || [];
+      const cleanedOpciones = res.cleaned_references?.opciones || [];
+      if (cleanedMenus.length > 0 || cleanedOpciones.length > 0) {
+        const partes = [];
+        if (cleanedMenus.length > 0) partes.push(`${cleanedMenus.length} menú(s)`);
+        if (cleanedOpciones.length > 0) partes.push(`${cleanedOpciones.length} opción(es)`);
+        toast.info(`Se limpiaron ${partes.join(' y ')} que ya no existían en el catálogo.`);
+      }
 
       toast.success(`¡Informe creado con éxito! (${diasGuardados} día(s) guardados)`, {
         action: {

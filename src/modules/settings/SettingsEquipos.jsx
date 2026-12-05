@@ -1,38 +1,70 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { Search, X, Plus, Layers, Users, Pencil, Trash2, Check } from 'lucide-react';
+import Swal from 'sweetalert2';
 import toast from 'react-hot-toast';
 import { getEquipos, createEquipo, updateEquipo, deleteEquipo } from '../../services/api.js';
 import { useDataSync } from '../../hooks/useDataSync.js';
 
-export default function SettingsEquipos() {
-  const [equipos, setEquipos] = useState([]);
-  const [loading, setLoading] = useState(true);
+export default function SettingsEquipos({
+  externalEquipos = null,
+  externalLoading = null,
+  onRequestRefresh = null,
+}) {
+  const isManaged = Array.isArray(externalEquipos) && typeof onRequestRefresh === 'function';
+  const [localEquipos, setLocalEquipos] = useState([]);
+  const [localLoading, setLocalLoading] = useState(!isManaged);
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
   const [nombre, setNombre] = useState('');
   const [descripcion, setDescripcion] = useState('');
   const [saving, setSaving] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const hasLoadedOnceRef = useRef(false);
 
-  const loadEquipos = useCallback(async () => {
+  const equipos = isManaged ? externalEquipos : localEquipos;
+  const loading = isManaged ? Boolean(externalLoading && externalEquipos.length === 0) : localLoading;
+
+  const loadEquipos = useCallback(async ({ silent = false } = {}) => {
+    if (isManaged) {
+      onRequestRefresh();
+      return;
+    }
+    if (!silent && !hasLoadedOnceRef.current) setLocalLoading(true);
     try {
       const data = await getEquipos();
-      setEquipos(Array.isArray(data) ? data : []);
+      setLocalEquipos(Array.isArray(data) ? data : []);
+      hasLoadedOnceRef.current = true;
     } catch {
       toast.error('Error al cargar equipos');
     } finally {
-      setLoading(false);
+      setLocalLoading(false);
     }
-  }, []);
-
-  useEffect(() => { loadEquipos(); }, [loadEquipos]);
-
-  useDataSync('equipo_trabajo', () => loadEquipos());
+  }, [isManaged, onRequestRefresh]);
 
   useEffect(() => {
-    const handler = () => loadEquipos();
+    if (!isManaged) loadEquipos({ silent: false });
+  }, [isManaged, loadEquipos]);
+
+  useDataSync('equipo_trabajo', () => {
+    if (!isManaged) loadEquipos({ silent: true });
+  });
+  useDataSync('usuario', () => {
+    if (!isManaged) loadEquipos({ silent: true });
+  });
+
+  useEffect(() => {
+    if (isManaged) return undefined;
+    const handler = () => loadEquipos({ silent: true });
     window.addEventListener('usersUpdated', handler);
     return () => window.removeEventListener('usersUpdated', handler);
-  }, [loadEquipos]);
+  }, [isManaged, loadEquipos]);
+
+  const resetForm = () => {
+    setShowForm(false);
+    setEditId(null);
+    setNombre('');
+    setDescripcion('');
+  };
 
   const openNew = () => {
     setEditId(null);
@@ -43,7 +75,7 @@ export default function SettingsEquipos() {
 
   const openEdit = (eq) => {
     setEditId(eq.id);
-    setNombre(eq.nombre);
+    setNombre(eq.nombre || '');
     setDescripcion(eq.descripcion || '');
     setShowForm(true);
   };
@@ -52,7 +84,7 @@ export default function SettingsEquipos() {
     e.preventDefault();
     const nombreTrim = nombre.trim();
     if (!nombreTrim) return;
-    if (equipos.some(eq => eq.id !== editId && eq.nombre.toLowerCase() === nombreTrim.toLowerCase())) {
+    if (equipos.some((eq) => eq.id !== editId && String(eq.nombre || '').toLowerCase() === nombreTrim.toLowerCase())) {
       toast.error(`Ya existe un equipo llamado "${nombreTrim}"`);
       return;
     }
@@ -60,16 +92,14 @@ export default function SettingsEquipos() {
     try {
       if (editId) {
         await updateEquipo(editId, { nombre: nombreTrim, descripcion: descripcion.trim() });
-        toast('Equipo actualizado ✓');
+        toast.success('Equipo actualizado correctamente.');
       } else {
         await createEquipo({ nombre: nombreTrim, descripcion: descripcion.trim() });
-        toast('Equipo creado ✓');
+        toast.success('Equipo creado correctamente.');
       }
-      setShowForm(false);
-      setEditId(null);
-      setNombre('');
-      setDescripcion('');
-      await loadEquipos();
+      resetForm();
+      window.dispatchEvent(new CustomEvent('usersUpdated'));
+      await loadEquipos({ silent: true });
     } catch {
       toast.error('Error al guardar equipo');
     } finally {
@@ -78,113 +108,197 @@ export default function SettingsEquipos() {
   };
 
   const handleDelete = async (eq) => {
-    if (!confirm(`¿Eliminar el equipo "${eq.nombre}"? Los usuarios quedarán sin equipo.`)) return;
+    const res = await Swal.fire({
+      icon: 'warning',
+      title: 'Eliminar equipo',
+      text: `¿Eliminar el equipo "${eq.nombre}"? Los usuarios asignados quedarán sin equipo.`,
+      showCancelButton: true,
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#94a3b8',
+      background: '#f8fbff',
+      color: '#10243b',
+    });
+    if (!res.isConfirmed) return;
+
     try {
       await deleteEquipo(eq.id);
-      toast('Equipo eliminado');
-      await loadEquipos();
+      toast.success('Equipo eliminado.');
+      window.dispatchEvent(new CustomEvent('usersUpdated'));
+      await loadEquipos({ silent: true });
     } catch {
       toast.error('Error al eliminar equipo');
     }
   };
 
   const filteredEquipos = useMemo(() => {
-    if (!searchTerm.trim()) return equipos;
+    const safe = Array.isArray(equipos) ? equipos : [];
+    if (!searchTerm.trim()) return safe;
     const q = searchTerm.toLowerCase().trim();
-    return equipos.filter(eq =>
-      (eq.nombre || '').toLowerCase().includes(q) ||
-      (eq.descripcion || '').toLowerCase().includes(q)
+    return safe.filter(
+      (eq) =>
+        String(eq.nombre || '').toLowerCase().includes(q) ||
+        String(eq.descripcion || '').toLowerCase().includes(q)
     );
   }, [equipos, searchTerm]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, gap: '10px', width: '100%' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flex: 1, minHeight: 0 }}>
+      {/* ── BARRA DE BÚSQUEDA + NUEVO EQUIPO ── */}
+      <div className="ua-toolbar-card">
+        <div className="ua-toolbar-row">
+          <div className="ua-search-wrap">
+            <span className="ua-search-icon">
+              <Search size={15} strokeWidth={2} />
+            </span>
+            <input
+              type="text"
+              className="ua-search-input"
+              placeholder="Buscar por nombre de equipo o descripción..."
+              value={searchTerm ?? ''}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                className="ua-search-clear"
+                onClick={() => setSearchTerm('')}
+                aria-label="Limpiar búsqueda"
+              >
+                <X size={13} strokeWidth={2.2} />
+              </button>
+            )}
+          </div>
 
-      {/* Buscador y Acción */}
-      <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-        <div style={{ position: 'relative', flex: '1 1 300px', maxWidth: '420px' }}>
-          <input
-            type="text"
-            className="settings-search-bar-input"
-            placeholder="🔍 Buscar por nombre de equipo o descripción..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+          <button type="button" className="ua-cta-btn" onClick={openNew}>
+            <Plus size={15} strokeWidth={2.2} />
+            <span>Nuevo Equipo</span>
+          </button>
         </div>
-
-        <button
-          type="button"
-          className="settings-primary-btn"
-          onClick={openNew}
-          style={{ padding: '7px 16px', fontSize: '12.5px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}
-        >
-          <span>➕ Nuevo Equipo</span>
-        </button>
       </div>
 
-      {/* Formulario Crear / Editar */}
+      {/* ── FORMULARIO CREAR / EDITAR EQUIPO ── */}
       {showForm && (
-        <form className="equipo-form" onSubmit={handleSave}>
-          <div style={{ fontSize: '13px', fontWeight: 800, color: '#0f172a', marginBottom: '8px' }}>
-            {editId ? '✏️ Editar Equipo' : '➕ Nuevo Equipo de Trabajo'}
-          </div>
-          <div className="equipo-form-row">
-            <input
-              type="text" placeholder="Nombre del equipo (ej: Bodega y Contabilidad)" value={nombre}
-              onChange={e => setNombre(e.target.value)} required autoFocus
-            />
-            <textarea
-              placeholder="Descripción (opcional)" value={descripcion}
-              onChange={e => setDescripcion(e.target.value)} rows={2}
-            />
-          </div>
-          <div className="equipo-form-actions">
-            <button type="submit" className="settings-primary-btn" disabled={saving || !nombre.trim()} style={{ padding: '6px 16px', fontSize: '12px' }}>
-              {saving ? 'Guardando...' : editId ? '💾 Guardar Cambios' : '✓ Crear Equipo'}
+        <form className="ua-team-form-card" onSubmit={handleSave}>
+          <div className="ua-team-form-head">
+            <span className="ua-team-form-title">
+              {editId ? <Pencil size={15} strokeWidth={2} color="#2563eb" /> : <Layers size={15} strokeWidth={2} color="#2563eb" />}
+              <span>{editId ? 'Editar Equipo de Trabajo' : 'Nuevo Equipo de Trabajo'}</span>
+            </span>
+            <button
+              type="button"
+              className="ua-icon-btn"
+              onClick={resetForm}
+              title="Cerrar formulario"
+              aria-label="Cerrar formulario"
+            >
+              <X size={14} strokeWidth={2} />
             </button>
-            <button type="button" className="settings-secondary-btn" onClick={() => { setShowForm(false); setEditId(null); setNombre(''); setDescripcion(''); }} style={{ padding: '6px 14px', fontSize: '12px' }}>
+          </div>
+
+          <div className="ua-team-form-grid">
+            <div className="ua-team-field">
+              <label htmlFor="teamNameInput">Nombre del equipo *</label>
+              <input
+                id="teamNameInput"
+                type="text"
+                placeholder="Ej: Bodega y Contabilidad"
+                value={nombre ?? ''}
+                onChange={(e) => setNombre(e.target.value)}
+                required
+                autoFocus
+              />
+            </div>
+
+            <div className="ua-team-field">
+              <label htmlFor="teamDescInput">Descripción (opcional)</label>
+              <input
+                id="teamDescInput"
+                type="text"
+                placeholder="Responsabilidades o área operativa..."
+                value={descripcion ?? ''}
+                onChange={(e) => setDescripcion(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="ua-team-form-actions">
+            <button type="button" className="ua-secondary-btn" onClick={resetForm}>
               Cancelar
+            </button>
+            <button type="submit" className="ua-cta-btn" disabled={saving || !nombre.trim()}>
+              <Check size={14} strokeWidth={2.3} />
+              <span>{saving ? 'Guardando...' : editId ? 'Guardar Cambios' : 'Crear Equipo'}</span>
             </button>
           </div>
         </form>
       )}
 
-      {/* Lista de Equipos con Scroll Interno */}
-      <div style={{ flex: '1 1 auto', minHeight: 0, maxHeight: 'calc(100vh - 190px)', overflowY: 'auto', background: '#ffffff', borderRadius: '12px', border: '1px solid #cbd5e1', padding: '12px' }}>
+      {/* ── CUADRÍCULA DE TARJETAS DE EQUIPOS ── */}
+      <div className="ua-teams-list-card">
         {loading ? (
-          <div className="equipos-empty">Cargando equipos...</div>
+          <div className="ua-empty-state">
+            <Layers size={24} strokeWidth={1.6} color="#94a3b8" />
+            <span>Cargando equipos...</span>
+          </div>
         ) : filteredEquipos.length === 0 ? (
-          <div className="equipos-empty">
-            {searchTerm ? `Sin equipos coincidentes con "${searchTerm}"` : 'Sin equipos de trabajo aún. Registra el primero arriba.'}
+          <div className="ua-empty-state">
+            <Layers size={24} strokeWidth={1.6} color="#94a3b8" />
+            <span>
+              {searchTerm
+                ? `Sin equipos coincidentes con "${searchTerm}"`
+                : 'Sin equipos de trabajo registrados aún.'}
+            </span>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {filteredEquipos.map(eq => (
-              <div key={eq.id} className="equipo-card">
-                <div className="equipo-info">
-                  <div className="equipo-nombre">{eq.nombre}</div>
-                  {eq.descripcion && <div className="equipo-desc">{eq.descripcion}</div>}
+          <div className="ua-teams-grid">
+            {filteredEquipos.map((eq) => {
+              const membersCount = Number(eq.miembros || 0);
+              return (
+                <div key={eq.id} className="ua-team-card">
+                  <div className="ua-team-card-left">
+                    <div className="ua-team-card-icon">
+                      <Layers size={17} strokeWidth={1.8} />
+                    </div>
+                    <div className="ua-team-card-info">
+                      <div className="ua-team-card-name">{eq.nombre}</div>
+                      {eq.descripcion && <div className="ua-team-card-desc">{eq.descripcion}</div>}
+                    </div>
+                  </div>
+
+                  <div className="ua-team-card-right">
+                    <span className="ua-team-members-badge">
+                      <Users size={12} strokeWidth={2} color="#2563eb" />
+                      <span>
+                        {membersCount} {membersCount === 1 ? 'miembro' : 'miembros'}
+                      </span>
+                    </span>
+
+                    <div className="ua-actions-row">
+                      <button
+                        type="button"
+                        className="ua-icon-btn ua-icon-btn--edit"
+                        onClick={() => openEdit(eq)}
+                        title="Editar equipo"
+                        aria-label={`Editar equipo ${eq.nombre}`}
+                      >
+                        <Pencil size={14} strokeWidth={1.9} />
+                      </button>
+                      <button
+                        type="button"
+                        className="ua-icon-btn ua-icon-btn--delete"
+                        onClick={() => handleDelete(eq)}
+                        title="Eliminar equipo"
+                        aria-label={`Eliminar equipo ${eq.nombre}`}
+                      >
+                        <Trash2 size={14} strokeWidth={1.9} />
+                      </button>
+                    </div>
+                  </div>
                 </div>
-                <span className="equipo-miembros">👥 {eq.miembros || 0} miembro{(eq.miembros || 0) !== 1 ? 's' : ''}</span>
-                <div className="equipo-actions">
-                  <button className="settings-usr-icon-btn btn-edit-usuario" onClick={() => openEdit(eq)} title="Editar equipo">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
-                      <path d="m15 5 4 4"/>
-                    </svg>
-                  </button>
-                  <button className="settings-usr-icon-btn btn-delete-usuario" onClick={() => handleDelete(eq)} title="Eliminar equipo">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M3 6h18"/>
-                      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
-                      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
-                      <line x1="10" y1="11" x2="10" y2="17"/>
-                      <line x1="14" y1="11" x2="14" y2="17"/>
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

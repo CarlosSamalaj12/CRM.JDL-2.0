@@ -1267,110 +1267,120 @@ export default function ReportsContabilidad({ onClose }) {
   }, [reportData]);
 
   return (
-    <div className="reports-page-wrapper reports-page-container" style={{ padding: '20px 28px', background: '#f8fafc', minHeight: '100vh' }}>
-      
-      {/* ── TOP HEADER (Barra Institucional) ── */}
-      <div className="reports-page-header" style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        flexWrap: 'wrap', gap: '14px', marginBottom: '16px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{
-            width: '40px', height: '40px', borderRadius: '10px',
-            background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-            color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontWeight: 900, fontSize: '15px', letterSpacing: '0.05em',
-            boxShadow: '0 2px 8px rgba(2, 132, 199, 0.28)'
+    <div
+      className="reports-page-wrapper reports-page-container"
+      style={{
+        padding: activeEventStatementRow ? '0' : '20px 28px',
+        background: '#f8fafc',
+        minHeight: '100vh',
+      }}
+    >
+      {!activeEventStatementRow ? (
+        <>
+          {/* ── TOP HEADER (Barra Institucional) ── */}
+          <div className="reports-page-header" style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            flexWrap: 'wrap', gap: '14px', marginBottom: '16px'
           }}>
-            JL
-          </div>
-          <div>
-            <div className="reports-mobile-hide" style={{ fontSize: '10px', fontWeight: 800, color: '#64748b', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-              EMS RESERVAS • Jardines del Lago
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{
+                width: '40px', height: '40px', borderRadius: '10px',
+                background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontWeight: 900, fontSize: '15px', letterSpacing: '0.05em',
+                boxShadow: '0 2px 8px rgba(2, 132, 199, 0.28)'
+              }}>
+                JL
+              </div>
+              <div>
+                <div className="reports-mobile-hide" style={{ fontSize: '10px', fontWeight: 800, color: '#64748b', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                  EMS RESERVAS • Jardines del Lago
+                </div>
+                <h1 className="reports-title" style={{ fontSize: '20px', fontWeight: 900, color: '#0f172a', margin: '2px 0 0', letterSpacing: '-0.02em' }}>
+                  Estado de Cuenta Contable
+                </h1>
+              </div>
             </div>
-            <h1 className="reports-title" style={{ fontSize: '20px', fontWeight: 900, color: '#0f172a', margin: '2px 0 0', letterSpacing: '-0.02em' }}>
-              Estado de Cuenta Contable
-            </h1>
-          </div>
-        </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          {/* Badge sincronizado */}
-          <div className="reports-mobile-hide" style={{
-            display: 'inline-flex', alignItems: 'center', gap: '7px',
-            background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '20px',
-            padding: '5px 12px', fontSize: '11.5px', color: '#475569', fontWeight: 600,
-            boxShadow: '0 1px 2px rgba(0,0,0,0.02)'
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              {/* Badge sincronizado */}
+              <div className="reports-mobile-hide" style={{
+                display: 'inline-flex', alignItems: 'center', gap: '7px',
+                background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '20px',
+                padding: '5px 12px', fontSize: '11.5px', color: '#475569', fontWeight: 600,
+                boxShadow: '0 1px 2px rgba(0,0,0,0.02)'
+              }}>
+                <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#16a34a' }}></span>
+                <span>Cartera sincronizada con bancos</span>
+                <span style={{ color: '#cbd5e1' }}>|</span>
+                <span style={{ color: '#64748b' }}>Actualizado hoy</span>
+              </div>
+
+              <button
+                type="button"
+                className="reports-btn-back"
+                onClick={onClose}
+                title="Volver a la selección de reportes"
+              >
+                <ArrowLeft size={16} strokeWidth={2.2} />
+                <span>Volver a Reportes</span>
+              </button>
+
+              <button
+                type="button"
+                className="reports-btn-excel"
+                onClick={handleExportExcel}
+              >
+                <Download size={14} strokeWidth={2.2} />
+                <span>Exportar Excel</span>
+              </button>
+            </div>
+          </div>
+
+          {/* ── SUBHEADER (Visión Consolidada + Vendedor rápido) ── */}
+          <div style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            flexWrap: 'wrap', gap: '12px', marginBottom: '16px'
           }}>
-            <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#16a34a' }}></span>
-            <span>Cartera sincronizada con bancos</span>
-            <span style={{ color: '#cbd5e1' }}>|</span>
-            <span style={{ color: '#64748b' }}>Actualizado hoy</span>
+            <div>
+              <div style={{ fontSize: '10.5px', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                VISIÓN CONTABLE CONSOLIDADA
+              </div>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: '#334155', marginTop: '2px' }}>
+                Estado de cuenta por empresa con saldo pendiente, saldo a favor y propuesta de cobro
+              </div>
+            </div>
+
+            <div className="reports-section-intro" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', minWidth: 0 }}>
+              <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b', whiteSpace: 'nowrap' }}>Filtrar vista ejecutiva:</span>
+              <BentoSelect
+                value={sellerFilter}
+                onChange={val => { setSellerFilter(val); setCurrentPage(1); }}
+                options={uniqueSellers.map(u => ({
+                  value: String(u.id),
+                  label: u.name,
+                  role: 'vendedor'
+                }))}
+                placeholder="Todos los vendedores"
+                allSublabel="Mostrar todos los vendedores"
+                searchPlaceholder="Buscar vendedor..."
+                headerTitle="VENDEDORES"
+                kind="user"
+                minWidth={200}
+              />
+            </div>
           </div>
 
-          <button
-            type="button"
-            className="reports-btn-back btn-exit"
-            onClick={onClose}
-            title="Volver a la selección de reportes"
-          >
-            <ArrowLeft size={16} strokeWidth={2.2} />
-            <span>Volver a Reportes</span>
-          </button>
+          {/* ── VISTA DESKTOP (> 850px) ── */}
+          <ContabilidadDesktopView accounts={accounts} allAccounts={allAccounts} appliedSearch={appliedSearch} currentPage={currentPage} dateFrom={dateFrom} dateTo={dateTo} expandedAccounts={expandedAccounts} getDetailTab={getDetailTab} handleClearSearch={handleClearSearch} handlePageChange={handlePageChange} handleResetFilters={handleResetFilters} handleTriggerSearch={handleTriggerSearch} institutionTypeFilter={institutionTypeFilter} navigate={navigate} onClose={onClose} pageSize={pageSize} paginatedAccounts={paginatedAccounts} salonFilter={salonFilter} searchDraft={searchDraft} searchInputRef={searchInputRef} sellerFilter={sellerFilter} setActiveEventStatementRow={setActiveEventStatementRow} setActiveStatementCompanyId={setActiveStatementCompanyId} setCurrentPage={setCurrentPage} setDateFrom={setDateFrom} setDateTo={setDateTo} setDetailTab={setDetailTab} setInstitutionTypeFilter={setInstitutionTypeFilter} setPageSize={setPageSize} setPreviewVoucher={setPreviewVoucher} setSalonFilter={setSalonFilter} setSearchDraft={setSearchDraft} setSellerFilter={setSellerFilter} setShowAdvanceForm={setShowAdvanceForm} setSortBy={setSortBy} setStatusTab={setStatusTab} sortBy={sortBy} statusCounts={statusCounts} statusTab={statusTab} summary={summary} toggleExpandAccount={toggleExpandAccount} totalPages={totalPages} uniqueSalones={uniqueSalones} uniqueSellers={uniqueSellers} />
 
-          <button
-            type="button"
-            className="reports-btn-excel"
-            onClick={handleExportExcel}
-          >
-            <Download size={14} strokeWidth={2.2} />
-            <span>Exportar Excel</span>
-          </button>
-        </div>
-      </div>
-
-      {/* ── SUBHEADER (Visión Consolidada + Vendedor rápido) ── */}
-      <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        flexWrap: 'wrap', gap: '12px', marginBottom: '16px'
-      }}>
-        <div>
-          <div style={{ fontSize: '10.5px', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-            VISIÓN CONTABLE CONSOLIDADA
-          </div>
-          <div style={{ fontSize: '13px', fontWeight: 700, color: '#334155', marginTop: '2px' }}>
-            Estado de cuenta por empresa con saldo pendiente, saldo a favor y propuesta de cobro
-          </div>
-        </div>
-
-        <div className="reports-section-intro" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', minWidth: 0 }}>
-          <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#64748b', whiteSpace: 'nowrap' }}>Filtrar vista ejecutiva:</span>
-          <BentoSelect
-            value={sellerFilter}
-            onChange={val => { setSellerFilter(val); setCurrentPage(1); }}
-            options={uniqueSellers.map(u => ({
-              value: String(u.id),
-              label: u.name,
-              role: 'vendedor'
-            }))}
-            placeholder="Todos los vendedores"
-            allSublabel="Mostrar todos los vendedores"
-            searchPlaceholder="Buscar vendedor..."
-            headerTitle="VENDEDORES"
-            kind="user"
-            minWidth={200}
-          />
-        </div>
-      </div>
-
-      {/* ── VISTA DESKTOP (> 850px) ── */}
-      <ContabilidadDesktopView accounts={accounts} allAccounts={allAccounts} appliedSearch={appliedSearch} currentPage={currentPage} dateFrom={dateFrom} dateTo={dateTo} expandedAccounts={expandedAccounts} getDetailTab={getDetailTab} handleClearSearch={handleClearSearch} handlePageChange={handlePageChange} handleResetFilters={handleResetFilters} handleTriggerSearch={handleTriggerSearch} institutionTypeFilter={institutionTypeFilter} navigate={navigate} onClose={onClose} pageSize={pageSize} paginatedAccounts={paginatedAccounts} salonFilter={salonFilter} searchDraft={searchDraft} searchInputRef={searchInputRef} sellerFilter={sellerFilter} setActiveEventStatementRow={setActiveEventStatementRow} setActiveStatementCompanyId={setActiveStatementCompanyId} setCurrentPage={setCurrentPage} setDateFrom={setDateFrom} setDateTo={setDateTo} setDetailTab={setDetailTab} setInstitutionTypeFilter={setInstitutionTypeFilter} setPageSize={setPageSize} setPreviewVoucher={setPreviewVoucher} setSalonFilter={setSalonFilter} setSearchDraft={setSearchDraft} setSellerFilter={setSellerFilter} setShowAdvanceForm={setShowAdvanceForm} setSortBy={setSortBy} setStatusTab={setStatusTab} sortBy={sortBy} statusCounts={statusCounts} statusTab={statusTab} summary={summary} toggleExpandAccount={toggleExpandAccount} totalPages={totalPages} uniqueSalones={uniqueSalones} uniqueSellers={uniqueSellers} />
-
-      {/* ── VISTA MÓVIL (≤ 850px) — Idéntica a la Maqueta Móvil de Referencia ── */}
-      <ContabilidadMobileView accounts={accounts} allAccounts={allAccounts} currentPage={currentPage} dateFrom={dateFrom} dateTo={dateTo} expandedAccounts={expandedAccounts} getDetailTab={getDetailTab} handleClearSearch={handleClearSearch} handleDatePreset={handleDatePreset} handlePageChange={handlePageChange} handleResetFilters={handleResetFilters} handleResetSecondaryFilters={handleResetSecondaryFilters} handleTriggerSearch={handleTriggerSearch} pageSize={pageSize} paginatedAccounts={paginatedAccounts} salonFilter={salonFilter} searchDraft={searchDraft} secondaryFiltersCount={secondaryFiltersCount} sellerFilter={sellerFilter} setActiveEventStatementRow={setActiveEventStatementRow} setActiveStatementCompanyId={setActiveStatementCompanyId} setCurrentPage={setCurrentPage} setDateFrom={setDateFrom} setDateTo={setDateTo} setDetailTab={setDetailTab} setPreviewVoucher={setPreviewVoucher} setSalonFilter={setSalonFilter} setSearchDraft={setSearchDraft} setSellerFilter={setSellerFilter} setShowAdvanceForm={setShowAdvanceForm} setShowMobileFilters={setShowMobileFilters} setSortBy={setSortBy} setStatusTab={setStatusTab} showMobileFilters={showMobileFilters} sortBy={sortBy} statusCounts={statusCounts} statusTab={statusTab} summary={summary} toggleExpandAccount={toggleExpandAccount} totalPages={totalPages} uniqueSalones={uniqueSalones} uniqueSellers={uniqueSellers} />
-
-      {/* ── MODAL: HOJA FORMAL DE ESTADO DE CUENTA POR EVENTO ── */}
-      <ContabilidadEventStatementModal activeEventStatementRow={activeEventStatementRow} advanceEditingId={advanceEditingId} advanceEvidenceFile={advanceEvidenceFile} advanceEvidenceInputKey={advanceEvidenceInputKey} advanceForm={advanceForm} advanceFormRef={advanceFormRef} handleDeleteAdvanceInModal={handleDeleteAdvanceInModal} handleFillPendingBalance={handleFillPendingBalance} handleSaveAdvanceInModal={handleSaveAdvanceInModal} handleStartEditAdvance={handleStartEditAdvance} printEventStatement={printEventStatement} resetAdvanceForm={resetAdvanceForm} savingAdvance={savingAdvance} setActiveEventStatementRow={setActiveEventStatementRow} setAdvanceEvidenceFile={setAdvanceEvidenceFile} setAdvanceEvidenceInputKey={setAdvanceEvidenceInputKey} setAdvanceForm={setAdvanceForm} setPreviewVoucher={setPreviewVoucher} setShowAdvanceForm={setShowAdvanceForm} showAdvanceForm={showAdvanceForm} uniqueSellers={uniqueSellers} users={users} />
+          {/* ── VISTA MÓVIL (≤ 850px) — Idéntica a la Maqueta Móvil de Referencia ── */}
+          <ContabilidadMobileView accounts={accounts} allAccounts={allAccounts} currentPage={currentPage} dateFrom={dateFrom} dateTo={dateTo} expandedAccounts={expandedAccounts} getDetailTab={getDetailTab} handleClearSearch={handleClearSearch} handleDatePreset={handleDatePreset} handlePageChange={handlePageChange} handleResetFilters={handleResetFilters} handleResetSecondaryFilters={handleResetSecondaryFilters} handleTriggerSearch={handleTriggerSearch} pageSize={pageSize} paginatedAccounts={paginatedAccounts} salonFilter={salonFilter} searchDraft={searchDraft} secondaryFiltersCount={secondaryFiltersCount} sellerFilter={sellerFilter} setActiveEventStatementRow={setActiveEventStatementRow} setActiveStatementCompanyId={setActiveStatementCompanyId} setCurrentPage={setCurrentPage} setDateFrom={setDateFrom} setDateTo={setDateTo} setDetailTab={setDetailTab} setPreviewVoucher={setPreviewVoucher} setSalonFilter={setSalonFilter} setSearchDraft={setSearchDraft} setSellerFilter={setSellerFilter} setShowAdvanceForm={setShowAdvanceForm} setShowMobileFilters={setShowMobileFilters} setSortBy={setSortBy} setStatusTab={setStatusTab} showMobileFilters={showMobileFilters} sortBy={sortBy} statusCounts={statusCounts} statusTab={statusTab} summary={summary} toggleExpandAccount={toggleExpandAccount} totalPages={totalPages} uniqueSalones={uniqueSalones} uniqueSellers={uniqueSellers} />
+        </>
+      ) : (
+        /* ── VISTA PANTALLA COMPLETA: ESTADO DE CUENTA FORMAL DEL EVENTO (STITCH MCP) ── */
+        <ContabilidadEventStatementModal activeEventStatementRow={activeEventStatementRow} advanceEditingId={advanceEditingId} advanceEvidenceFile={advanceEvidenceFile} advanceEvidenceInputKey={advanceEvidenceInputKey} advanceForm={advanceForm} advanceFormRef={advanceFormRef} handleDeleteAdvanceInModal={handleDeleteAdvanceInModal} handleFillPendingBalance={handleFillPendingBalance} handleSaveAdvanceInModal={handleSaveAdvanceInModal} handleStartEditAdvance={handleStartEditAdvance} printEventStatement={printEventStatement} resetAdvanceForm={resetAdvanceForm} savingAdvance={savingAdvance} setActiveEventStatementRow={setActiveEventStatementRow} setAdvanceEvidenceFile={setAdvanceEvidenceFile} setAdvanceEvidenceInputKey={setAdvanceEvidenceInputKey} setAdvanceForm={setAdvanceForm} setPreviewVoucher={setPreviewVoucher} setShowAdvanceForm={setShowAdvanceForm} showAdvanceForm={showAdvanceForm} uniqueSellers={uniqueSellers} users={users} />
+      )}
 
       {/* ── MODAL: VISOR DE BOLETAS DE PAGO (LIGHTBOX) ── */}
       <ContabilidadSubModals activeStatementAccount={activeStatementAccount} previewVoucher={previewVoucher} printCompanyStatement={printCompanyStatement} setActiveEventStatementRow={setActiveEventStatementRow} setActiveStatementCompanyId={setActiveStatementCompanyId} setPreviewVoucher={setPreviewVoucher} />

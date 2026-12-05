@@ -521,12 +521,13 @@ export default function ReportsSatisfaccion({ onClose }) {
 
           <button
             type="button"
-            className="reports-btn-back btn-exit"
+            className="reports-btn-back"
             onClick={onClose}
             title="Volver a la selección de reportes"
           >
-            <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M13 4 7 9l6 5" />
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
             </svg>
             <span>Volver a Reportes</span>
           </button>

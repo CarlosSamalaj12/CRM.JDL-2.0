@@ -28,7 +28,7 @@ export default function ReportsVentas({ onClose }) {
   const [dateTo, setDateTo] = useState('');
   const [userFilter, setUserFilter] = useState(new Set());
   const [salonFilter, setSalonFilter] = useState(new Set());
-  const [statusFilter, setStatusFilter] = useState(new Set(['Confirmado', 'Pre reserva']));
+  const [statusFilter, setStatusFilter] = useState(new Set(['Confirmado']));
 
   // Paginación
   const [pageSize, setPageSize] = useState(10);
@@ -354,7 +354,7 @@ export default function ReportsVentas({ onClose }) {
     setDateTo('');
     setUserFilter(new Set());
     setSalonFilter(new Set());
-    setStatusFilter(new Set(['Confirmado', 'Pre reserva']));
+    setStatusFilter(new Set(['Confirmado']));
     setCurrentPage(1);
   };
 

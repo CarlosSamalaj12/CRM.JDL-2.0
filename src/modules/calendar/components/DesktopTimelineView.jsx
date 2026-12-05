@@ -2,6 +2,11 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { STATUS_META } from '../constants';
+import {
+  isTimelineVisibleEvent,
+  computeSalonAvailabilityTimeline,
+  pickPrimaryBlockEvent,
+} from '../../../utils/timelineAvailability';
 import './DesktopTimelineView.css';
 
 const DAY_START_HOUR = 6;  // 06:00
@@ -181,7 +186,7 @@ export default function DesktopTimelineView({
       const iso = formatDateIso(d);
 
       const dayEvts = (events || []).filter(e => {
-        if (e.status === 'Cancelado' || e.status === 'Perdido' || e.status === 'Mantenimiento Realizado') return false;
+        if (!isTimelineVisibleEvent(e)) return false;
         return String(e.date || '').slice(0, 10) === iso;
       });
 
@@ -217,7 +222,7 @@ export default function DesktopTimelineView({
       // Eventos del salón en la fecha seleccionada (fila diaria exacta + salón exacto)
       const target = salonName.trim().toLowerCase();
       const salonEvents = (events || []).filter(e => {
-        if (e.status === 'Cancelado' || e.status === 'Perdido' || e.status === 'Mantenimiento Realizado') return false;
+        if (!isTimelineVisibleEvent(e)) return false;
         if (String(e.date || '').slice(0, 10) !== selectedDateStr) return false;
         return String(e.salon || '').trim().toLowerCase() === target;
       });
@@ -291,68 +296,42 @@ export default function DesktopTimelineView({
         };
       });
 
-      const HARD_BUFFER_STATUSES = new Set(['Confirmado', 'Pre reserva']);
-      const rawBlocked = sortedEvents
-        .map(evt => {
-          const evStart = Math.max(dayStartMin, timeToMinutes(evt.startTime || '06:00'));
-          const evEnd = Math.min(dayEndMin, timeToMinutes(evt.endTime || '24:00'));
-          const buffer = HARD_BUFFER_STATUSES.has(evt.status) ? 60 : 0;
-          return {
-            start: Math.max(dayStartMin, evStart - buffer),
-            end: Math.min(dayEndMin, evEnd + buffer)
-          };
-        })
-        .sort((a, b) => a.start - b.start);
-
-      const mergedBlocked = [];
-      for (const b of rawBlocked) {
-        if (mergedBlocked.length === 0 || b.start > mergedBlocked[mergedBlocked.length - 1].end) {
-          mergedBlocked.push({ ...b });
-        } else {
-          mergedBlocked[mergedBlocked.length - 1].end = Math.max(mergedBlocked[mergedBlocked.length - 1].end, b.end);
-        }
-      }
-
-      const freeBlocks = [];
-      let freePtr = dayStartMin;
-      for (const b of mergedBlocked) {
-        if (b.start > freePtr) {
-          const gapMinutes = b.start - freePtr;
-          if (gapMinutes >= MIN_SLOT_MINUTES) {
-            freeBlocks.push({
-              type: 'free',
-              startTime: minutesToTime(freePtr),
-              endTime: minutesToTime(b.start),
-              durationHours: Math.round((gapMinutes / 60) * 10) / 10
-            });
-          }
-        }
-        freePtr = Math.max(freePtr, b.end);
-      }
-      if (freePtr < dayEndMin) {
-        const gapMinutes = dayEndMin - freePtr;
-        if (gapMinutes >= MIN_SLOT_MINUTES) {
-          freeBlocks.push({
-            type: 'free',
-            startTime: minutesToTime(freePtr),
-            endTime: minutesToTime(dayEndMin),
-            durationHours: Math.round((gapMinutes / 60) * 10) / 10
-          });
-        }
-      }
+      const {
+        freeBlocks,
+        hasBlockingEvents,
+        isFullDay,
+        statusType,
+      } = computeSalonAvailabilityTimeline(sortedEvents, {
+        dayStartMin,
+        dayEndMin,
+        minSlotMinutes: MIN_SLOT_MINUTES,
+      });
 
       const timeline = [...eventBlocks, ...freeBlocks].sort((a, b) => (
         timeToMinutes(a.startTime) - timeToMinutes(b.startTime)
       ));
 
-      const hasFreeSlots = timeline.some(t => t.type === 'free');
-      const isFullDay = !hasFreeSlots;
+      if (!hasBlockingEvents) {
+        return {
+          salonName,
+          capacity,
+          category: capacity > 150 ? 'grande' : 'estandar',
+          statusType: 'libres',
+          badgeText: `Libre (${salonEvents.length} cotiz.)`,
+          badgeClass: 'dt-badge-available',
+          accentColor: '#10b981',
+          totalAvailableHours: totalDayHours,
+          percentFree: 100,
+          events: salonEvents,
+          timeline
+        };
+      }
 
       return {
         salonName,
         capacity,
         category: capacity > 150 ? 'grande' : 'estandar',
-        statusType: isFullDay ? 'ocupados' : 'parcial',
+        statusType,
         badgeText: isFullDay 
           ? 'Ocupado todo el día' 
           : `Parcial (${salonEvents.length} evt)`,
@@ -460,11 +439,7 @@ export default function DesktopTimelineView({
           };
         }
 
-        const evt = (s.events || []).find(e => {
-          const evStart = timeToMinutes(e.startTime || '06:00');
-          const evEnd = timeToMinutes(e.endTime || '24:00');
-          return evStart < block.endMin && evEnd > block.startMin;
-        });
+        const evt = pickPrimaryBlockEvent(s.events || [], block.startMin, block.endMin);
 
         if (evt) {
           const stLower = (evt.status || '').toLowerCase();

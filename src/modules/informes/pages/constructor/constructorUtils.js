@@ -201,6 +201,71 @@ export function isValidIsoCalendarDate(dateStr) {
   );
 }
 
+export function hasPendingMontajeDraft(montajeData) {
+  if (!montajeData || typeof montajeData !== 'object') return false;
+  return Object.values(montajeData).some((val) => {
+    if (val === null || val === undefined) return false;
+    return String(val).trim().length > 0;
+  });
+}
+
+export function mergePendingMontajeIntoDias(
+  dias,
+  activeDay,
+  montajeData,
+  montajeEditIdx = null,
+  fallbackSalon = ''
+) {
+  if (!Array.isArray(dias) || dias.length === 0 || !hasPendingMontajeDraft(montajeData)) {
+    return { dias, merged: false };
+  }
+  const safeDayIdx =
+    Number.isInteger(activeDay) && activeDay >= 0 && activeDay < dias.length ? activeDay : 0;
+  const targetDay = dias[safeDayIdx];
+  if (!targetDay) return { dias, merged: false };
+
+  const resolvedSalon =
+    String(montajeData.salon || '').trim() ||
+    String(targetDay.salon || '').trim() ||
+    String(fallbackSalon || '').trim() ||
+    'Sin salón';
+
+  const entry = {
+    ...montajeData,
+    salon: resolvedSalon,
+  };
+
+  const nextDias = [...dias];
+  const currentMontajes = [...(targetDay.montaje || [])];
+  if (
+    montajeEditIdx !== null &&
+    montajeEditIdx !== undefined &&
+    montajeEditIdx >= 0 &&
+    montajeEditIdx < currentMontajes.length
+  ) {
+    currentMontajes[montajeEditIdx] = entry;
+  } else {
+    currentMontajes.push(entry);
+  }
+
+  nextDias[safeDayIdx] = {
+    ...targetDay,
+    montaje: currentMontajes,
+  };
+  return { dias: nextDias, merged: true };
+}
+
+function dayHasAnyContent(dia) {
+  if (!dia || typeof dia !== 'object') return false;
+  if (Array.isArray(dia.selectedItems) && dia.selectedItems.length > 0) return true;
+  if (dia.menuAsignado && dia.menuAsignado.id) return true;
+  if (Array.isArray(dia.montaje) && dia.montaje.length > 0) return true;
+  if (Array.isArray(dia.alertas) && dia.alertas.length > 0) return true;
+  if (typeof dia.alertaCustom === 'string' && dia.alertaCustom.trim().length > 0) return true;
+  if (typeof dia.comentarioMenu === 'string' && dia.comentarioMenu.trim().length > 0) return true;
+  return false;
+}
+
 /**
  * Valida y normaliza días e ítems antes de enviar a POST /api/informes/completo.
  * Retorna { ok: true, diasPayload } o { ok: false, error }.
@@ -214,7 +279,15 @@ export function prepareInformeCompletoDias(dias, buildDayMeta) {
   for (let i = 0; i < dias.length; i++) {
     const dia = dias[i];
     const rawFecha = String(dia?.fecha || '').trim();
-    if (!rawFecha) continue;
+    if (!rawFecha) {
+      if (dayHasAnyContent(dia)) {
+        return {
+          ok: false,
+          error: `El Día ${i + 1} tiene contenido pero no tiene fecha asignada. Selecciona una fecha antes de guardar.`,
+        };
+      }
+      continue;
+    }
 
     const fechaIso = rawFecha.slice(0, 10);
     if (!isValidIsoCalendarDate(fechaIso)) {

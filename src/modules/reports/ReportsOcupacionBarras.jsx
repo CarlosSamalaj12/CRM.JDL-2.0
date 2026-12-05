@@ -2,7 +2,9 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { loadState } from '../../services/stateService';
 import ReportInfo from './components/ReportInfo';
+import MultiSelect from './components/MultiSelect';
 import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
+import { STATUS_META } from '../calendar/constants';
 
 function getLocalDateStr(d) {
   const y = d.getFullYear();
@@ -28,7 +30,10 @@ function normalizeSalon(name) {
 }
 
 const STATUS = { CONFIRMADO: 'Confirmado', PRERESERVA: 'Pre reserva' };
-const ACTIVE_STATUSES = new Set([STATUS.CONFIRMADO, STATUS.PRERESERVA]);
+const ALL_STATUSES = [
+  'Confirmado', 'Pre reserva', 'Reserva sin Cotizacion', '1er Cotizacion',
+  'Seguimiento', 'Lista de Espera', 'Cancelado', 'Perdido'
+];
 const META_PCT = 0.11;
 
 // ── Minimalist Vector Icons ──
@@ -94,14 +99,6 @@ function IconDownload({ size = 14, color = 'currentColor' }) {
   );
 }
 
-function IconChevronLeft({ size = 14, color = 'currentColor' }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="15 18 9 12 15 6" />
-    </svg>
-  );
-}
-
 function IconFlame({ size = 16, color = 'currentColor' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -129,6 +126,8 @@ export default function ReportsOcupacionBarras({ onClose }) {
   const [fromDate, setFromDate] = useState(getLocalDateStr(firstOfMonth));
   const [toDate, setToDate] = useState(getLocalDateStr(lastOfMonth));
   const [activePreset, setActivePreset] = useState('currentMonth');
+  // Por defecto solo Confirmado; el usuario puede sumar otros estados manualmente
+  const [statusFilter, setStatusFilter] = useState(() => new Set([STATUS.CONFIRMADO]));
   const [hoveredBar, setHoveredBar] = useState(null);
   const [hoveredBarPos, setHoveredBarPos] = useState(null);
   const [exporting, setExporting] = useState(false);
@@ -205,7 +204,7 @@ export default function ReportsOcupacionBarras({ onClose }) {
     for (const ev of events) {
       const d = String(ev.date || '');
       if (!d || d < from || d > to) continue;
-      if (!ACTIVE_STATUSES.has(String(ev.status || ''))) continue;
+      if (statusFilter.size > 0 && !statusFilter.has(String(ev.status || ''))) continue;
       const evSalon = normalizeSalon(ev.salon);
       if (!markedSalonSet.has(evSalon)) continue;
       const monthKey = d.substring(0, 7);
@@ -239,7 +238,7 @@ export default function ReportsOcupacionBarras({ onClose }) {
           : count > 0 ? `Sin PAX (${count} evento${count !== 1 ? 's' : ''})` : 'Sin actividad',
       };
     });
-  }, [events, monthList, totalMarkedCapacity, markedSalonSet]);
+  }, [events, monthList, totalMarkedCapacity, markedSalonSet, statusFilter]);
 
   const totalPax = useMemo(() => chartData.reduce((s, d) => s + d.totalPax, 0), [chartData]);
   const totalEvents = useMemo(() => chartData.reduce((s, d) => s + d.count, 0), [chartData]);
@@ -358,6 +357,7 @@ export default function ReportsOcupacionBarras({ onClose }) {
         [''],
         ['Métrica', 'Valor'],
         ['Período Analizado', `Del ${fromDate} al ${toDate}`],
+        ['Estados Incluidos', statusFilter.size > 0 ? Array.from(statusFilter).join(', ') : 'Todos los estados'],
         ['Meses en Rango', monthList.length],
         ['Meses con Actividad', activeMonths],
         ['Eventos Registrados', totalEvents],
@@ -481,12 +481,15 @@ export default function ReportsOcupacionBarras({ onClose }) {
           <ReportInfo reportKey="ocupacionBarras" />
 
           <button
-            className="reports-btn-back btn-exit"
+            className="reports-btn-back"
             type="button"
             onClick={onClose}
             title="Volver a la selección de reportes"
           >
-            <IconChevronLeft size={16} />
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
             <span>Volver a Reportes</span>
           </button>
         </div>
@@ -498,7 +501,7 @@ export default function ReportsOcupacionBarras({ onClose }) {
         <MobileCollapsibleFilters
           title="Filtros"
           summary={`${fromDate} → ${toDate}`}
-          activeCount={activePreset !== 'currentMonth' ? 1 : 0}
+          activeCount={(activePreset !== 'currentMonth' ? 1 : 0) + statusFilter.size}
         >
         <section className="occ-card" style={{ padding: '16px 20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
@@ -563,6 +566,24 @@ export default function ReportsOcupacionBarras({ onClose }) {
                 >
                   Año {today.getFullYear()}
                 </button>
+              </div>
+
+              {/* Filtro manual de Estados (default: solo Confirmado) */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: '6px' }}>
+                <span style={{ fontSize: '12px', fontWeight: 800, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Estado:
+                </span>
+                <MultiSelect
+                  selected={statusFilter}
+                  onChange={setStatusFilter}
+                  options={ALL_STATUSES.map(s => ({ value: s, label: s, color: STATUS_META[s]?.color || '#64748b' }))}
+                  placeholder="Estado"
+                  emptyLabel="Todos los estados"
+                  hideLabel
+                  minWidth={190}
+                  width={215}
+                  triggerStyle={{ height: '34px', minHeight: '34px', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                />
               </div>
             </div>
 

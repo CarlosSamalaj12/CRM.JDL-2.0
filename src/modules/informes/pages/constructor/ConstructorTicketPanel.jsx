@@ -89,6 +89,7 @@ export default function ConstructorTicketPanel({ activeDay, cambiarItem, crmFech
                     onChange={e => {
                       const val = e.target.value;
                       setDias(prev => {
+                        if (!prev[activeDay]) return prev;
                         const nd = [...prev];
                         nd[activeDay] = { ...nd[activeDay], fecha: val };
                         return nd;
@@ -117,6 +118,7 @@ export default function ConstructorTicketPanel({ activeDay, cambiarItem, crmFech
                     onChange={e => {
                       const val = e.target.value;
                       setDias(prev => {
+                        if (!prev[activeDay]) return prev;
                         const nd = [...prev];
                         nd[activeDay] = { ...nd[activeDay], salon: val };
                         return nd;
@@ -147,6 +149,7 @@ export default function ConstructorTicketPanel({ activeDay, cambiarItem, crmFech
                     onChange={e => {
                       const val = e.target.value;
                       setDias(prev => {
+                        if (!prev[activeDay]) return prev;
                         const nd = [...prev];
                         nd[activeDay] = { ...nd[activeDay], horario: val };
                         return nd;
@@ -386,6 +389,7 @@ export default function ConstructorTicketPanel({ activeDay, cambiarItem, crmFech
                 onChange={e => {
                   const val = e.target.value;
                   setDias(prev => {
+                    if (!prev[activeDay]) return prev;
                     const nd = [...prev];
                     nd[activeDay] = { ...nd[activeDay], comentarioMenu: val };
                     return nd;

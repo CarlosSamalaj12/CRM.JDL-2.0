@@ -40,6 +40,8 @@ export default function ReportsVentasHabitaciones({ onClose }) {
   const initialDates = getInitialDates();
   const [fechaInicio, setFechaInicio] = useState(initialDates.desde);
   const [fechaFin, setFechaFin] = useState(initialDates.hasta);
+  // Por defecto muestra únicamente reservas Confirmadas; el usuario puede seleccionar otro estado o Todos manualmente
+  const [estadoFilter, setEstadoFilter] = useState('Confirmada');
   const [vendedorFilter, setVendedorFilter] = useState('');
   const [tipoHabFilter, setTipoHabFilter] = useState('');
   const [search, setSearch] = useState('');
@@ -105,6 +107,7 @@ export default function ReportsVentasHabitaciones({ onClose }) {
         getHabitacionesApi({
           desde: fechaInicio || undefined,
           hasta: fechaFin || undefined,
+          estado: estadoFilter || undefined,
           vendedor: vendedorFilter || undefined,
           tipo_habitacion: tipoHabFilter || undefined,
           search: search.trim() || undefined
@@ -113,13 +116,30 @@ export default function ReportsVentasHabitaciones({ onClose }) {
         loadState().catch(() => ({}))
       ]);
 
-      setReservas(res?.reservas || []);
-      setMetricas(res?.metricas || {
-        totalReservas: 0,
-        totalNoches: 0,
-        totalHabitaciones: 0,
-        totalMonto: 0
+      const rawReservas = Array.isArray(res?.reservas) ? res.reservas : [];
+      // Filtrado defensivo estricto por fecha de ingreso (fecha_check_in) y estado seleccionado
+      const targetEstado = String(estadoFilter || '').trim().toLowerCase();
+      const filteredReservas = rawReservas.filter((r) => {
+        const checkIn = String(r.fecha_check_in || '').trim().slice(0, 10);
+        if (fechaInicio && (!checkIn || checkIn < fechaInicio)) return false;
+        if (fechaFin && (!checkIn || checkIn > fechaFin)) return false;
+        if (targetEstado && String(r.estado || 'Confirmada').trim().toLowerCase() !== targetEstado) return false;
+        return true;
       });
+      setReservas(filteredReservas);
+      const computedMetricas = filteredReservas.reduce(
+        (acc, r) => {
+          acc.totalReservas += 1;
+          acc.totalNoches += Number(r.noches || 0);
+          acc.totalHabitaciones += Number(r.cantidad_habitaciones || 0);
+          if (String(r.estado || '').toLowerCase() !== 'cancelada') {
+            acc.totalMonto += Number(r.monto_total || 0);
+          }
+          return acc;
+        },
+        { totalReservas: 0, totalNoches: 0, totalHabitaciones: 0, totalMonto: 0 }
+      );
+      setMetricas(computedMetricas);
       setTiposHab(Array.isArray(tiposData) ? tiposData : []);
 
       const users = (stateData?.users || []).filter(u => {
@@ -133,7 +153,7 @@ export default function ReportsVentasHabitaciones({ onClose }) {
     } finally {
       setLoading(false);
     }
-  }, [fechaInicio, fechaFin, vendedorFilter, tipoHabFilter, search]);
+  }, [fechaInicio, fechaFin, estadoFilter, vendedorFilter, tipoHabFilter, search]);
 
   useEffect(() => {
     fetchData();
@@ -147,7 +167,9 @@ export default function ReportsVentasHabitaciones({ onClose }) {
       const cur = map.get(name) || { nombre: name, reservas: 0, noches: 0, total: 0 };
       cur.reservas += 1;
       cur.noches += Number(r.noches || 0);
-      cur.total += Number(r.monto_total || 0);
+      if (String(r.estado || '').toLowerCase() !== 'cancelada') {
+        cur.total += Number(r.monto_total || 0);
+      }
       map.set(name, cur);
     });
     return Array.from(map.values()).sort((a, b) => b.total - a.total);
@@ -160,7 +182,9 @@ export default function ReportsVentasHabitaciones({ onClose }) {
       const cur = map.get(name) || { nombre: name, reservas: 0, noches: 0, total: 0 };
       cur.reservas += 1;
       cur.noches += Number(r.noches || 0);
-      cur.total += Number(r.monto_total || 0);
+      if (String(r.estado || '').toLowerCase() !== 'cancelada') {
+        cur.total += Number(r.monto_total || 0);
+      }
       map.set(name, cur);
     });
     return Array.from(map.values()).sort((a, b) => b.total - a.total);
@@ -219,6 +243,7 @@ export default function ReportsVentasHabitaciones({ onClose }) {
       if (fechaInicio || fechaFin) {
         filterSegments.push(`Rango: ${formatDateDisplay(fechaInicio) || 'Inicio'} al ${formatDateDisplay(fechaFin) || 'Fin'}`);
       }
+      filterSegments.push(`Estado: ${estadoFilter || 'Todos los estados'}`);
       if (vendedorFilter) {
         const vIds = String(vendedorFilter).split(',').map(s => s.trim()).filter(Boolean);
         const names = vIds.map(id => {
@@ -641,11 +666,11 @@ export default function ReportsVentasHabitaciones({ onClose }) {
         </div>
       </div>
 
-      {/* 3. Barra de Filtros Bento (5 Columnas, colapsable en móvil) */}
+      {/* 3. Barra de Filtros Bento (6 Columnas, colapsable en móvil) */}
       <MobileCollapsibleFilters
         title="Filtros"
-        summary={`${fechaInicio || '—'} → ${fechaFin || '—'}`}
-        activeCount={(vendedorFilter ? 1 : 0) + (tipoHabFilter ? 1 : 0) + (search.trim() ? 1 : 0)}
+        summary={`${fechaInicio || '—'} → ${fechaFin || '—'} · ${estadoFilter || 'Todos'}`}
+        activeCount={(estadoFilter ? 1 : 0) + (vendedorFilter ? 1 : 0) + (tipoHabFilter ? 1 : 0) + (search.trim() ? 1 : 0)}
       >
       <div className="rhab-filters-card">
         {/* Columna 1: Fecha Inicial */}
@@ -671,6 +696,30 @@ export default function ReportsVentasHabitaciones({ onClose }) {
             min={fechaInicio || undefined}
             onChange={e => handleFechaFinChange(e.target.value)}
             title="Seleccionar fecha final"
+          />
+        </div>
+
+        {/* Columna 3: Estado */}
+        <div className="rhab-filter-group">
+          <label className="rhab-filter-label">Estado</label>
+          <BentoSelect
+            value={estadoFilter}
+            onChange={val => {
+              setEstadoFilter(val);
+              setCurrentPage(1);
+            }}
+            options={[
+              { value: 'Confirmada', label: 'Confirmada', color: '#10b981' },
+              { value: 'En Casa', label: 'En Casa (Check-in)', color: '#06b6d4' },
+              { value: 'Completada', label: 'Completada (Check-out)', color: '#8b5cf6' },
+              { value: 'Pendiente', label: 'Pendiente', color: '#f59e0b' },
+              { value: 'Cancelada', label: 'Cancelada', color: '#ef4444' }
+            ]}
+            placeholder="Todos los Estados"
+            allSublabel="Cualquier estado operativo"
+            searchPlaceholder="Buscar estado..."
+            headerTitle="ESTADOS DE RESERVA"
+            kind="status"
           />
         </div>
 

@@ -65,6 +65,10 @@ class SocketService {
       window.dispatchEvent(new CustomEvent('entity:changed', { detail: data }));
     });
 
+    this.socket.on('users-updated', (data) => {
+      window.dispatchEvent(new CustomEvent('usersUpdated', { detail: data }));
+    });
+
     this.socket.on('state-updated', (data) => {
       window.dispatchEvent(new CustomEvent('state-updated', { detail: data }));
     });

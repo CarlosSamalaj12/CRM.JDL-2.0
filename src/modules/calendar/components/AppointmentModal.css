@@ -2,7 +2,7 @@
  * AppointmentModal — Modal de citas/recordatorios vinculado al evento
  */
 @layer modules {
-  .btn-exit {
+  #btnAppointmentClose.btn-exit {
     background: rgba(255,255,255,0.1);
     color: white !important;
     border: none !important;
@@ -19,24 +19,24 @@
     overflow: visible;
     outline: none;
   }
-  .btn-exit:hover {
+  #btnAppointmentClose.btn-exit:hover {
     background: rgba(239, 68, 68, 0.3) !important;
     color: #fca5a5 !important;
   }
-  .btn-exit:focus-visible {
+  #btnAppointmentClose.btn-exit:focus-visible {
     outline: 2px solid #fca5a5;
     outline-offset: 2px;
   }
-  .btn-exit:active {
+  #btnAppointmentClose.btn-exit:active {
     transform: scale(0.88);
   }
-  .btn-exit svg {
+  #btnAppointmentClose.btn-exit svg {
     transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  .btn-exit:hover svg {
+  #btnAppointmentClose.btn-exit:hover svg {
     transform: scale(1.2);
   }
-  .btn-exit:hover .crm-icon-x {
+  #btnAppointmentClose.btn-exit:hover .crm-icon-x {
     transform: rotate(90deg) scale(1.2);
   }
   @media (max-width: 540px) {

@@ -10,6 +10,7 @@ function handleError(res, error, next) {
 
 export async function getEquipos(_req, res, next) {
   try {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     const rows = await equiposService.listEquipos();
     return res.json(rows);
   } catch (error) {

@@ -423,16 +423,19 @@
     color: var(--text-main);
   }
 
-  body.informes-theme button::after {
+  :where(body.informes-theme button:not([data-tooltip]):not([data-tooltip-bottom]))::after {
     content: '';
     position: absolute;
     inset: 0;
     background: rgba(255, 255, 255, 0.15);
+    pointer-events: none;
     opacity: 0;
     transition: opacity var(--duration-normal) var(--ease);
   }
 
-  body.informes-theme button:hover::after { opacity: 1; }
+  :where(body.informes-theme button:not([data-tooltip]):not([data-tooltip-bottom])):hover::after {
+    opacity: 1;
+  }
   body.informes-theme button:active { transform: scale(0.97); }
 
   body.informes-theme button:disabled {

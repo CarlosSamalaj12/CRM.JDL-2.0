@@ -436,9 +436,9 @@ export default function ReportsModuleContainer() {
     <div className="reports-page-container">
       <div className="reports-page-header">
         <div className="reports-brand-header">
-          <button onClick={handleCloseSubReport} className="reports-back-btn" type="button">
+          <button onClick={handleCloseSubReport} className="reports-back-btn" type="button" title="Volver a la selección de reportes">
             <Icon name="arrow-left" size={16} />
-            Volver a Reportes
+            <span>Volver a Reportes</span>
           </button>
         </div>
         <button onClick={() => navigate('/calendar')} className="btn-exit" type="button" data-tooltip="Cerrar">

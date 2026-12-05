@@ -136,7 +136,7 @@ export default function SettingsCitas({ inline, onBack }) {
   }
 
   return (
-    <div className="modalBackdrop" id="citasBackdrop" hidden onClick={(e) => { if (citasModalRef.current && !citasModalRef.current.contains(e.target)) onBack?.(); }}>
+    <div className="modalBackdrop" id="citasBackdrop" hidden>
       <div ref={citasModalRef} className="modal" role="dialog" aria-modal="true">
         <div className="modalHeader">
           <div>

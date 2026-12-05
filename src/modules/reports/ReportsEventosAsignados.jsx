@@ -495,8 +495,8 @@ export default function ReportsEventosAsignados({ onClose }) {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <ReportInfo reportKey="eventosAsignados" />
-            <button className="reports-btn-back btn-exit" type="button" onClick={onClose} title="Volver a la selección de reportes">
-              <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M13 4 7 9l6 5" /></svg>
+            <button className="reports-btn-back" type="button" onClick={onClose} title="Volver a la selección de reportes">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
               <span>Volver a Reportes</span>
             </button>
           </div>
@@ -523,8 +523,8 @@ export default function ReportsEventosAsignados({ onClose }) {
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <button className="reports-btn-back btn-exit" type="button" onClick={onClose} title="Volver a la selección de reportes">
-              <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M13 4 7 9l6 5" /></svg>
+            <button className="reports-btn-back" type="button" onClick={onClose} title="Volver a la selección de reportes">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
               <span>Volver a Reportes</span>
             </button>
           </div>
@@ -587,8 +587,8 @@ export default function ReportsEventosAsignados({ onClose }) {
             }
           </button>
           <ReportInfo reportKey="eventosAsignados" />
-          <button className="reports-btn-back btn-exit" type="button" onClick={onClose} title="Volver a la selección de reportes">
-            <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M13 4 7 9l6 5" /></svg>
+          <button className="reports-btn-back" type="button" onClick={onClose} title="Volver a la selección de reportes">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
             <span>Volver a Reportes</span>
           </button>
         </div>

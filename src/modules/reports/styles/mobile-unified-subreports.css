@@ -166,6 +166,7 @@
     body:not(.informes-theme) button.rhab-btn-back,
     body:not(.informes-theme) .reports-page-header button.btn-exit,
     .reports-page-header button.reports-btn-back,
+    .reports-page-header button.reports-back-btn,
     button.rhab-btn-back,
     .reports-page-header button.btn-exit,
     body:not(.informes-theme) .reports-page-header button.reports-btn-excel,
@@ -189,10 +190,22 @@
       font-size: 0 !important;
       border-radius: 9px !important;
       gap: 0 !important;
+      overflow: hidden !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
       flex-shrink: 0 !important;
+    }
+
+    .reports-page-header button.reports-btn-back > span,
+    .reports-page-header button.reports-back-btn > span,
+    button.rhab-btn-back > span,
+    .reports-page-header button.reports-btn-excel > span,
+    button.rhab-btn-excel > span,
+    .reports-page-header button.reports-btn-pdf > span,
+    .reports-page-header button.reports-btn-kanban > span,
+    .reports-page-header button.reports-btn-alertas > span {
+      display: none !important;
     }
 
     .reports-page-header button svg,

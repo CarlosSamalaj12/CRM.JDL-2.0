@@ -1,4 +1,6 @@
-import { apiUrl, authFetch } from './informesHttp';
+import { apiUrl, authFetch, fetchWithTimeout } from './informesHttp';
+
+const SAVE_INFORME_TIMEOUT_MS = 30000;
 
 async function buildApiError(response, fallbackMsg) {
   let msg = fallbackMsg;
@@ -61,22 +63,38 @@ export async function fetchEventStats() {
 
 export async function createInforme(id_ocupacion) {
   const token = localStorage.getItem('token');
-  const response = await authFetch(`${apiUrl}/api/informes`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: JSON.stringify({ id_ocupacion }),
-  });
+  let response;
+  try {
+    response = await fetchWithTimeout(`${apiUrl}/api/informes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ id_ocupacion }),
+    }, SAVE_INFORME_TIMEOUT_MS);
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new Error('La conexión tardó demasiado al crear el informe. Verifica tu internet e intenta nuevamente.');
+    }
+    throw err;
+  }
   if (!response.ok) throw await buildApiError(response, 'Error al crear informe');
   return response.json();
 }
 
 export async function saveInformeCompleto(payload) {
   const token = localStorage.getItem('token');
-  const response = await authFetch(`${apiUrl}/api/informes/completo`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    body: JSON.stringify(payload),
-  });
+  let response;
+  try {
+    response = await fetchWithTimeout(`${apiUrl}/api/informes/completo`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(payload),
+    }, SAVE_INFORME_TIMEOUT_MS);
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new Error('La conexión tardó demasiado al guardar el informe. Verifica tu internet e intenta nuevamente.');
+    }
+    throw err;
+  }
   if (!response.ok) throw await buildApiError(response, 'Error al guardar el informe');
   return response.json();
 }

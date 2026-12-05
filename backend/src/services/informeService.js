@@ -138,7 +138,11 @@ function mapDatabaseWriteError(error, context = 'guardar el detalle del día') {
   return error;
 }
 
-async function validateCatalogReferences(conn, { menus = [], items = [] }) {
+async function validateCatalogReferences(
+  conn,
+  { menus = [], items = [] },
+  { autoCleanDeletedOptionals = false } = {}
+) {
   const missingMenus = [];
   const missingIngredientes = [];
   const missingOpciones = [];
@@ -230,10 +234,13 @@ async function validateCatalogReferences(conn, { menus = [], items = [] }) {
     }
   }
 
+  const blockingMenus = autoCleanDeletedOptionals ? [] : missingMenus;
+  const blockingOpciones = autoCleanDeletedOptionals ? [] : missingOpciones;
+
   if (
-    missingMenus.length > 0 ||
+    blockingMenus.length > 0 ||
     missingIngredientes.length > 0 ||
-    missingOpciones.length > 0 ||
+    blockingOpciones.length > 0 ||
     mismatchedOpciones.length > 0
   ) {
     const partes = [];
@@ -243,8 +250,8 @@ async function validateCatalogReferences(conn, { menus = [], items = [] }) {
         .join(', ');
       partes.push(`ingrediente(s) eliminado(s): ${lista}`);
     }
-    if (missingOpciones.length > 0) {
-      const lista = missingOpciones
+    if (blockingOpciones.length > 0) {
+      const lista = blockingOpciones
         .map((x) => (x.nombre ? `"${x.nombre}" (#${x.id})` : `#${x.id}`))
         .join(', ');
       partes.push(`opción(es) eliminada(s): ${lista}`);
@@ -255,8 +262,8 @@ async function validateCatalogReferences(conn, { menus = [], items = [] }) {
         .join(', ');
       partes.push(`opción(es) no corresponde(n) al ingrediente: ${lista}`);
     }
-    if (missingMenus.length > 0) {
-      const lista = missingMenus
+    if (blockingMenus.length > 0) {
+      const lista = blockingMenus
         .map((x) => (x.nombre ? `"${x.nombre}" (#${x.id})` : `#${x.id}`))
         .join(', ');
       partes.push(`menú(s) eliminado(s): ${lista}`);
@@ -268,14 +275,19 @@ async function validateCatalogReferences(conn, { menus = [], items = [] }) {
       {
         code: 'CATALOG_REFERENCE_INVALID',
         details: {
-          missingMenus,
+          missingMenus: blockingMenus,
           missingIngredientes,
-          missingOpciones,
+          missingOpciones: blockingOpciones,
           mismatchedOpciones,
         },
       }
     );
   }
+
+  return {
+    cleanedMenus: autoCleanDeletedOptionals ? missingMenus : [],
+    cleanedOpciones: autoCleanDeletedOptionals ? missingOpciones : [],
+  };
 }
 
 export function toIsoDate(value) {
@@ -814,15 +826,45 @@ export async function saveInformeCompleto(
   const createdDias = [];
   let totalItems = 0;
   let imagenesCopiadas = 0;
+  let cleanedReferences = { menus: [], opciones: [] };
 
   try {
     await conn.beginTransaction();
 
-    // 1. Pre-validar integridad referencial del catálogo ANTES de crear versión o días
-    await validateCatalogReferences(conn, {
-      menus: allMenusToCheck,
-      items: allItemsToCheck,
-    });
+    // 1. Pre-validar integridad referencial del catálogo ANTES de crear versión o días.
+    //    Menús y opciones opcionales que fueron eliminados del catálogo en versiones previas
+    //    se limpian automáticamente a NULL para no bloquear el guardado; ingredientes inexistentes
+    //    o opciones que pertenecen a otro ingrediente siguen bloqueando con 409.
+    const validationRes = await validateCatalogReferences(
+      conn,
+      {
+        menus: allMenusToCheck,
+        items: allItemsToCheck,
+      },
+      { autoCleanDeletedOptionals: true }
+    );
+    cleanedReferences = {
+      menus: validationRes.cleanedMenus || [],
+      opciones: validationRes.cleanedOpciones || [],
+    };
+    if (cleanedReferences.menus.length > 0) {
+      const missingMenuSet = new Set(cleanedReferences.menus.map((m) => Number(m.id)));
+      for (const dia of normalizedDias) {
+        if (dia.menu_id !== null && missingMenuSet.has(Number(dia.menu_id))) {
+          dia.menu_id = null;
+        }
+      }
+    }
+    if (cleanedReferences.opciones.length > 0) {
+      const missingOpcSet = new Set(cleanedReferences.opciones.map((o) => Number(o.id)));
+      for (const dia of normalizedDias) {
+        for (const item of dia.items) {
+          if (item.opcion_id !== null && missingOpcSet.has(Number(item.opcion_id))) {
+            item.opcion_id = null;
+          }
+        }
+      }
+    }
 
     // 2. Calcular nueva versión con bloqueo FOR UPDATE para evitar colisiones concurrentes
     const [existing] = await conn.query(
@@ -927,6 +969,7 @@ export async function saveInformeCompleto(
     total_dias: createdDias.length,
     total_items: totalItems,
     imagenes_copiadas: imagenesCopiadas,
+    cleaned_references: cleanedReferences,
     dias: createdDias,
   };
 }

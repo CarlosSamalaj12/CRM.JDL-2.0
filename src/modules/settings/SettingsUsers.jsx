@@ -1,9 +1,24 @@
-import React, { useState, useEffect } from 'react';
-import { loadState as loadCrmState, invalidateStateCache } from '../../services/stateService';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import {
+  Search,
+  X,
+  UserPlus,
+  Pencil,
+  Trash2,
+  ClipboardCheck,
+  Percent,
+  Layers,
+  Mail,
+  Phone,
+  ArrowUpDown,
+  ChevronUp,
+  Users,
+} from 'lucide-react';
 import Swal from 'sweetalert2';
 import toast from 'react-hot-toast';
+import { invalidateStateCache } from '../../services/stateService';
 import { useDataSync } from '../../hooks/useDataSync.js';
-import { getEquipos, toggleUserActive, deleteUser } from '../../services/api.js';
+import { getUsers, getEquipos, toggleUserActive, deleteUser } from '../../services/api.js';
 
 const ROLE_LABELS = {
   admin: 'Administrador',
@@ -21,105 +36,160 @@ const ROLE_COLORS = {
   coordinador: { bg: '#fff7ed', color: '#9a3412', border: '#fed7aa' },
 };
 
-export default function SettingsUsers() {
-  const [users, setUsers] = useState([]);
-  const [equipos, setEquipos] = useState([]);
-  const [loading, setLoading] = useState(true);
+const ROLE_FILTER_OPTIONS = [
+  { id: 'all', label: 'Todos' },
+  { id: 'admin', label: 'Admin' },
+  { id: 'vendedor', label: 'Vendedor' },
+  { id: 'recepcionista', label: 'Recepcionista' },
+  { id: 'eventos', label: 'Eventos' },
+  { id: 'coordinador', label: 'Coordinador' },
+];
+
+function getInitials(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+export default function SettingsUsers({
+  externalUsers = null,
+  externalEquipos = null,
+  externalLoading = null,
+  onRequestRefresh = null,
+}) {
+  const isManaged = Array.isArray(externalUsers) && typeof onRequestRefresh === 'function';
+  const [localUsers, setLocalUsers] = useState([]);
+  const [localEquipos, setLocalEquipos] = useState([]);
+  const [localLoading, setLocalLoading] = useState(!isManaged);
+
   const [searchTerm, setSearchTerm] = useState('');
+  const [roleFilter, setRoleFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'active' | 'inactive'
   const [sortKey, setSortKey] = useState('name'); // 'name' | 'email' | 'phone' | 'team' | 'role' | 'active'
   const [sortDir, setSortDir] = useState('asc'); // 'asc' | 'desc'
+  const [togglingIds, setTogglingIds] = useState(() => new Set());
+  const hasLoadedOnceRef = useRef(false);
 
-  const fetchUsersAndTeams = async () => {
-    setLoading(true);
+  const users = isManaged ? externalUsers : localUsers;
+  const equipos = isManaged ? (externalEquipos || []) : localEquipos;
+  const loading = isManaged ? Boolean(externalLoading && externalUsers.length === 0) : localLoading;
+
+  const fetchUsersAndTeams = useCallback(async ({ silent = false } = {}) => {
+    if (isManaged) {
+      onRequestRefresh();
+      return;
+    }
+    if (!silent && !hasLoadedOnceRef.current) {
+      setLocalLoading(true);
+    }
     try {
-      const [state, teamsData] = await Promise.all([
-        loadCrmState(),
+      const [fetchedUsers, teamsData] = await Promise.all([
+        getUsers(),
         getEquipos().catch(err => {
           console.warn('Error al cargar equipos en SettingsUsers:', err);
           return [];
-        })
+        }),
       ]);
-      const fetchedUsers = Array.isArray(state?.users)
-        ? state.users
-        : (state?.users && typeof state.users === 'object' ? Object.values(state.users) : null);
-      if (fetchedUsers) {
-        setUsers(fetchedUsers);
+      if (Array.isArray(fetchedUsers)) {
+        setLocalUsers(fetchedUsers);
+        hasLoadedOnceRef.current = true;
       }
       if (Array.isArray(teamsData)) {
-        setEquipos(teamsData);
+        setLocalEquipos(teamsData);
       }
     } catch (e) {
       console.error('Error cargando usuarios o equipos:', e);
     } finally {
-      setLoading(false);
+      setLocalLoading(false);
     }
-  };
+  }, [isManaged, onRequestRefresh]);
 
   useEffect(() => {
-    fetchUsersAndTeams();
+    if (isManaged) return undefined;
+    fetchUsersAndTeams({ silent: false });
 
     const handleSync = () => {
-      fetchUsersAndTeams();
+      fetchUsersAndTeams({ silent: true });
     };
 
     window.addEventListener('usersUpdated', handleSync);
     return () => {
       window.removeEventListener('usersUpdated', handleSync);
     };
-  }, []);
+  }, [isManaged, fetchUsersAndTeams]);
 
-  useDataSync('usuario', () => fetchUsersAndTeams());
-  useDataSync('equipo_trabajo', () => fetchUsersAndTeams());
+  useDataSync('usuario', () => {
+    if (!isManaged) fetchUsersAndTeams({ silent: true });
+  });
+  useDataSync('equipo_trabajo', () => {
+    if (!isManaged) fetchUsersAndTeams({ silent: true });
+  });
+
+  const safeEquipos = Array.isArray(equipos) ? equipos : [];
+  const safeUsers = Array.isArray(users) ? users : [];
 
   const toggleActive = async (userId) => {
-    const targetUser = users.find(u => u.id === userId);
-    const newActive = targetUser ? !targetUser.active : false;
-    const updatedUsers = users.map(u => u.id === userId ? { ...u, active: newActive } : u);
-    setUsers(updatedUsers);
+    if (togglingIds.has(userId)) return;
+    const prevUsers = safeUsers;
+    setTogglingIds((prev) => new Set(prev).add(userId));
+
+    if (!isManaged) {
+      setLocalUsers((prev) =>
+        prev.map((u) => (u.id === userId ? { ...u, active: u.active === false } : u))
+      );
+    }
+
     try {
       await toggleUserActive(userId);
       invalidateStateCache();
       window.dispatchEvent(new CustomEvent('usersUpdated'));
+      if (isManaged) onRequestRefresh();
       toast.success('Estado actualizado correctamente.', { duration: 1500 });
     } catch (e) {
-      setUsers(users);
+      if (!isManaged) setLocalUsers(prevUsers);
       toast.error(e.message || 'No se pudo cambiar el estado del usuario.');
+    } finally {
+      setTogglingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(userId);
+        return next;
+      });
     }
   };
 
   const handleDeleteUser = async (userId, userName) => {
     const result = await Swal.fire({
-      icon: "warning",
-      title: "Eliminar usuario",
+      icon: 'warning',
+      title: 'Eliminar usuario',
       text: `¿Estás seguro de eliminar permanentemente a "${userName}"?`,
       showCancelButton: true,
-      confirmButtonText: "Sí, eliminar",
-      cancelButtonText: "Cancelar",
-      confirmButtonColor: "#ef4444",
-      cancelButtonColor: "#94a3b8",
-      background: "#f8fbff",
-      color: "#10243b",
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#94a3b8',
+      background: '#f8fbff',
+      color: '#10243b',
     });
     if (!result.isConfirmed) return;
 
     try {
       await deleteUser(userId);
       invalidateStateCache();
-      const updatedUsers = users.filter(u => u.id !== userId);
-      setUsers(updatedUsers);
+      if (!isManaged) {
+        setLocalUsers((prev) => prev.filter((u) => u.id !== userId));
+      }
       window.dispatchEvent(new CustomEvent('usersUpdated'));
+      if (isManaged) onRequestRefresh();
       toast.success('Usuario eliminado permanentemente.', { duration: 2000 });
     } catch (e) {
       toast.error(e.message || 'Error al eliminar usuario');
     }
   };
 
-  const avatarFor = (u) => u.avatarDataUrl ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(u.fullName || u.name || '?')}&background=0ea5e9&color=fff&size=80`;
-
   const handleSort = (key) => {
     if (sortKey === key) {
-      setSortDir(prev => prev === 'asc' ? 'desc' : 'asc');
+      setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
     } else {
       setSortKey(key);
       setSortDir('asc');
@@ -128,310 +198,422 @@ export default function SettingsUsers() {
 
   const renderSortIndicator = (key) => {
     if (sortKey !== key) {
-      return (
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ opacity: 0.5 }}>
-          <path d="M7 15l5 5 5-5M7 9l5-5 5 5" />
-        </svg>
-      );
+      return <ArrowUpDown size={12} strokeWidth={1.8} style={{ color: '#94a3b8', opacity: 0.65 }} />;
     }
     return (
-      <svg
-        width="12"
-        height="12"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="#0284c7"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+      <ChevronUp
+        size={13}
+        strokeWidth={2.3}
         style={{
+          color: '#2563eb',
           transform: sortDir === 'desc' ? 'rotate(180deg)' : 'none',
-          transition: 'transform 0.15s ease'
+          transition: 'transform 0.15s ease',
         }}
-      >
-        <polyline points="18 15 12 9 6 15" />
-      </svg>
+      />
     );
   };
 
-  const safeEquipos = Array.isArray(equipos) ? equipos : [];
-  const safeUsers = Array.isArray(users) ? users : [];
-
-  const sortedUsers = [...safeUsers].sort((a, b) => {
-    let result = 0;
-    if (sortKey === 'name') {
-      const nameA = (a.fullName || a.name || '').trim();
-      const nameB = (b.fullName || b.name || '').trim();
-      result = nameA.localeCompare(nameB, 'es', { sensitivity: 'base' });
-    } else if (sortKey === 'email') {
-      const emailA = (a.email || '').trim();
-      const emailB = (b.email || '').trim();
-      result = emailA.localeCompare(emailB, 'es', { sensitivity: 'base' });
-    } else if (sortKey === 'phone') {
-      const phoneA = (a.phone || '').trim();
-      const phoneB = (b.phone || '').trim();
-      result = phoneA.localeCompare(phoneB, 'es', { sensitivity: 'base' });
-    } else if (sortKey === 'team') {
-      const teamA = safeEquipos.find(eq => eq.id === a.teamId)?.nombre || 'Z_Sin equipo';
-      const teamB = safeEquipos.find(eq => eq.id === b.teamId)?.nombre || 'Z_Sin equipo';
-      result = teamA.localeCompare(teamB, 'es', { sensitivity: 'base' });
-    } else if (sortKey === 'role') {
-      const roleA = ROLE_LABELS[a.role] || a.role || '';
-      const roleB = ROLE_LABELS[b.role] || b.role || '';
-      result = roleA.localeCompare(roleB, 'es', { sensitivity: 'base' });
-    } else if (sortKey === 'active') {
-      const actA = a.active !== false ? 1 : 0;
-      const actB = b.active !== false ? 1 : 0;
-      result = actB - actA;
+  const roleCounts = useMemo(() => {
+    const counts = { all: safeUsers.length };
+    for (const u of safeUsers) {
+      const r = String(u.role || u.rol || 'vendedor').toLowerCase();
+      counts[r] = (counts[r] || 0) + 1;
     }
-    // Desempate secundario por nombre alfabético
-    if (result === 0) {
-      const nameA = (a.fullName || a.name || '').trim();
-      const nameB = (b.fullName || b.name || '').trim();
-      result = nameA.localeCompare(nameB, 'es', { sensitivity: 'base' });
-    }
-    return sortDir === 'asc' ? result : -result;
-  });
+    return counts;
+  }, [safeUsers]);
 
-  const filteredUsers = sortedUsers.filter(u => {
-    const term = searchTerm.toLowerCase();
-    const teamName = safeEquipos.find(eq => eq.id === u.teamId)?.nombre || 'Sin equipo';
-    const roleLabel = ROLE_LABELS[u.role] || 'Vendedor';
-    return (
-      (u.fullName || u.name || '').toLowerCase().includes(term) ||
-      (u.email || '').toLowerCase().includes(term) ||
-      (u.phone || '').toLowerCase().includes(term) ||
-      teamName.toLowerCase().includes(term) ||
-      roleLabel.toLowerCase().includes(term)
-    );
-  });
+  const teamMap = useMemo(() => {
+    const map = new Map();
+    for (const eq of safeEquipos) {
+      map.set(Number(eq.id), eq.nombre);
+    }
+    return map;
+  }, [safeEquipos]);
+
+  const filteredUsers = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    const list = safeUsers.filter((u) => {
+      const uRole = String(u.role || u.rol || 'vendedor').toLowerCase();
+      const isAct = u.active !== false && Number(u.activo ?? 1) !== 0;
+
+      if (roleFilter !== 'all' && uRole !== roleFilter) return false;
+      if (statusFilter === 'active' && !isAct) return false;
+      if (statusFilter === 'inactive' && isAct) return false;
+
+      if (!term) return true;
+      const teamName = teamMap.get(Number(u.teamId ?? u.equipo_id)) || 'Sin equipo';
+      const roleLabel = ROLE_LABELS[uRole] || uRole;
+      return (
+        String(u.fullName || u.name || '').toLowerCase().includes(term) ||
+        String(u.username || '').toLowerCase().includes(term) ||
+        String(u.email || '').toLowerCase().includes(term) ||
+        String(u.phone || '').toLowerCase().includes(term) ||
+        String(teamName).toLowerCase().includes(term) ||
+        String(roleLabel).toLowerCase().includes(term)
+      );
+    });
+
+    return list.sort((a, b) => {
+      let result = 0;
+      if (sortKey === 'name') {
+        result = String(a.fullName || a.name || '').trim().localeCompare(String(b.fullName || b.name || '').trim(), 'es', { sensitivity: 'base' });
+      } else if (sortKey === 'email') {
+        result = String(a.email || '').trim().localeCompare(String(b.email || '').trim(), 'es', { sensitivity: 'base' });
+      } else if (sortKey === 'phone') {
+        result = String(a.phone || '').trim().localeCompare(String(b.phone || '').trim(), 'es', { sensitivity: 'base' });
+      } else if (sortKey === 'team') {
+        const teamA = teamMap.get(Number(a.teamId ?? a.equipo_id)) || 'Z_Sin equipo';
+        const teamB = teamMap.get(Number(b.teamId ?? b.equipo_id)) || 'Z_Sin equipo';
+        result = teamA.localeCompare(teamB, 'es', { sensitivity: 'base' });
+      } else if (sortKey === 'role') {
+        const roleA = ROLE_LABELS[a.role || a.rol] || a.role || '';
+        const roleB = ROLE_LABELS[b.role || b.rol] || b.role || '';
+        result = roleA.localeCompare(roleB, 'es', { sensitivity: 'base' });
+      } else if (sortKey === 'active') {
+        const actA = a.active !== false ? 1 : 0;
+        const actB = b.active !== false ? 1 : 0;
+        result = actB - actA;
+      }
+      if (result === 0) {
+        result = String(a.fullName || a.name || '').trim().localeCompare(String(b.fullName || b.name || '').trim(), 'es', { sensitivity: 'base' });
+      }
+      return sortDir === 'asc' ? result : -result;
+    });
+  }, [safeUsers, searchTerm, roleFilter, statusFilter, sortKey, sortDir, teamMap]);
+
+  const openEditUser = (userId) => {
+    window.dispatchEvent(new CustomEvent('editUser', { detail: { userId } }));
+  };
 
   return (
-    <div style={{ marginBottom: '32px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flex: 1, minHeight: 0 }}>
+      {/* ── TOOLBAR UNIFICADA DE FILTROS ── */}
+      <div className="ua-toolbar-card">
+        <div className="ua-toolbar-row">
+          <div className="ua-search-wrap">
+            <span className="ua-search-icon">
+              <Search size={15} strokeWidth={2} />
+            </span>
+            <input
+              type="text"
+              className="ua-search-input"
+              placeholder="Buscar por nombre, usuario, correo, equipo o rol..."
+              value={searchTerm ?? ''}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                className="ua-search-clear"
+                onClick={() => setSearchTerm('')}
+                aria-label="Limpiar búsqueda"
+              >
+                <X size={13} strokeWidth={2.2} />
+              </button>
+            )}
+          </div>
 
-      {/* Buscador + Acción */}
-      <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-        <div style={{ position: 'relative', flex: '1 1 300px', maxWidth: '420px', display: 'flex', alignItems: 'center' }}>
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#94a3b8"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            style={{ position: 'absolute', left: 12, pointerEvents: 'none' }}
-          >
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          <input
-            type="text"
-            className="settings-search-bar-input"
-            placeholder="Buscar por nombre, correo, equipo o rol..."
-            value={searchTerm ?? ''}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            style={{ width: '100%', paddingLeft: '36px' }}
-          />
+          <div className="ua-toolbar-right">
+            <div className="ua-status-seg" role="group" aria-label="Filtrar por estado">
+              {[
+                { id: 'all', label: 'Todos' },
+                { id: 'active', label: 'Activos' },
+                { id: 'inactive', label: 'Inactivos' },
+              ].map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  className={`ua-seg-btn ${statusFilter === st.id ? 'is-active' : ''}`}
+                  onClick={() => setStatusFilter(st.id)}
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              id="btnSettingsAddUser"
+              type="button"
+              className="ua-cta-btn"
+              onClick={() => {
+                window.dispatchEvent(new CustomEvent('openAddUser'));
+              }}
+            >
+              <UserPlus size={15} strokeWidth={2} />
+              <span>Nuevo Usuario</span>
+            </button>
+          </div>
         </div>
 
-        <button
-          id="btnSettingsAddUser"
-          type="button"
-          className="settings-primary-btn"
-          onClick={() => {
-            window.dispatchEvent(new CustomEvent('openAddUser'));
-          }}
-          style={{ padding: '7px 16px', fontSize: '12.5px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-          <span>Nuevo Usuario</span>
-        </button>
+        <div className="ua-role-chips" role="group" aria-label="Filtrar por rol">
+          {ROLE_FILTER_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className={`ua-role-chip ${roleFilter === opt.id ? 'is-active' : ''}`}
+              onClick={() => setRoleFilter(opt.id)}
+            >
+              <span>{opt.label}</span>
+              <span className="ua-role-chip-count">{roleCounts[opt.id] || 0}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Table */}
-      <div className="usr-table-wrapper" style={{ flex: '1 1 auto', minHeight: 0, maxHeight: 'calc(100vh - 190px)', overflowY: 'auto', background: 'white', border: '1px solid #cbd5e1', borderRadius: '12px' }}>
+      {/* ── TABLA DESKTOP ── */}
+      <div className="ua-table-card">
         {loading ? (
-          <div style={{ padding: '40px', textAlign: 'center', color: '#94a3b8', fontSize: '14px' }}>Cargando usuarios...</div>
-        ) : users.length === 0 ? (
-          <div style={{ padding: '40px', textAlign: 'center', color: '#94a3b8', fontSize: '14px' }}>No hay usuarios registrados aún.</div>
+          <div className="ua-empty-state">
+            <Users size={24} strokeWidth={1.6} color="#94a3b8" />
+            <span>Cargando usuarios...</span>
+          </div>
+        ) : safeUsers.length === 0 ? (
+          <div className="ua-empty-state">
+            <Users size={24} strokeWidth={1.6} color="#94a3b8" />
+            <span>No hay usuarios registrados aún.</span>
+          </div>
         ) : filteredUsers.length === 0 ? (
-          <div style={{ padding: '40px', textAlign: 'center', color: '#94a3b8', fontSize: '14px' }}>Sin resultados para "{searchTerm}"</div>
+          <div className="ua-empty-state">
+            <Search size={22} strokeWidth={1.6} color="#94a3b8" />
+            <span>No se encontraron usuarios con los filtros aplicados.</span>
+          </div>
         ) : (
-          <table className="usr-table">
-            <thead>
-              <tr>
-                <th
-                  onClick={() => handleSort('name')}
-                  style={{ position: 'sticky', top: 0, zIndex: 10, background: '#f8fafc', borderBottom: '2px solid #cbd5e1', cursor: 'pointer', userSelect: 'none' }}
-                  title="Ordenar por nombre alfabéticamente"
-                >
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    <span>Usuario</span>
-                    {renderSortIndicator('name')}
-                  </div>
-                </th>
-                <th
-                  onClick={() => handleSort('email')}
-                  style={{ position: 'sticky', top: 0, zIndex: 10, background: '#f8fafc', borderBottom: '2px solid #cbd5e1', cursor: 'pointer', userSelect: 'none' }}
-                  title="Ordenar por correo"
-                >
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    <span>Correo</span>
-                    {renderSortIndicator('email')}
-                  </div>
-                </th>
-                <th
-                  className="usr-hide-phone"
-                  onClick={() => handleSort('phone')}
-                  style={{ position: 'sticky', top: 0, zIndex: 10, background: '#f8fafc', borderBottom: '2px solid #cbd5e1', cursor: 'pointer', userSelect: 'none' }}
-                  title="Ordenar por teléfono"
-                >
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    <span>Teléfono</span>
-                    {renderSortIndicator('phone')}
-                  </div>
-                </th>
-                <th
-                  onClick={() => handleSort('team')}
-                  style={{ position: 'sticky', top: 0, zIndex: 10, background: '#f8fafc', borderBottom: '2px solid #cbd5e1', cursor: 'pointer', userSelect: 'none' }}
-                  title="Ordenar por equipo"
-                >
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    <span>Equipo</span>
-                    {renderSortIndicator('team')}
-                  </div>
-                </th>
-                <th
-                  onClick={() => handleSort('role')}
-                  style={{ position: 'sticky', top: 0, zIndex: 10, background: '#f8fafc', borderBottom: '2px solid #cbd5e1', cursor: 'pointer', userSelect: 'none' }}
-                  title="Ordenar por rol"
-                >
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    <span>Rol</span>
-                    {renderSortIndicator('role')}
-                  </div>
-                </th>
-                <th
-                  onClick={() => handleSort('active')}
-                  style={{ position: 'sticky', top: 0, zIndex: 10, background: '#f8fafc', borderBottom: '2px solid #cbd5e1', textAlign: 'center', cursor: 'pointer', userSelect: 'none' }}
-                  title="Ordenar por estado activo"
-                >
-                  <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
-                    <span>Activo</span>
-                    {renderSortIndicator('active')}
-                  </div>
-                </th>
-                <th style={{ position: 'sticky', top: 0, zIndex: 10, background: '#f8fafc', borderBottom: '2px solid #cbd5e1', textAlign: 'center' }}>Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredUsers.map(u => {
-                const roleStyle = ROLE_COLORS[u.role] || ROLE_COLORS.vendedor;
-                const teamName = equipos.find(eq => eq.id === u.teamId)?.nombre || null;
-                return (
-                  <tr key={u.id}>
-                    {/* Avatar + Name */}
-                    <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <img src={avatarFor(u)} alt={u.fullName} style={{ width: '36px', height: '36px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: '2px solid #e2e8f0' }} />
-                        <div>
-                          <div style={{ fontWeight: '700', fontSize: '13px', color: '#0f172a' }}>{u.fullName || u.name}</div>
-                          <div style={{ fontSize: '11px', color: '#94a3b8' }}>{u.username || '—'}</div>
+          <div className="ua-table-scroll">
+            <table className="ua-table">
+              <thead>
+                <tr>
+                  <th className="is-sortable" onClick={() => handleSort('name')} title="Ordenar por nombre">
+                    <span className="ua-th-inner">Usuario {renderSortIndicator('name')}</span>
+                  </th>
+                  <th className="is-sortable" onClick={() => handleSort('email')} title="Ordenar por correo">
+                    <span className="ua-th-inner">Correo {renderSortIndicator('email')}</span>
+                  </th>
+                  <th className="is-sortable usr-hide-phone" onClick={() => handleSort('phone')} title="Ordenar por teléfono">
+                    <span className="ua-th-inner">Teléfono {renderSortIndicator('phone')}</span>
+                  </th>
+                  <th className="is-sortable" onClick={() => handleSort('team')} title="Ordenar por equipo">
+                    <span className="ua-th-inner">Equipo {renderSortIndicator('team')}</span>
+                  </th>
+                  <th className="is-sortable" onClick={() => handleSort('role')} title="Ordenar por rol">
+                    <span className="ua-th-inner">Rol y Permisos {renderSortIndicator('role')}</span>
+                  </th>
+                  <th className="is-sortable" onClick={() => handleSort('active')} style={{ textAlign: 'center' }} title="Ordenar por estado">
+                    <span className="ua-th-inner">Activo {renderSortIndicator('active')}</span>
+                  </th>
+                  <th style={{ textAlign: 'center' }}>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredUsers.map((u) => {
+                  const uRole = String(u.role || u.rol || 'vendedor').toLowerCase();
+                  const roleStyle = ROLE_COLORS[uRole] || ROLE_COLORS.vendedor;
+                  const teamName = teamMap.get(Number(u.teamId ?? u.equipo_id)) || null;
+                  const displayName = u.fullName || u.name || 'Sin nombre';
+                  const isAct = u.active !== false && Number(u.activo ?? 1) !== 0;
+
+                  return (
+                    <tr key={u.id}>
+                      <td>
+                        <div className="ua-user-cell">
+                          {u.avatarDataUrl ? (
+                            <img src={u.avatarDataUrl} alt={displayName} className="ua-avatar" />
+                          ) : (
+                            <span className="ua-avatar">{getInitials(displayName)}</span>
+                          )}
+                          <div>
+                            <div className="ua-user-name">{displayName}</div>
+                            <div className="ua-user-handle">{u.username ? `@${u.username}` : '—'}</div>
+                          </div>
                         </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    {/* Email */}
-                    <td>
-                      <span style={{ fontSize: '13px', color: '#334155' }}>{u.email || <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>Sin correo</span>}</span>
-                    </td>
+                      <td style={{ fontSize: '12.5px', color: '#475569' }}>{u.email || '—'}</td>
 
-                    {/* Phone */}
-                    <td className="usr-hide-phone">
-                      <span style={{ fontSize: '13px', color: '#334155' }}>{u.phone || <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>—</span>}</span>
-                    </td>
+                      <td className="usr-hide-phone" style={{ fontSize: '12.5px', color: '#475569', fontVariantNumeric: 'tabular-nums' }}>
+                        {u.phone || '—'}
+                      </td>
 
-                    {/* Team */}
-                    <td>
-                      {teamName ? (
-                        <span style={{ fontSize: '13px', color: '#4f46e5', fontWeight: '600' }}>
-                          {teamName}
-                        </span>
-                      ) : (
-                        <span style={{ fontSize: '12px', color: '#94a3b8', fontStyle: 'italic' }}>Sin equipo</span>
-                      )}
-                    </td>
+                      <td>
+                        {teamName ? (
+                          <span className="ua-team-pill">
+                            <Layers size={12} strokeWidth={1.8} />
+                            <span>{teamName}</span>
+                          </span>
+                        ) : (
+                          <span className="ua-team-pill ua-team-pill--empty">Sin equipo</span>
+                        )}
+                      </td>
 
-                    {/* Role */}
-                    <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                        <span className="role-badge" style={{ background: roleStyle.bg, color: roleStyle.color, borderColor: roleStyle.border }}>
-                          {ROLE_LABELS[u.role] || 'Vendedor'}
-                        </span>
-                        {u.canUseChecklist && (
+                      <td>
+                        <div className="ua-role-stack">
                           <span
-                            title="Tiene permiso para llenar y guardar Check Lists"
+                            className="ua-role-badge"
                             style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              fontSize: '10.5px',
-                              padding: '2px 7px',
-                              borderRadius: '4px',
-                              background: '#ecfdf5',
-                              color: '#065f46',
-                              border: '1px solid #a7f3d0',
-                              fontWeight: 700,
+                              background: roleStyle.bg,
+                              color: roleStyle.color,
+                              border: `1px solid ${roleStyle.border}`,
                             }}
                           >
-                            ✓ CheckList
+                            {ROLE_LABELS[uRole] || uRole}
                           </span>
-                        )}
-                      </div>
-                    </td>
+                          {(u.canUseChecklist || u.canAuthorizeDiscount) && (
+                            <div className="ua-cap-row">
+                              {u.canUseChecklist && (
+                                <span className="ua-cap-chip ua-cap-chip--checklist" title="Puede llenar checklists">
+                                  <ClipboardCheck size={11} strokeWidth={2.2} />
+                                  <span>CheckList</span>
+                                </span>
+                              )}
+                              {u.canAuthorizeDiscount && (
+                                <span className="ua-cap-chip ua-cap-chip--discount" title="Puede autorizar descuentos">
+                                  <Percent size={11} strokeWidth={2.2} />
+                                  <span>Descuentos</span>
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </td>
 
-                    {/* Active toggle */}
-                    <td style={{ textAlign: 'center' }}>
-                      <label className="usr-switch" title={u.active !== false ? 'Activo - clic para desactivar' : 'Inactivo - clic para activar'}>
-                        <input type="checkbox" checked={u.active !== false} onChange={() => toggleActive(u.id)} />
-                        <span className="usr-slider"></span>
-                      </label>
-                    </td>
+                      <td style={{ textAlign: 'center' }}>
+                        <label className="ua-switch" title={isAct ? 'Desactivar usuario' : 'Activar usuario'}>
+                          <input
+                            type="checkbox"
+                            checked={isAct}
+                            disabled={togglingIds.has(u.id)}
+                            onChange={() => toggleActive(u.id)}
+                          />
+                          <span className="ua-slider" />
+                        </label>
+                      </td>
 
-                    {/* Actions */}
-                    <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
-                      <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
-                        <button
-                          type="button"
-                          className="usr-icon-btn"
-                          title="Editar usuario"
-                          onClick={() => {
-                            window.dispatchEvent(new CustomEvent('editUser', { detail: { userId: u.id } }));
-                          }}
-                          style={{ width: '32px', height: '32px', padding: 0, borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
-                        >
-                          <span className="material-symbols-outlined" style={{ fontSize: '17px', color: '#0ea5e9' }}>edit</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="usr-icon-btn"
-                          title="Eliminar usuario"
-                          onClick={() => handleDeleteUser(u.id, u.fullName || u.name)}
-                          style={{ width: '32px', height: '32px', padding: 0, borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
-                        >
-                          <span className="material-symbols-outlined" style={{ fontSize: '17px', color: '#ef4444' }}>delete</span>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      <td style={{ textAlign: 'center' }}>
+                        <div className="ua-actions-row">
+                          <button
+                            type="button"
+                            className="ua-icon-btn ua-icon-btn--edit"
+                            onClick={() => openEditUser(u.id)}
+                            title="Editar usuario"
+                            aria-label={`Editar ${displayName}`}
+                          >
+                            <Pencil size={14} strokeWidth={1.9} />
+                          </button>
+                          <button
+                            type="button"
+                            className="ua-icon-btn ua-icon-btn--delete"
+                            onClick={() => handleDeleteUser(u.id, displayName)}
+                            title="Eliminar usuario"
+                            aria-label={`Eliminar ${displayName}`}
+                          >
+                            <Trash2 size={14} strokeWidth={1.9} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* ── TARJETAS BENTO MÓVIL (<= 768px) ── */}
+      <div className="ua-mobile-list">
+        {loading ? (
+          <div className="ua-empty-state">Cargando usuarios...</div>
+        ) : filteredUsers.length === 0 ? (
+          <div className="ua-empty-state">No se encontraron usuarios.</div>
+        ) : (
+          filteredUsers.map((u) => {
+            const uRole = String(u.role || u.rol || 'vendedor').toLowerCase();
+            const roleStyle = ROLE_COLORS[uRole] || ROLE_COLORS.vendedor;
+            const teamName = teamMap.get(Number(u.teamId ?? u.equipo_id)) || null;
+            const displayName = u.fullName || u.name || 'Sin nombre';
+            const isAct = u.active !== false && Number(u.activo ?? 1) !== 0;
+
+            return (
+              <div key={u.id} className="ua-mobile-card">
+                <div className="ua-mobile-card-top">
+                  <div className="ua-user-cell" style={{ minWidth: 0 }}>
+                    {u.avatarDataUrl ? (
+                      <img src={u.avatarDataUrl} alt={displayName} className="ua-avatar" />
+                    ) : (
+                      <span className="ua-avatar">{getInitials(displayName)}</span>
+                    )}
+                    <div style={{ minWidth: 0 }}>
+                      <div className="ua-user-name">{displayName}</div>
+                      <div className="ua-user-handle">{u.username ? `@${u.username}` : '—'}</div>
+                    </div>
+                  </div>
+                  <label className="ua-switch" title={isAct ? 'Desactivar usuario' : 'Activar usuario'}>
+                    <input
+                      type="checkbox"
+                      checked={isAct}
+                      disabled={togglingIds.has(u.id)}
+                      onChange={() => toggleActive(u.id)}
+                    />
+                    <span className="ua-slider" />
+                  </label>
+                </div>
+
+                <div className="ua-mobile-card-meta">
+                  {u.email && (
+                    <span className="ua-mobile-meta-line">
+                      <Mail size={13} strokeWidth={1.8} color="#64748b" />
+                      <span>{u.email}</span>
+                    </span>
+                  )}
+                  {u.phone && (
+                    <span className="ua-mobile-meta-line">
+                      <Phone size={13} strokeWidth={1.8} color="#64748b" />
+                      <span>{u.phone}</span>
+                    </span>
+                  )}
+                </div>
+
+                <div className="ua-mobile-card-footer">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                    <span
+                      className="ua-role-badge"
+                      style={{
+                        background: roleStyle.bg,
+                        color: roleStyle.color,
+                        border: `1px solid ${roleStyle.border}`,
+                      }}
+                    >
+                      {ROLE_LABELS[uRole] || uRole}
+                    </span>
+                    {teamName && (
+                      <span className="ua-team-pill">
+                        <Layers size={11} strokeWidth={1.8} />
+                        <span>{teamName}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="ua-actions-row">
+                    <button
+                      type="button"
+                      className="ua-icon-btn ua-icon-btn--edit"
+                      onClick={() => openEditUser(u.id)}
+                      title="Editar usuario"
+                    >
+                      <Pencil size={14} strokeWidth={1.9} />
+                    </button>
+                    <button
+                      type="button"
+                      className="ua-icon-btn ua-icon-btn--delete"
+                      onClick={() => handleDeleteUser(u.id, displayName)}
+                      title="Eliminar usuario"
+                    >
+                      <Trash2 size={14} strokeWidth={1.9} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })
         )}
       </div>
     </div>

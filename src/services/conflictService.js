@@ -1,9 +1,11 @@
 const HARD_BLOCK_STATUSES = ['Confirmado', 'Pre reserva'];
+export const BLOCKING_STATUSES = ['Confirmado', 'Pre reserva', 'Mantenimiento'];
 export const INTER_EVENT_BUFFER_MINUTES = 60;
 const NON_CONFLICTING_DRAFT_STATUSES = new Set([
   'Cancelado',
   'Perdido',
   'Mantenimiento Realizado',
+  'Realizado',
 ]);
 
 export function normalizeSalonName(name) {
@@ -59,6 +61,14 @@ export function timesOverlapWithBuffer(aStart, aEnd, bStart, bEnd, bufferMinutes
 
 export function isHardBlockingStatus(status) {
   return HARD_BLOCK_STATUSES.includes(status);
+}
+
+export function isBlockingStatus(status) {
+  return BLOCKING_STATUSES.includes(status);
+}
+
+export function isNonConflictingStatus(status) {
+  return NON_CONFLICTING_DRAFT_STATUSES.has(status);
 }
 
 function isNoConflictSalon(salonName, noConflictSalons) {
@@ -318,11 +328,14 @@ export function checkSameSalonOverlap(slots, noConflictSalons = []) {
 
 export const conflictService = {
   INTER_EVENT_BUFFER_MINUTES,
+  BLOCKING_STATUSES,
   normalizeSalonName,
   formatDisplayDate,
   timesOverlap,
   timesOverlapWithBuffer,
   isHardBlockingStatus,
+  isBlockingStatus,
+  isNonConflictingStatus,
   findHardBlocks,
   findBufferBlocks,
   findMaintenanceDayBlocks,

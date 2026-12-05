@@ -41,7 +41,12 @@ export function verifyMaintenanceCode(req, res) {
   if (systemService.verifyMaintenanceCode(code)) {
     return res.json({ ok: true, valid: true, message: 'Código verificado correctamente.' });
   }
-  return res.status(401).json({ ok: false, valid: false, message: 'Código incorrecto.' });
+  return res.status(401).json({
+    ok: false,
+    valid: false,
+    code: 'INVALID_ADMIN_CODE',
+    message: 'Contraseña o código de administrador incorrecto.',
+  });
 }
 
 export async function disableMaintenance(req, res) {
@@ -55,6 +60,7 @@ export async function disableMaintenance(req, res) {
     if (!authorized) {
       return res.status(401).json({
         ok: false,
+        code: 'INVALID_ADMIN_CODE',
         message: 'Código de administrador incorrecto o no autorizado.',
       });
     }

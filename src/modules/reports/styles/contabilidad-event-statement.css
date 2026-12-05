@@ -1,0 +1,686 @@
+/**
+ * Estado de Cuenta Formal del Evento — Vista Pantalla Completa 2 Columnas (Stitch MCP)
+ * Scoped strictly with `.ces-*` inside `@layer modules`.
+ */
+@layer modules {
+  .ces-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    width: 100%;
+    background: #f8fafc;
+    color: #0f172a;
+  }
+
+  .ces-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Top Sticky Full-Width Bar ── */
+  .ces-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #e2e8f0;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+
+  .ces-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .ces-brand-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    padding: 4px;
+  }
+
+  .ces-brand-badge img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .ces-topbar-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+
+  .ces-topbar-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .ces-folio-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .ces-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ces-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 1px solid #047857;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+    transition: all 0.16s ease;
+  }
+
+  .ces-btn-primary:hover {
+    background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+    transform: translateY(-1px);
+  }
+
+  .ces-btn-excel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    color: #047857;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+
+  .ces-btn-excel:hover:not(:disabled) {
+    background: #d1fae5;
+    border-color: #6ee7b7;
+  }
+
+  .ces-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+
+  .ces-btn-outline:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
+  }
+
+  /* ── Full-Width Body Container ── */
+  .ces-body {
+    width: 100%;
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 20px 24px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    box-sizing: border-box;
+  }
+
+  /* ── 4 KPI Bento Cards ── */
+  .ces-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .ces-kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+
+  .ces-kpi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ces-kpi-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+  }
+
+  .ces-kpi-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ces-kpi-value {
+    font-size: 24px;
+    font-weight: 900;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .ces-kpi-sub {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #64748b;
+  }
+
+  /* ── Main 2-Column Layout (70% Left / 30% Sticky Right) ── */
+  .ces-workspace-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(300px, 3fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .ces-main-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .ces-sidebar-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: sticky;
+    top: 76px;
+    min-width: 0;
+  }
+
+  .ces-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .ces-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ces-card-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .ces-card-title {
+    margin: 2px 0 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  /* ── Metadata 4-Column Grid ── */
+  .ces-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .ces-meta-item {
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .ces-meta-label {
+    font-size: 10px;
+    font-weight: 800;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .ces-meta-value {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #0f172a;
+    word-break: break-word;
+  }
+
+  /* ── Propina Banner ── */
+  .ces-tip-banner {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 11px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #065f46;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ── Category Service Sections ── */
+  .ces-cat-section {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .ces-cat-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border-left: 4px solid var(--cat-color, #2563eb);
+    border-bottom: 1px solid #e2e8f0;
+    flex-wrap: wrap;
+  }
+
+  .ces-cat-section-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .ces-cat-subtotal-pill {
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: var(--cat-color, #0f172a);
+  }
+
+  .ces-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .ces-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  .ces-table thead th {
+    background: #f8fafc;
+    color: #475569;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 9px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .ces-table tbody td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #1e293b;
+    vertical-align: middle;
+  }
+
+  .ces-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .ces-table tbody tr:hover td {
+    background: #fafcff;
+  }
+
+  /* ── Sidebar Category Breakdown ── */
+  .ces-sidebar-cats {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .ces-sidebar-cat-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .ces-sidebar-cat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .ces-sidebar-cat-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  .ces-sidebar-cat-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .ces-sidebar-cat-val {
+    font-weight: 800;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+
+  .ces-bar-track {
+    height: 6px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    overflow: hidden;
+  }
+
+  .ces-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.45s ease;
+  }
+
+  .ces-sidebar-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1.5px solid #e2e8f0;
+    font-size: 13px;
+    font-weight: 900;
+    color: #0f172a;
+  }
+
+  /* ── Collection Progress Card ── */
+  .ces-progress-bar-lg {
+    height: 10px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+  }
+
+  .ces-progress-fill-lg {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+    transition: width 0.45s ease;
+  }
+
+  .ces-btn-saldar-full {
+    width: 100%;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid #0284c7;
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+    transition: all 0.16s ease;
+  }
+
+  .ces-btn-saldar-full:hover {
+    background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
+  }
+
+  /* ── Bank Accounts Card ── */
+  .ces-bank-item {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    color: #0369a1;
+    line-height: 1.45;
+  }
+
+  /* ── Payment Form ── */
+  .ces-advance-form {
+    background: #f8fafc;
+    border: 1.5px solid #93c5fd;
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ces-form-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .ces-form-grid-bottom {
+    display: grid;
+    grid-template-columns: 1.7fr 1.3fr 1.4fr 1fr;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .ces-field-label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #334155;
+    margin-bottom: 4px;
+  }
+
+  .ces-field-input {
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 12px;
+    font-weight: 600;
+    color: #0f172a;
+    background: #ffffff;
+    box-sizing: border-box;
+  }
+
+  /* ── Formal Signatures ── */
+  .ces-signatures-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+    padding-top: 8px;
+  }
+
+  .ces-sig-box {
+    text-align: center;
+  }
+
+  .ces-sig-line {
+    border-bottom: 1px solid #0f172a;
+    height: 44px;
+    margin-bottom: 8px;
+  }
+
+  /* ── Mobile Bento Cards (<= 768px) ── */
+  .ces-mobile-list {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .ces-mobile-item-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ces-mobile-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  @media (max-width: 1120px) {
+    .ces-workspace-grid {
+      grid-template-columns: 1fr;
+    }
+    .ces-sidebar-col {
+      position: static;
+    }
+    .ces-meta-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ces-form-grid-4,
+    .ces-form-grid-bottom {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .ces-topbar {
+      padding: 10px 12px;
+    }
+    .ces-body {
+      padding: 12px 12px 28px;
+      gap: 12px;
+    }
+    .ces-kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .ces-kpi-value {
+      font-size: 18px;
+    }
+    .ces-table-wrap {
+      display: none;
+    }
+    .ces-mobile-list {
+      display: flex;
+    }
+    .ces-form-grid-4,
+    .ces-form-grid-bottom {
+      grid-template-columns: 1fr;
+    }
+    .ces-signatures-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .ces-btn-primary > span,
+    .ces-btn-excel > span,
+    .ces-btn-outline > span {
+      display: none;
+    }
+    .ces-btn-primary,
+    .ces-btn-excel,
+    .ces-btn-outline {
+      width: 34px;
+      padding: 0;
+    }
+  }
+}

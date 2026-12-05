@@ -1,30 +1,36 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { formatMoney } from '../../utils/numberToWords';
 import ReportInfo from './components/ReportInfo';
 import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
-import { getQuoteTotalGtq } from './components/eventSeriesUtils';
+import IngresosCategoriasCharts from './ingresosCategorias/IngresosCategoriasCharts';
+import IngresosCategoriasLedger from './ingresosCategorias/IngresosCategoriasLedger';
+import {
+  CATEGORY_DEFINITIONS,
+  MONTH_NAMES,
+  buildIngresosCategoriasReport,
+  filterAndGroupServiceItems,
+  formatDisplayDate,
+  getLocalDateStr,
+  getMonthName,
+} from './ingresosCategorias/ingresosCategoriasUtils';
+import {
+  exportIngresosCategoriasExcel,
+  printIngresosCategoriasReport,
+} from './ingresosCategorias/ingresosCategoriasExport';
 
-// ── Minimalist Vector Icons ──
-function IconDollar({ size = 16, color = 'currentColor' }) {
+function IconWallet({ size = 18, color = 'currentColor' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="12" y1="1" x2="12" y2="23" />
-      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+      <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+      <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+      <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
     </svg>
   );
 }
 
-function IconTrendingUp({ size = 16, color = 'currentColor' }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
-      <polyline points="17 6 23 6 23 12" />
-    </svg>
-  );
-}
-
-function IconAward({ size = 16, color = 'currentColor' }) {
+function IconAward({ size = 18, color = 'currentColor' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="8" r="7" />
@@ -33,87 +39,28 @@ function IconAward({ size = 16, color = 'currentColor' }) {
   );
 }
 
-function IconTarget({ size = 16, color = 'currentColor' }) {
+function IconTrendingUp({ size = 18, color = 'currentColor' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10" />
-      <circle cx="12" cy="12" r="6" />
-      <circle cx="12" cy="12" r="2" />
+      <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+      <polyline points="17 6 23 6 23 12" />
     </svg>
   );
 }
 
-function IconUtensils({ size = 16, color = 'currentColor' }) {
+function IconLayers({ size = 18, color = 'currentColor' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M18 2v20M21 2v4a3 3 0 0 1-3 3M18 9a3 3 0 0 1-3-3V2M6 2v6a3 3 0 0 0 3 3 3 3 0 0 0 3-3V2M9 11v11" />
+      <polygon points="12 2 2 7 12 12 22 7 12 2" />
+      <polyline points="2 17 12 22 22 17" />
+      <polyline points="2 12 12 17 22 12" />
     </svg>
   );
 }
-
-function IconHotel({ size = 16, color = 'currentColor' }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1" />
-    </svg>
-  );
-}
-
-function IconHome({ size = 16, color = 'currentColor' }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-      <polyline points="9 22 9 12 15 12 15 22" />
-    </svg>
-  );
-}
-
-function IconPackage({ size = 16, color = 'currentColor' }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="16.5" y1="9.4" x2="7.5" y2="4.21" />
-      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-      <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-      <line x1="12" y1="22.08" x2="12" y2="12" />
-    </svg>
-  );
-}
-
-function IconChevronLeft({ size = 16, color = 'currentColor' }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="15 18 9 12 15 6" />
-    </svg>
-  );
-}
-
-function getLocalDateStr(d) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-function getMonthName(m) {
-  return ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][m] || '';
-}
-
-function daysInMonth(year, month) {
-  return new Date(year, month + 1, 0).getDate();
-}
-
-const CATEGORIES = [
-  { key: 'alimentosBebidas', label: 'Alimentos & Bebidas', Icon: IconUtensils, color: '#3b82f6' },
-  { key: 'hospedajeJdl', label: 'Hospedaje JDL', Icon: IconHotel, color: '#8b5cf6' },
-  { key: 'hospedajeTerceros', label: 'Hospedaje de Terceros', Icon: IconHome, color: '#f59e0b' },
-  { key: 'miscelaneos', label: 'Misceláneos', Icon: IconPackage, color: '#10b981' },
-];
-
-// Solo eventos confirmados para reflejar ingresos reales cerrados
-const CONFIRMED_STATUSES = new Set(['Confirmado']);
 
 export default function ReportsIngresosCategorias({ onClose }) {
-  const { events } = useOutletContext();
+  const { events, users } = useOutletContext();
+  const ledgerRef = useRef(null);
 
   const today = new Date();
   const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -122,9 +69,68 @@ export default function ReportsIngresosCategorias({ onClose }) {
   const [fromDate, setFromDate] = useState(getLocalDateStr(firstOfMonth));
   const [toDate, setToDate] = useState(getLocalDateStr(lastOfMonth));
   const [activePreset, setActivePreset] = useState('thisMonth');
+  const [sellerId, setSellerId] = useState('all');
+
+  // Filtros del detalle de servicios (por defecto: agrupado por evento, del más antiguo al más reciente)
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedMonthKey, setSelectedMonthKey] = useState('all');
+  const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('date_asc');
+  const [viewMode, setViewMode] = useState('event'); // 'event' | 'service'
+  const [exportingExcel, setExportingExcel] = useState(false);
+
+  // Opciones rápidas de Mes / Año (1 clic para elegir p. ej. Noviembre 2026)
+  const quickMonthOptions = useMemo(() => {
+    const yearsSet = new Set([today.getFullYear() - 1, today.getFullYear(), today.getFullYear() + 1]);
+    for (const ev of events || []) {
+      const y = Number(String(ev?.date || '').slice(0, 4));
+      if (y >= 2020 && y <= 2035) yearsSet.add(y);
+    }
+    const years = Array.from(yearsSet).sort((a, b) => b - a);
+    const list = [];
+    for (const y of years) {
+      for (let m = 11; m >= 0; m--) {
+        list.push({
+          key: `${y}-${String(m + 1).padStart(2, '0')}`,
+          year: y,
+          month: m,
+          label: `${MONTH_NAMES[m]} ${y}`,
+        });
+      }
+    }
+    return list;
+  }, [events]);
+
+  // Detectar si el rango actual corresponde exactamente a un mes calendario
+  const activeQuickMonthKey = useMemo(() => {
+    if (!fromDate || !toDate) return '';
+    const y = Number(fromDate.slice(0, 4));
+    const m = Number(fromDate.slice(5, 7)) - 1;
+    if (Number.isNaN(y) || Number.isNaN(m)) return '';
+    const expectedStart = getLocalDateStr(new Date(y, m, 1));
+    const expectedEnd = getLocalDateStr(new Date(y, m + 1, 0));
+    if (fromDate === expectedStart && toDate === expectedEnd) {
+      return `${y}-${String(m + 1).padStart(2, '0')}`;
+    }
+    return '';
+  }, [fromDate, toDate]);
+
+  const sellerOptions = useMemo(() => {
+    return (users || [])
+      .filter((u) => {
+        const role = String(u.role || u.rol || '').toLowerCase();
+        return role === 'vendedor' || role === 'admin' || !role;
+      })
+      .map((u) => ({
+        id: String(u.id),
+        name: u.fullName || u.name || u.username || 'Sin nombre',
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  }, [users]);
 
   const setPreset = (preset) => {
     setActivePreset(preset);
+    setSelectedMonthKey('all');
     const t = new Date();
     if (preset === 'thisMonth') {
       setFromDate(getLocalDateStr(new Date(t.getFullYear(), t.getMonth(), 1)));
@@ -141,121 +147,134 @@ export default function ReportsIngresosCategorias({ onClose }) {
     }
   };
 
-  const monthList = useMemo(() => {
-    const months = [];
-    const start = new Date(fromDate + 'T00:00:00');
-    const end = new Date(toDate + 'T00:00:00');
-    const cur = new Date(start.getFullYear(), start.getMonth(), 1);
-    while (cur <= end) {
-      const y = cur.getFullYear();
-      const m = cur.getMonth();
-      months.push({
-        key: `${y}-${String(m + 1).padStart(2, '0')}`,
-        year: y, month: m,
-        monthName: getMonthName(m),
-        monthShort: getMonthName(m).substring(0, 3),
-        daysInMonth: daysInMonth(y, m),
-      });
-      cur.setMonth(cur.getMonth() + 1);
-    }
-    return months;
-  }, [fromDate, toDate]);
-
-  const mapCategoryToBucket = (cat, itemName) => {
-    // First, try to match from the service category
-    if (cat) {
-      const c = cat.toLowerCase().trim();
-      // Check terceros first so it takes priority
-      if (c.includes('terceros') || c.includes('3ros')) return 'hospedajeTerceros';
-      if (c.includes('alimentos') || c.includes('bebidas') || c.includes('comida') || c.includes('catering') || c.includes('menu') || c.includes('bar') || c.includes('coctel')) return 'alimentosBebidas';
-      if (c.includes('hospedaje') || c.includes('alojamiento')) return 'hospedajeJdl';
-    }
-    // Fallback: try to infer from the item name
-    if (itemName) {
-      const n = itemName.toLowerCase().trim();
-      if (n.includes('hospedaje') || n.includes('alojamiento') || n.includes('hotel') || n.includes('habitacion')) {
-        if (n.includes('terceros') || n.includes('3ros')) return 'hospedajeTerceros';
-        return 'hospedajeJdl';
-      }
-      if (n.includes('alimentos') || n.includes('bebidas') || n.includes('comida') || n.includes('menu') || n.includes('catering') || n.includes('bar')) return 'alimentosBebidas';
-    }
-    return 'miscelaneos';
+  const handleQuickMonthChange = (monthKey) => {
+    if (!monthKey) return;
+    const [yStr, mStr] = monthKey.split('-');
+    const y = Number(yStr);
+    const m = Number(mStr) - 1;
+    if (Number.isNaN(y) || Number.isNaN(m)) return;
+    setFromDate(getLocalDateStr(new Date(y, m, 1)));
+    setToDate(getLocalDateStr(new Date(y, m + 1, 0)));
+    setActivePreset('customMonth');
+    setSelectedMonthKey('all');
   };
 
-  const chartData = useMemo(() => {
-    if (!events || !monthList.length) return { categoryData: [], monthlyData: [], grandTotal: 0 };
-
-    const from = fromDate;
-    const to = toDate;
-
-    const catTotals = { alimentosBebidas: 0, hospedajeJdl: 0, hospedajeTerceros: 0, miscelaneos: 0 };
-    let grandTotal = 0;
-    const monthlyCatTotals = {};
-    const seenReservations = new Set();
-
-    for (const ev of events) {
-      const d = String(ev.date || '');
-      if (!d || d < from || d > to) continue;
-      if (!CONFIRMED_STATUSES.has(String(ev.status || '').trim())) continue;
-
-      const groupKey = ev.groupId || ev.id;
-      if (seenReservations.has(groupKey)) continue;
-      seenReservations.add(groupKey);
-
-      const monthKey = d.substring(0, 7);
-      const quoteItems = ev.quote?.items || [];
-      
-      const quoteTotal = Math.max(0, getQuoteTotalGtq(ev.quote));
-      if (quoteTotal <= 0) continue;
-      
-      let dominantBucket = 'miscelaneos';
-      let maxItemTotal = 0;
-      for (const item of quoteItems) {
-        const itemTotal = Number(item.qty || 0) * Number(item.price || 0);
-        if (itemTotal > maxItemTotal) {
-          maxItemTotal = itemTotal;
-          dominantBucket = mapCategoryToBucket(item.category || '', item.name);
-        }
-      }
-      
-      if (!monthlyCatTotals[monthKey]) {
-        monthlyCatTotals[monthKey] = { alimentosBebidas: 0, hospedajeJdl: 0, hospedajeTerceros: 0, miscelaneos: 0 };
-      }
-      catTotals[dominantBucket] += quoteTotal;
-      grandTotal += quoteTotal;
-      monthlyCatTotals[monthKey][dominantBucket] += quoteTotal;
-    }
-
-    const categoryData = CATEGORIES.map(cat => ({
-      ...cat,
-      totalAmount: catTotals[cat.key],
-      pct: grandTotal > 0 ? (catTotals[cat.key] / grandTotal) * 100 : 0,
-    })).sort((a, b) => b.totalAmount - a.totalAmount);
-
-    const monthlyData = monthList.map(m => {
-      const mTotals = monthlyCatTotals[m.key] || { alimentosBebidas: 0, hospedajeJdl: 0, hospedajeTerceros: 0, miscelaneos: 0 };
-      const monthTotal = Object.values(mTotals).reduce((s, v) => s + v, 0);
-      return {
-        monthKey: m.key, monthName: m.monthName, monthShort: m.monthShort, year: m.year,
-        total: monthTotal,
-        categories: CATEGORIES.map(cat => ({
-          key: cat.key, label: cat.label, color: cat.color, Icon: cat.Icon,
-          amount: mTotals[cat.key] || 0,
-          pct: monthTotal > 0 ? ((mTotals[cat.key] || 0) / monthTotal) * 100 : 0,
-        })),
-      };
+  const report = useMemo(() => {
+    return buildIngresosCategoriasReport({
+      events,
+      users,
+      fromDate,
+      toDate,
+      sellerId,
     });
+  }, [events, users, fromDate, toDate, sellerId]);
 
-    return { categoryData, monthlyData, grandTotal };
-  }, [events, monthList, fromDate, toDate]);
+  const filteredLedger = useMemo(() => {
+    return filterAndGroupServiceItems(report.lineItems, {
+      categoryKey: selectedCategory,
+      monthKey: selectedMonthKey,
+      search,
+      sortBy,
+    });
+  }, [report.lineItems, selectedCategory, selectedMonthKey, search, sortBy]);
 
-  const { categoryData, grandTotal } = chartData;
+  const { categoryData, monthlyData, grandTotal, totalEvents, totalItems, avgPerEvent, avgPerMonth, monthCount } = report;
   const currentMonthKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-  const maxAmount = categoryData.length > 0 ? Math.max(...categoryData.map(c => c.totalAmount)) : 0;
+  const leaderCategory = categoryData[0]?.totalAmount > 0 ? categoryData[0] : null;
+  const activeLinesCount = categoryData.filter((c) => c.totalAmount > 0).length;
+
+  const periodLabel = useMemo(() => {
+    if (activeQuickMonthKey) {
+      const [yStr, mStr] = activeQuickMonthKey.split('-');
+      return `${getMonthName(Number(mStr) - 1)} ${yStr}`;
+    }
+    return `${formatDisplayDate(fromDate)} al ${formatDisplayDate(toDate)}`;
+  }, [activeQuickMonthKey, fromDate, toDate]);
+
+  const selectedMonthLabel = useMemo(() => {
+    if (selectedMonthKey === 'all') return '';
+    const [yStr, mStr] = selectedMonthKey.split('-');
+    return `${getMonthName(Number(mStr) - 1)} ${yStr}`;
+  }, [selectedMonthKey]);
+
+  const selectedCategoryLabel = useMemo(() => {
+    if (selectedCategory === 'all') return 'Todas las Categorías';
+    return CATEGORY_DEFINITIONS.find((c) => c.key === selectedCategory)?.label || 'Todas las Categorías';
+  }, [selectedCategory]);
+
+  const selectedSellerLabel = useMemo(() => {
+    if (sellerId === 'all') return 'Todos los vendedores';
+    return sellerOptions.find((u) => u.id === sellerId)?.name || 'Vendedor';
+  }, [sellerId, sellerOptions]);
+
+  const statusLabel = 'Solo Confirmados';
+
+  const scrollToLedger = () => {
+    if (ledgerRef.current && typeof ledgerRef.current.scrollIntoView === 'function') {
+      ledgerRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleToggleCategory = (catKey) => {
+    setSelectedCategory((prev) => (prev === catKey ? 'all' : catKey));
+  };
+
+  const handleMatrixCellClick = (monthKey, catKey) => {
+    setSelectedMonthKey(monthKey);
+    setSelectedCategory(catKey || 'all');
+    setTimeout(scrollToLedger, 60);
+  };
+
+  const handleExportExcel = async () => {
+    if (exportingExcel) return;
+    setExportingExcel(true);
+    try {
+      await exportIngresosCategoriasExcel({
+        fromDate,
+        toDate,
+        categoryLabel: selectedCategoryLabel,
+        sellerLabel: selectedSellerLabel,
+        statusLabel,
+        categoryData,
+        monthlyData,
+        filteredItems: filteredLedger.items,
+        filteredTotalGtq: filteredLedger.filteredTotalGtq,
+        grandTotal,
+      });
+      toast.success('Excel de Ingresos por Categoría descargado');
+    } catch (err) {
+      console.error('[ReportsIngresosCategorias] Error exportando Excel:', err);
+      toast.error('No se pudo generar el archivo Excel');
+    } finally {
+      setExportingExcel(false);
+    }
+  };
+
+  const handlePrint = () => {
+    const ok = printIngresosCategoriasReport({
+      fromDate,
+      toDate,
+      categoryLabel: selectedCategoryLabel,
+      sellerLabel: selectedSellerLabel,
+      statusLabel,
+      categoryData,
+      filteredItems: filteredLedger.items,
+      filteredTotalGtq: filteredLedger.filteredTotalGtq,
+      grandTotal,
+    });
+    if (!ok) {
+      toast.error('Permite las ventanas emergentes para imprimir el reporte');
+    }
+  };
+
+  const activeFilterCount =
+    (activePreset !== 'thisMonth' ? 1 : 0) +
+    (sellerId !== 'all' ? 1 : 0) +
+    (selectedCategory !== 'all' ? 1 : 0);
 
   return (
     <div className="reports-page-container">
-      {/* ── Header Ejecutivo ── */}
+      {/* ── Header Ejecutivo (Stitch MCP) ── */}
       <div className="reports-page-header">
         <div className="reports-brand-header">
           <div className="reports-brand-badge">
@@ -264,312 +283,331 @@ export default function ReportsIngresosCategorias({ onClose }) {
           <div>
             <div className="reports-eyebrow">EMS Reservas | Jardines del Lago</div>
             <div className="reports-title">Ingresos por Categoría de Servicio</div>
-            <div className="reports-subtitle">Montos en Quetzales por categoría · Alimentos & Bebidas · Hospedajes · Misceláneos</div>
+            <div className="reports-subtitle">
+              Desglose real ítem por ítem en Quetzales (GTQ) · Alimentos &amp; Bebidas · Hospedajes · Misceláneos
+            </div>
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+
+        <div className="ric-header-actions">
           <ReportInfo reportKey="ingresosCategorias" />
-          <button className="reports-btn-back btn-exit" type="button" onClick={onClose} title="Volver a la selección de reportes">
-            <IconChevronLeft size={16} />
+
+          <button
+            type="button"
+            className="ric-btn-excel reports-btn-excel"
+            onClick={handleExportExcel}
+            disabled={exportingExcel}
+            title="Exportar Resumen y Detalle filtrado a Excel"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>{exportingExcel ? 'Exportando...' : 'Exportar Excel'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="ric-btn-pdf reports-btn-pdf"
+            onClick={handlePrint}
+            title="Imprimir o guardar como PDF"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            <span>Imprimir / PDF</span>
+          </button>
+
+          <button
+            className="reports-btn-back"
+            type="button"
+            onClick={onClose}
+            title="Volver a la selección de reportes"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
             <span>Volver a Reportes</span>
           </button>
         </div>
       </div>
 
-      <div className="reports-page-body" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        {/* ── Filters Toolbar (Colapsable en móvil) ── */}
+      <div className="reports-page-body" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        {/* ── Barra de Filtros Bento (Colapsable en móvil) ── */}
         <MobileCollapsibleFilters
           title="Filtros"
-          summary={`${fromDate} → ${toDate}`}
-          activeCount={activePreset !== 'thisMonth' ? 1 : 0}
+          summary={`${periodLabel}${selectedCategory !== 'all' ? ` · ${selectedCategoryLabel}` : ''}`}
+          activeCount={activeFilterCount}
         >
-        <section className="reports-hero-panel">
-          <div className="reports-toolbar" style={{ gap: '12px', padding: '12px 20px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                className={`reports-preset-btn ${activePreset === 'thisMonth' ? 'active' : ''}`}
-                onClick={() => setPreset('thisMonth')}
-              >
-                Este Mes
-              </button>
-              <button
-                type="button"
-                className={`reports-preset-btn ${activePreset === 'lastMonth' ? 'active' : ''}`}
-                onClick={() => setPreset('lastMonth')}
-              >
-                Mes Anterior
-              </button>
-              <button
-                type="button"
-                className={`reports-preset-btn ${activePreset === 'last3Months' ? 'active' : ''}`}
-                onClick={() => setPreset('last3Months')}
-              >
-                Últimos 3M
-              </button>
-              <button
-                type="button"
-                className={`reports-preset-btn ${activePreset === 'year' ? 'active' : ''}`}
-                onClick={() => setPreset('year')}
-              >
-                Año
-              </button>
+          <section className="ric-filter-card">
+            <div className="ric-filter-row">
+              <div className="ric-presets-group">
+                <span className="ric-filter-label">Período:</span>
+                <button
+                  type="button"
+                  className={`reports-preset-btn ${activePreset === 'thisMonth' ? 'active' : ''}`}
+                  onClick={() => setPreset('thisMonth')}
+                >
+                  Este Mes
+                </button>
+                <button
+                  type="button"
+                  className={`reports-preset-btn ${activePreset === 'lastMonth' ? 'active' : ''}`}
+                  onClick={() => setPreset('lastMonth')}
+                >
+                  Mes Anterior
+                </button>
+                <button
+                  type="button"
+                  className={`reports-preset-btn ${activePreset === 'last3Months' ? 'active' : ''}`}
+                  onClick={() => setPreset('last3Months')}
+                >
+                  Últimos 3M
+                </button>
+                <button
+                  type="button"
+                  className={`reports-preset-btn ${activePreset === 'year' ? 'active' : ''}`}
+                  onClick={() => setPreset('year')}
+                >
+                  Año
+                </button>
+              </div>
+
+              <div className="ric-filter-controls">
+                <label className="ric-control-field">
+                  <span className="ric-filter-label">Mes rápido</span>
+                  <select
+                    className="ric-select"
+                    value={activeQuickMonthKey}
+                    onChange={(e) => handleQuickMonthChange(e.target.value)}
+                    aria-label="Seleccionar mes y año"
+                  >
+                    <option value="">Rango personalizado</option>
+                    {quickMonthOptions.map((opt) => (
+                      <option key={opt.key} value={opt.key}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="ric-control-field">
+                  <span className="ric-filter-label">Desde</span>
+                  <input
+                    type="date"
+                    className="ric-date-input"
+                    value={fromDate}
+                    onChange={(e) => {
+                      setFromDate(e.target.value);
+                      setActivePreset('custom');
+                      setSelectedMonthKey('all');
+                    }}
+                  />
+                </label>
+
+                <label className="ric-control-field">
+                  <span className="ric-filter-label">Hasta</span>
+                  <input
+                    type="date"
+                    className="ric-date-input"
+                    value={toDate}
+                    onChange={(e) => {
+                      setToDate(e.target.value);
+                      setActivePreset('custom');
+                      setSelectedMonthKey('all');
+                    }}
+                  />
+                </label>
+
+                <select
+                  className="ric-select"
+                  value={sellerId}
+                  onChange={(e) => setSellerId(e.target.value)}
+                  aria-label="Filtrar por vendedor"
+                >
+                  <option value="all">Todos los vendedores</option>
+                  {sellerOptions.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
-
-            <div style={{ width: '1px', height: '24px', background: '#e2e8f0', margin: '0 4px' }} />
-
-            <label className="field" style={{ flex: '0 0 148px' }}>
-              <span>Desde</span>
-              <input type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} />
-            </label>
-            <label className="field" style={{ flex: '0 0 148px' }}>
-              <span>Hasta</span>
-              <input type="date" value={toDate} onChange={e => setToDate(e.target.value)} />
-            </label>
-          </div>
-        </section>
+          </section>
         </MobileCollapsibleFilters>
 
-        {/* ── KPI Grid ── */}
-        <div className="reports-mobile-kpi-2x2" style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: '16px',
-        }}>
-          {/* Total Ingresos */}
-          <div style={{
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: '16px',
-            padding: '18px 20px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 6px 16px -4px rgba(0,0,0,0.03)',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '11px', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Ingresos Confirmados
+        {/* ── 4 Tarjetas KPI Bento ── */}
+        <section className="ric-kpi-grid">
+          <article className="ric-kpi-card">
+            <div className="ric-kpi-top">
+              <span className="ric-kpi-eyebrow">Ingresos Netos</span>
+              <span className="ric-kpi-icon" style={{ background: '#eff6ff', color: '#2563eb' }}>
+                <IconWallet size={18} />
               </span>
-              <div style={{
-                width: '32px', height: '32px', borderRadius: '10px',
-                background: '#eff6ff', color: '#2563eb',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
-                <IconDollar size={18} />
-              </div>
             </div>
-            <div style={{ fontSize: '26px', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', lineHeight: 1.1 }}>
-              {formatMoney(grandTotal)}
-            </div>
-            <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>
-              Período del {fromDate} al {toDate}
+            <div className="ric-kpi-value ric-tabular">{formatMoney(grandTotal)}</div>
+            <span className="ric-kpi-sub ric-tabular">
+              {totalEvents} {totalEvents === 1 ? 'evento' : 'eventos'} · {totalItems}{' '}
+              {totalItems === 1 ? 'servicio' : 'servicios'}
             </span>
-          </div>
+          </article>
 
-          {/* Categoría Principal */}
-          <div style={{
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: '16px',
-            padding: '18px 20px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 6px 16px -4px rgba(0,0,0,0.03)',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '11px', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Categoría Líder
-              </span>
-              <div style={{
-                width: '32px', height: '32px', borderRadius: '10px',
-                background: '#ecfdf5', color: '#059669',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
+          <article className="ric-kpi-card">
+            <div className="ric-kpi-top">
+              <span className="ric-kpi-eyebrow">Categoría Líder</span>
+              <span className="ric-kpi-icon" style={{ background: '#ecfdf5', color: '#059669' }}>
                 <IconAward size={18} />
-              </div>
-            </div>
-            <div style={{ fontSize: '20px', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {categoryData[0]?.totalAmount > 0 ? categoryData[0].label : '—'}
-            </div>
-            <span style={{ fontSize: '11px', color: '#059669', fontWeight: 700 }}>
-              {categoryData[0]?.totalAmount > 0 ? `${formatMoney(categoryData[0].totalAmount)} (${Math.round(categoryData[0].pct)}%)` : 'Sin ingresos'}
-            </span>
-          </div>
-
-          {/* Promedio Mensual */}
-          <div style={{
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: '16px',
-            padding: '18px 20px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 6px 16px -4px rgba(0,0,0,0.03)',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '11px', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Promedio Mensual
               </span>
-              <div style={{
-                width: '32px', height: '32px', borderRadius: '10px',
-                background: '#f5f3ff', color: '#7c3aed',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
+            </div>
+            <div className="ric-kpi-value is-text">
+              {leaderCategory ? leaderCategory.label : '—'}
+            </div>
+            <span className="ric-kpi-sub is-emerald ric-tabular">
+              {leaderCategory
+                ? `${formatMoney(leaderCategory.totalAmount)} · ${leaderCategory.pct.toFixed(1)}%`
+                : 'Sin ingresos en el período'}
+            </span>
+          </article>
+
+          <article className="ric-kpi-card">
+            <div className="ric-kpi-top">
+              <span className="ric-kpi-eyebrow">Ticket Promedio / Evento</span>
+              <span className="ric-kpi-icon" style={{ background: '#f5f3ff', color: '#7c3aed' }}>
                 <IconTrendingUp size={18} />
-              </div>
-            </div>
-            <div style={{ fontSize: '26px', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', lineHeight: 1.1 }}>
-              {formatMoney(monthList.length > 0 ? grandTotal / monthList.length : 0)}
-            </div>
-            <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>
-              En {monthList.length} {monthList.length === 1 ? 'mes' : 'meses'}
-            </span>
-          </div>
-
-          {/* Líneas Activas */}
-          <div style={{
-            background: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: '16px',
-            padding: '18px 20px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 6px 16px -4px rgba(0,0,0,0.03)',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '11px', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Líneas Activas
               </span>
-              <div style={{
-                width: '32px', height: '32px', borderRadius: '10px',
-                background: '#fffbeb', color: '#d97706',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
-                <IconTarget size={18} />
-              </div>
             </div>
-            <div style={{ fontSize: '26px', fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', lineHeight: 1.1 }}>
-              {categoryData.filter(c => c.totalAmount > 0).length} / {CATEGORIES.length}
-            </div>
-            <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>
-              Categorías con facturación
+            <div className="ric-kpi-value ric-tabular">{formatMoney(avgPerEvent)}</div>
+            <span className="ric-kpi-sub ric-tabular">
+              Prom. mensual: {formatMoney(avgPerMonth)} ({monthCount} {monthCount === 1 ? 'mes' : 'meses'})
             </span>
-          </div>
-        </div>
+          </article>
 
-        {/* ── Storytelling ── */}
-        <div className="reports-storytelling-card">
-          <span className="reports-eyebrow" style={{ display: 'block', marginBottom: '4px' }}>Análisis del período</span>
-          <p className="reports-story-text">
-            Del <strong className="highlight-slate">{fromDate}</strong> al <strong className="highlight-slate">{toDate}</strong> se generaron <strong className="highlight-green">{formatMoney(grandTotal)}</strong> en ingresos confirmados.
-            {categoryData.map(c => ` ${c.label}: ${formatMoney(c.totalAmount)} (${Math.round(c.pct)}%)`).join(' · ')}
-          </p>
-        </div>
-
-        {/* ── Category Breakdown ── */}
-        <section className="reports-hero-panel" style={{ gap: '12px' }}>
-          <div className="reports-section-intro">
-            <div>
-              <span className="reports-eyebrow">Distribución por categoría</span>
-              <h3 className="reports-section-title">Ingresos por tipo de servicio</h3>
+          <article className="ric-kpi-card">
+            <div className="ric-kpi-top">
+              <span className="ric-kpi-eyebrow">Líneas Activas</span>
+              <span className="ric-kpi-icon" style={{ background: '#fffbeb', color: '#d97706' }}>
+                <IconLayers size={18} />
+              </span>
             </div>
-          </div>
-
-          <div style={{ display: 'grid', gap: '14px', gridTemplateColumns: '1fr' }}>
-            {categoryData.length === 0 ? (
-              <div style={{ padding: '40px', textAlign: 'center', color: '#94a3b8', fontWeight: 700 }}>
-                No hay ingresos registrados en este período
-              </div>
-            ) : categoryData.map(cat => {
-              const pct = maxAmount > 0 ? (cat.totalAmount / maxAmount) * 100 : 0;
-              const CatIcon = cat.Icon;
-              return (
-                <div key={cat.key} style={{
-                  background: '#ffffff', borderRadius: '14px', padding: '16px 20px',
-                  border: '1px solid #e2e8f0',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <div style={{
-                        width: '38px', height: '38px', borderRadius: '10px',
-                        background: `${cat.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        color: cat.color, flexShrink: 0
-                      }}>
-                        <CatIcon size={20} color={cat.color} />
-                      </div>
-                      <div>
-                        <div style={{ fontSize: '14px', fontWeight: '800', color: '#0f172a' }}>{cat.label}</div>
-                        <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>{Math.round(cat.pct)}% del total general</div>
-                      </div>
-                    </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: '18px', fontWeight: '900', color: '#0f172a', letterSpacing: '-0.02em' }}>{formatMoney(cat.totalAmount)}</div>
-                    </div>
-                  </div>
-                  <div style={{ height: '8px', borderRadius: '999px', background: '#f1f5f9', overflow: 'hidden' }}>
-                    <div style={{
-                      height: '100%', borderRadius: '999px',
-                      background: `linear-gradient(90deg, ${cat.color}, ${cat.color}dd)`,
-                      width: `${Math.max(1, pct)}%`,
-                      transition: 'width 0.6s cubic-bezier(0.22,1,0.36,1)',
-                    }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+            <div className="ric-kpi-value ric-tabular">
+              {activeLinesCount} / {CATEGORY_DEFINITIONS.length}
+            </div>
+            <span className="ric-kpi-sub">
+              {activeLinesCount === CATEGORY_DEFINITIONS.length
+                ? 'Todas con facturación'
+                : 'Categorías con facturación'}
+            </span>
+          </article>
         </section>
 
-        {/* ── Monthly table ── */}
-        <section className="reports-hero-panel" style={{ gap: '8px' }}>
-          <div className="reports-section-intro">
+        {/* ── Analítica Visual 40/60 (Donut + Tarjetas Interactivas) ── */}
+        <IngresosCategoriasCharts
+          categoryData={categoryData}
+          grandTotal={grandTotal}
+          selectedCategory={selectedCategory}
+          onToggleCategory={handleToggleCategory}
+        />
+
+        {/* ── Detalle de Servicios Ítem por Ítem (Por Servicio / Agrupado por Evento) ── */}
+        <IngresosCategoriasLedger
+          ledgerRef={ledgerRef}
+          categoryData={categoryData}
+          totalItemsCount={totalItems}
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
+          selectedMonthKey={selectedMonthKey}
+          selectedMonthLabel={selectedMonthLabel}
+          onClearMonthFilter={() => setSelectedMonthKey('all')}
+          search={search}
+          onSearchChange={setSearch}
+          sortBy={sortBy}
+          onSortChange={setSortBy}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          filteredData={filteredLedger}
+          periodLabel={periodLabel}
+          onResetAllFilters={() => {
+            setSelectedCategory('all');
+            setSelectedMonthKey('all');
+            setSearch('');
+          }}
+        />
+
+        {/* ── Matriz Mensual × Categoría (Celdas clicables) ── */}
+        <section className="ric-panel-card">
+          <div className="ric-panel-head">
             <div>
-              <span className="reports-eyebrow">Desglose mensual</span>
-              <h3 className="reports-section-title">Detalle por mes × categoría</h3>
+              <span className="ric-panel-eyebrow">Desglose Mensual</span>
+              <h3 className="ric-panel-title">Matriz Mensual × Categoría</h3>
             </div>
-            <span className="reports-swipe-hint">Desliza ↔</span>
+            <span className="ric-panel-hint">
+              Haz clic en cualquier monto para filtrar ese mes y categoría en el detalle superior
+            </span>
           </div>
 
-          <div className="reports-table-wrap" style={{ maxHeight: '500px', overflowY: 'auto' }}>
-            <table className="reports-table" style={{ minWidth: '600px' }}>
+          <div className="reports-table-wrap" style={{ maxHeight: '420px', overflowY: 'auto' }}>
+            <table className="reports-table" style={{ minWidth: '640px' }}>
               <thead>
                 <tr>
                   <th>Mes</th>
-                  <th style={{ textAlign: 'right' }}>Total</th>
-                  {CATEGORIES.map(cat => {
-                    const CatIcon = cat.Icon;
-                    return (
-                      <th key={cat.key} style={{ textAlign: 'center', fontSize: '10px', padding: '8px 6px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                          <CatIcon size={14} color={cat.color} />
-                          <span style={{ fontWeight: 700 }}>{cat.label}</span>
-                        </div>
-                      </th>
-                    );
-                  })}
+                  <th style={{ textAlign: 'right' }}>Total Mes</th>
+                  {CATEGORY_DEFINITIONS.map((cat) => (
+                    <th key={cat.key} style={{ textAlign: 'right' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: cat.color }} />
+                        <span>{cat.label}</span>
+                      </span>
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
-                {chartData.monthlyData.map(m => {
+                {monthlyData.map((m) => {
                   const isCurrentMonth = m.monthKey === currentMonthKey;
+                  const isMonthSelected = selectedMonthKey === m.monthKey;
                   return (
-                    <tr key={m.monthKey} style={{ background: isCurrentMonth ? '#eff6ff' : 'transparent' }}>
-                      <td style={{ fontWeight: 700 }}>{m.monthName} {m.year}</td>
-                      <td style={{ fontWeight: 800, color: '#0f172a', textAlign: 'right' }}>{m.total > 0 ? formatMoney(m.total) : '—'}</td>
-                      {CATEGORIES.map(cat => {
-                        const catMonth = m.categories.find(c => c.key === cat.key);
+                    <tr
+                      key={m.monthKey}
+                      style={{
+                        background: isMonthSelected ? '#eff6ff' : isCurrentMonth ? '#f8fafc' : 'transparent',
+                      }}
+                    >
+                      <td style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                        <button
+                          type="button"
+                          className={`ric-matrix-cell-btn ${isMonthSelected && selectedCategory === 'all' ? 'is-active' : ''}`}
+                          style={{ textAlign: 'left', width: 'auto' }}
+                          onClick={() => handleMatrixCellClick(m.monthKey, 'all')}
+                          title={`Ver todos los servicios de ${m.monthName} ${m.year}`}
+                        >
+                          {m.monthName} {m.year}
+                        </button>
+                      </td>
+                      <td style={{ fontWeight: 800, color: '#0f172a', textAlign: 'right' }} className="ric-tabular">
+                        {m.total > 0 ? formatMoney(m.total) : '—'}
+                      </td>
+                      {CATEGORY_DEFINITIONS.map((cat) => {
+                        const catMonth = m.categories.find((c) => c.key === cat.key);
                         const amount = catMonth?.amount || 0;
+                        const isCellActive = selectedMonthKey === m.monthKey && selectedCategory === cat.key;
                         return (
-                          <td key={cat.key} style={{ textAlign: 'center', padding: '8px 6px', fontSize: '11px' }}>
+                          <td key={cat.key} style={{ textAlign: 'right', padding: '5px 6px' }}>
                             {amount > 0 ? (
-                              <div style={{ fontWeight: 700, color: '#0f172a' }}>{formatMoney(amount)}</div>
+                              <button
+                                type="button"
+                                className={`ric-matrix-cell-btn ric-tabular ${isCellActive ? 'is-active' : ''}`}
+                                onClick={() => handleMatrixCellClick(m.monthKey, cat.key)}
+                                title={`Filtrar ${cat.label} en ${m.monthName} ${m.year}`}
+                              >
+                                {formatMoney(amount)}
+                              </button>
                             ) : (
-                              <span style={{ color: '#e2e8f0' }}>—</span>
+                              <span style={{ color: '#cbd5e1' }}>—</span>
                             )}
                           </td>
                         );
@@ -580,14 +618,16 @@ export default function ReportsIngresosCategorias({ onClose }) {
               </tbody>
               {grandTotal > 0 && (
                 <tfoot>
-                  <tr style={{ background: '#f8fafc', borderTop: '2px solid #e2e8f0' }}>
-                    <td style={{ fontWeight: 800, color: '#0f172a' }}>Total</td>
-                    <td style={{ fontWeight: 800, color: '#0f172a', textAlign: 'right' }}>{formatMoney(grandTotal)}</td>
-                    {CATEGORIES.map(cat => {
-                      const total = categoryData.find(c => c.key === cat.key)?.totalAmount || 0;
+                  <tr style={{ background: '#f8fafc', borderTop: '2px solid #cbd5e1' }}>
+                    <td style={{ fontWeight: 800, color: '#0f172a' }}>Total Período</td>
+                    <td style={{ fontWeight: 900, color: '#0f172a', textAlign: 'right' }} className="ric-tabular">
+                      {formatMoney(grandTotal)}
+                    </td>
+                    {CATEGORY_DEFINITIONS.map((cat) => {
+                      const total = categoryData.find((c) => c.key === cat.key)?.totalAmount || 0;
                       return (
-                        <td key={cat.key} style={{ textAlign: 'center', padding: '8px 6px' }}>
-                          <div style={{ fontWeight: 800, color: '#0f172a', fontSize: '12px' }}>{total > 0 ? formatMoney(total) : '—'}</div>
+                        <td key={cat.key} style={{ textAlign: 'right', fontWeight: 800, color: '#0f172a' }} className="ric-tabular">
+                          {total > 0 ? formatMoney(total) : '—'}
                         </td>
                       );
                     })}

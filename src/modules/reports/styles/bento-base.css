@@ -355,7 +355,12 @@
   .btn-exit {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: auto;
     background: transparent !important;
     border: none !important;
     color: #64748b !important;
@@ -371,6 +376,7 @@
     text-decoration: none;
     font-family: inherit;
     line-height: 1;
+    flex-shrink: 0;
   }
   .btn-exit:hover {
     background: rgba(239, 68, 68, 0.1) !important;
@@ -398,22 +404,46 @@
     flex-shrink: 0;
   }
 
+  /* Botón X minimalista de cierre dentro de .reports-page-header (desacoplado del botón azul Volver) */
+  .reports-page-header button.btn-exit {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    color: #64748b !important;
+    flex-shrink: 0 !important;
+  }
+  .reports-page-header button.btn-exit:hover {
+    background: rgba(239, 68, 68, 0.1) !important;
+    color: #ef4444 !important;
+  }
+
   /* ============================================================
-     .reports-btn-back & .reports-page-header .btn-exit
+     .reports-btn-back / .reports-back-btn / .rhab-btn-back
      Executive High-Visibility Return/Back Button across all reports
      ============================================================ */
   body:not(.informes-theme) button.reports-btn-back,
   body:not(.informes-theme) button.reports-back-btn,
   body:not(.informes-theme) button.rhab-btn-back,
-  body:not(.informes-theme) .reports-page-header button.btn-exit,
   button.reports-btn-back,
   button.reports-back-btn,
-  button.rhab-btn-back,
-  .reports-page-header button.btn-exit {
+  button.rhab-btn-back {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 8px !important;
+    width: auto !important;
+    min-width: max-content !important;
+    max-width: none !important;
+    flex-shrink: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
     background: #2563eb !important;
     background-color: #2563eb !important;
     background-image: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
@@ -437,11 +467,9 @@
   body:not(.informes-theme) button.reports-btn-back:hover,
   body:not(.informes-theme) button.reports-back-btn:hover,
   body:not(.informes-theme) button.rhab-btn-back:hover,
-  body:not(.informes-theme) .reports-page-header button.btn-exit:hover,
   button.reports-btn-back:hover,
   button.reports-back-btn:hover,
-  button.rhab-btn-back:hover,
-  .reports-page-header button.btn-exit:hover {
+  button.rhab-btn-back:hover {
     background: #1d4ed8 !important;
     background-color: #1d4ed8 !important;
     background-image: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%) !important;
@@ -454,11 +482,9 @@
   body:not(.informes-theme) button.reports-btn-back svg,
   body:not(.informes-theme) button.reports-back-btn svg,
   body:not(.informes-theme) button.rhab-btn-back svg,
-  body:not(.informes-theme) .reports-page-header button.btn-exit svg,
   button.reports-btn-back svg,
   button.reports-back-btn svg,
-  button.rhab-btn-back svg,
-  .reports-page-header button.btn-exit svg {
+  button.rhab-btn-back svg {
     color: #ffffff !important;
     stroke: #ffffff !important;
     flex-shrink: 0 !important;
@@ -468,11 +494,9 @@
   body:not(.informes-theme) button.reports-btn-back:hover svg,
   body:not(.informes-theme) button.reports-back-btn:hover svg,
   body:not(.informes-theme) button.rhab-btn-back:hover svg,
-  body:not(.informes-theme) .reports-page-header button.btn-exit:hover svg,
   button.reports-btn-back:hover svg,
   button.reports-back-btn:hover svg,
-  button.rhab-btn-back:hover svg,
-  .reports-page-header button.btn-exit:hover svg {
+  button.rhab-btn-back:hover svg {
     transform: translateX(-2px) !important;
   }
 

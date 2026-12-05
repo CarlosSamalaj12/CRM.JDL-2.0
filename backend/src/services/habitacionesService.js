@@ -103,28 +103,35 @@ async function countCatalogItemUsage(conn, categoria, id, nombre) {
 
 // ─── Reservas de habitaciones ───
 
-export async function listHabitaciones(filters = {}) {
-  const { mes, desde, hasta, vendedor, estado, tipo_habitacion, search } = filters;
+export function buildHabitacionesDateFilter({ mes, desde, hasta } = {}) {
   const conditions = [];
   const params = [];
 
-  if (mes) {
-    conditions.push(
-      '(DATE_FORMAT(fecha_check_in, "%Y-%m") = ? OR DATE_FORMAT(fecha_check_out, "%Y-%m") = ?)'
-    );
-    params.push(mes, mes);
-  }
-
+  // Atribución estricta por fecha de ingreso (fecha_check_in):
+  // una estancia que entra el 30 y sale el 2 del mes siguiente pertenece únicamente
+  // al mes/rango de su fecha de ingreso (check-in), evitando doble conteo entre meses.
   if (desde && hasta) {
-    conditions.push('(fecha_check_in <= ? AND fecha_check_out >= ?)');
-    params.push(hasta, desde);
+    conditions.push('(fecha_check_in >= ? AND fecha_check_in <= ?)');
+    params.push(desde, hasta);
   } else if (desde) {
-    conditions.push('fecha_check_out >= ?');
+    conditions.push('fecha_check_in >= ?');
     params.push(desde);
   } else if (hasta) {
     conditions.push('fecha_check_in <= ?');
     params.push(hasta);
+  } else if (mes) {
+    conditions.push('DATE_FORMAT(fecha_check_in, "%Y-%m") = ?');
+    params.push(mes);
   }
+
+  return { conditions, params };
+}
+
+export async function listHabitaciones(filters = {}) {
+  const { mes, desde, hasta, vendedor, estado, tipo_habitacion, search } = filters;
+  const dateFilter = buildHabitacionesDateFilter({ mes, desde, hasta });
+  const conditions = [...dateFilter.conditions];
+  const params = [...dateFilter.params];
 
   if (vendedor) {
     const rawSellers = String(vendedor)

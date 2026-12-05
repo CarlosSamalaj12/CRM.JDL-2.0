@@ -134,3 +134,57 @@ test('ReportsModule y reports.css implementan cabecera móvil sticky compacta si
   assert.ok(cssContent.includes('grid-template-columns: repeat(3, minmax(0, 1fr)) !important;'), 'Los chips móviles deben distribuirse en cuadrícula uniforme de 3 columnas');
   assert.ok(cssContent.includes('body.reports-hub-mobile-open .mobile-hamburger-btn'), 'Debe ocultar el FAB flotante en el Hub móvil');
 });
+
+test('Anti-regresión: AppointmentModal.css no filtra .btn-exit global y todos los botones azules Volver conservan ancho automático', () => {
+  const appointmentCss = fs.readFileSync(
+    path.join(ROOT_DIR, 'src/modules/calendar/components/AppointmentModal.css'),
+    'utf8'
+  );
+  assert.ok(
+    !/^\s*\.btn-exit\b/m.test(appointmentCss),
+    'AppointmentModal.css no debe definir .btn-exit sin prefijo de scope (#btnAppointmentClose.btn-exit)'
+  );
+  assert.ok(
+    appointmentCss.includes('#btnAppointmentClose.btn-exit'),
+    'AppointmentModal.css debe acotar su botón de cierre a #btnAppointmentClose.btn-exit'
+  );
+
+  const bentoCss = fs.readFileSync(
+    path.join(ROOT_DIR, 'src/modules/reports/styles/bento-base.css'),
+    'utf8'
+  );
+  assert.ok(bentoCss.includes('width: auto !important;'), 'bento-base.css debe blindar width: auto !important en botones volver');
+  assert.ok(bentoCss.includes('min-width: max-content !important;'), 'bento-base.css debe blindar min-width: max-content !important en botones volver');
+
+  const mobileCss = fs.readFileSync(
+    path.join(ROOT_DIR, 'src/modules/reports/styles/mobile-unified-subreports.css'),
+    'utf8'
+  );
+  assert.ok(
+    mobileCss.includes('.reports-page-header button.reports-btn-back > span'),
+    'mobile-unified-subreports.css debe ocultar explícitamente los <span> en el modo compacto 32x32 móvil'
+  );
+
+  const reportFiles = fs
+    .readdirSync(path.join(ROOT_DIR, 'src/modules/reports'))
+    .filter((f) => f.endsWith('.jsx'));
+  for (const file of reportFiles) {
+    const content = fs.readFileSync(path.join(ROOT_DIR, 'src/modules/reports', file), 'utf8');
+    assert.ok(
+      !content.includes('reports-btn-back btn-exit'),
+      `${file} no debe mezclar reports-btn-back con btn-exit`
+    );
+  }
+
+  for (const rel of [
+    'src/modules/settings/SettingsMain.jsx',
+    'src/modules/settings/SettingsPlantillas.jsx',
+    'src/modules/settings/SettingsServicios.jsx',
+  ]) {
+    const content = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
+    assert.ok(
+      content.includes('className="reports-btn-back"'),
+      `${rel} debe usar className="reports-btn-back" en su botón Volver de encabezado`
+    );
+  }
+});

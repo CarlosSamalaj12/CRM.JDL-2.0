@@ -136,11 +136,16 @@ export async function evaluateSlotsConflictsAgainstDb(
     const excludedBaseSet = new Set([exBase, exGroupBase].filter(Boolean));
 
     // Descubrir el id_grupo real en BD del evento editado para evitar auto-choques
-    if (exId || exBase) {
+    if (exId || exBase || exGroup || exGroupBase) {
       try {
         const [selfRows] = await connOrPool.query(
-          `SELECT DISTINCT id_grupo FROM eventos WHERE id = ? OR id = ? LIMIT 5`,
-          [exId || '__none__', exBase || '__none__']
+          `SELECT DISTINCT id_grupo FROM eventos WHERE id = ? OR id = ? OR id_grupo = ? OR id LIKE CONCAT(?, '_%') LIMIT 20`,
+          [
+            exId || '__none__',
+            exBase || '__none__',
+            exGroup || exBase || '__none__',
+            exBase || exGroupBase || '__none__',
+          ]
         );
         for (const sr of selfRows || []) {
           const gid = toStr(sr?.id_grupo);
@@ -561,7 +566,108 @@ export async function getEventReservation(id) {
   };
 }
 
-export async function updateEventStatus(id, { estatus, status, applyToGroup } = {}) {
+export async function validateStatusTransitionConflicts(
+  connOrPool,
+  rawId,
+  baseId,
+  mappedStatus,
+  { updateAllSlots = true, groupId = null } = {}
+) {
+  const cleanRawId = toStr(rawId);
+  const cleanBaseId = toStr(baseId || stripSlotSuffix(cleanRawId));
+  let resolvedGroupId = toStr(groupId) || cleanBaseId;
+
+  try {
+    const [gidRows] = await connOrPool.query(
+      `SELECT DISTINCT id_grupo FROM eventos WHERE id = ? OR id = ? OR id_grupo = ? LIMIT 5`,
+      [cleanRawId || '__none__', cleanBaseId || '__none__', resolvedGroupId || '__none__']
+    );
+    for (const r of gidRows || []) {
+      const gid = toStr(r?.id_grupo);
+      if (gid) {
+        resolvedGroupId = gid;
+        break;
+      }
+    }
+  } catch {
+    // usar fallback resolvedGroupId
+  }
+
+  const requiresConflictCheck =
+    HARD_BLOCK_STATUSES.includes(mappedStatus) || mappedStatus === 'Mantenimiento';
+  if (!requiresConflictCheck) {
+    return { ok: true, resolvedGroupId, candidateSlots: [] };
+  }
+
+  let targetRows = [];
+  if (updateAllSlots) {
+    const [rows] = await connOrPool.query(
+      `SELECT id, id_grupo, nombre, nombre_salon,
+              DATE_FORMAT(fecha_evento, '%Y-%m-%d') AS fecha_evento,
+              hora_inicio, hora_fin, estado
+       FROM eventos
+       WHERE id = ? OR id = ? OR id_grupo = ? OR id_grupo = ? OR id LIKE CONCAT(?, '_%')
+       ORDER BY fecha_evento ASC, id ASC`,
+      [
+        cleanRawId || '__none__',
+        cleanBaseId || '__none__',
+        cleanBaseId || '__none__',
+        resolvedGroupId || '__none__',
+        cleanBaseId || '__none__',
+      ]
+    );
+    targetRows = Array.isArray(rows) ? rows : [];
+  } else {
+    const [rows] = await connOrPool.query(
+      `SELECT id, id_grupo, nombre, nombre_salon,
+              DATE_FORMAT(fecha_evento, '%Y-%m-%d') AS fecha_evento,
+              hora_inicio, hora_fin, estado
+       FROM eventos
+       WHERE id = ?
+       LIMIT 1`,
+      [cleanRawId]
+    );
+    targetRows = Array.isArray(rows) ? rows : [];
+  }
+
+  const candidateSlots = targetRows.map((r, idx) => ({
+    id: toStr(r.id),
+    groupId: toStr(r.id_grupo) || resolvedGroupId,
+    slotIndex: idx,
+    _isExpandedDay: true,
+    salon: toStr(r.nombre_salon),
+    date: toIsoDate(r.fecha_evento),
+    startTime: toHHmmStr(r.hora_inicio),
+    endTime: toHHmmStr(r.hora_fin),
+    status: mappedStatus,
+  }));
+
+  if (candidateSlots.length > 0) {
+    const conflictEval = await evaluateSlotsConflictsAgainstDb(connOrPool, candidateSlots, {
+      excludeEventId: cleanRawId,
+      excludeGroupId: resolvedGroupId || cleanBaseId,
+    });
+    if (!conflictEval.ok) {
+      throw createHttpError(
+        409,
+        conflictEval.hardConflicts[0]?.message || 'Conflicto de horario en el salón seleccionado.',
+        {
+          conflict: true,
+          code: 'SALON_CONFLICT',
+          conflicts: conflictEval.hardConflicts,
+        }
+      );
+    }
+  }
+
+  return { ok: true, resolvedGroupId, candidateSlots };
+}
+
+export async function updateEventStatus(
+  id,
+  { estatus, status, applyToGroup } = {},
+  connOrPool = pool
+) {
   const rawId = toStr(id);
   if (!rawId) {
     throw createHttpError(400, 'ID de evento requerido');
@@ -588,16 +694,32 @@ export async function updateEventStatus(id, { estatus, status, applyToGroup } = 
   }
 
   const updateAllSlots = applyToGroup !== false && status !== undefined && estatus === undefined;
+  const { resolvedGroupId } = await validateStatusTransitionConflicts(
+    connOrPool,
+    rawId,
+    baseId,
+    mappedStatus,
+    { updateAllSlots }
+  );
+
   if (updateAllSlots) {
-    await pool.query(
-      `UPDATE eventos SET estado = ? WHERE id = ? OR id = ? OR id_grupo = ? OR id LIKE CONCAT(?, '_%')`,
-      [mappedStatus, rawId, baseId, baseId, baseId]
+    await connOrPool.query(
+      `UPDATE eventos SET estado = ? WHERE id = ? OR id = ? OR id_grupo = ? OR id_grupo = ? OR id LIKE CONCAT(?, '_%')`,
+      [mappedStatus, rawId, baseId, baseId, resolvedGroupId || baseId, baseId]
     );
   } else {
-    await pool.query('UPDATE eventos SET estado = ? WHERE id = ?', [mappedStatus, rawId]);
+    await connOrPool.query('UPDATE eventos SET estado = ? WHERE id = ?', [mappedStatus, rawId]);
   }
 
-  touchPosiblesVentasSeguimiento(rawId, baseId);
+  if (connOrPool === pool) {
+    touchPosiblesVentasSeguimiento(rawId, baseId, { groupId: resolvedGroupId });
+  }
 
-  return { id: rawId, baseId, status: mappedStatus, applyToGroup: updateAllSlots };
+  return {
+    id: rawId,
+    baseId,
+    groupId: resolvedGroupId || baseId,
+    status: mappedStatus,
+    applyToGroup: updateAllSlots,
+  };
 }

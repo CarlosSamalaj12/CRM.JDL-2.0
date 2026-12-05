@@ -378,7 +378,7 @@ export default function ReportsLayout() {
               type="button"
               onClick={() => setDarkMode(!darkMode)}
               className="btn-ghost btn-sm"
-              data-tooltip={darkMode ? 'Modo claro' : 'Modo oscuro'}
+              data-tooltip-bottom={darkMode ? 'Modo claro' : 'Modo oscuro'}
               style={{ fontSize: '0.85rem' }}
             >
               {darkMode ? <IconSun size={16} /> : <IconMoon size={16} />}
@@ -394,7 +394,7 @@ export default function ReportsLayout() {
                 type="button"
                 onClick={handleExitReports}
                 className="btn-exit"
-                data-tooltip="Volver al EMS"
+                data-tooltip-bottom="Volver al EMS"
               >
                 <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" width="16" height="16" className="crm-icon-x">
                   <path d="M4 4l10 10M14 4l-10 10" />

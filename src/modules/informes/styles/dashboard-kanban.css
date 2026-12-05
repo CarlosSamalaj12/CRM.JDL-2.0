@@ -242,16 +242,19 @@
      TOOLTIPS (CSS nativo con data-tooltip)
      ============================================ */
 
-  [data-tooltip] {
+  body.informes-theme [data-tooltip] {
     position: relative;
   }
 
-  [data-tooltip]::after {
+  body.informes-theme [data-tooltip]::after {
     content: attr(data-tooltip);
     position: absolute;
+    inset: auto;
     bottom: calc(100% + 6px);
     left: 50%;
     transform: translateX(-50%) translateY(4px);
+    width: max-content;
+    height: auto;
     background: #1e293b;
     color: #fff;
     font-size: 0.72rem;
@@ -261,40 +264,37 @@
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
-    transition: all 0.15s var(--ease);
+    transition: opacity 0.15s var(--ease), transform 0.15s var(--ease);
     z-index: 500;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     line-height: 1.3;
   }
 
-  [data-tooltip]:hover::after {
+  body.informes-theme [data-tooltip]:hover::after {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
   }
 
-  /* --- Botones con tooltip: anular overflow:hidden y el inset:0 de button::after --- */
-  button[data-tooltip],
-  button[data-tooltip-bottom] {
+  /* --- Botones con tooltip: permitir desbordamiento del tooltip sin recortarlo --- */
+  body.informes-theme button[data-tooltip],
+  body.informes-theme button[data-tooltip-bottom] {
     overflow: visible !important;
   }
 
-  button[data-tooltip]::after,
-  button[data-tooltip-bottom]::after {
-    top: auto;
-    right: auto;
-  }
-
   /* Tooltip inverted (aparece debajo del elemento) */
-  [data-tooltip-bottom] {
+  body.informes-theme [data-tooltip-bottom] {
     position: relative;
   }
 
-  [data-tooltip-bottom]::after {
+  body.informes-theme [data-tooltip-bottom]::after {
     content: attr(data-tooltip-bottom);
     position: absolute;
+    inset: auto;
     top: calc(100% + 6px);
     left: 50%;
     transform: translateX(-50%) translateY(-4px);
+    width: max-content;
+    height: auto;
     background: #1e293b;
     color: #fff;
     font-size: 0.72rem;
@@ -304,15 +304,31 @@
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
-    transition: all 0.15s var(--ease);
+    transition: opacity 0.15s var(--ease), transform 0.15s var(--ease);
     z-index: 500;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     line-height: 1.3;
   }
 
-  [data-tooltip-bottom]:hover::after {
+  body.informes-theme [data-tooltip-bottom]:hover::after {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
+  }
+
+  body.informes-theme [data-tooltip=""]::after,
+  body.informes-theme [data-tooltip-bottom=""]::after {
+    display: none;
+  }
+
+  /* Alinear a la derecha el tooltip del botón de salida en el header para evitar desborde */
+  body.informes-theme .header-actions-container .btn-exit[data-tooltip-bottom]::after {
+    left: auto;
+    right: 0;
+    transform: translateY(-4px);
+  }
+
+  body.informes-theme .header-actions-container .btn-exit[data-tooltip-bottom]:hover::after {
+    transform: translateY(0);
   }
 
   .kanban-filter-bar {

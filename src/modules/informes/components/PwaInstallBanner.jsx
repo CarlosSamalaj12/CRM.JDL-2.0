@@ -69,7 +69,7 @@ export default function PwaInstallBanner({ onEnableNotifications, isPushSubscrib
         <button
           className="btn-ghost btn-sm pwa-enable-push"
           onClick={onEnableNotifications}
-          data-tooltip="Activar notificaciones push"
+          data-tooltip-bottom="Activar notificaciones push"
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -89,7 +89,7 @@ export default function PwaInstallBanner({ onEnableNotifications, isPushSubscrib
       {isPushSubscribed && (
         <span
           className="pwa-push-active"
-          data-tooltip="Notificaciones push activas"
+          data-tooltip-bottom="Notificaciones push activas"
           style={{
             display: 'inline-flex',
             alignItems: 'center',

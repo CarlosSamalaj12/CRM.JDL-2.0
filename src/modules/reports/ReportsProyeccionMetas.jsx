@@ -9,7 +9,7 @@ import MobileCollapsibleFilters from './components/MobileCollapsibleFilters';
 import { getEventSeriesFinancialMeta, getQuoteTotalGtq } from './components/eventSeriesUtils';
 import { isHabitacionInStatusFilter, getLocalDateStr, getMonthName, ALL_STATUSES, POTENTIAL_STATUSES, STATUS_COLORS, TEAM_THEMES } from './proyeccionMetas/proyeccionMetasUtils';
 import TeamChartSection from './proyeccionMetas/TeamChartSection';
-import { IconAward, IconBed, IconCalendar, IconCheckCircle, IconChevronLeft, IconDownload, IconEventSparkles, IconLayers, IconTarget, IconTrendingUp, IconUsers } from './proyeccionMetas/ProyeccionMetasIcons';
+import { IconAward, IconBed, IconCalendar, IconCheckCircle, IconDownload, IconEventSparkles, IconLayers, IconTarget, IconTrendingUp, IconUsers } from './proyeccionMetas/ProyeccionMetasIcons';
 import ProyeccionMetasSections from './proyeccionMetas/ProyeccionMetasSections';
 
 // ── Minimalist Vector Icons ──
@@ -37,7 +37,7 @@ export default function ReportsProyeccionMetas({ onClose }) {
   const [habitacionesList, setHabitacionesList] = useState([]);
   const [habitacionesMetasMap, setHabitacionesMetasMap] = useState(new Map());
   const [userFilter, setUserFilter] = useState(new Set()); // Set vacío = "Todos"
-  const [statusFilter, setStatusFilter] = useState(new Set(['Confirmado', 'Pre reserva']));
+  const [statusFilter, setStatusFilter] = useState(new Set(['Confirmado']));
   const [hoveredBar, setHoveredBar] = useState(null);
   const [hoveredBarPos, setHoveredBarPos] = useState(null);
   const [pdfLoading, setPdfLoading] = useState(false);
@@ -186,8 +186,8 @@ export default function ReportsProyeccionMetas({ onClose }) {
 
       const status = String(primaryEvent?.status || ev?.status || '').trim();
 
-      // Venta confirmada (respeta statusFilter)
-      if (statusFilter.has(status)) {
+      // Venta confirmada (respeta statusFilter; vacío = todos los estados)
+      if (statusFilter.size === 0 || statusFilter.has(status)) {
         salesByUser[userId] = (salesByUser[userId] || 0) + amount;
         eventsByUser[userId] = (eventsByUser[userId] || 0) + 1;
       }
@@ -415,7 +415,7 @@ export default function ReportsProyeccionMetas({ onClose }) {
         const monthKey = d.substring(0, 7);
         if (monthActual[monthKey] === undefined) continue;
 
-        if (statusFilter.has(status)) {
+        if (statusFilter.size === 0 || statusFilter.has(status)) {
           monthActual[monthKey] += amount;
           monthCounts.actual += 1;
         } else if (POTENTIAL_STATUSES.includes(status)) {
@@ -591,7 +591,7 @@ export default function ReportsProyeccionMetas({ onClose }) {
 
         const status = String(primaryEvent?.status || ev?.status || '').trim();
 
-        if (statusFilter.has(status)) {
+        if (statusFilter.size === 0 || statusFilter.has(status)) {
           salesByUser[userId] = (salesByUser[userId] || 0) + amount;
           eventsByUser[userId] = (eventsByUser[userId] || 0) + 1;
         }
@@ -764,7 +764,7 @@ export default function ReportsProyeccionMetas({ onClose }) {
         const monthKey = d.substring(0, 7);
         if (monthActual[monthKey] === undefined) continue;
         
-        if (statusFilter.has(status)) {
+        if (statusFilter.size === 0 || statusFilter.has(status)) {
           monthActual[monthKey] += amount;
           monthCounts.actual += 1;
         } else if (POTENTIAL_STATUSES.includes(status)) {
@@ -1055,8 +1055,11 @@ th.right{text-align:right}</style></head><body>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <ReportInfo reportKey="proyeccion" />
-          <button className="reports-btn-back btn-exit" type="button" onClick={onClose} title="Volver a la selección de reportes">
-            <IconChevronLeft size={16} />
+          <button className="reports-btn-back" type="button" onClick={onClose} title="Volver a la selección de reportes">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
             <span>Volver a Reportes</span>
           </button>
         </div>

@@ -184,7 +184,14 @@
   button.rhab-btn-back {
     display: inline-flex !important;
     align-items: center !important;
+    justify-content: center !important;
     gap: 8px !important;
+    width: auto !important;
+    min-width: max-content !important;
+    max-width: none !important;
+    flex-shrink: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
     background: #2563eb !important;
     background-color: #2563eb !important;
     background-image: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
@@ -200,6 +207,7 @@
     min-height: 36px !important;
     height: 36px !important;
     max-height: 36px !important;
+    white-space: nowrap !important;
     line-height: 1 !important;
   }
 
@@ -350,8 +358,8 @@
     border-radius: 16px;
     padding: 16px 20px;
     display: grid;
-    grid-template-columns: 145px 145px minmax(220px, 1.25fr) minmax(220px, 1.25fr) minmax(190px, 1.1fr);
-    gap: 16px;
+    grid-template-columns: 140px 140px minmax(175px, 1fr) minmax(190px, 1.15fr) minmax(190px, 1.15fr) minmax(180px, 1.1fr);
+    gap: 14px;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
     align-items: flex-end;
   }
