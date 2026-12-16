@@ -1,12 +1,30 @@
+import { useRef } from 'react';
 import authService from '../../../../../services/authService';
 import { clearDraft, saveDraft } from '../../../../../hooks/useAutoSave';
-import { escapeHtml, moneyGT, quoteSnapshot } from '../../quoteModal/quoteModalUtils';
+import {
+  escapeHtml,
+  formatQuoteSaveErrorMessage,
+  moneyGT,
+  quoteSnapshot,
+  sanitizeQuoteForStorage,
+  sanitizeQuoteVersionSnapshot,
+} from '../../quoteModal/quoteModalUtils';
 import { generateQuotePrintDocument } from '../../../../../utils/printUtils';
 import toast from 'react-hot-toast';
 
 export default function useQuoteSaveAndPrint({ buildPrintableQuote, copyQuoteJsonBackup, downloadQuoteJsonBackup, event, exchangeRateDate, exchangeRateValue, hasUnsavedQuoteChanges, institutionFieldRef, lastSavedQuoteRef, localSwal, onClose, onSave, promptPrintFormatModal, promptQuoteSavedModal, quote, savedQuoteSnapshotRef, selectedQuoteCompany, setQuote, setSaving, setShowDocPanel, showOverlayAlert, totals }) {
+  const savingLockRef = useRef(false);
+  const latestQuoteRef = useRef(quote);
+  const latestTotalsRef = useRef(totals);
+  latestQuoteRef.current = quote;
+  latestTotalsRef.current = totals;
+
   const handleSaveQuote = async () => {
-    if (!quote.companyId) {
+    if (savingLockRef.current) return;
+    const activeQuote = latestQuoteRef.current || quote;
+    const activeTotals = latestTotalsRef.current || totals;
+
+    if (!activeQuote.companyId) {
       showOverlayAlert('warning', 'Falta la empresa', 'Para guardar la cotización es necesario seleccionar una empresa.<br><br><strong>Por favor, busca y selecciona una institución del listado.</strong>');
       setShowDocPanel(true);
       // Scroll automático al campo de Institución
@@ -29,52 +47,52 @@ export default function useQuoteSaveAndPrint({ buildPrintableQuote, copyQuoteJso
       }, 300);
       return;
     }
-    if (!quote.templateIds?.length) {
+    if (!activeQuote.templateIds?.length) {
       showOverlayAlert('warning', 'Falta empresa', 'Selecciona un contrato (Servihosp o Jardines) en la barra superior antes de guardar la cotización.');
       return;
     }
     const missing = [];
-    if (!quote.contact) missing.push('Contacto (Encargado de la empresa)');
+    if (!activeQuote.contact) missing.push('Contacto (Encargado de la empresa)');
     // Encargado (managerId) solo es obligatorio si la empresa tiene managers
     // registrados. Si no los tiene, el usuario captura el nombre directamente
     // en el campo "Contacto" y basta con eso.
     const companyHasManagers = Array.isArray(selectedQuoteCompany?.managers) && selectedQuoteCompany.managers.length > 0;
-    if (companyHasManagers && !quote.managerId) missing.push('Encargado de la empresa');
-    if (!quote.email) missing.push('Email');
-    if (!quote.phone) missing.push('Teléfono');
-    if (!quote.nit) missing.push('NIT');
-    if (!quote.billTo) missing.push('Facturar a');
-    if (!quote.address) missing.push('Dirección');
-    if (!quote.venue) missing.push('Salón / Venue');
-    if (!quote.schedule) missing.push('Horario');
-    if (!quote.folio) missing.push('No. Folio');
-    if (!quote.people) missing.push('No. personas');
-    if (!quote.eventDate) missing.push('Fecha del evento');
-    if (!quote.paymentType && (!quote.paymentTypes || quote.paymentTypes.length === 0)) missing.push('Forma de pago');
+    if (companyHasManagers && !activeQuote.managerId) missing.push('Encargado de la empresa');
+    if (!activeQuote.email) missing.push('Email');
+    if (!activeQuote.phone) missing.push('Teléfono');
+    if (!activeQuote.nit) missing.push('NIT');
+    if (!activeQuote.billTo) missing.push('Facturar a');
+    if (!activeQuote.address) missing.push('Dirección');
+    if (!activeQuote.venue) missing.push('Salón / Venue');
+    if (!activeQuote.schedule) missing.push('Horario');
+    if (!activeQuote.folio) missing.push('No. Folio');
+    if (!activeQuote.people) missing.push('No. personas');
+    if (!activeQuote.eventDate) missing.push('Fecha del evento');
+    if (!activeQuote.paymentType && (!activeQuote.paymentTypes || activeQuote.paymentTypes.length === 0)) missing.push('Forma de pago');
     if (missing.length > 0) {
       setShowDocPanel(true);
       const list = missing.map(f => `• ${f}`).join('<br>');
       showOverlayAlert('warning', 'Campos obligatorios', `Completa los siguientes campos de <strong>Datos de empresa</strong>:<br><br>${list}`);
       return;
     }
-    if (!quote.items.length) {
+    if (!activeQuote.items?.length) {
       showOverlayAlert('warning', 'Carrito vacío', 'Agrega al menos un servicio al carrito antes de guardar.');
       return;
     }
 
     try {
+      savingLockRef.current = true;
       setSaving(true);
-      const existingVersions = Array.isArray(quote.versions) ? quote.versions : [];
-      const newVersions = existingVersions.map(v => ({ ...v, versions: undefined }));
-      let newVersionNum = Number(quote.version || 1);
+      const existingVersions = Array.isArray(activeQuote.versions) ? activeQuote.versions : [];
+      const newVersions = existingVersions.map((v) => sanitizeQuoteVersionSnapshot(v));
+      let newVersionNum = Number(activeQuote.version || 1);
 
-      const currentQuoteSnapshot = quoteSnapshot(quote);
+      const currentQuoteSnapshot = quoteSnapshot(activeQuote);
       const hasChanges = currentQuoteSnapshot !== savedQuoteSnapshotRef.current;
 
       if (lastSavedQuoteRef.current && hasChanges) {
         const prevSnapshot = {
-          ...lastSavedQuoteRef.current,
-          versions: undefined,
+          ...sanitizeQuoteVersionSnapshot(lastSavedQuoteRef.current),
           savedAt: lastSavedQuoteRef.current.quotedAt || new Date().toISOString(),
         };
         if (!newVersions.some(v => Number(v.version) === Number(prevSnapshot.version))) {
@@ -83,31 +101,30 @@ export default function useQuoteSaveAndPrint({ buildPrintableQuote, copyQuoteJso
         newVersionNum = Math.max(0, ...newVersions.map(v => Number(v.version || 0)), newVersionNum) + 1;
       }
 
-      const isUsd = String(quote.currency || '').toUpperCase() === 'USD';
-      const effectiveRate = isUsd ? (Number(quote.exchangeRate || exchangeRateValue) || 7.75) : 1;
-      const effectiveRateDate = isUsd ? (quote.exchangeRateDate || exchangeRateDate || null) : null;
-      const totalGtq = isUsd ? Math.round(Number(totals.total || 0) * effectiveRate * 100) / 100 : Number(totals.total || 0);
-      const subtotalGtq = isUsd ? Math.round(Number(totals.subtotal || 0) * effectiveRate * 100) / 100 : Number(totals.subtotal || 0);
-      const discountAmountGtq = isUsd ? Math.round(Number(totals.discountAmount || 0) * effectiveRate * 100) / 100 : Number(totals.discountAmount || 0);
-      const tipAmountGtq = isUsd ? Math.round(Number(totals.tipAmount || 0) * effectiveRate * 100) / 100 : Number(totals.tipAmount || 0);
-      const companyTotalGtq = isUsd ? Math.round(Number(totals.companyTotal || 0) * effectiveRate * 100) / 100 : Number(totals.companyTotal || 0);
+      const isUsd = String(activeQuote.currency || '').toUpperCase() === 'USD';
+      const effectiveRate = isUsd ? (Number(activeQuote.exchangeRate || exchangeRateValue) || 7.75) : 1;
+      const effectiveRateDate = isUsd ? (activeQuote.exchangeRateDate || exchangeRateDate || null) : null;
+      const totalGtq = isUsd ? Math.round(Number(activeTotals.total || 0) * effectiveRate * 100) / 100 : Number(activeTotals.total || 0);
+      const subtotalGtq = isUsd ? Math.round(Number(activeTotals.subtotal || 0) * effectiveRate * 100) / 100 : Number(activeTotals.subtotal || 0);
+      const discountAmountGtq = isUsd ? Math.round(Number(activeTotals.discountAmount || 0) * effectiveRate * 100) / 100 : Number(activeTotals.discountAmount || 0);
+      const tipAmountGtq = isUsd ? Math.round(Number(activeTotals.tipAmount || 0) * effectiveRate * 100) / 100 : Number(activeTotals.tipAmount || 0);
+      const companyTotalGtq = isUsd ? Math.round(Number(activeTotals.companyTotal || 0) * effectiveRate * 100) / 100 : Number(activeTotals.companyTotal || 0);
 
       const currentSnapshot = {
-        ...quote,
-        versions: undefined,
+        ...sanitizeQuoteVersionSnapshot(activeQuote),
         version: newVersionNum,
-        subtotal: totals.subtotal,
-        discountAmount: totals.discountAmount,
-        isDiscountApproved: totals.isDiscountApproved,
-        discountPendingNotice: totals.discountPendingNotice,
-        proposedDiscountAmount: totals.proposedDiscountAmount,
-        tipType: quote.tipType,
-        tipValue: quote.tipValue,
-        tipAmount: totals.tipAmount,
+        subtotal: activeTotals.subtotal,
+        discountAmount: activeTotals.discountAmount,
+        isDiscountApproved: activeTotals.isDiscountApproved,
+        discountPendingNotice: activeTotals.discountPendingNotice,
+        proposedDiscountAmount: activeTotals.proposedDiscountAmount,
+        tipType: activeQuote.tipType,
+        tipValue: activeQuote.tipValue,
+        tipAmount: activeTotals.tipAmount,
         tipAmountGtq,
-        companyTotal: totals.companyTotal,
+        companyTotal: activeTotals.companyTotal,
         companyTotalGtq,
-        total: totals.total,
+        total: activeTotals.total,
         totalGtq,
         subtotalGtq,
         discountAmountGtq,
@@ -120,22 +137,22 @@ export default function useQuoteSaveAndPrint({ buildPrintableQuote, copyQuoteJso
       }
       newVersions.sort((a, b) => Number(a.version || 0) - Number(b.version || 0));
 
-      const finalQuote = {
-        ...quote,
+      const finalQuoteForStorage = sanitizeQuoteForStorage({
+        ...activeQuote,
         versions: newVersions,
         version: newVersionNum,
-        subtotal: totals.subtotal,
-        discountAmount: totals.discountAmount,
-        isDiscountApproved: totals.isDiscountApproved,
-        discountPendingNotice: totals.discountPendingNotice,
-        proposedDiscountAmount: totals.proposedDiscountAmount,
-        tipType: quote.tipType,
-        tipValue: quote.tipValue,
-        tipAmount: totals.tipAmount,
+        subtotal: activeTotals.subtotal,
+        discountAmount: activeTotals.discountAmount,
+        isDiscountApproved: activeTotals.isDiscountApproved,
+        discountPendingNotice: activeTotals.discountPendingNotice,
+        proposedDiscountAmount: activeTotals.proposedDiscountAmount,
+        tipType: activeQuote.tipType,
+        tipValue: activeQuote.tipValue,
+        tipAmount: activeTotals.tipAmount,
         tipAmountGtq,
-        companyTotal: totals.companyTotal,
+        companyTotal: activeTotals.companyTotal,
         companyTotalGtq,
-        total: totals.total,
+        total: activeTotals.total,
         totalGtq,
         subtotalGtq,
         discountAmountGtq,
@@ -143,9 +160,9 @@ export default function useQuoteSaveAndPrint({ buildPrintableQuote, copyQuoteJso
         exchangeRateDate: isUsd ? (effectiveRateDate || undefined) : undefined,
         quotedAt: new Date().toISOString(),
         templateIds: (() => {
-          const ids = Array.isArray(quote.templateIds) && quote.templateIds.length > 0
-            ? quote.templateIds
-            : (quote.templateId ? [quote.templateId] : []);
+          const ids = Array.isArray(activeQuote.templateIds) && activeQuote.templateIds.length > 0
+            ? activeQuote.templateIds
+            : (activeQuote.templateId ? [activeQuote.templateId] : []);
           const mapped = ids.map(id => {
             if (id === "contrato_corp" || id === "contrato_social") return "ctpl_jardines";
             if (id === "contrato_hosp") return "ctpl_servihosp";
@@ -153,18 +170,29 @@ export default function useQuoteSaveAndPrint({ buildPrintableQuote, copyQuoteJso
           });
           return Array.from(new Set(mapped));
         })(),
+      });
+
+      const finalQuote = {
+        ...finalQuoteForStorage,
+        advances: Array.isArray(activeQuote.advances) ? activeQuote.advances : [],
+        advanceLogs: Array.isArray(activeQuote.advanceLogs) ? activeQuote.advanceLogs : [],
       };
 
-      saveDraft(event, quote);
+      saveDraft(event, finalQuoteForStorage);
 
       if (typeof onSave === 'function') {
-        await onSave(finalQuote, { keepOpen: true });
+        await onSave(finalQuoteForStorage, { keepOpen: true });
       }
-      setQuote(finalQuote);
-      savedQuoteSnapshotRef.current = quoteSnapshot(finalQuote);
-      lastSavedQuoteRef.current = { ...finalQuote, versions: undefined };
+      setQuote((prev) => ({
+        ...finalQuoteForStorage,
+        advances: Array.isArray(prev?.advances) ? prev.advances : finalQuote.advances,
+        advanceLogs: Array.isArray(prev?.advanceLogs) ? prev.advanceLogs : finalQuote.advanceLogs,
+      }));
+      savedQuoteSnapshotRef.current = quoteSnapshot(finalQuoteForStorage);
+      lastSavedQuoteRef.current = sanitizeQuoteVersionSnapshot(finalQuoteForStorage);
       clearDraft(event);
 
+      savingLockRef.current = false;
       setSaving(false);
 
       const action = await promptQuoteSavedModal(finalQuote);
@@ -267,10 +295,14 @@ export default function useQuoteSaveAndPrint({ buildPrintableQuote, copyQuoteJso
 
     } catch (err) {
       console.error('Error al guardar cotización:', err);
+      savingLockRef.current = false;
       setSaving(false);
-      saveDraft(event, quote);
+      saveDraft(event, sanitizeQuoteForStorage(latestQuoteRef.current || quote));
 
-      const errorMsg = err?.responseBody?.detail || err?.responseBody?.message || err?.message || 'Error de conexión con el servidor.';
+      const errorMsg = formatQuoteSaveErrorMessage(err);
+      const technicalCode = err?.status
+        ? `HTTP ${err.status}${err?.code ? ` · ${err.code}` : ''}`
+        : (err?.code || 'NETWORK_ERROR');
 
       const errorResult = await localSwal({
         icon: 'error',
@@ -278,8 +310,11 @@ export default function useQuoteSaveAndPrint({ buildPrintableQuote, copyQuoteJso
         html: `
           <div style="text-align: left; font-size: 13px; line-height: 1.5; color: #334155;">
             <p style="margin-bottom: 6px;"><strong>Detalle del error:</strong></p>
-            <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px; color: #991b1b; font-family: monospace; font-size: 12px; word-break: break-word; margin-bottom: 12px;">
-              ${escapeHtml(errorMsg)}
+            <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px; color: #991b1b; font-size: 12px; word-break: break-word; margin-bottom: 12px;">
+              <div>${escapeHtml(errorMsg)}</div>
+              <div style="margin-top: 6px; font-family: monospace; font-size: 11px; color: #b91c1c; opacity: 0.85;">
+                Diagnóstico: ${escapeHtml(technicalCode)}
+              </div>
             </div>
             <p style="color: #047857; font-weight: 700; margin-bottom: 4px;">Tus datos están protegidos:</p>
             <p style="margin: 0 0 10px; color: #475569; font-size: 12px;">

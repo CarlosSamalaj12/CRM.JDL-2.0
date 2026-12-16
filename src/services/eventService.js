@@ -286,44 +286,85 @@ export const eventService = {
     const rawId = String(id || '').trim();
     if (!rawId) throw new Error('ID de evento requerido para guardar cotización');
 
+    // Blindaje de peso: nunca enviar advances (ni Base64), advanceLogs ni versiones anidadas en PUT /quote
+    const sanitizeVersionEntry = (v) => {
+      if (!v || typeof v !== 'object') return v;
+      const clean = { ...v };
+      delete clean.versions;
+      delete clean.advances;
+      delete clean.advanceLogs;
+      delete clean.contractTemplates;
+      delete clean.catalogServices;
+      delete clean.menuMontajeVersions;
+      return clean;
+    };
+
+    const cleanQuote = quoteData && typeof quoteData === 'object' ? { ...quoteData } : {};
+    delete cleanQuote.advances;
+    delete cleanQuote.advanceLogs;
+    delete cleanQuote.contractTemplates;
+    delete cleanQuote.catalogServices;
+    if (Array.isArray(cleanQuote.versions)) {
+      cleanQuote.versions = cleanQuote.versions.map(sanitizeVersionEntry);
+    }
+
     const payload = {
-      quote: quoteData,
+      quote: cleanQuote,
       status: status || undefined
     };
+    const requestOptions = { timeoutMs: 20000 };
     const isTransientErr = (err) => {
+      if (err?.code === 'OFFLINE_ERROR') return false;
       const s = Number(err?.status ?? -1);
-      return s === 503 || s === 502 || s === 504 || s === 0 || err?.code === 'NETWORK_ERROR';
+      return (
+        s === 503 ||
+        s === 502 ||
+        s === 504 ||
+        s === 0 ||
+        err?.code === 'NETWORK_ERROR' ||
+        err?.code === 'TIMEOUT_ERROR'
+      );
     };
 
-    try {
-      // 1. Guardado atómico rápido en endpoint dedicado (<80ms sin bloquear el CRM entero)
-      const res = await api.put(`/api/events/${encodeURIComponent(rawId)}/quote`, payload);
-      const savedQuote = res?.quote || quoteData;
-      patchCachedEventQuote(rawId, savedQuote, status);
-      return savedQuote;
-    } catch (err) {
-      // Reintento automático breve ante saturación/timeout transitorio (503/502/504/red) sin caer al flujo de fechas/salones
-      if (isTransientErr(err)) {
-        await new Promise(resolve => setTimeout(resolve, 800));
-        const retryRes = await api.put(`/api/events/${encodeURIComponent(rawId)}/quote`, payload);
-        const savedQuote = retryRes?.quote || quoteData;
+    const retryDelaysMs = [800, 2000];
+    let lastErr = null;
+
+    for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
+      try {
+        // 1. Guardado atómico rápido en endpoint dedicado (<80ms sin bloquear el CRM entero)
+        const res = await api.put(
+          `/api/events/${encodeURIComponent(rawId)}/quote`,
+          payload,
+          requestOptions
+        );
+        const savedQuote = res?.quote || cleanQuote;
         patchCachedEventQuote(rawId, savedQuote, status);
         return savedQuote;
-      }
+      } catch (err) {
+        lastErr = err;
 
-      // Solo usar fallback a PUT /api/events/:id si la ruta atómica no existiera (404/405), nunca ante 503 ni errores de validación
-      if (Number(err?.status) === 404 || Number(err?.status) === 405) {
-        console.warn('[eventService.saveQuote] Endpoint atómico no disponible, usando update solo-cotización:', err);
-        const updated = await this.update(rawId, {
-          quote: quoteData,
-          isQuoteOnly: true,
-          ...(status ? { status } : {})
-        });
-        return updated?.quote || quoteData;
-      }
+        // Reintentos automáticos con backoff ante cortes transitorios (502/503/504/red/timeout)
+        if (isTransientErr(err) && attempt < retryDelaysMs.length) {
+          await new Promise(resolve => setTimeout(resolve, retryDelaysMs[attempt]));
+          continue;
+        }
 
-      throw err;
+        // Solo usar fallback a PUT /api/events/:id si la ruta atómica no existiera (404/405), nunca ante 503 ni errores de validación
+        if (Number(err?.status) === 404 || Number(err?.status) === 405) {
+          console.warn('[eventService.saveQuote] Endpoint atómico no disponible, usando update solo-cotización:', err);
+          const updated = await this.update(rawId, {
+            quote: cleanQuote,
+            isQuoteOnly: true,
+            ...(status ? { status } : {})
+          });
+          return updated?.quote || cleanQuote;
+        }
+
+        throw err;
+      }
     }
+
+    throw lastErr;
   },
 
   async delete(id) {

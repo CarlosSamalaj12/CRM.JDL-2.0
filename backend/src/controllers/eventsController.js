@@ -16,6 +16,7 @@ function handleError(res, error, next) {
   if (error?.status) {
     return res.status(error.status).json({
       ...(error.extra || {}),
+      ...(error.code ? { code: error.code } : {}),
       message: error.message,
     });
   }

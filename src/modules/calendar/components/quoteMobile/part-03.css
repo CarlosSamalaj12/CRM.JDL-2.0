@@ -176,12 +176,17 @@
     background: #e2e8f0 !important;
     color: #1e293b !important;
   }
-    /* Modern SweetAlert icon sizing inside qav-swal-popup */
+    /* Modern SweetAlert icon sizing inside qav-swal-popup:
+       SweetAlert2 positions X-mark, checkmark and ring using em units relative to .swal2-icon's font-size.
+       Scale via font-size (keeping 5em x 5em + content-box) so every icon animation stays geometrically aligned. */
     body div.swal2-container div.swal2-popup.qav-swal-popup .swal2-icon {
-    width: 52px !important;
-    height: 52px !important;
+    box-sizing: content-box !important;
+    font-size: 11px !important;
+    width: 5em !important;
+    height: 5em !important;
+    line-height: 5em !important;
     margin: 6px auto 12px auto !important;
-    border-width: 2.5px !important;
+    border-width: 0.25em !important;
   }
     body div.swal2-container div.swal2-popup.qav-swal-popup .swal2-icon.swal2-success {
     border-color: #10b981 !important;
@@ -191,7 +196,8 @@
     background-color: #10b981 !important;
   }
     body div.swal2-container div.swal2-popup.qav-swal-popup .swal2-icon.swal2-success .swal2-success-ring {
-    border: 2.5px solid rgba(16, 185, 129, 0.3) !important;
+    box-sizing: content-box !important;
+    border: 0.25em solid rgba(16, 185, 129, 0.3) !important;
   }
     /* ==========================================================================
      MODAL DE SELECCIÓN DE FORMATO DE IMPRESIÓN (REDISEÑO EJECUTIVO MINIMALISTA)

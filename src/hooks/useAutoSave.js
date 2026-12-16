@@ -69,8 +69,11 @@ function sanitizeDraftData(data) {
   if (!data || typeof data !== 'object') return {};
   const rest = { ...data };
   delete rest.versions;
+  delete rest.advances;
+  delete rest.advanceLogs;
   delete rest.contractTemplates;
   delete rest.catalogServices;
+  delete rest.menuMontajeVersions;
   return rest;
 }
 

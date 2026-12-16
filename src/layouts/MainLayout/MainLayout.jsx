@@ -294,8 +294,8 @@ export default function MainLayout() {
         return;
       }
 
-      // Historial y recordatorios ya tienen endpoints atómicos propios; no forzar recarga de 45 MB del calendario
-      if (entityType === 'history' || entityType === 'reminders' || entityType === 'eventchecklists') {
+      // Historial, recordatorios, checklists y anticipos ya tienen endpoints atómicos propios; no forzar recarga de 45 MB del calendario
+      if (entityType === 'history' || entityType === 'reminders' || entityType === 'eventchecklists' || entityType === 'advances') {
         return;
       }
 

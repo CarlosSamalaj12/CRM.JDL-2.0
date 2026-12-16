@@ -1,6 +1,6 @@
 import api from '../../../../../services/api';
 import { clearDraft, loadDraft } from '../../../../../hooks/useAutoSave';
-import { getEventAdvancesApi, loadState as loadCrmState } from '../../../../../services/stateService';
+import { getCompaniesApi, getEventAdvancesApi, loadState as loadCrmState } from '../../../../../services/stateService';
 import { quoteSnapshot, uid } from '../../quoteModal/quoteModalUtils';
 import socketService from '../../../../../services/socketService';
 import toast from 'react-hot-toast';
@@ -190,22 +190,36 @@ export default function useQuoteSyncAndDrafts({ availableServiceDates, event, ev
     const unsubCanceled = socketService.on('discount-auth-canceled', handleDiscountCanceled);
     window.addEventListener('discount-auth:status-updated', handleStatusUpdated);
 
-    const unsubState = socketService.on('state-updated', async () => {
+    const unsubState = socketService.on('state-updated', async (payload = {}) => {
       try {
-        const freshData = await loadCrmState({ cacheBust: true });
-        if (Array.isArray(freshData?.companies)) {
-          setCompanies(freshData.companies);
-        }
+        const entityType = String(payload?.type || payload?.entity || '').toLowerCase();
         const currentEvId = String(event?.id || eventData?.id || eventProp?.id || '').trim();
-        if (currentEvId) {
-          const freshEvent = (freshData?.events || []).find(e => (currentEvId && String(e.id || '').trim() === currentEvId) || (e.id_grupo && currentEvId && String(e.id_grupo).trim() === currentEvId));
-          if (freshEvent?.quote?.advances) {
-            setQuote(prev => ({
-              ...prev,
-              advances: freshEvent.quote.advances || prev.advances,
-              advanceLogs: freshEvent.quote.advanceLogs || prev.advanceLogs
-              // PROTECCIÓN CRÍTICA: NUNCA sobreescribir prev.items desde sockets en segundo plano
-            }));
+        const currentBaseId = currentEvId.replace(/_(s|slot)\d+.*$/, '');
+
+        // Evitar cuello de botella: NUNCA descargar /api/state completo (78+ MB) ante eventos de cotización/eventos.
+        if (entityType === 'companies') {
+          const companiesRes = await getCompaniesApi();
+          if (Array.isArray(companiesRes?.companies)) {
+            setCompanies(companiesRes.companies);
+          }
+          return;
+        }
+
+        if (entityType === 'advances' && currentEvId) {
+          const payloadEvId = String(payload?.eventoId || payload?.eventId || payload?.baseId || payload?.id || '').trim();
+          const payloadBaseId = payloadEvId.replace(/_(s|slot)\d+.*$/, '');
+          if (!payloadBaseId || payloadBaseId === currentBaseId) {
+            const advRes = await getEventAdvancesApi(currentEvId);
+            if (advRes && Array.isArray(advRes.advances)) {
+              setQuote(prev => ({
+                ...prev,
+                advances: advRes.advances,
+                advanceLogs: Array.isArray(advRes.advanceLogs) && advRes.advanceLogs.length > 0
+                  ? advRes.advanceLogs
+                  : prev.advanceLogs
+                // PROTECCIÓN CRÍTICA: NUNCA sobreescribir prev.items desde sockets en segundo plano
+              }));
+            }
           }
         }
       } catch (err) {

@@ -44,6 +44,29 @@
     z-index: 9999999 !important;
   }
 
+  /* Blindaje global de geometría para iconos animados de SweetAlert2 (evita colisión con * { box-sizing: border-box }) */
+  .swal2-popup:not(.swal2-toast):not(.swal-ios-toast) .swal2-icon {
+    box-sizing: content-box !important;
+    width: 5em !important;
+    height: 5em !important;
+    line-height: 5em !important;
+    border-width: 0.25em !important;
+    overflow: visible;
+  }
+
+  .swal2-popup:not(.swal2-toast):not(.swal-ios-toast) .swal2-icon .swal2-x-mark {
+    position: relative !important;
+    flex-grow: 1 !important;
+    box-sizing: content-box !important;
+  }
+
+  .swal2-popup:not(.swal2-toast):not(.swal-ios-toast) .swal2-icon .swal2-success-ring {
+    box-sizing: content-box !important;
+    width: 100% !important;
+    height: 100% !important;
+    border-width: 0.25em !important;
+  }
+
   /* Utilidad de accesibilidad */
   .sr-only {
     position: absolute;

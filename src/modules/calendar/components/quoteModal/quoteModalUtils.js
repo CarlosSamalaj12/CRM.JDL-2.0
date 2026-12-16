@@ -6,7 +6,81 @@ export const moneyGT = (amount, currency = 'GTQ') => {
   const val = Number(amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return currency === 'USD' ? `$ ${val}` : `Q ${val}`;
 };
-export const quoteSnapshot = (quote) => JSON.stringify(quote || {});
+export const sanitizeQuoteVersionSnapshot = (versionObj) => {
+  if (!versionObj || typeof versionObj !== 'object') return {};
+  const clean = { ...versionObj };
+  delete clean.versions;
+  delete clean.advances;
+  delete clean.advanceLogs;
+  delete clean.contractTemplates;
+  delete clean.catalogServices;
+  delete clean.menuMontajeVersions;
+  return clean;
+};
+
+export const sanitizeQuoteForStorage = (quote) => {
+  if (!quote || typeof quote !== 'object') return {};
+  const clean = { ...quote };
+  delete clean.advances;
+  delete clean.advanceLogs;
+  delete clean.contractTemplates;
+  delete clean.catalogServices;
+  if (Array.isArray(quote.versions)) {
+    const byVersion = new Map();
+    for (const v of quote.versions) {
+      if (!v || typeof v !== 'object') continue;
+      const vNum = Math.max(1, Number(v.version || 1));
+      byVersion.set(vNum, { ...sanitizeQuoteVersionSnapshot(v), version: vNum });
+    }
+    clean.versions = Array.from(byVersion.values()).sort(
+      (a, b) => Number(a.version || 0) - Number(b.version || 0)
+    );
+  }
+  return clean;
+};
+
+export const quoteSnapshot = (quote) => {
+  if (!quote || typeof quote !== 'object') return '{}';
+  const clean = { ...quote };
+  delete clean.versions;
+  delete clean.advances;
+  delete clean.advanceLogs;
+  delete clean.contractTemplates;
+  delete clean.catalogServices;
+  delete clean.menuMontajeVersions;
+  return JSON.stringify(clean);
+};
+
+export const formatQuoteSaveErrorMessage = (err) => {
+  const raw = String(err?.responseBody?.detail || err?.responseBody?.message || err?.message || '').trim();
+  const code = String(err?.code || err?.responseBody?.code || '').trim();
+  const status = Number(err?.status ?? -1);
+
+  if (code === 'OFFLINE_ERROR' || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+    return 'Sin conexión a internet. Verifica tu red Wi-Fi o datos móviles y presiona "Reintentar guardar".';
+  }
+  if (code === 'TIMEOUT_ERROR') {
+    return 'El servidor tardó demasiado en responder (tiempo de espera agotado). Verifica tu conexión y presiona "Reintentar guardar".';
+  }
+  if (status === 413 || code === 'PAYLOAD_TOO_LARGE') {
+    return 'La cotización superó el tamaño permitido por el servidor. Descarga un respaldo JSON e intenta guardar nuevamente.';
+  }
+  if (status === 503 || status === 502 || status === 504 || code === 'DB_BUSY') {
+    return raw || 'El servidor estuvo temporalmente ocupado o reiniciándose. Espera unos segundos y presiona "Reintentar guardar".';
+  }
+  if (status === 401 || code === 'AUTH_ERROR' || code === 'VERSION_MISMATCH') {
+    return raw || 'Tu sesión expiró o se actualizó la aplicación. Descarga un respaldo JSON antes de volver a iniciar sesión.';
+  }
+  if (
+    code === 'NETWORK_ERROR' ||
+    status === 0 ||
+    /^failed to fetch$/i.test(raw) ||
+    /networkerror|load failed/i.test(raw)
+  ) {
+    return 'No se pudo conectar con el servidor (se interrumpió la conexión de red o el servidor no respondió). Verifica tu internet y presiona "Reintentar guardar".';
+  }
+  return raw || 'Error inesperado al guardar la cotización.';
+};
 export const todayISO = () => new Date().toISOString().split('T')[0];
 export const calculateDueDate = (eventDateStr) => {
   if (!eventDateStr) return '';

@@ -217,6 +217,9 @@ export default function useQuoteAdvances({ advanceEditingId, advanceEvidenceFile
       let updatedLogs = Array.isArray(quote.advanceLogs) ? [...quote.advanceLogs] : [];
 
       if (advanceEditingId) {
+        const resolvedEvidenceUrl = targetEventId && evidenceDataUrl
+          ? `/api/anticipos/${advanceEditingId}/evidencia`
+          : (evidenceDataUrl || '');
         updatedAdvances = currentAdvances.map(item => {
           if (String(item?.id || '') !== String(advanceEditingId)) return item;
           return {
@@ -226,7 +229,7 @@ export default function useQuoteAdvances({ advanceEditingId, advanceEvidenceFile
             date,
             voucherNumber,
             description,
-            evidenceDataUrl: evidenceDataUrl || item.evidenceDataUrl || '',
+            evidenceDataUrl: resolvedEvidenceUrl || item.evidenceDataUrl || '',
             evidenceName: evidenceName || item.evidenceName || '',
             evidenceType: evidenceType || item.evidenceType || '',
             editedByUserId: actorId,
@@ -245,6 +248,8 @@ export default function useQuoteAdvances({ advanceEditingId, advanceEvidenceFile
         });
       } else {
         const newId = savedAdvance?.id || `adv_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const resolvedEvidenceUrl = savedAdvance?.evidenceDataUrl
+          || (targetEventId && evidenceDataUrl ? `/api/anticipos/${newId}/evidencia` : evidenceDataUrl);
         const advanceEntry = {
           id: newId,
           amount,
@@ -252,7 +257,7 @@ export default function useQuoteAdvances({ advanceEditingId, advanceEvidenceFile
           date,
           voucherNumber,
           description,
-          evidenceDataUrl: evidenceDataUrl || (savedAdvance?.evidenceDataUrl || ''),
+          evidenceDataUrl: resolvedEvidenceUrl || '',
           evidenceName,
           evidenceType,
           createdAt: new Date().toISOString(),
@@ -271,17 +276,17 @@ export default function useQuoteAdvances({ advanceEditingId, advanceEvidenceFile
         });
       }
 
-      const updatedQuote = {
-        ...quote,
+      setQuote(prev => ({
+        ...prev,
         advances: updatedAdvances,
         advanceLogs: updatedLogs
-      };
+      }));
 
-      setQuote(updatedQuote);
-
-      if (typeof onSave === 'function') {
+      // Solo invocar onSave si la reserva aún no existe en BD; para eventos guardados
+      // addEventAdvanceApi/updateEventAdvanceApi ya persiste atómicamente en anticipos_evento.
+      if (!targetEventId && typeof onSave === 'function') {
         try {
-          await onSave(updatedQuote, { keepOpen: true });
+          await onSave({ ...quote, advances: updatedAdvances, advanceLogs: updatedLogs }, { keepOpen: true });
         } catch (_) {}
       }
 
@@ -340,17 +345,15 @@ export default function useQuoteAdvances({ advanceEditingId, advanceEvidenceFile
         ...(quote.advanceLogs || [])
       ];
 
-      const updatedQuote = {
-        ...quote,
+      setQuote(prev => ({
+        ...prev,
         advances: updatedAdvances,
         advanceLogs: updatedLogs
-      };
+      }));
 
-      setQuote(updatedQuote);
-
-      if (typeof onSave === 'function') {
+      if (!targetEventId && typeof onSave === 'function') {
         try {
-          await onSave(updatedQuote, { keepOpen: true });
+          await onSave({ ...quote, advances: updatedAdvances, advanceLogs: updatedLogs }, { keepOpen: true });
         } catch (_) {}
       }
 

@@ -13,6 +13,7 @@ import { formatLocalIsoDate, syncSlotsWithGlobalDateChange, syncGlobalDatesFromS
 import AppointmentModal from './AppointmentModal';
 import HistoryPanel from './HistoryPanel';
 import QuoteModal from './QuoteModal';
+import { quoteSnapshot } from './quoteModal/quoteModalUtils';
 import ConfirmModal from '../../../components/ConfirmModal';
 import InformeTransferModal from './InformeTransferModal';
 import { checkEventInformes } from '../../informes/services/api';
@@ -999,7 +1000,7 @@ export default function ReservationForm() {
         || formData
         || { id, ...formData };
       const previousQuote = currentEvent?.quote || formData.quote || null;
-      const quoteChanged = JSON.stringify(previousQuote || null) !== JSON.stringify(quoteData || null);
+      const quoteChanged = quoteSnapshot(previousQuote) !== quoteSnapshot(quoteData);
       const shouldFollowUp = previousQuote
         && quoteChanged
         && ['Reserva sin Cotizacion', '1er Cotizacion'].includes(currentEvent?.status);

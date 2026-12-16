@@ -1,13 +1,50 @@
 import pool from '../config/db.js';
 
+const MAX_DECIMAL_12_2 = 9999999999.99;
+const MAX_INT_32 = 2147483647;
+
 function createHttpError(status, message, extra = null) {
   const err = new Error(message);
   err.status = status;
+  if (extra?.code) err.code = extra.code;
   if (extra) err.extra = extra;
   return err;
 }
 
-const str = (val) => String(val || '').trim();
+const str = (val) => String(val ?? '').trim();
+
+function strMax(val, maxLen) {
+  const clean = str(val);
+  if (!clean) return null;
+  return clean.length > maxLen ? clean.slice(0, maxLen) : clean;
+}
+
+function safeFiniteNumber(val, { min = 0, max = MAX_DECIMAL_12_2, fallback = 0 } = {}) {
+  if (val === null || val === undefined || val === '') return fallback;
+  const num = typeof val === 'number' ? val : Number(String(val).replace(/,/g, '').trim());
+  if (!Number.isFinite(num)) return fallback;
+  const clamped = Math.min(max, Math.max(min, num));
+  return Math.round(clamped * 100) / 100;
+}
+
+function safeIntOrNull(val) {
+  if (val === null || val === undefined || val === '') return null;
+  if (typeof val === 'number') {
+    if (!Number.isFinite(val)) return null;
+    return Math.min(MAX_INT_32, Math.max(0, Math.round(val)));
+  }
+  const raw = String(val).trim();
+  if (!raw) return null;
+  const direct = Number(raw);
+  if (Number.isFinite(direct)) {
+    return Math.min(MAX_INT_32, Math.max(0, Math.round(direct)));
+  }
+  const digitsMatch = raw.match(/\d+/);
+  if (!digitsMatch) return null;
+  const parsed = Number(digitsMatch[0]);
+  if (!Number.isFinite(parsed)) return null;
+  return Math.min(MAX_INT_32, Math.max(0, Math.round(parsed)));
+}
 
 function asDate(val) {
   if (!val) return null;
@@ -19,33 +56,135 @@ function asDate(val) {
     return `${yyyy}-${mm}-${dd}`;
   }
   const s = String(val).trim().slice(0, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const [y, m, d] = s.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() + 1 !== m || dt.getUTCDate() !== d) {
+    return null;
+  }
+  return s;
+}
+
+/**
+ * Elimina campos pesados/duplicados (anticipos, Base64 de evidencias, historial de abonos,
+ * plantillas y versiones anidadas) de un snapshot de versión antes de guardarlo en BD.
+ */
+export function sanitizeQuoteVersionSnapshot(v = {}) {
+  if (!v || typeof v !== 'object') return {};
+  const clean = { ...v };
+  delete clean.versions;
+  delete clean.advances;
+  delete clean.advanceLogs;
+  delete clean.contractTemplates;
+  delete clean.catalogServices;
+  delete clean.menuMontajeVersions;
+  return clean;
+}
+
+/**
+ * Normaliza y aligera la cotización para persistir en eventos.cotizacion_json y cotizaciones_evento.json_crudo.
+ * Los anticipos se gestionan exclusivamente por sus endpoints atómicos en anticipos_evento / historial_anticipos.
+ */
+export function sanitizeQuoteForPersistence(q = {}) {
+  if (!q || typeof q !== 'object') return {};
+  const clean = { ...q };
+  delete clean.advances;
+  delete clean.advanceLogs;
+  delete clean.contractTemplates;
+  delete clean.catalogServices;
+
+  if (Array.isArray(q.versions)) {
+    const byVersion = new Map();
+    for (const rawVer of q.versions) {
+      if (!rawVer || typeof rawVer !== 'object') continue;
+      const vNum = Math.max(1, safeIntOrNull(rawVer.version) || 1);
+      byVersion.set(vNum, {
+        ...sanitizeQuoteVersionSnapshot(rawVer),
+        version: vNum,
+      });
+    }
+    clean.versions = Array.from(byVersion.values()).sort(
+      (a, b) => Number(a.version || 0) - Number(b.version || 0)
+    );
+  }
+
+  return clean;
+}
+
+function mapQuoteDbError(err) {
+  if (err?.status) return err;
+  const code = err?.code || '';
+  const errno = err?.errno;
+
+  if (code === 'ER_NET_PACKET_TOO_LARGE' || errno === 1153 || errno === 2020) {
+    return createHttpError(
+      413,
+      'La cotización excede el tamaño máximo permitido por la base de datos. Intenta guardar nuevamente para compactar versiones anteriores.',
+      { code: 'PAYLOAD_TOO_LARGE' }
+    );
+  }
+  if (code === 'ER_LOCK_DEADLOCK' || code === 'ER_LOCK_WAIT_TIMEOUT' || errno === 1213 || errno === 1205) {
+    return createHttpError(
+      503,
+      'La base de datos estaba ocupada procesando otro cambio en esta reserva. Intenta guardar nuevamente.',
+      { code: 'DB_BUSY' }
+    );
+  }
+  if (code === 'ER_NO_REFERENCED_ROW_2' || code === 'ER_NO_REFERENCED_ROW' || errno === 1452) {
+    return createHttpError(
+      409,
+      'No se pudo vincular la cotización porque la reserva origen ya no existe en el sistema.',
+      { code: 'FOREIGN_KEY_VIOLATION' }
+    );
+  }
+  if (
+    code === 'ER_DATA_TOO_LONG' ||
+    code === 'ER_TRUNCATED_WRONG_VALUE' ||
+    code === 'ER_TRUNCATED_WRONG_VALUE_FOR_FIELD' ||
+    code === 'ER_WARN_DATA_OUT_OF_RANGE' ||
+    errno === 1406 ||
+    errno === 1292 ||
+    errno === 1366 ||
+    errno === 1264
+  ) {
+    return createHttpError(
+      400,
+      'Uno de los campos de la cotización contiene un formato o longitud no válida para la base de datos.',
+      { code: 'INVALID_QUOTE_DATA', detail: err?.sqlMessage || err?.message }
+    );
+  }
+  return err;
 }
 
 export function computeQuoteFinancialTotals(q = {}) {
   const items = Array.isArray(q?.items) ? q.items : [];
-  const subtotal = items.reduce(
-    (acc, x) => acc + Number(x?.qty || 0) * Number(x?.price || 0),
+  const rawSubtotal = items.reduce(
+    (acc, x) => acc + safeFiniteNumber(x?.qty, { fallback: 0 }) * safeFiniteNumber(x?.price, { fallback: 0 }),
     0
   );
+  const subtotal = safeFiniteNumber(rawSubtotal);
   const discountType =
     String(q?.discountType || 'AMOUNT').toUpperCase() === 'PERCENT' ? 'PERCENT' : 'AMOUNT';
-  const discountValue = Math.max(0, Number(q?.discountValue || 0));
+  const discountValue = safeFiniteNumber(q?.discountValue, {
+    min: 0,
+    max: discountType === 'PERCENT' ? 100 : MAX_DECIMAL_12_2,
+    fallback: 0,
+  });
   const discountAmount =
     discountType === 'PERCENT'
-      ? Math.max(0, Math.min(subtotal, (subtotal * Math.min(100, discountValue)) / 100))
-      : Math.max(0, Math.min(subtotal, discountValue));
-  const netSubtotal = Math.max(0, subtotal - discountAmount);
+      ? safeFiniteNumber(Math.min(subtotal, (subtotal * Math.min(100, discountValue)) / 100))
+      : safeFiniteNumber(Math.min(subtotal, discountValue));
+  const netSubtotal = safeFiniteNumber(Math.max(0, subtotal - discountAmount));
 
   const tipType =
     String(q?.tipType || 'PERCENT').toUpperCase() === 'AMOUNT' ? 'AMOUNT' : 'PERCENT';
-  const tipValue = Math.max(0, Number(q?.tipValue || 0));
+  const tipValue = safeFiniteNumber(q?.tipValue, { min: 0, max: MAX_DECIMAL_12_2, fallback: 0 });
   const tipAmount =
     tipType === 'PERCENT'
-      ? Math.round(((netSubtotal * tipValue) / 100) * 100) / 100
-      : Math.round(tipValue * 100) / 100;
-  const total = Math.max(0, netSubtotal + tipAmount);
-  const currentVersion = Math.max(1, Number(q?.version || 1));
+      ? safeFiniteNumber((netSubtotal * tipValue) / 100)
+      : safeFiniteNumber(tipValue);
+  const total = safeFiniteNumber(Math.max(0, netSubtotal + tipAmount));
+  const currentVersion = Math.max(1, safeIntOrNull(q?.version) || 1);
 
   return {
     items,
@@ -141,63 +280,63 @@ const UPSERT_COTIZACION_NO_TIP_SQL = `
     json_crudo = VALUES(json_crudo)
 `;
 
-function buildCotizacionParams(baseId, q, totals, includeTip) {
+function buildCotizacionParams(baseId, qClean, quoteJson, totals, includeTip) {
   const baseFields = [
     baseId,
-    str(q.companyId) || null,
-    str(q.managerId) || null,
-    str(q.companyName) || null,
-    str(q.managerName) || null,
-    str(q.contact) || null,
-    str(q.email) || null,
-    str(q.billTo) || null,
-    str(q.address) || null,
-    str(q.eventType) || null,
-    str(q.venue) || null,
-    str(q.schedule) || null,
-    str(q.code) || null,
-    asDate(q.docDate),
-    str(q.phone) || null,
-    str(q.nit) || null,
-    q.people === null || q.people === undefined || q.people === ''
-      ? null
-      : Math.max(0, Number(q.people)),
-    asDate(q.eventDate),
-    str(q.folio) || null,
-    asDate(q.endDate),
-    asDate(q.dueDate),
-    str(q.paymentType) || null,
-    str(q.internalNotes) || null,
-    str(q.notes) || null,
+    strMax(qClean.companyId, 200),
+    strMax(qClean.managerId, 200),
+    strMax(qClean.companyName, 200),
+    strMax(qClean.managerName, 200),
+    strMax(qClean.contact, 200),
+    strMax(qClean.email, 200),
+    strMax(qClean.billTo, 220),
+    strMax(qClean.address, 300),
+    strMax(qClean.eventType, 120),
+    strMax(qClean.venue, 160),
+    strMax(qClean.schedule, 180),
+    strMax(qClean.code, 120),
+    asDate(qClean.docDate),
+    strMax(qClean.phone, 80),
+    strMax(qClean.nit, 64),
+    safeIntOrNull(qClean.people),
+    asDate(qClean.eventDate),
+    strMax(qClean.folio, 120),
+    asDate(qClean.endDate),
+    asDate(qClean.dueDate),
+    strMax(qClean.paymentType, 120),
+    str(qClean.internalNotes) || null,
+    str(qClean.notes) || null,
     totals.currentVersion,
-    Number(totals.subtotal || 0),
-    totals.discountType,
-    Number(totals.discountValue || 0),
-    Number(totals.discountAmount || 0),
+    safeFiniteNumber(totals.subtotal),
+    strMax(totals.discountType, 12) || 'AMOUNT',
+    safeFiniteNumber(totals.discountValue),
+    safeFiniteNumber(totals.discountAmount),
   ];
+
+  const quotedAtIso = strMax(qClean.quotedAt, 50);
 
   if (includeTip) {
     return [
       ...baseFields,
-      totals.tipType,
-      Number(totals.tipValue || 0),
-      Number(totals.tipAmount || 0),
-      Number(totals.total || 0),
-      str(q.quotedAt) || null,
-      JSON.stringify(q),
+      strMax(totals.tipType, 12) || 'PERCENT',
+      safeFiniteNumber(totals.tipValue),
+      safeFiniteNumber(totals.tipAmount),
+      safeFiniteNumber(totals.total),
+      quotedAtIso,
+      quoteJson,
     ];
   }
 
   return [
     ...baseFields,
-    Number(totals.total || 0),
-    str(q.quotedAt) || null,
-    JSON.stringify(q),
+    safeFiniteNumber(totals.total),
+    quotedAtIso,
+    quoteJson,
   ];
 }
 
-async function upsertCotizacionEvento(conn, baseId, q, totals) {
-  const withTipParams = buildCotizacionParams(baseId, q, totals, true);
+async function upsertCotizacionEvento(conn, baseId, qClean, quoteJson, totals) {
+  const withTipParams = buildCotizacionParams(baseId, qClean, quoteJson, totals, true);
   try {
     await conn.query(UPSERT_COTIZACION_WITH_TIP_SQL, withTipParams);
   } catch (upsertErr) {
@@ -219,7 +358,7 @@ async function upsertCotizacionEvento(conn, baseId, q, totals) {
       } catch {
         await conn.query(
           UPSERT_COTIZACION_NO_TIP_SQL,
-          buildCotizacionParams(baseId, q, totals, false)
+          buildCotizacionParams(baseId, qClean, quoteJson, totals, false)
         );
       }
     } else {
@@ -228,31 +367,44 @@ async function upsertCotizacionEvento(conn, baseId, q, totals) {
   }
 }
 
-async function upsertCotizacionVersiones(conn, baseId, versionRows) {
+async function upsertCotizacionVersiones(conn, baseId, versionRows, currentVersion) {
   if (versionRows.length === 0) return;
+
+  // Evitar cuello de botella: consultar versiones ya almacenadas y escribir solo
+  // la versión actual + cualquier versión histórica faltante (no reescribir 50+ filas intactas).
+  const [existingVerRows] = await conn.query(
+    'SELECT version_num FROM cotizacion_versiones_evento WHERE id_evento = ?',
+    [baseId]
+  );
+  const existingVerSet = new Set(existingVerRows.map((r) => Number(r.version_num)));
+  const rowsToWrite = versionRows.filter(
+    (v) => Number(v.version) === Number(currentVersion) || !existingVerSet.has(Number(v.version))
+  );
+  if (rowsToWrite.length === 0) return;
 
   const vValues = [];
   const vParams = [];
   const fallbackValues = [];
   const fallbackParams = [];
 
-  for (const v of versionRows) {
-    const vTotals = computeQuoteFinancialTotals(v.snapshot);
-    const snapshotJson = JSON.stringify(v.snapshot);
-    const quotedAt = str(v.snapshot?.quotedAt) || null;
+  for (const v of rowsToWrite) {
+    const cleanSnapshot = sanitizeQuoteVersionSnapshot(v.snapshot);
+    const vTotals = computeQuoteFinancialTotals(cleanSnapshot);
+    const snapshotJson = JSON.stringify({ ...cleanSnapshot, version: Number(v.version), versions: [] });
+    const quotedAt = strMax(cleanSnapshot?.quotedAt || cleanSnapshot?.savedAt, 40);
 
     vValues.push('(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     vParams.push(
       baseId,
       Number(v.version),
-      Number(vTotals.subtotal || 0),
-      vTotals.discountType,
-      Number(vTotals.discountValue || 0),
-      Number(vTotals.discountAmount || 0),
-      vTotals.tipType,
-      Number(vTotals.tipValue || 0),
-      Number(vTotals.tipAmount || 0),
-      Number(vTotals.total || 0),
+      safeFiniteNumber(vTotals.subtotal),
+      strMax(vTotals.discountType, 12) || 'AMOUNT',
+      safeFiniteNumber(vTotals.discountValue),
+      safeFiniteNumber(vTotals.discountAmount),
+      strMax(vTotals.tipType, 12) || 'PERCENT',
+      safeFiniteNumber(vTotals.tipValue),
+      safeFiniteNumber(vTotals.tipAmount),
+      safeFiniteNumber(vTotals.total),
       quotedAt,
       snapshotJson
     );
@@ -261,11 +413,11 @@ async function upsertCotizacionVersiones(conn, baseId, versionRows) {
     fallbackParams.push(
       baseId,
       Number(v.version),
-      Number(vTotals.subtotal || 0),
-      vTotals.discountType,
-      Number(vTotals.discountValue || 0),
-      Number(vTotals.discountAmount || 0),
-      Number(vTotals.total || 0),
+      safeFiniteNumber(vTotals.subtotal),
+      strMax(vTotals.discountType, 12) || 'AMOUNT',
+      safeFiniteNumber(vTotals.discountValue),
+      safeFiniteNumber(vTotals.discountAmount),
+      safeFiniteNumber(vTotals.total),
       quotedAt,
       snapshotJson
     );
@@ -338,19 +490,38 @@ export async function saveEventQuote(id, { quote, status } = {}) {
     throw createHttpError(400, 'ID de evento requerido');
   }
 
-  const baseId = rawId.replace(/_(s|slot)\d+.*$/, '');
-  const q = quote;
-  const totals = computeQuoteFinancialTotals(q);
+  const derivedBaseId = rawId.replace(/_(s|slot)\d+.*$/, '');
+  const qClean = sanitizeQuoteForPersistence(quote);
+  const totals = computeQuoteFinancialTotals(qClean);
   const { items, currentVersion } = totals;
+  const quoteJson = JSON.stringify(qClean);
 
   let conn;
   try {
     conn = await pool.getConnection();
     await conn.beginTransaction();
 
-    // 1. Actualizar eventos: cotizacion_json y estado (para baseId y slots)
-    const quoteClean = { ...q, advances: undefined };
-    const quoteJson = JSON.stringify(quoteClean);
+    // 0. Verificar que la reserva exista en eventos antes de escribir cotizaciones_evento (evita error 500 de FK)
+    const [eventRows] = await conn.query(
+      `SELECT id, id_grupo
+       FROM eventos
+       WHERE id = ? OR id = ? OR id_grupo = ?
+       ORDER BY (id = ?) DESC, (id = ?) DESC, id ASC
+       LIMIT 1`,
+      [derivedBaseId, rawId, derivedBaseId, derivedBaseId, rawId]
+    );
+    if (eventRows.length === 0) {
+      throw createHttpError(
+        404,
+        'La reserva asociada a esta cotización ya no existe o fue eliminada.',
+        { code: 'EVENT_NOT_FOUND' }
+      );
+    }
+
+    const baseId = str(eventRows[0].id) || derivedBaseId;
+    const groupKey = str(eventRows[0].id_grupo) || baseId;
+
+    // 1. Actualizar eventos: cotizacion_json ligero (sin advances/Base64/advanceLogs) y estado
     const hasIncomingItems = items.length > 0;
     const quoteExpr = hasIncomingItems
       ? '?'
@@ -364,13 +535,13 @@ export async function saveEventQuote(id, { quote, status } = {}) {
       await conn.query(
         `UPDATE eventos SET cotizacion_json = ${quoteExpr}, estado = ?
          WHERE id = ? OR id_grupo = ? OR id LIKE CONCAT(?, '_%')`,
-        [quoteJson, status, baseId, baseId, baseId]
+        [quoteJson, status, baseId, groupKey, baseId]
       );
     } else {
       await conn.query(
         `UPDATE eventos SET cotizacion_json = ${quoteExpr}
          WHERE id = ? OR id_grupo = ? OR id LIKE CONCAT(?, '_%')`,
-        [quoteJson, baseId, baseId, baseId]
+        [quoteJson, baseId, groupKey, baseId]
       );
     }
 
@@ -381,8 +552,8 @@ export async function saveEventQuote(id, { quote, status } = {}) {
     const canOverwriteRelationalQuote = items.length > 0 || existingItems.length === 0;
 
     if (canOverwriteRelationalQuote) {
-      // 2. UPSERT en cotizaciones_evento (con auto-recuperación si MariaDB aún no tiene propina_*)
-      await upsertCotizacionEvento(conn, baseId, q, totals);
+      // 2. UPSERT en cotizaciones_evento (con campos espejo acotados y json_crudo ligero)
+      await upsertCotizacionEvento(conn, baseId, qClean, quoteJson, totals);
 
       // 3. Diff delete e inserción de ítems en items_cotizacion_evento
       const incomingItemIds = [];
@@ -393,18 +564,23 @@ export async function saveEventQuote(id, { quote, status } = {}) {
         const it = items[idx];
         const rowKey = str(it?.rowId) || `row_${idx + 1}`;
         const itemId = `${baseId.slice(0, 80)}__${rowKey.slice(0, 40)}__${idx + 1}`.slice(0, 200);
+        const qtyVal = safeFiniteNumber(it?.qty, { fallback: 0 });
+        const priceVal = safeFiniteNumber(it?.price, { fallback: 0 });
+        const unitPriceVal = safeFiniteNumber(it?.unitPrice ?? it?.price, { fallback: priceVal });
+        const lineTotalVal = safeFiniteNumber(qtyVal * priceVal);
+
         incomingItemIds.push(itemId);
         itemPlaceholders.push('(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
         itemParams.push(
           itemId,
           baseId,
-          str(it?.serviceId) || null,
+          strMax(it?.serviceId, 30),
           asDate(it?.serviceDate),
-          Number(it?.qty || 0),
-          Number(it?.price || 0),
-          Number(it?.unitPrice || it?.price || 0),
-          str(it?.quantityMode || 'MANUAL'),
-          Number(it?.qty || 0) * Number(it?.price || 0),
+          qtyVal,
+          priceVal,
+          unitPriceVal,
+          strMax(it?.quantityMode || 'MANUAL', 12) || 'MANUAL',
+          lineTotalVal,
           str(it?.name || it?.description || '(sin nombre)'),
           str(it?.description) || null
         );
@@ -440,57 +616,26 @@ export async function saveEventQuote(id, { quote, status } = {}) {
         );
       }
 
-      // 4. Versiones: cotizacion_versiones_evento
-      const rawVersions = Array.isArray(q.versions) ? q.versions : [];
+      // 4. Versiones: escribir solo la versión actual y versiones faltantes en cotizacion_versiones_evento
+      const rawVersions = Array.isArray(qClean.versions) ? qClean.versions : [];
       const versionRows = [];
       for (const v of rawVersions) {
         if (!v || typeof v !== 'object') continue;
-        const vNum = Math.max(1, Number(v.version || 0));
-        versionRows.push({ version: vNum, snapshot: { ...v, version: vNum, versions: [] } });
+        const vNum = Math.max(1, safeIntOrNull(v.version) || 1);
+        versionRows.push({
+          version: vNum,
+          snapshot: { ...sanitizeQuoteVersionSnapshot(v), version: vNum, versions: [] },
+        });
       }
       if (!versionRows.some((x) => Number(x.version) === currentVersion)) {
         versionRows.push({
           version: currentVersion,
-          snapshot: { ...q, version: currentVersion, versions: [] },
+          snapshot: { ...sanitizeQuoteVersionSnapshot(qClean), version: currentVersion, versions: [] },
         });
       }
       versionRows.sort((a, b) => Number(a.version) - Number(b.version));
 
-      await upsertCotizacionVersiones(conn, baseId, versionRows);
-    }
-
-    // 5. Anticipos si vienen incluidos
-    if (Array.isArray(q.advances) && q.advances.length > 0) {
-      for (const adv of q.advances) {
-        const advId = str(adv.id) || `adv_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        await conn.query(
-          `INSERT INTO anticipos_evento
-            (id, id_evento, fecha_anticipo, monto, tipo_pago, descripcion, numero_boleta, id_usuario_creador, nombre_usuario_creador, nombre_evidencia, tipo_evidencia, creado_en_iso)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-           ON DUPLICATE KEY UPDATE
-            fecha_anticipo = VALUES(fecha_anticipo),
-            monto = VALUES(monto),
-            tipo_pago = VALUES(tipo_pago),
-            descripcion = VALUES(descripcion),
-            numero_boleta = VALUES(numero_boleta),
-            nombre_evidencia = VALUES(nombre_evidencia),
-            tipo_evidencia = VALUES(tipo_evidencia)`,
-          [
-            advId,
-            baseId,
-            asDate(adv.date) || asDate(new Date()),
-            Math.max(0, Number(adv.amount || 0)),
-            str(adv.paymentType || 'Efectivo'),
-            str(adv.description) || null,
-            str(adv.voucherNumber) || null,
-            str(adv.createdByUserId) || null,
-            str(adv.createdByName) || null,
-            str(adv.evidenceName) || null,
-            str(adv.evidenceType) || null,
-            str(adv.createdAt) || new Date().toISOString(),
-          ]
-        );
-      }
+      await upsertCotizacionVersiones(conn, baseId, versionRows, currentVersion);
     }
 
     await conn.commit();
@@ -512,7 +657,7 @@ export async function saveEventQuote(id, { quote, status } = {}) {
       )
       .catch(() => {});
 
-    return { id: baseId, baseId, quote: q, status };
+    return { id: baseId, baseId, quote: qClean, status };
   } catch (err) {
     if (conn) {
       try {
@@ -521,7 +666,7 @@ export async function saveEventQuote(id, { quote, status } = {}) {
         // ignore rollback error
       }
     }
-    throw err;
+    throw mapQuoteDbError(err);
   } finally {
     if (conn) conn.release();
   }

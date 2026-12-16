@@ -21,7 +21,7 @@ class ApiClient {
   }
 
   async request(endpoint, options = {}) {
-    const { skipUnauthorizedRedirect = false, ...fetchOptions } = options;
+    const { skipUnauthorizedRedirect = false, timeoutMs = 0, ...fetchOptions } = options;
     const url = `${this.baseUrl}${endpoint}`;
     const headers = {
       ...fetchOptions.headers,
@@ -37,8 +37,25 @@ class ApiClient {
       headers['Authorization'] = `Bearer ${activeToken}`;
     }
 
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new ApiError(
+        'Sin conexión a internet. Verifica tu red Wi-Fi o datos móviles e intenta nuevamente.',
+        0,
+        'OFFLINE_ERROR'
+      );
+    }
+
+    let timeoutId = null;
+    let controller = null;
+    let signal = fetchOptions.signal;
+    if (Number(timeoutMs) > 0 && !signal && typeof AbortController !== 'undefined') {
+      controller = new AbortController();
+      signal = controller.signal;
+      timeoutId = setTimeout(() => controller.abort(), Number(timeoutMs));
+    }
+
     try {
-      const response = await fetch(url, { ...fetchOptions, headers });
+      const response = await fetch(url, { ...fetchOptions, headers, ...(signal ? { signal } : {}) });
 
       if (response.status === 304) {
         return null;
@@ -94,9 +111,27 @@ class ApiClient {
       return data;
     } catch (error) {
       if (error instanceof ApiError) throw error;
-      const err = new ApiError(error.message || 'Error de conexión', 0, 'NETWORK_ERROR');
+      if (error?.name === 'AbortError') {
+        const err = new ApiError(
+          'El servidor tardó demasiado en responder (tiempo de espera agotado).',
+          0,
+          'TIMEOUT_ERROR'
+        );
+        console.error(`API Timeout [${endpoint}]:`, err);
+        throw err;
+      }
+      const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      const err = new ApiError(
+        isOffline
+          ? 'Sin conexión a internet. Verifica tu red e intenta nuevamente.'
+          : (error?.message || 'Error de conexión'),
+        0,
+        isOffline ? 'OFFLINE_ERROR' : 'NETWORK_ERROR'
+      );
       console.error(`API Error [${endpoint}]:`, err);
       throw err;
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
   }
 
