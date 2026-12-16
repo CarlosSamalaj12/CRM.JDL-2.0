@@ -419,3 +419,390 @@
     }
   }
 }
+
+/* ==========================================================================
+   MODAL ANÁLISIS PREDICTIVO ML & TIRA INLINE DE PLAYBOOK (STITCH MCP)
+   - Encabezado blanco limpio (#ffffff) con botón cerrar circular 34x34px blindado
+   - Resumen Bento 2 columnas + Plan Paso a Paso vertical 1-2-3
+   - Señales detectadas + Benchmark de eventos similares ganados
+   ========================================================================== */
+
+.pv-ml-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100000;
+  box-sizing: border-box;
+}
+
+.pv-ml-dialog {
+  width: 100%;
+  max-width: 780px;
+  max-height: 90vh;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.22), 0 8px 20px -6px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.pv-ml-header {
+  padding: 18px 22px 16px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.pv-ml-header-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.pv-ml-header-icon {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #eef2ff 0%, #ecfdf5 100%);
+  border: 1px solid #c7d2fe;
+  color: #4f46e5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pv-ml-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.pv-ml-subtitle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+
+.pv-ml-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #4338ca;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 9999px;
+  padding: 2px 9px;
+}
+
+/* Blindaje estricto del botón cerrar superior (34x34 circular perfecto) */
+body:not(.informes-theme) button.pv-ml-close-btn,
+button.pv-ml-close-btn {
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 9999px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #f1f5f9 !important;
+  background-color: #f1f5f9 !important;
+  color: #475569 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+}
+
+body:not(.informes-theme) button.pv-ml-close-btn:hover,
+button.pv-ml-close-btn:hover {
+  background: #e2e8f0 !important;
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+.pv-ml-body {
+  padding: 18px 22px 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: #f8fafc;
+}
+
+.pv-ml-bento-top {
+  display: grid;
+  grid-template-columns: 1.05fr 1.25fr;
+  gap: 12px;
+}
+
+.pv-ml-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 15px 16px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+.pv-ml-metrics-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pv-ml-metric-tile {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pv-ml-metric-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+
+.pv-ml-metric-value {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Plan Paso a Paso (Timeline Vertical 1-2-3) */
+.pv-ml-playbook-card {
+  background: #ffffff;
+  border: 1px solid #c7d2fe;
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 4px 16px -6px rgba(79, 70, 229, 0.12);
+}
+
+.pv-ml-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.pv-ml-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.pv-ml-step.is-primary {
+  background: linear-gradient(135deg, #f0fdf4 0%, #eef2ff 100%);
+  border-color: #a7f3d0;
+}
+
+.pv-ml-step-num {
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  border-radius: 9999px;
+  background: #007a64;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.pv-ml-step:not(.is-primary) .pv-ml-step-num {
+  background: #4f46e5;
+}
+
+.pv-ml-intel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pv-ml-footer {
+  padding: 13px 22px;
+  border-top: 1px solid #e2e8f0;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+body:not(.informes-theme) button.pv-ml-btn-secondary,
+button.pv-ml-btn-secondary {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 9px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+}
+
+body:not(.informes-theme) button.pv-ml-btn-secondary:hover,
+button.pv-ml-btn-secondary:hover {
+  background: #f8fafc !important;
+  border-color: #94a3b8 !important;
+}
+
+body:not(.informes-theme) button.pv-ml-btn-primary,
+button.pv-ml-btn-primary,
+a.pv-ml-btn-primary {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 34px !important;
+  padding: 0 13px !important;
+  border-radius: 8px !important;
+  border: none !important;
+  background: #007a64 !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+  box-shadow: 0 2px 6px rgba(0, 122, 100, 0.22) !important;
+}
+
+body:not(.informes-theme) button.pv-ml-btn-primary:hover,
+button.pv-ml-btn-primary:hover,
+a.pv-ml-btn-primary:hover {
+  background: #059669 !important;
+}
+
+/* Tira compacta inline de Playbook ML dentro de LeadCard */
+.pv-ml-inline-strip {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+  border: 1px solid #c7d2fe;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pv-ml-inline-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pv-ml-inline-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pv-ml-inline-step-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+  color: #1e293b;
+  line-height: 1.35;
+}
+
+.pv-ml-inline-step-badge {
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffffff;
+  background: #007a64;
+  border-radius: 9999px;
+  padding: 1px 6px;
+  flex-shrink: 0;
+}
+
+body:not(.informes-theme) button.pv-ml-inline-link,
+button.pv-ml-inline-link {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  color: #4338ca !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 768px) {
+  .pv-ml-backdrop {
+    padding: 10px;
+  }
+
+  .pv-ml-header,
+  .pv-ml-body,
+  .pv-ml-footer {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .pv-ml-bento-top,
+  .pv-ml-intel-grid {
+    grid-template-columns: 1fr;
+  }
+}

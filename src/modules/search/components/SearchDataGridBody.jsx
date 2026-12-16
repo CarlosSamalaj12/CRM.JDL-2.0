@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, Calendar, Check, DollarSign, Edit2, Eye, FileText, Filter, MapPin, MoreVertical, Search, User } from 'lucide-react';
-import { STATUS_DESCRIPTIONS, formatCurrency, getInitials } from './searchUtils';
+import { STATUS_DESCRIPTIONS, formatCurrency, getInitials, isUsdCurrency } from './searchUtils';
 
 export default function SearchDataGridBody({ actionMenuRef, activeActionMenu, clearAllFilters, colFilterClient, colFilterDoc, colFilterEvent, colFilterMaxTotal, colFilterMinTotal, dateFrom, dateTo, getStatusColor, handleOpenColFilter, handleToggleSort, hasActiveFilters, isMobileView, mobileViewMode, navigate, paginatedEvents, salonFilter, setActiveActionMenu, sortDirection, sortField, statusFilter, userFilter, users }) {
   return (
@@ -35,6 +35,7 @@ export default function SearchDataGridBody({ actionMenuRef, activeActionMenu, cl
                   const totalNum = typeof ev.quote?.total === 'number'
                     ? ev.quote.total
                     : Number(String(ev.quote?.total || '0').replace(/[^0-9.-]+/g, '')) || 0;
+                  const isUsd = isUsdCurrency(ev.quote?.currency);
 
                   return (
                     <div key={ev.id} className="search-mobile-card">
@@ -61,8 +62,9 @@ export default function SearchDataGridBody({ actionMenuRef, activeActionMenu, cl
                             <span>{ev.status}</span>
                           </span>
                         </div>
-                        <div className="search-mcard-total">
-                          {formatCurrency(totalNum)}
+                        <div className={`search-mcard-total${isUsd ? ' is-usd' : ''}`}>
+                          <span>{formatCurrency(totalNum, ev.quote?.currency)}</span>
+                          {isUsd && <span className="datagrid-usd-badge">USD</span>}
                         </div>
                       </div>
 
@@ -380,7 +382,7 @@ export default function SearchDataGridBody({ actionMenuRef, activeActionMenu, cl
                   {/* 7. TOTAL COTIZACIÓN */}
                   <th className="datagrid-th" style={{ backgroundColor: '#1e3a8a', color: '#ffffff' }}>
                     <div className="datagrid-th-inner">
-                      <span className="datagrid-th-title">Total (Q)</span>
+                      <span className="datagrid-th-title">Total</span>
                       <div className="datagrid-th-actions">
                         <button
                           type="button"
@@ -476,6 +478,7 @@ export default function SearchDataGridBody({ actionMenuRef, activeActionMenu, cl
                     const totalNum = typeof ev.quote?.total === 'number'
                       ? ev.quote.total
                       : Number(String(ev.quote?.total || '0').replace(/[^0-9.-]+/g, '')) || 0;
+                    const isUsd = isUsdCurrency(ev.quote?.currency);
 
                     return (
                       <tr key={ev.id} className="datagrid-row">
@@ -550,8 +553,9 @@ export default function SearchDataGridBody({ actionMenuRef, activeActionMenu, cl
 
                         {/* Total Cotización */}
                         <td className="datagrid-td">
-                          <span className="datagrid-amount-mono">
-                            {formatCurrency(totalNum)}
+                          <span className={`datagrid-amount-mono${isUsd ? ' is-usd' : ''}`}>
+                            {formatCurrency(totalNum, ev.quote?.currency)}
+                            {isUsd && <span className="datagrid-usd-badge">USD</span>}
                           </span>
                         </td>
 

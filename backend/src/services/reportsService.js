@@ -115,3 +115,28 @@ export async function getSatisfaccionData() {
 
   return { eventChecklists, checklistTemplates };
 }
+
+export async function getInformeConfig() {
+  const [kvRows] = await pool.query(
+    "SELECT clave, valor_json FROM app_state_kv WHERE clave IN ('informe_tiempos_orden', 'informe_tipos_montaje')"
+  );
+
+  let informe_tiempos_orden = null;
+  let informe_tipos_montaje = null;
+
+  for (const row of (Array.isArray(kvRows) ? kvRows : [])) {
+    const key = String(row.clave ?? '');
+    if (row.valor_json == null) continue;
+    try {
+      const parsed = typeof row.valor_json === 'string'
+        ? JSON.parse(row.valor_json)
+        : row.valor_json;
+      if (key === 'informe_tiempos_orden') informe_tiempos_orden = parsed;
+      if (key === 'informe_tipos_montaje') informe_tipos_montaje = parsed;
+    } catch {
+      // Ignorar JSON malformado en app_state_kv
+    }
+  }
+
+  return { informe_tiempos_orden, informe_tipos_montaje };
+}

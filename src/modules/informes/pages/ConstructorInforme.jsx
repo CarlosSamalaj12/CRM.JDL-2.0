@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo, useRef, useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { createInforme, saveInformeCompleto, getPlatillos, getPlatilloDetalle, fetchEventById, getIngredientes, getMenus, getAllOpcionesIngredientes, getCategorias, createIngrediente, getHistorial, getInformesByOcupacion, getInformeById, getImagenes, createImagen, uploadImagen, updateImagen, deleteImagen, getEquipos, getSillas, getMesas, saveMetadatosEvento } from '../services/api.js';
+import { createInforme, saveInformeCompleto, getPlatillos, getPlatilloDetalle, fetchEventById, fetchEventReservation, fetchInformeConfig, getIngredientes, getMenus, getAllOpcionesIngredientes, getCategorias, createIngrediente, getHistorial, getInformesByOcupacion, getInformeById, getImagenes, createImagen, uploadImagen, updateImagen, deleteImagen, getEquipos, getSillas, getMesas, saveMetadatosEvento } from '../services/api.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSocket } from '../context/SocketContext.jsx';
@@ -139,16 +139,13 @@ export default function ConstructorInforme() {
   const [showOrdenModal, setShowOrdenModal] = useState(false);
   const [openTcPopover, setOpenTcPopover] = useState(null);
 
-  // Cargar en UN SOLO efecto tanto el orden de tiempos como los tipos de montaje.
-  // Antes eran 2 useEffect separados que llamaban loadCrmState() dos veces al montar.
+  // Cargar en UN SOLO efecto tanto el orden de tiempos como los tipos de montaje usando endpoint ligero.
   useEffect(() => {
-    const loadConfig = async (opts = {}) => {
+    const loadConfig = async () => {
       try {
-        const state = await loadCrmState(opts);
-        // Orden de tiempos de comida
-        setCustomTiempoComidaOrder(state?.informe_tiempos_orden || null);
-        // Tipos de montaje
-        const saved = state?.informe_tipos_montaje;
+        const cfg = await fetchInformeConfig();
+        setCustomTiempoComidaOrder(cfg?.informe_tiempos_orden || null);
+        const saved = cfg?.informe_tipos_montaje;
         if (Array.isArray(saved) && saved.length > 0) {
           setConfigTiposMontaje(saved.filter(t => t.activo !== 0));
         } else {
@@ -161,13 +158,15 @@ export default function ConstructorInforme() {
       }
     };
     loadConfig();
-    const handleStateUpdate = () => loadConfig({ cacheBust: true });
-    window.addEventListener('stateUpdated', handleStateUpdate);
-    const unsubscribeSocket = onEvent ? onEvent('state-updated', () => loadConfig({ cacheBust: true })) : () => {};
-    const handleVisibility = () => { if (!document.hidden) loadConfig({ cacheBust: true }); };
+    window.addEventListener('stateUpdated', loadConfig);
+    const unsubscribeSocket = onEvent ? onEvent('state-updated', (payload) => {
+      if (payload?.type && !['state', 'settings', 'informe_config'].includes(payload.type)) return;
+      loadConfig();
+    }) : () => {};
+    const handleVisibility = () => { if (!document.hidden) loadConfig(); };
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
-      window.removeEventListener('stateUpdated', handleStateUpdate);
+      window.removeEventListener('stateUpdated', loadConfig);
       unsubscribeSocket();
       document.removeEventListener('visibilitychange', handleVisibility);
     };
@@ -214,9 +213,18 @@ export default function ConstructorInforme() {
 
   // Búsqueda en elementos
   const [searchElemento, setSearchElemento] = useState('');
-  const loadedRef = useRef(false);
+  const lastLoadedOcupacionRef = useRef(null);
+  const catalogsLoadedRef = useRef(false);
 
-  useEffect(() => { if (!loadedRef.current) { loadedRef.current = true; if (id_ocupacion) loadAll(); } }, []);
+  useEffect(() => {
+    if (id_ocupacion && lastLoadedOcupacionRef.current !== id_ocupacion) {
+      lastLoadedOcupacionRef.current = id_ocupacion;
+      userEditedRef.current = false;
+      setInitialDiasSnapshot('');
+      setHasAuxiliaryChanges(false);
+      loadAll(id_ocupacion);
+    }
+  }, [id_ocupacion]);
 
   useEffect(() => {
     if (evento?.FechaEvento && dias.length === 1 && !dias[0].id && !crmDaysRef.current?.length) {
@@ -311,39 +319,50 @@ export default function ConstructorInforme() {
 
   const crmDaysRef = useRef([]);
 
-  const loadAll = async () => {
+  const loadAll = async (targetOcupacion = id_ocupacion) => {
     setLoading(true);
     try {
-      const [platillosData, eventoData, ingredientesData, menusData, categoriasData] = await Promise.all([
-        getPlatillos(), fetchEventById(id_ocupacion),
-        getIngredientes(), getMenus(), getCategorias(),
+      const needCatalogs = !catalogsLoadedRef.current;
+      const [eventoData, reservationRes, catalogResults] = await Promise.all([
+        fetchEventById(targetOcupacion),
+        fetchEventReservation(targetOcupacion).catch(() => null),
+        needCatalogs
+          ? Promise.all([getPlatillos(), getIngredientes(), getMenus(), getCategorias()])
+          : Promise.resolve(null),
       ]);
-      setPlatillos(platillosData);
       setEvento(eventoData);
-      setIngredientes(ingredientesData);
-      setMenus(menusData);
-      setCategorias(categoriasData);
+      if (catalogResults) {
+        const [platillosData, ingredientesData, menusData, categoriasData] = catalogResults;
+        setPlatillos(platillosData);
+        setIngredientes(ingredientesData);
+        setMenus(menusData);
+        setCategorias(categoriasData);
+      }
 
-      // Cargar estado del CRM para obtener la serie de eventos completa y sus fechas/slots
+      // Cargar serie de slots del evento (endpoint puntual ~15ms, con fallback a estado completo)
       let crmDays = [];
       try {
-        const crmState = await loadCrmState();
-        const allEvts = Array.isArray(crmState?.events) ? crmState.events : [];
         const cleanId = (id) => String(id || '').replace(/^#/, '').trim();
-        const normId = cleanId(id_ocupacion);
+        const normId = cleanId(targetOcupacion);
         const baseId = normId.replace(/_(s|slot)\d+.*$/, '');
 
-        const targetEv = allEvts.find(e => {
-          const eId = cleanId(e.id || e.Idocupacion);
-          const egId = cleanId(e.groupId);
-          return eId === normId || egId === normId || eId === baseId || egId === baseId;
-        });
-        const gId = cleanId(targetEv?.groupId || baseId || normId);
-        const series = allEvts.filter(e => {
-          const eId = cleanId(e.id || e.Idocupacion || '');
-          const egId = cleanId(e.groupId || '');
-          return egId === gId || eId === gId || (baseId && eId.startsWith(baseId));
-        });
+        let series = Array.isArray(reservationRes?.expandedEvents) ? reservationRes.expandedEvents : [];
+        let targetEv = series.find(e => cleanId(e.id) === normId) || series[0] || null;
+        if (series.length === 0) {
+          const crmState = await loadCrmState();
+          const allEvts = Array.isArray(crmState?.events) ? crmState.events : [];
+          targetEv = allEvts.find(e => {
+            const eId = cleanId(e.id || e.Idocupacion);
+            const egId = cleanId(e.groupId);
+            return eId === normId || egId === normId || eId === baseId || egId === baseId;
+          });
+          const gId = cleanId(targetEv?.groupId || baseId || normId);
+          series = allEvts.filter(e => {
+            const eId = cleanId(e.id || e.Idocupacion || '');
+            const egId = cleanId(e.groupId || '');
+            return egId === gId || eId === gId || (baseId && eId.startsWith(baseId));
+          });
+        }
 
         const seenKeys = new Set();
         const addDayObj = (f, s, h, slotId) => {
@@ -413,30 +432,35 @@ export default function ConstructorInforme() {
       // Cargar datos secundarios en segundo plano (sin bloquear la UI)
       (async () => {
         try {
-          // Opciones de ingredientes: 1 sola petición en vez de N peticiones en loop
-          try {
-            const opsMap = await getAllOpcionesIngredientes();
-            setOpcionesIng(opsMap);
-          } catch { /* */ }
+          // Opciones de ingredientes y catálogos de montaje (solo la 1ra carga; al reasignar se reutilizan)
+          if (needCatalogs) {
+            try {
+              const [opsMap, eq, si, me, sal] = await Promise.all([
+                getAllOpcionesIngredientes().catch(() => ({})),
+                getEquipos().catch(() => []),
+                getSillas().catch(() => []),
+                getMesas().catch(() => []),
+                salonService.getSalones().catch(() => []),
+              ]);
+              setOpcionesIng(opsMap || {});
+              setConfigEquipos(eq.filter(e => e.activo));
+              setConfigSillas(si.filter(s => s.activo));
+              setConfigMesas(me.filter(m => m.activo));
+              setSalonesList(sal);
+              catalogsLoadedRef.current = true;
+            } catch { /* */ }
+          }
 
-          // Configuraciones y versiones
+          // Versiones del informe para la ocupación actual
           try {
-            const [eq, si, me, sal, vers] = await Promise.all([
-              getEquipos().catch(() => []), getSillas().catch(() => []), getMesas().catch(() => []),
-              salonService.getSalones().catch(() => []),
-              getInformesByOcupacion(id_ocupacion).catch(err => {
-                if (err.status === 404 || err.message?.includes('no encontrado')) {
-                  toast.info('No hay versiones previas, comenzando desde cero');
-                } else {
-                  toast.error('Error al buscar versiones: ' + err.message);
-                }
-                return null;
-              }),
-            ]);
-            setConfigEquipos(eq.filter(e => e.activo));
-            setConfigSillas(si.filter(s => s.activo));
-            setConfigMesas(me.filter(m => m.activo));
-            setSalonesList(sal);
+            const vers = await getInformesByOcupacion(targetOcupacion).catch(err => {
+              if (err.status === 404 || err.message?.includes('no encontrado')) {
+                toast.info('No hay versiones previas, comenzando desde cero');
+              } else {
+                toast.error('Error al buscar versiones: ' + err.message);
+              }
+              return null;
+            });
 
             if (vers && vers.length > 0) {
               setVersiones(vers);
@@ -1631,8 +1655,9 @@ export default function ConstructorInforme() {
         onReassigned={(newInfo) => {
           if (newInfo?.targetSlotId && newInfo.targetSlotId !== id_ocupacion) {
             navigate(`/informe/pos/${newInfo.targetSlotId}`, { replace: true });
+          } else {
+            loadAll(id_ocupacion);
           }
-          window.location.reload();
         }}
       />
     </div>

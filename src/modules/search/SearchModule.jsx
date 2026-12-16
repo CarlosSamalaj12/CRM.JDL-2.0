@@ -249,7 +249,12 @@ export default function SearchModule() {
       const additionalSalons = uniqueSalones.filter(s => s !== mainSalon);
 
       // Cotización y Monto canónico
-      const quote = primaryEvent.quote || seriesEvents.find(e => e.quote)?.quote || {};
+      const hasQuoteData = (q) => q && (q.total || q.code || q.currency);
+      const quote = (hasQuoteData(primaryEvent.quote) ? primaryEvent.quote : null)
+        || seriesEvents.find(e => hasQuoteData(e.quote))?.quote
+        || primaryEvent.quote
+        || seriesEvents.find(e => e.quote)?.quote
+        || {};
       const totalNum = typeof quote.total === 'number'
         ? quote.total
         : Number(String(quote.total || '0').replace(/[^0-9.-]+/g, '')) || 0;

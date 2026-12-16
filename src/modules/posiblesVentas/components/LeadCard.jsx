@@ -1,3 +1,4 @@
+import { Sparkles, Loader2 } from 'lucide-react';
 import { ESTADO_MAP, formatDiaSeguimientoShort, formatDiasAsignado, getAvatarStyle, getInitials } from './posiblesVentasUtils';
 import { EstadoPillClean, Icon } from './PosiblesVentasCards';
 export default function LeadCard({
@@ -6,6 +7,10 @@ export default function LeadCard({
   canEdit,
   canDelete,
   canSendMessage,
+  canAnalyzeMl,
+  mlResult,
+  mlLoading,
+  onAnalyzeMl,
   onEdit,
   onDelete,
   onConvert,
@@ -97,6 +102,30 @@ export default function LeadCard({
               <Icon name="link" size={11} color="#64748b" strokeWidth={2.4} />
               Vinculada
             </span>
+          )}
+
+          {mlResult && (
+            <button
+              type="button"
+              onClick={onAnalyzeMl}
+              title={`Probabilidad ML: ${mlResult.winProbability}% — clic para ver recomendaciones`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                fontSize: '11px',
+                fontWeight: 800,
+                padding: '2px 8px',
+                borderRadius: '999px',
+                cursor: 'pointer',
+                background: mlResult.priority === 'alta' ? '#ecfdf5' : mlResult.priority === 'media' ? '#fffbeb' : mlResult.priority === 'riesgo' ? '#fef2f2' : '#f1f5f9',
+                color: mlResult.priority === 'alta' ? '#059669' : mlResult.priority === 'media' ? '#b45309' : mlResult.priority === 'riesgo' ? '#dc2626' : '#475569',
+                border: `1px solid ${mlResult.priority === 'alta' ? '#a7f3d0' : mlResult.priority === 'media' ? '#fde68a' : mlResult.priority === 'riesgo' ? '#fecaca' : '#cbd5e1'}`,
+              }}
+            >
+              <Sparkles size={11} />
+              <span>{mlResult.winProbability}% cierre</span>
+            </button>
           )}
 
           <span className="pv-lead-assignment">
@@ -241,6 +270,41 @@ export default function LeadCard({
             </span>
           )}
         </div>
+
+        {/* Tira inline de Plan Paso a Paso ML (aparece tras pulsar Analizar / Analizar lista) */}
+        {mlResult && (
+          <div className="pv-ml-inline-strip">
+            <div className="pv-ml-inline-top">
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: 800, color: '#4338ca' }}>
+                  <Sparkles size={12} />
+                  Plan sugerido ({mlResult.winProbability}% cierre)
+                </span>
+                {mlResult.nextBestAction?.timeframe && (
+                  <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#007a64', background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: '9999px', padding: '1px 7px' }}>
+                    {mlResult.nextBestAction.timeframe}
+                  </span>
+                )}
+              </div>
+              <button type="button" className="pv-ml-inline-link" onClick={onAnalyzeMl}>
+                Ver plan completo →
+              </button>
+            </div>
+            <div className="pv-ml-inline-steps">
+              {(Array.isArray(mlResult.actionPlan) && mlResult.actionPlan.length > 0
+                ? mlResult.actionPlan.slice(0, 2)
+                : (mlResult.nextBestAction ? [{ step: 1, title: mlResult.nextBestAction.title }] : [])
+              ).map((st, idx) => (
+                <div key={st.step || idx} className="pv-ml-inline-step-row">
+                  <span className="pv-ml-inline-step-badge">Paso {st.step || idx + 1}</span>
+                  <span style={{ fontWeight: idx === 0 ? 700 : 500, color: idx === 0 ? '#0f172a' : '#475569' }}>
+                    {st.title}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Columna Derecha: Botones de Acción */}
@@ -380,8 +444,40 @@ export default function LeadCard({
           )}
         </div>
 
-        {/* Fila secundaria: Reactivar o Mensaje */}
-        <div className="pv-lead-actions-row-2">
+        {/* Fila secundaria: Analizar ML + Reactivar o Mensaje */}
+        <div className="pv-lead-actions-row-2" style={{ display: 'flex', gap: '6px', width: '100%' }}>
+          {canAnalyzeMl && (
+            <button
+              type="button"
+              onClick={onAnalyzeMl}
+              disabled={mlLoading}
+              title="Analizar probabilidad de cierre y siguiente paso con Machine Learning"
+              style={{
+                background: mlResult ? '#eef2ff' : '#ffffff',
+                border: '1px solid #c7d2fe',
+                borderRadius: '8px',
+                color: '#4338ca',
+                fontSize: '12px',
+                fontWeight: 700,
+                height: '34px',
+                padding: '0 10px',
+                cursor: mlLoading ? 'wait' : 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '5px',
+                boxShadow: '0 1px 2px rgba(79,70,229,0.08)',
+                transition: 'all 0.12s',
+                flex: 1,
+                whiteSpace: 'nowrap',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background = '#e0e7ff'; e.currentTarget.style.borderColor = '#a5b4fc'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = mlResult ? '#eef2ff' : '#ffffff'; e.currentTarget.style.borderColor = '#c7d2fe'; }}
+            >
+              {mlLoading ? <Loader2 size={13} style={{ animation: 'spin 1s linear infinite' }} /> : <Sparkles size={13} />}
+              <span>{mlLoading ? 'Analizando...' : (mlResult ? `${mlResult.winProbability}% ML` : 'Analizar')}</span>
+            </button>
+          )}
           {lead.estado === 'perdida' ? (
             <button
               type="button"
@@ -403,7 +499,7 @@ export default function LeadCard({
                 gap: '6px',
                 boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
                 transition: 'all 0.12s',
-                width: '100%',
+                flex: 1,
               }}
               onMouseEnter={e => { e.currentTarget.style.background = '#f8fafc'; e.currentTarget.style.borderColor = '#94a3b8'; }}
               onMouseLeave={e => { e.currentTarget.style.background = '#ffffff'; e.currentTarget.style.borderColor = '#cbd5e1'; }}
@@ -433,7 +529,7 @@ export default function LeadCard({
                   gap: '6px',
                   boxShadow: '0 1px 2px rgba(5,150,105,0.08)',
                   transition: 'all 0.12s',
-                  width: '100%',
+                  flex: 1,
                 }}
                 onMouseEnter={e => { e.currentTarget.style.background = '#d1fae5'; e.currentTarget.style.borderColor = '#6ee7b7'; }}
                 onMouseLeave={e => { e.currentTarget.style.background = '#ecfdf5'; e.currentTarget.style.borderColor = '#a7f3d0'; }}

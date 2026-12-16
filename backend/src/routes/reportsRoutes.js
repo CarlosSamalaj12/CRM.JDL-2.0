@@ -10,5 +10,6 @@ router.use(authenticate);
 
 router.get('/menu-items', validate(menuItemsQuerySchema, 'query'), ctrl.getMenuItems);
 router.get('/satisfaccion-data', ctrl.getSatisfaccionData);
+router.get('/informe-config', ctrl.getInformeConfig);
 
 export default router;

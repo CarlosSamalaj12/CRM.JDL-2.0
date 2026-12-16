@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { loadState as loadCrmState } from '../../../services/stateService';
-import { reassignInformeSlot } from '../services/api';
+import { fetchEventReservation, reassignInformeSlot } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import {
   IconRefreshCw,
@@ -44,27 +44,36 @@ export default function ReassignSalonModal({
     let mounted = true;
     setLoadingSlots(true);
 
-    loadCrmState()
-      .then(state => {
+    const cleanId = (id) => String(id || '').replace(/^#/, '').trim();
+    const normId = cleanId(currentOcupacionId);
+    const baseId = normId.replace(/_(s|slot)\d+.*$/, '');
+
+    const loadSeries = async () => {
+      try {
+        const res = await fetchEventReservation(normId);
+        if (Array.isArray(res?.expandedEvents) && res.expandedEvents.length > 0) {
+          return res.expandedEvents;
+        }
+      } catch (_) { /* Fallback a estado completo si falla el endpoint puntual */ }
+
+      const state = await loadCrmState();
+      const allEvts = Array.isArray(state?.events) ? state.events : [];
+      const targetEv = allEvts.find(e => {
+        const eId = cleanId(e.id || e.Idocupacion);
+        const egId = cleanId(e.groupId);
+        return eId === normId || egId === normId || eId === baseId || egId === baseId;
+      });
+      const gId = cleanId(targetEv?.groupId || baseId || normId);
+      return allEvts.filter(e => {
+        const eId = cleanId(e.id || e.Idocupacion || '');
+        const egId = cleanId(e.groupId || '');
+        return egId === gId || eId === gId || (baseId && eId.startsWith(baseId));
+      });
+    };
+
+    loadSeries()
+      .then(series => {
         if (!mounted) return;
-        const allEvts = Array.isArray(state?.events) ? state.events : [];
-        const cleanId = (id) => String(id || '').replace(/^#/, '').trim();
-        const normId = cleanId(currentOcupacionId);
-        const baseId = normId.replace(/_(s|slot)\d+.*$/, '');
-
-        // Encontrar evento y grupo
-        const targetEv = allEvts.find(e => {
-          const eId = cleanId(e.id || e.Idocupacion);
-          const egId = cleanId(e.groupId);
-          return eId === normId || egId === normId || eId === baseId || egId === baseId;
-        });
-
-        const gId = cleanId(targetEv?.groupId || baseId || normId);
-        const series = allEvts.filter(e => {
-          const eId = cleanId(e.id || e.Idocupacion || '');
-          const egId = cleanId(e.groupId || '');
-          return egId === gId || eId === gId || (baseId && eId.startsWith(baseId));
-        });
 
         const slots = [];
         series.forEach(ev => {

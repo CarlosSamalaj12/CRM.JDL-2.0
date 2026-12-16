@@ -1,4 +1,5 @@
 import * as posiblesVentasService from '../services/posiblesVentasService.js';
+import * as posiblesVentasMlService from '../services/posiblesVentasMlService.js';
 import { emitChange } from '../helpers/socketEvents.js';
 
 export { syncAllEstados } from '../services/posiblesVentasService.js';
@@ -103,6 +104,27 @@ export async function enviarMensajeVendedor(req, res, next) {
       io
     );
     return res.status(201).json(result);
+  } catch (error) {
+    return forwardError(res, error, next);
+  }
+}
+
+export async function analyzeLeadMl(req, res, next) {
+  try {
+    const forceRetrain = Boolean(req.body?.forceRetrain);
+    const result = await posiblesVentasMlService.analyzeLeadById(req.params.id, req.user, { forceRetrain });
+    return res.json(result);
+  } catch (error) {
+    return forwardError(res, error, next);
+  }
+}
+
+export async function analyzeLeadsBatchMl(req, res, next) {
+  try {
+    const leadIds = Array.isArray(req.body?.leadIds) ? req.body.leadIds : [];
+    const forceRetrain = Boolean(req.body?.forceRetrain);
+    const result = await posiblesVentasMlService.analyzeLeadsBatch(leadIds, req.user, { forceRetrain });
+    return res.json(result);
   } catch (error) {
     return forwardError(res, error, next);
   }

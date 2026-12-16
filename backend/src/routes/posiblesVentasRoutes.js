@@ -16,6 +16,8 @@ import {
   getEliminadas,
   restorePosibleVenta,
   enviarMensajeVendedor,
+  analyzeLeadMl,
+  analyzeLeadsBatchMl,
 } from '../controllers/posiblesVentasController.js';
 
 const router = Router();
@@ -23,7 +25,9 @@ router.use(authenticate);
 
 router.get('/', getPosiblesVentas);
 router.get('/eliminadas', getEliminadas);
+router.post('/ml-analyze-batch', analyzeLeadsBatchMl);
 router.get('/:id', validate(posibleVentaIdParamSchema, 'params'), getPosibleVenta);
+router.post('/:id/ml-analyze', validate(posibleVentaIdParamSchema, 'params'), analyzeLeadMl);
 router.post('/', validate(createPosibleVentaSchema), createPosibleVenta);
 router.patch(
   '/:id',

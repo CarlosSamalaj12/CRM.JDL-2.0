@@ -83,6 +83,18 @@ test('Los 15 sub-reportes adoptan controles responsivos móviles y tarjetas/desl
 
   const reportsRoutes = fs.readFileSync(path.join(ROOT_DIR, 'backend/src/routes/reportsRoutes.js'), 'utf8');
   assert.ok(reportsRoutes.includes('/satisfaccion-data'), 'reportsRoutes.js debe exponer /satisfaccion-data');
+  assert.ok(reportsRoutes.includes('/informe-config'), 'reportsRoutes.js debe exponer /informe-config');
+
+  const reassignModal = fs.readFileSync(path.join(ROOT_DIR, 'src/modules/informes/components/ReassignSalonModal.jsx'), 'utf8');
+  assert.ok(reassignModal.includes('fetchEventReservation'), 'ReassignSalonModal debe usar fetchEventReservation en lugar de descargar todo /api/state');
+
+  const constructorInforme = fs.readFileSync(path.join(ROOT_DIR, 'src/modules/informes/pages/ConstructorInforme.jsx'), 'utf8');
+  assert.ok(!constructorInforme.includes('window.location.reload()'), 'ConstructorInforme no debe hacer window.location.reload() al reasignar salón');
+  assert.ok(constructorInforme.includes('fetchEventReservation'), 'ConstructorInforme debe usar fetchEventReservation');
+  assert.ok(constructorInforme.includes('fetchInformeConfig'), 'ConstructorInforme debe usar fetchInformeConfig');
+
+  const informeView = fs.readFileSync(path.join(ROOT_DIR, 'src/modules/informes/pages/InformeView.jsx'), 'utf8');
+  assert.ok(informeView.includes('fetchInformeConfig'), 'InformeView debe usar fetchInformeConfig');
 
   const reportsWithMobileCards = [
     'ReportsVentasHabitaciones.jsx',

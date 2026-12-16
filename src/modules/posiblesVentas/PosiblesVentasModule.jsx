@@ -7,7 +7,9 @@ import { useToast } from '../informes/context/ToastContext';
 import './posiblesVentas.css';
 import { swalBase, swalConfirmDelete, swalError, swalConfirmRestore, ESTADOS, ESTADO_MAP, parseServicios, formatFechaCompleta } from './components/posiblesVentasUtils';
 import { Icon, MetricCardClean, DeletedLeadCard, VendedorCard } from './components/PosiblesVentasCards';
+import { Sparkles, Loader2, ArrowDownUp } from 'lucide-react';
 import LeadCard from './components/LeadCard';
+import LeadMlAnalysisModal from './components/LeadMlAnalysisModal';
 import PosiblesVentasModals from './components/PosiblesVentasModals';
 
 // ─── Wrapper de iconos minimalistas con color ─────────────────
@@ -36,6 +38,7 @@ export default function PosiblesVentasModule() {
   const isAdmin = userRole === 'admin';
   const isCoordinator = userRole.includes('coordinad') || userRole === 'eventos';
   const canCreate = !isCoordinator;
+  const canAnalyzeMl = isAdmin || userRole === 'vendedor';
 
   const vendedores = useMemo(() => {
     return (users || [])
@@ -77,6 +80,13 @@ export default function PosiblesVentasModule() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
+
+  // Estado de análisis ML bajo demanda (solo en memoria durante la sesión)
+  const [mlResultsById, setMlResultsById] = useState({});
+  const [mlLoadingId, setMlLoadingId] = useState(null);
+  const [mlBatchLoading, setMlBatchLoading] = useState(false);
+  const [sortByMlPriority, setSortByMlPriority] = useState(false);
+  const [mlModalLead, setMlModalLead] = useState(null);
 
   // Soft delete UI (solo admin)
   const [vista, setVista] = useState('activas'); // 'activas' | 'eliminadas'
@@ -329,8 +339,20 @@ export default function PosiblesVentasModule() {
         (l.notas || '').toLowerCase().includes(term)
       );
     }
+    if (sortByMlPriority) {
+      items = [...items].sort((a, b) => {
+        const mlA = mlResultsById[String(a.id)];
+        const mlB = mlResultsById[String(b.id)];
+        const urgA = mlA ? mlA.urgencyScore : -1;
+        const urgB = mlB ? mlB.urgencyScore : -1;
+        if (urgB !== urgA) return urgB - urgA;
+        const probA = mlA ? mlA.winProbability : -1;
+        const probB = mlB ? mlB.winProbability : -1;
+        return probB - probA;
+      });
+    }
     return items;
-  }, [leadsForVendorFilter, estadoFilter, salonFilter, search]);
+  }, [leadsForVendorFilter, estadoFilter, salonFilter, search, sortByMlPriority, mlResultsById]);
 
   const totalLeadsCount = filteredLeads.length;
   const totalPages = Math.max(1, Math.ceil(totalLeadsCount / pageSize));
@@ -467,6 +489,55 @@ export default function PosiblesVentasModule() {
    * estado 'Seguimiento'. El estado derivado "pendiente" o "en_proceso"
    * implica sin seguimiento.
    */
+  const handleAnalyzeLead = async (lead, { forceRetrain = false } = {}) => {
+    if (!lead || !canAnalyzeMl) return;
+    setMlModalLead(lead);
+    const key = String(lead.id);
+    if (!forceRetrain && mlResultsById[key]?.deepAnalyzed) {
+      return;
+    }
+    setMlLoadingId(lead.id);
+    try {
+      const result = await api.post(`/api/posibles-ventas/${lead.id}/ml-analyze`, { forceRetrain });
+      setMlResultsById(prev => ({ ...prev, [key]: result }));
+    } catch (err) {
+      toast.error(err?.message || 'No se pudo completar el análisis ML');
+      if (!mlResultsById[key]) setMlModalLead(null);
+    } finally {
+      setMlLoadingId(null);
+    }
+  };
+
+  const handleAnalyzeBatch = async () => {
+    if (!canAnalyzeMl || mlBatchLoading) return;
+    const targetIds = filteredLeads
+      .filter(l => l.estado !== 'ganada' && l.estado !== 'perdida')
+      .map(l => l.id);
+    if (targetIds.length === 0) {
+      toast.info('No hay eventos activos en la lista filtrada para analizar');
+      return;
+    }
+    setMlBatchLoading(true);
+    try {
+      const data = await api.post('/api/posibles-ventas/ml-analyze-batch', { leadIds: targetIds });
+      const list = Array.isArray(data?.results) ? data.results : [];
+      setMlResultsById(prev => {
+        const next = { ...prev };
+        for (const r of list) next[String(r.leadId)] = r;
+        return next;
+      });
+      setSortByMlPriority(true);
+      setCurrentPage(1);
+      const highCount = list.filter(r => r.priority === 'alta').length;
+      const riskCount = list.filter(r => r.priority === 'riesgo').length;
+      toast.success(`Análisis ML listo (${list.length} eventos): ${highCount} alta prob. · ${riskCount} en riesgo`);
+    } catch (err) {
+      toast.error(err?.message || 'No se pudo analizar la lista');
+    } finally {
+      setMlBatchLoading(false);
+    }
+  };
+
   const canSendMessage = (lead) => {
     if (!lead || !lead.vendedorId) return false;
     if (lead.estado === 'ganada' || lead.estado === 'perdida') return false;
@@ -614,6 +685,61 @@ export default function PosiblesVentasModule() {
             </div>
 
             <div className="pv-header-actions">
+              {canAnalyzeMl && vista === 'activas' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleAnalyzeBatch}
+                    disabled={mlBatchLoading}
+                    title="Analizar bajo demanda los eventos activos de la lista con Machine Learning"
+                    style={{
+                      background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
+                      color: '#ffffff',
+                      border: 'none',
+                      padding: '7px 14px',
+                      borderRadius: '8px',
+                      fontWeight: 700,
+                      fontSize: '12.5px',
+                      cursor: mlBatchLoading ? 'wait' : 'pointer',
+                      boxShadow: '0 2px 6px rgba(79,70,229,0.26)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      opacity: mlBatchLoading ? 0.75 : 1,
+                    }}
+                  >
+                    {mlBatchLoading
+                      ? <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} />
+                      : <Sparkles size={14} />}
+                    <span>{mlBatchLoading ? 'Analizando...' : 'Analizar lista'}</span>
+                  </button>
+
+                  {Object.keys(mlResultsById).length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSortByMlPriority(p => !p)}
+                      title="Alternar orden por prioridad de cierre ML"
+                      style={{
+                        background: sortByMlPriority ? '#eef2ff' : '#ffffff',
+                        color: sortByMlPriority ? '#4338ca' : '#475569',
+                        border: `1px solid ${sortByMlPriority ? '#a5b4fc' : '#cbd5e1'}`,
+                        padding: '7px 11px',
+                        borderRadius: '8px',
+                        fontWeight: 700,
+                        fontSize: '12px',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                      }}
+                    >
+                      <ArrowDownUp size={13} />
+                      <span>{sortByMlPriority ? 'Prioridad ML' : 'Orden normal'}</span>
+                    </button>
+                  )}
+                </>
+              )}
+
               <button
                 type="button"
                 onClick={exportToExcel}
@@ -1077,6 +1203,10 @@ export default function PosiblesVentasModule() {
                         canEdit={canEditLead(lead)}
                         canDelete={canDeleteLead(lead)}
                         canSendMessage={canSendMessage(lead)}
+                        canAnalyzeMl={canAnalyzeMl}
+                        mlResult={mlResultsById[String(lead.id)] || null}
+                        mlLoading={String(mlLoadingId || '') === String(lead.id)}
+                        onAnalyzeMl={() => handleAnalyzeLead(lead)}
                         onEdit={() => openEdit(lead)}
                         onDelete={() => handleDelete(lead)}
                         onSendMessage={() => openSendMessage(lead)}
@@ -1239,6 +1369,26 @@ export default function PosiblesVentasModule() {
 
       {/* ── MODAL NUEVO / EDITAR LEAD ── */}
       <PosiblesVentasModals availableEventsList={availableEventsList} editing={editing} form={form} formSalones={formSalones} formServicios={formServicios} handleSave={handleSave} inputStyle={inputStyle} linkedEventObj={linkedEventObj} modalOpen={modalOpen} salones={salones} saving={saving} setForm={setForm} setFormSalones={setFormSalones} setFormServicios={setFormServicios} setModalOpen={setModalOpen} suggestedMatch={suggestedMatch} vendedores={vendedores} />
+
+      {/* ── MODAL ANÁLISIS PREDICTIVO ML ── */}
+      <LeadMlAnalysisModal
+        isOpen={Boolean(mlModalLead)}
+        lead={mlModalLead}
+        analysis={mlModalLead ? (mlResultsById[String(mlModalLead.id)] || null) : null}
+        loading={Boolean(mlModalLead && String(mlLoadingId || '') === String(mlModalLead.id))}
+        onClose={() => setMlModalLead(null)}
+        onRecalculate={(lead) => handleAnalyzeLead(lead, { forceRetrain: true })}
+        onOpenReservation={(lead) => {
+          if (lead?.eventoId) navigate(`/reserva/${lead.eventoId}`);
+        }}
+        onCreateQuote={(lead) => {
+          if (!lead) return;
+          const params = new URLSearchParams();
+          params.set('pv', String(lead.id));
+          if (lead.fechaEvento) params.set('date', lead.fechaEvento);
+          navigate(`/nueva-reserva?${params.toString()}`);
+        }}
+      />
     </div>
   );
 }

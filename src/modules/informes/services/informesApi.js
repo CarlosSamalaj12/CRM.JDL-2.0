@@ -55,6 +55,18 @@ export async function fetchEventById(id) {
   return response.json();
 }
 
+export async function fetchEventReservation(id) {
+  const response = await authFetch(`${apiUrl}/api/events/${encodeURIComponent(id)}/reservation`);
+  if (!response.ok) throw new Error('Error al cargar la serie de reserva del evento');
+  return response.json();
+}
+
+export async function fetchInformeConfig() {
+  const response = await authFetch(`${apiUrl}/api/reportes/informe-config`);
+  if (!response.ok) throw new Error('Error al cargar configuración de informes');
+  return response.json();
+}
+
 export async function fetchEventStats() {
   const response = await authFetch(`${apiUrl}/api/events/stats`);
   if (!response.ok) throw new Error('No se pudieron cargar las estadísticas');

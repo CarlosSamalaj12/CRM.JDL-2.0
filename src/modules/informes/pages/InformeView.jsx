@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useContext, useMemo, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { getInformeById, getImagenes, marcarInformeLeido, updateDiaMenuItemNotas, updateDiaMenuItemCantidad } from '../services/api.js';
+import { getInformeById, getImagenes, marcarInformeLeido, updateDiaMenuItemNotas, updateDiaMenuItemCantidad, fetchInformeConfig } from '../services/api.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSocket } from '../context/SocketContext.jsx';
@@ -8,7 +8,6 @@ import { InformeActionsContext } from '../components/ReportsLayout.jsx';
 import ImageLightboxModal from '../components/ImageLightboxModal.jsx';
 import { IconArrowLeft, IconPrinter, IconDownload, IconFileText, IconMessageCircle, IconLayers, IconRefreshCw, IconCalendar, IconBuilding, IconChevronDown, IconCheck } from '../components/Icons.jsx';
 import ReassignSalonModal from '../components/ReassignSalonModal.jsx';
-import { loadState as loadCrmState } from '../../../services/stateService.js';
 import { generarPdfInformeDoc } from './informeView/informePdfGenerator';
 import InformeDocumentView from './informeView/InformeDocumentView';
 import InformeViewModals from './informeView/InformeViewModals';
@@ -124,21 +123,20 @@ export default function InformeView() {
   const [customTiempoComidaOrder, setCustomTiempoComidaOrder] = useState(null);
 
   useEffect(() => {
-    const loadConfig = async (opts = {}) => {
+    const loadConfig = async () => {
       try {
-        const state = await loadCrmState(opts);
-        setCustomTiempoComidaOrder(state?.informe_tiempos_orden || null);
+        const cfg = await fetchInformeConfig();
+        setCustomTiempoComidaOrder(cfg?.informe_tiempos_orden || null);
       } catch {
         setCustomTiempoComidaOrder(null);
       }
     };
     loadConfig();
-    const handleStateUpdate = () => loadConfig({ cacheBust: true });
-    window.addEventListener('stateUpdated', handleStateUpdate);
-    const handleVisibility = () => { if (!document.hidden) loadConfig({ cacheBust: true }); };
+    window.addEventListener('stateUpdated', loadConfig);
+    const handleVisibility = () => { if (!document.hidden) loadConfig(); };
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
-      window.removeEventListener('stateUpdated', handleStateUpdate);
+      window.removeEventListener('stateUpdated', loadConfig);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, []);

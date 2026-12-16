@@ -34,9 +34,12 @@ export const writeSetToSession = (key, set) => {
   else sessionStorage.setItem(key, JSON.stringify([...set]));
 };
 
-export const formatCurrency = (val) => {
+export const isUsdCurrency = (currency) => String(currency || '').trim().toUpperCase() === 'USD';
+
+export const formatCurrency = (val, currency = 'GTQ') => {
   const num = Number(val || 0);
-  return 'Q ' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const prefix = isUsdCurrency(currency) ? '$ ' : 'Q ';
+  return prefix + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
 
 export const getInitials = (name) => {

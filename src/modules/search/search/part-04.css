@@ -428,6 +428,28 @@
     font-weight: 800;
     color: #059669;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+    .datagrid-amount-mono.is-usd,
+    .search-mcard-total.is-usd {
+    color: #0369a1;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+    .datagrid-usd-badge {
+    font-family: inherit;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #0369a1;
+    background: #e0f2fe;
+    border: 1px solid #bae6fd;
+    border-radius: 4px;
+    padding: 1px 5px;
+    line-height: 1.25;
   }
     /* Pastilla de Estado con Check Verde o Dot */
     .datagrid-status-pill {

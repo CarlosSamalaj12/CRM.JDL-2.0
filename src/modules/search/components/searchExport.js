@@ -1,4 +1,5 @@
 import { exportSheetsToExcel } from '../../../utils/excelUtils';
+import { isUsdCurrency } from './searchUtils';
 
 export async function exportSearchExcel({ dateFrom, dateTo, query, salonFilter, sortedEvents, statusFilter, userFilter, users, yearFilter }) {
     const now = new Date();
@@ -71,7 +72,7 @@ export async function exportSearchExcel({ dateFrom, dateTo, query, salonFilter, 
         { header: 'Fecha Fin', width: 14, align: 'center' },
         { header: 'Horario', width: 16, align: 'center' },
         { header: 'Estado', width: 18, align: 'center' },
-        { header: 'Total Cotización (GTQ)', width: 22, align: 'right' }
+        { header: 'Total Cotización', width: 22, align: 'right' }
       ];
 
       const headerRow = worksheet.getRow(4);
@@ -110,6 +111,7 @@ export async function exportSearchExcel({ dateFrom, dateTo, query, salonFilter, 
         const totalNum = typeof ev.quote?.total === 'number'
           ? ev.quote.total
           : Number(String(ev.quote?.total || '0').replace(/[^0-9.-]+/g, '')) || 0;
+        const isUsd = isUsdCurrency(ev.quote?.currency);
 
         const row = worksheet.addRow([
           docCode,
@@ -144,8 +146,8 @@ export async function exportSearchExcel({ dateFrom, dateTo, query, salonFilter, 
           if (colNumber === 1) {
             cell.font = { name: 'Segoe UI', size: 9.5, bold: true, color: { argb: 'FF2563EB' } };
           } else if (colNumber === 11) {
-            cell.numFmt = '"Q"#,##0.00';
-            cell.font = { name: 'Segoe UI', size: 9.5, bold: true, color: { argb: 'FF059669' } };
+            cell.numFmt = isUsd ? '"$"#,##0.00' : '"Q"#,##0.00';
+            cell.font = { name: 'Segoe UI', size: 9.5, bold: true, color: { argb: isUsd ? 'FF0369A1' : 'FF059669' } };
           }
         });
       });
@@ -223,7 +225,8 @@ export async function exportSearchExcel({ dateFrom, dateTo, query, salonFilter, 
           'Fecha Fin': ev._dateEnd || '',
           'Horario': `${ev.startTime || ''} - ${ev.endTime || ''}`,
           'Estado': ev.status || '',
-          'Total Cotización (Q)': ev.quote?.total || ''
+          'Moneda': isUsdCurrency(ev.quote?.currency) ? 'USD' : 'GTQ',
+          'Total Cotización': ev.quote?.total || ''
         };
       });
 
