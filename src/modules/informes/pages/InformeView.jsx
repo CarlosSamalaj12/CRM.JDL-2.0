@@ -17,13 +17,25 @@ export default function InformeView() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const highlightComentarioId = searchParams.get('highlightComentario') || null;
+  const diaIdParam = searchParams.get('diaId') || null;
   const dateParam = searchParams.get('date') || searchParams.get('fecha') || searchParams.get('dia') || null;
-  const [selectedDiaDate, setSelectedDiaDate] = useState(() => dateParam ? String(dateParam).slice(0, 10) : null);
+  const salonParam = searchParams.get('salon') || null;
+  const [selectedDiaDate, setSelectedDiaDate] = useState(() => {
+    if (diaIdParam) return `id:${diaIdParam}`;
+    return dateParam ? String(dateParam).slice(0, 10) : null;
+  });
+  const [selectedDiaSalon, setSelectedDiaSalon] = useState(() => (salonParam ? String(salonParam).trim() : null));
 
   useEffect(() => {
-    const p = searchParams.get('date') || searchParams.get('fecha') || searchParams.get('dia') || null;
-    if (p) {
-      setSelectedDiaDate(String(p).slice(0, 10));
+    const pDiaId = searchParams.get('diaId') || null;
+    const pDate = searchParams.get('date') || searchParams.get('fecha') || searchParams.get('dia') || null;
+    const pSalon = searchParams.get('salon') || null;
+    if (pDiaId) {
+      setSelectedDiaDate(`id:${pDiaId}`);
+      setSelectedDiaSalon(pSalon ? String(pSalon).trim() : null);
+    } else if (pDate) {
+      setSelectedDiaDate(String(pDate).slice(0, 10));
+      setSelectedDiaSalon(pSalon ? String(pSalon).trim() : null);
     }
   }, [searchParams]);
   const toast = useToast();
@@ -62,27 +74,47 @@ export default function InformeView() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isDayDropdownOpen]);
 
-  const handleSelectDay = (val) => {
+  const handleSelectDay = (val, item = null) => {
     setIsDayDropdownOpen(false);
     if (val === 'all') {
       setSelectedDiaDate('all');
+      setSelectedDiaSalon(null);
       setSearchParams(prev => {
         const next = new URLSearchParams(prev);
         next.delete('date');
         next.delete('fecha');
         next.delete('dia');
+        next.delete('salon');
+        next.delete('diaId');
         return next;
       });
     } else {
+      const itemSalon = item
+        ? String(item.parsed?.salon || item.montajesList?.find(m => m.salon && String(m.salon).trim())?.salon || item.dia?.slot_salon || item.dia?.salon || '').trim()
+        : '';
+      const itemFecha = item ? String(item.dia?.fecha_evento || '').slice(0, 10) : '';
       setSelectedDiaDate(val);
+      setSelectedDiaSalon(itemSalon || null);
       setSearchParams(prev => {
         const next = new URLSearchParams(prev);
-        if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
-          next.set('date', val);
+        if (String(val).startsWith('id:')) {
+          next.set('diaId', String(val).slice(3));
+          if (itemFecha) next.set('date', itemFecha);
+          else next.delete('date');
+          if (itemSalon) next.set('salon', itemSalon);
+          else next.delete('salon');
           next.delete('dia');
+        } else if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+          next.set('date', val);
+          if (itemSalon) next.set('salon', itemSalon);
+          else next.delete('salon');
+          next.delete('dia');
+          next.delete('diaId');
         } else {
           next.set('dia', val);
           next.delete('date');
+          next.delete('salon');
+          next.delete('diaId');
         }
         return next;
       });
@@ -592,19 +624,43 @@ export default function InformeView() {
     return conContenido.length > 0 ? conContenido : procesados;
   }, [informe?.dias]);
 
-  // Filtrar por día seleccionado si hay parámetro ?date= o selección activa
+  const resolveItemSalon = useCallback((item) => {
+    if (!item) return '';
+    return String(
+      item.parsed?.salon ||
+      item.montajesList?.find(m => m.salon && String(m.salon).trim())?.salon ||
+      item.dia?.slot_salon ||
+      item.dia?.salon ||
+      ''
+    ).trim();
+  }, []);
+
+  // Filtrar por día seleccionado (por diaId exacto, o fecha + salón, evitando mezclar 2 salones del mismo día)
   const diasFiltrados = useMemo(() => {
     if (!todosDiasValidos || todosDiasValidos.length === 0) return [];
 
     if (selectedDiaDate && selectedDiaDate !== 'all') {
+      if (String(selectedDiaDate).startsWith('id:')) {
+        const targetId = String(selectedDiaDate).slice(3);
+        const porId = todosDiasValidos.filter(item => String(item.dia?.id) === targetId);
+        if (porId.length > 0) return porId;
+      }
+
       const cleanTarget = String(selectedDiaDate).slice(0, 10);
       
-      // 1. Intentar coincidencia exacta de fecha YYYY-MM-DD
+      // 1. Intentar coincidencia exacta de fecha YYYY-MM-DD (y salón si fue especificado)
       const porFecha = todosDiasValidos.filter(item => {
         const itemFecha = String(item.dia?.fecha_evento || '').slice(0, 10);
         return itemFecha === cleanTarget;
       });
-      if (porFecha.length > 0) return porFecha;
+      if (porFecha.length > 0) {
+        if (selectedDiaSalon) {
+          const normSalon = selectedDiaSalon.trim().toLowerCase();
+          const porFechaYSalon = porFecha.filter(item => resolveItemSalon(item).toLowerCase() === normSalon);
+          if (porFechaYSalon.length > 0) return porFechaYSalon;
+        }
+        return porFecha;
+      }
       if (/^\d{4}-\d{2}-\d{2}$/.test(cleanTarget) && Array.isArray(informe?.dias) && (informe.dias.length > 1 || informe.dias.some(d => String(d.fecha_evento || '').slice(0, 10) === cleanTarget))) {
         return [];
       }
@@ -618,19 +674,49 @@ export default function InformeView() {
     }
 
     return todosDiasValidos;
-  }, [todosDiasValidos, selectedDiaDate, informe?.dias]);
+  }, [todosDiasValidos, selectedDiaDate, selectedDiaSalon, informe?.dias, resolveItemSalon]);
 
   const selectedDiaValue = useMemo(() => {
     if (!selectedDiaDate || selectedDiaDate === 'all') return 'all';
+    if (diasFiltrados.length === 1) {
+      const single = diasFiltrados[0];
+      if (single.dia?.id) return `id:${single.dia.id}`;
+      return String(single.dia?.fecha_evento || '').slice(0, 10) || String(single.numeroDiaOriginal);
+    }
     const match = todosDiasValidos.find(item => {
+      if (String(selectedDiaDate).startsWith('id:')) {
+        return String(item.dia?.id) === String(selectedDiaDate).slice(3);
+      }
       const cleanFecha = String(item.dia?.fecha_evento || '').slice(0, 10);
       return cleanFecha === selectedDiaDate || String(item.numeroDiaOriginal) === selectedDiaDate;
     });
     if (match) {
+      if (match.dia?.id) return `id:${match.dia.id}`;
       return String(match.dia?.fecha_evento || '').slice(0, 10) || String(match.numeroDiaOriginal);
     }
     return 'all';
-  }, [todosDiasValidos, selectedDiaDate, informe?.dias]);
+  }, [todosDiasValidos, diasFiltrados, selectedDiaDate]);
+
+  const activeDiaForReassign = useMemo(() => {
+    if (diasFiltrados.length !== 1) return null;
+    const item = diasFiltrados[0];
+    return {
+      id: item.dia?.id ?? null,
+      fecha: String(item.dia?.fecha_evento || '').slice(0, 10),
+      salon: resolveItemSalon(item),
+      numeroDia: item.numeroDiaOriginal,
+    };
+  }, [diasFiltrados, resolveItemSalon]);
+
+  const reassignDiasList = useMemo(() => (
+    todosDiasValidos.map((item) => ({
+      id: item.dia?.id ?? null,
+      fecha: String(item.dia?.fecha_evento || '').slice(0, 10),
+      salon: resolveItemSalon(item),
+      numeroDia: item.numeroDiaOriginal,
+      descripcion_montaje: item.dia?.descripcion_montaje,
+    }))
+  ), [todosDiasValidos, resolveItemSalon]);
 
   useEffect(() => {
     if (!loading && informe && selectedDiaDate && selectedDiaDate !== 'all' && diasFiltrados.length === 0) {
@@ -907,12 +993,15 @@ export default function InformeView() {
                       ? `Ver todos los días (${todosDiasValidos.length})`
                       : (() => {
                           const match = todosDiasValidos.find(it => {
+                            if (String(selectedDiaValue).startsWith('id:')) {
+                              return String(it.dia?.id) === String(selectedDiaValue).slice(3);
+                            }
                             const cf = String(it.dia?.fecha_evento || '').slice(0, 10);
                             return cf === selectedDiaValue || String(it.numeroDiaOriginal) === selectedDiaValue;
                           });
                           if (!match) return `Día ${selectedDiaValue}`;
                           const sf = match.dia?.fecha_evento ? formatFechaShort(match.dia.fecha_evento) : '';
-                          const sl = match.dia?.slot_salon || match.dia?.salon || '';
+                          const sl = resolveItemSalon(match);
                           return `Día ${match.numeroDiaOriginal}${sf ? ` • ${sf}` : ''}${sl ? ` (${sl})` : ''}`;
                         })()
                     }
@@ -958,8 +1047,8 @@ export default function InformeView() {
                   {todosDiasValidos.map((item) => {
                     const cleanFecha = String(item.dia?.fecha_evento || '').slice(0, 10);
                     const shortFecha = cleanFecha ? formatFechaShort(cleanFecha) : '';
-                    const salonInfo = item.dia?.slot_salon || item.dia?.salon || '';
-                    const optVal = cleanFecha || String(item.numeroDiaOriginal);
+                    const salonInfo = resolveItemSalon(item);
+                    const optVal = item.dia?.id ? `id:${item.dia.id}` : (cleanFecha || String(item.numeroDiaOriginal));
                     const isSelected = selectedDiaValue === optVal;
 
                     return (
@@ -968,7 +1057,7 @@ export default function InformeView() {
                         role="option"
                         aria-selected={isSelected}
                         className={`iv-dia-popover-item ${isSelected ? 'selected' : ''}`}
-                        onClick={() => handleSelectDay(optVal)}
+                        onClick={() => handleSelectDay(optVal, item)}
                       >
                         <div className="iv-dia-item-main">
                           <div className="iv-dia-item-icon is-day">
@@ -1018,15 +1107,31 @@ export default function InformeView() {
       <ReassignSalonModal
         isOpen={showReassignModal}
         informeId={informe?.id || id}
-        currentSalon={informe?.Salon || ''}
+        currentSalon={activeDiaForReassign?.salon || informe?.Salon || ''}
         currentOcupacionId={informe?.id_ocupacion || id}
-        dias={informe?.dias || []}
+        activeDia={activeDiaForReassign}
+        dias={reassignDiasList}
         onClose={() => setShowReassignModal(false)}
         onReassigned={(newInfo) => {
-          if (newInfo?.targetSlotId && newInfo.targetSlotId !== id) {
-            navigate(`/informe/${newInfo.targetSlotId}`, { replace: true });
+          const targetSlot = newInfo?.targetSlotId || id;
+          const nextParams = new URLSearchParams();
+          if (newInfo?.movedDiaId) nextParams.set('diaId', String(newInfo.movedDiaId));
+          if (newInfo?.targetFecha) nextParams.set('date', String(newInfo.targetFecha).slice(0, 10));
+          if (newInfo?.targetSalon) nextParams.set('salon', String(newInfo.targetSalon).trim());
+          const qs = nextParams.toString();
+
+          if (newInfo?.movedDiaId) {
+            setSelectedDiaDate(`id:${newInfo.movedDiaId}`);
+          } else if (newInfo?.targetFecha) {
+            setSelectedDiaDate(String(newInfo.targetFecha).slice(0, 10));
+          }
+          setSelectedDiaSalon(newInfo?.targetSalon ? String(newInfo.targetSalon).trim() : null);
+
+          if (targetSlot !== id) {
+            navigate(`/informe/${targetSlot}${qs ? `?${qs}` : ''}`, { replace: true });
           } else {
-            loadInforme(newInfo?.targetSlotId || id);
+            if (qs) setSearchParams(nextParams, { replace: true });
+            loadInforme(targetSlot);
           }
         }}
       />

@@ -231,8 +231,12 @@ export async function reassignInformeSlot(req, res, next) {
       ok: true,
       message: 'Informe transferido al salón exitosamente',
       informeId: result.informeId,
+      movedDiaId: result.movedDiaId,
       targetSlotId: result.targetSlotId,
       targetSalon: result.targetSalon,
+      targetFecha: result.targetFecha,
+      targetHorario: result.targetHorario,
+      targetPax: result.targetPax,
     });
   } catch (error) {
     return forwardError(res, error, next);

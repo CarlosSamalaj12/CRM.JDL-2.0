@@ -193,8 +193,12 @@ export default function EventCard({ event, dragHandleProps, highlighted = false,
       toast.info(msg, { duration: 4000 });
       return;
     }
-    const dateQs = cardDate ? `?date=${cardDate}` : '';
-    navigate(`/informe/${event.Idocupacion}${dateQs}`);
+    const params = new URLSearchParams();
+    if (cardDate) params.set('date', cardDate);
+    const cardSalon = String(event.Salon || event.nombre_salon || '').trim();
+    if (cardSalon) params.set('salon', cardSalon);
+    const qs = params.toString();
+    navigate(`/informe/${event.Idocupacion}${qs ? `?${qs}` : ''}`);
   };
 
   const usuariosFiltrados = showMenciones

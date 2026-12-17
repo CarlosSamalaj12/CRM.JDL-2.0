@@ -239,6 +239,9 @@ export const reassignSlotSchema = z.object({
   targetSalon: z.string().optional().nullable(),
   targetHorario: z.string().optional().nullable(),
   targetFecha: z.string().optional().nullable(),
+  targetPax: z.union([z.number(), z.string(), z.null()]).optional(),
   sourceFecha: z.string().optional().nullable(),
+  sourceSalon: z.string().optional().nullable(),
   diaId: z.union([z.number(), z.string(), z.null()]).optional(),
+  updateDayContent: z.boolean().optional(),
 });

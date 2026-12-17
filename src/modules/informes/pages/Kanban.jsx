@@ -1,9 +1,10 @@
-import { useEffect, useState, useCallback, useMemo, useContext } from 'react';
+import { useEffect, useState, useCallback, useMemo, useContext, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { exportSheetsToExcel } from '../../../utils/excelUtils';
 import { fetchEvents, fetchEventById, fetchWeeklyServices, getTareasSemanaMerged, getTareaSemanalById } from '../services/api.js';
 import EventCard from '../components/EventCard.jsx';
 import { useDataSyncMulti } from '../../../hooks/useDataSync.js';
+import { useSocket } from '../context/SocketContext.jsx';
 import { InformeActionsContext } from '../components/ReportsLayout.jsx';
 import { IconGrid, IconTag, IconBuilding, IconCheckCircle, IconClock, IconAlertCircle, IconX, IconPrinter, IconFileText, IconDownload, IconClipboardList } from '../components/Icons.jsx';
 import LoadingSpinner from '../../../components/LoadingSpinner';
@@ -20,6 +21,7 @@ export default function Kanban() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { setInformeActions } = useContext(InformeActionsContext) || {};
+  const { onEvent } = useSocket() || {};
 
   const [mobileSearch, setMobileSearch] = useState('');
   const [showMobileSearch, setShowMobileSearch] = useState(false);
@@ -293,10 +295,34 @@ export default function Kanban() {
       .catch(() => { /* fallback: usar datos de eventos */ });
   }, [selectedDate]);
 
-  useDataSyncMulti(['evento_status', 'evento', 'tarea_semanal', 'tarea_evento'], () => {
-    loadEvents();
+  const loadEventsRef = useRef(loadEvents);
+  useEffect(() => {
+    loadEventsRef.current = loadEvents;
+  }, [loadEvents]);
+
+  useDataSyncMulti(['evento_status', 'evento', 'informe', 'informes', 'tarea_semanal', 'tarea_evento'], () => {
+    Object.keys(kanbanMemoryCache).forEach((k) => delete kanbanMemoryCache[k]);
+    loadEventsRef.current?.();
     loadWeeklyTasks();
   });
+
+  useEffect(() => {
+    if (typeof onEvent !== 'function') return;
+    const offReassigned = onEvent('informe:reassigned', () => {
+      Object.keys(kanbanMemoryCache).forEach((k) => delete kanbanMemoryCache[k]);
+      loadEventsRef.current?.();
+    });
+    const offStateUpdated = onEvent('state-updated', (payload) => {
+      if (payload?.type === 'informes' || payload?.type === 'informe') {
+        Object.keys(kanbanMemoryCache).forEach((k) => delete kanbanMemoryCache[k]);
+        loadEventsRef.current?.();
+      }
+    });
+    return () => {
+      if (typeof offReassigned === 'function') offReassigned();
+      if (typeof offStateUpdated === 'function') offStateUpdated();
+    };
+  }, [onEvent]);
 
   const taskCountsMap = useMemo(() => {
     const map = {};

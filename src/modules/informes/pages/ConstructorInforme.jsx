@@ -511,10 +511,13 @@ export default function ConstructorInforme() {
                     if (!salon && d.slot_salon) salon = d.slot_salon;
                     if (!horario && d.slot_horario) horario = d.slot_horario;
                     const cleanOcupId = String(id_ocupacion || '').replace(/^#/, '').trim();
-                    const cdMatch = crmDays.find(cd => cd.slotId === cleanOcupId && cd.fecha === (d.fecha_evento ? String(d.fecha_evento).slice(0, 10) : ''))
-                      || (salon ? crmDays.find(cd => cd.fecha === (d.fecha_evento ? String(d.fecha_evento).slice(0, 10) : '') && cd.salon.toLowerCase() === salon.toLowerCase()) : null)
-                      || crmDays.find(cd => cd.fecha === (d.fecha_evento ? String(d.fecha_evento).slice(0, 10) : ''));
-                    if (cdMatch?.salon && cdMatch.salon !== salon) {
+                    const diaFechaIso = d.fecha_evento ? String(d.fecha_evento).slice(0, 10) : '';
+                    const cdMatch = (salon
+                      ? crmDays.find(cd => cd.fecha === diaFechaIso && cd.salon.toLowerCase() === salon.toLowerCase())
+                      : null)
+                      || (!salon ? crmDays.find(cd => cd.slotId === cleanOcupId && cd.fecha === diaFechaIso) : null)
+                      || (!salon ? crmDays.find(cd => cd.fecha === diaFechaIso) : null);
+                    if (cdMatch?.salon && !salon) {
                       salon = cdMatch.salon;
                       if (mont.length > 0) mont[0].salon = cdMatch.salon;
                       crmSyncedChanges = true;
@@ -1659,15 +1662,33 @@ export default function ConstructorInforme() {
       <ReassignSalonModal
         isOpen={showReassignModal}
         informeId={informeId}
-        currentSalon={evento?.Salon || ''}
+        currentSalon={diaActivo?.salon || evento?.Salon || ''}
         currentOcupacionId={id_ocupacion}
-        dias={dias}
+        activeDia={diaActivo ? {
+          id: diaActivo.id ?? null,
+          fecha: String(diaActivo.fecha || '').slice(0, 10),
+          salon: diaActivo.salon || '',
+          numeroDia: activeDay + 1,
+          itemsCount: Array.isArray(diaActivo.selectedItems) ? diaActivo.selectedItems.length : 0,
+        } : null}
+        dias={(dias || []).map((d, idx) => ({
+          id: d?.id ?? null,
+          fecha: String(d?.fecha || '').slice(0, 10),
+          salon: d?.salon || '',
+          numeroDia: idx + 1,
+          itemsCount: Array.isArray(d?.selectedItems) ? d.selectedItems.length : 0,
+        }))}
         onClose={() => setShowReassignModal(false)}
         onReassigned={(newInfo) => {
-          if (newInfo?.targetSlotId && newInfo.targetSlotId !== id_ocupacion) {
-            navigate(`/informe/pos/${newInfo.targetSlotId}`, { replace: true });
+          userEditedRef.current = false;
+          setInitialDiasSnapshot('');
+          setHasAuxiliaryChanges(false);
+          const targetSlot = newInfo?.targetSlotId || id_ocupacion;
+          if (targetSlot && targetSlot !== id_ocupacion) {
+            lastLoadedOcupacionRef.current = null;
+            navigate(`/informe/pos/${targetSlot}`, { replace: true });
           } else {
-            loadAll(id_ocupacion);
+            loadAll(targetSlot || id_ocupacion);
           }
         }}
       />

@@ -18,17 +18,44 @@ export const TIENE_INFORME_DIA_SQL = `
       WHERE dd.informe_id = (
         SELECT MAX(ie.id)
         FROM informes_eventos ie
-        WHERE ie.id_ocupacion = e.Idocupacion
-           OR SUBSTRING_INDEX(ie.id_ocupacion, '_s', 1) = SUBSTRING_INDEX(e.Idocupacion, '_s', 1)
-           OR ie.id_ocupacion LIKE CONCAT(SUBSTRING_INDEX(e.Idocupacion, '_s', 1), '_%')
+        WHERE (
+            ie.id_ocupacion = e.Idocupacion
+            OR SUBSTRING_INDEX(ie.id_ocupacion, '_s', 1) = SUBSTRING_INDEX(e.Idocupacion, '_s', 1)
+            OR ie.id_ocupacion LIKE CONCAT(SUBSTRING_INDEX(e.Idocupacion, '_s', 1), '_%')
+          )
+          AND ie.deleted_at IS NULL
+          AND (ie.estado IS NULL OR ie.estado = 'activo')
       )
       AND (
         DATE(dd.fecha_evento) = DATE(e.FechaEvento)
         OR NOT EXISTS (
           SELECT 1 FROM tbl_seguimientocotizaciones t2
           WHERE SUBSTRING_INDEX(t2.Idocupacion, '_s', 1) = SUBSTRING_INDEX(e.Idocupacion, '_s', 1)
-            AND DATE(t2.FechaEvento) != DATE(e.FechaEvento)
+            AND (
+              DATE(t2.FechaEvento) != DATE(e.FechaEvento)
+              OR LOWER(TRIM(COALESCE(t2.Salon, ''))) != LOWER(TRIM(COALESCE(e.Salon, '')))
+            )
         )
+      )
+      AND (
+        e.Salon IS NULL
+        OR TRIM(e.Salon) = ''
+        OR dd.descripcion_montaje IS NULL
+        OR TRIM(dd.descripcion_montaje) = ''
+        OR NOT JSON_VALID(dd.descripcion_montaje)
+        OR (
+          NULLIF(TRIM(COALESCE(JSON_VALUE(dd.descripcion_montaje, '$.salon'), '')), '') IS NULL
+          AND NULLIF(TRIM(COALESCE(JSON_VALUE(dd.descripcion_montaje, '$.montajes[0].salon'), '')), '') IS NULL
+          AND LOCATE('"salon"', dd.descripcion_montaje) = 0
+        )
+        OR LOWER(TRIM(COALESCE(JSON_VALUE(dd.descripcion_montaje, '$.salon'), ''))) = LOWER(TRIM(e.Salon))
+        OR LOWER(TRIM(COALESCE(JSON_VALUE(dd.descripcion_montaje, '$.montajes[0].salon'), ''))) = LOWER(TRIM(e.Salon))
+        OR LOWER(TRIM(COALESCE(JSON_VALUE(dd.descripcion_montaje, '$.montajes[1].salon'), ''))) = LOWER(TRIM(e.Salon))
+        OR LOWER(TRIM(COALESCE(JSON_VALUE(dd.descripcion_montaje, '$.montajes[2].salon'), ''))) = LOWER(TRIM(e.Salon))
+        OR LOCATE(
+          CONCAT('"', LOWER(TRIM(e.Salon)), '"'),
+          LOWER(COALESCE(JSON_EXTRACT(dd.descripcion_montaje, '$.montajes[*].salon'), ''))
+        ) > 0
       )
       AND (
         dd.menu_id IS NOT NULL

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { getCachedStateSnapshot } from '../../../services/stateService';
 import { fetchEventReservation, reassignInformeSlot } from '../services/api';
@@ -22,6 +22,7 @@ export default function ReassignSalonModal({
   informeId,
   currentSalon = '',
   currentOcupacionId = '',
+  activeDia = null,
   dias = [],
   onClose,
   onReassigned,
@@ -29,14 +30,67 @@ export default function ReassignSalonModal({
   const toast = useToast();
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [availableSlots, setAvailableSlots] = useState([]);
+  const [rawSlots, setRawSlots] = useState([]);
   const [selectedSlotIndex, setSelectedSlotIndex] = useState(0);
   const [updateDayContent, setUpdateDayContent] = useState(true);
 
+  // Normalizar días disponibles del informe para seleccionar el día exacto (diaId) a mover
+  const sourceDias = useMemo(() => {
+    const raw = Array.isArray(dias) ? dias : [];
+    return raw.map((d, idx) => {
+      let parsedSalon = String(d?.salon || d?.slot_salon || '').trim();
+      if (!parsedSalon && d?.descripcion_montaje) {
+        try {
+          const p = typeof d.descripcion_montaje === 'string'
+            ? JSON.parse(d.descripcion_montaje)
+            : d.descripcion_montaje;
+          parsedSalon = String(p?.salon || p?.montajes?.[0]?.salon || '').trim();
+        } catch {}
+      }
+      return {
+        id: d?.id ?? null,
+        fecha: String(d?.fecha || d?.fecha_evento || '').slice(0, 10),
+        salon: parsedSalon || currentSalon || '',
+        numeroDia: d?.numeroDia || d?.numeroDiaOriginal || (idx + 1),
+        itemsCount: typeof d?.itemsCount === 'number' ? d.itemsCount : null,
+      };
+    });
+  }, [dias, currentSalon]);
+
+  const [selectedSourceDiaId, setSelectedSourceDiaId] = useState(() => activeDia?.id ?? sourceDias[0]?.id ?? null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (activeDia?.id !== null && activeDia?.id !== undefined) {
+      setSelectedSourceDiaId(activeDia.id);
+    } else if (sourceDias.length > 0) {
+      setSelectedSourceDiaId(sourceDias[0].id ?? null);
+    } else {
+      setSelectedSourceDiaId(null);
+    }
+  }, [isOpen, activeDia?.id, sourceDias]);
+
+  const selectedSourceDia = useMemo(() => {
+    if (selectedSourceDiaId !== null && selectedSourceDiaId !== undefined) {
+      const match = sourceDias.find((d) => String(d.id) === String(selectedSourceDiaId));
+      if (match) return match;
+    }
+    if (activeDia) {
+      return {
+        id: activeDia.id ?? null,
+        fecha: String(activeDia.fecha || activeDia.fecha_evento || '').slice(0, 10),
+        salon: String(activeDia.salon || currentSalon || '').trim(),
+        numeroDia: activeDia.numeroDia || activeDia.numeroDiaOriginal || 1,
+      };
+    }
+    return sourceDias[0] || null;
+  }, [sourceDias, selectedSourceDiaId, activeDia, currentSalon]);
+
   // Fechas actuales del informe para detectar desfases
-  const currentDates = (Array.isArray(dias) ? dias : [])
-    .map(d => String(d.fecha || d.fecha_evento || '').slice(0, 10))
-    .filter(Boolean);
+  const currentDates = useMemo(
+    () => sourceDias.map(d => d.fecha).filter(Boolean),
+    [sourceDias]
+  );
 
   useEffect(() => {
     if (!isOpen || !currentOcupacionId) return;
@@ -95,34 +149,19 @@ export default function ReassignSalonModal({
           const sPax = ev.slotPax || ev.pax || ev.Pax || '';
 
           if (sSalon && sDate) {
-            const isSameSlot = sId === normId;
-            const isSameDate = currentDates.includes(sDate);
-            const isSameSalon = currentSalon ? (currentSalon.trim().toLowerCase() === sSalon.toLowerCase()) : false;
-            // Solo es "actual" (sin cambios pendientes) si coincide en slot, fecha y salón
-            const isCurrent = isSameSlot && isSameDate && isSameSalon;
-            // Es un cambio de fecha si coincide el slot o el grupo pero la fecha cambió
-            const isDateShift = !isSameDate;
-
             slots.push({
               id: sId,
               salon: sSalon,
               fecha: sDate,
               horario: sHorario,
               pax: sPax,
-              isCurrent,
-              isDateShift
             });
           }
         });
 
-        // Ordenar por fecha cronológica
-        slots.sort((a, b) => a.fecha.localeCompare(b.fecha));
-        setAvailableSlots(slots);
-
-        // Preseleccionar preferentemente un slot con fecha cambiada (reprogramación) o diferente al actual
-        const shiftIdx = slots.findIndex(s => s.isDateShift);
-        const diffIdx = slots.findIndex(s => !s.isCurrent);
-        setSelectedSlotIndex(shiftIdx !== -1 ? shiftIdx : (diffIdx !== -1 ? diffIdx : 0));
+        // Ordenar por fecha cronológica y luego por salón
+        slots.sort((a, b) => a.fecha.localeCompare(b.fecha) || a.salon.localeCompare(b.salon));
+        setRawSlots(slots);
       })
       .catch(err => {
         console.warn('Error al cargar salones del CRM:', err);
@@ -132,7 +171,35 @@ export default function ReassignSalonModal({
       });
 
     return () => { mounted = false; };
-  }, [isOpen, currentOcupacionId, currentSalon, dias.length]);
+  }, [isOpen, currentOcupacionId]);
+
+  const availableSlots = useMemo(() => {
+    const cleanNormId = String(currentOcupacionId || '').replace(/^#/, '').trim();
+    const refFecha = selectedSourceDia?.fecha || '';
+    const refSalon = String(selectedSourceDia?.salon || currentSalon || '').trim().toLowerCase();
+
+    return rawSlots.map((slot) => {
+      const slotSalonNorm = String(slot.salon || '').trim().toLowerCase();
+      const isSameDate = refFecha ? slot.fecha === refFecha : currentDates.includes(slot.fecha);
+      const isSameSalon = refSalon ? slotSalonNorm === refSalon : false;
+      const isCurrent = refFecha
+        ? (isSameDate && isSameSalon)
+        : (slot.id === cleanNormId && isSameDate && isSameSalon);
+      const isDateShift = !isSameDate;
+      return {
+        ...slot,
+        isCurrent,
+        isDateShift,
+      };
+    });
+  }, [rawSlots, selectedSourceDia, currentSalon, currentOcupacionId, currentDates]);
+
+  useEffect(() => {
+    if (!availableSlots.length) return;
+    const shiftIdx = availableSlots.findIndex(s => s.isDateShift && !s.isCurrent);
+    const diffIdx = availableSlots.findIndex(s => !s.isCurrent);
+    setSelectedSlotIndex(shiftIdx !== -1 ? shiftIdx : (diffIdx !== -1 ? diffIdx : 0));
+  }, [availableSlots]);
 
   if (!isOpen) return null;
 
@@ -144,7 +211,7 @@ export default function ReassignSalonModal({
     }
 
     if (chosenSlot.isCurrent) {
-      toast.error('El informe ya está asignado a este salón en esta misma fecha. Selecciona otra opción.');
+      toast.error('El día seleccionado ya está asignado a este salón en esta misma fecha. Selecciona otra opción.');
       return;
     }
 
@@ -155,20 +222,26 @@ export default function ReassignSalonModal({
         targetSalon: updateDayContent ? chosenSlot.salon : undefined,
         targetHorario: updateDayContent ? chosenSlot.horario : undefined,
         targetFecha: updateDayContent ? chosenSlot.fecha : undefined,
+        targetPax: updateDayContent && chosenSlot.pax ? Number(chosenSlot.pax) : undefined,
+        diaId: selectedSourceDia?.id ?? undefined,
+        sourceFecha: selectedSourceDia?.fecha || undefined,
+        sourceSalon: selectedSourceDia?.salon || undefined,
+        updateDayContent,
       };
 
-      await reassignInformeSlot(informeId, payload);
+      const res = await reassignInformeSlot(informeId, payload);
       const actionMsg = chosenSlot.isDateShift
-        ? `Informe trasladado exitosamente a la fecha ${chosenSlot.fecha} (${chosenSlot.salon})`
-        : `Informe transferido exitosamente a ${chosenSlot.salon}`;
+        ? `Día trasladado exitosamente a ${chosenSlot.fecha} (${chosenSlot.salon})`
+        : `Día transferido exitosamente a ${chosenSlot.salon}`;
       toast.success(actionMsg);
 
       if (typeof onReassigned === 'function') {
         onReassigned({
-          targetSlotId: chosenSlot.id,
-          targetSalon: chosenSlot.salon,
-          targetHorario: chosenSlot.horario,
-          targetFecha: chosenSlot.fecha,
+          movedDiaId: res?.movedDiaId || selectedSourceDia?.id || null,
+          targetSlotId: res?.targetSlotId || chosenSlot.id,
+          targetSalon: res?.targetSalon || chosenSlot.salon,
+          targetHorario: res?.targetHorario || chosenSlot.horario,
+          targetFecha: res?.targetFecha || chosenSlot.fecha,
         });
       }
       if (typeof onClose === 'function') onClose();
@@ -265,7 +338,46 @@ export default function ReassignSalonModal({
         </div>
 
         {/* Cuerpo */}
-        <div style={{ padding: '20px 24px', maxHeight: '380px', overflowY: 'auto' }}>
+        <div style={{ padding: '18px 24px', maxHeight: 'min(68vh, 460px)', overflowY: 'auto' }}>
+          {sourceDias.length > 1 && (
+            <div style={{ marginBottom: '14px' }}>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
+                Día del informe que se va a trasladar:
+              </label>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                {sourceDias.map((d) => {
+                  const isActive = String(d.id) === String(selectedSourceDia?.id);
+                  const countBadge = typeof d.itemsCount === 'number'
+                    ? (d.itemsCount > 0 ? ` · ${d.itemsCount} ítems` : ' · vacío')
+                    : '';
+                  return (
+                    <button
+                      key={d.id || `${d.fecha}-${d.salon}-${d.numeroDia}`}
+                      type="button"
+                      onClick={() => setSelectedSourceDiaId(d.id)}
+                      style={{
+                        padding: '6px 10px',
+                        borderRadius: '8px',
+                        fontSize: '12px',
+                        fontWeight: isActive ? '800' : '600',
+                        border: isActive ? '2px solid #0284c7' : '1px solid #cbd5e1',
+                        background: isActive ? '#e0f2fe' : '#ffffff',
+                        color: isActive ? '#0369a1' : '#475569',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                      }}
+                    >
+                      <IconCalendar size={12} />
+                      <span>Día {d.numeroDia} · {d.fecha}{d.salon ? ` (${d.salon})` : ''}{countBadge}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div style={{
             background: '#f8fafc',
             border: '1px solid #e2e8f0',
@@ -284,14 +396,8 @@ export default function ReassignSalonModal({
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
               <IconBuilding size={13} strokeWidth={2} style={{ color: '#0284c7' }} />
-              <span><strong>Salón actual:</strong> <span style={{ color: '#0284c7', fontWeight: '800' }}>{currentSalon || 'No asignado'}</span></span>
+              <span><strong>Día a trasladar:</strong> <span style={{ color: '#0284c7', fontWeight: '800' }}>{selectedSourceDia ? `Día ${selectedSourceDia.numeroDia} · ${selectedSourceDia.fecha || 'Sin fecha'} (${selectedSourceDia.salon || 'Sin salón'})` : (currentSalon || 'No asignado')}</span></span>
             </div>
-            {currentDates.length > 0 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-                <IconCalendar size={13} strokeWidth={2} style={{ color: '#8b5cf6' }} />
-                <span><strong>Fecha actual en informe:</strong> <span style={{ color: '#7c3aed', fontWeight: '800' }}>{currentDates.join(', ')}</span></span>
-              </div>
-            )}
             <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
               <IconTag size={13} strokeWidth={2} style={{ color: '#64748b' }} />
               <span><strong>Ocupación:</strong> <code style={{ background: '#e2e8f0', padding: '1px 6px', borderRadius: '4px', fontSize: '11.5px', color: '#334155' }}>#{currentOcupacionId}</code></span>
@@ -427,7 +533,7 @@ export default function ReassignSalonModal({
                 )}
               </div>
               <span style={{ fontSize: '13px', fontWeight: '600', color: '#334155', lineHeight: 1.3 }}>
-                Actualizar automáticamente fecha, salón y horario en el informe
+                Actualizar automáticamente fecha, salón, horario y PAX en el día trasladado
               </span>
             </label>
           </div>

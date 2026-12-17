@@ -320,48 +320,152 @@ function stripSlotSuffix(id) {
   return String(id || '').replace(/_(s|slot)\d+.*$/, '');
 }
 
+function parseDiaMontajeSafe(raw) {
+  if (!raw) return {};
+  if (typeof raw === 'object') return raw;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return { _legacyText: String(raw) };
+  }
+}
+
+function extractDiaSalonNorm(row) {
+  const parsed = parseDiaMontajeSafe(row?.descripcion_montaje);
+  const direct = String(parsed?.salon || '').trim();
+  if (direct) return direct.toLowerCase();
+  if (Array.isArray(parsed?.montajes)) {
+    const firstSalon = parsed.montajes.map((m) => String(m?.salon || '').trim()).find(Boolean);
+    if (firstSalon) return firstSalon.toLowerCase();
+  }
+  return '';
+}
+
+function diaRowHasContent(row) {
+  if (!row) return false;
+  if (row.menu_id !== null && row.menu_id !== undefined) return true;
+  if (String(row.comentario_menu || '').trim().length > 0) return true;
+  if (Number(row.items_count || 0) > 0) return true;
+  const rawDesc = String(row.descripcion_montaje || '').trim();
+  if (!rawDesc) return false;
+  if (!rawDesc.startsWith('{')) return true;
+  const parsed = parseDiaMontajeSafe(rawDesc);
+  if (Array.isArray(parsed?.items_tiempo_comida) && parsed.items_tiempo_comida.length > 0) return true;
+  if (Array.isArray(parsed?.montajes)) {
+    const hasMontajeData = parsed.montajes.some((m) =>
+      Boolean(
+        String(m?.tipo_montaje || '').trim() ||
+        String(m?.equipo_necesario || '').trim() ||
+        String(m?.manteleria || '').trim() ||
+        String(m?.mesas || '').trim() ||
+        String(m?.sillas || '').trim() ||
+        String(m?.cristaleria || '').trim() ||
+        String(m?.observaciones || '').trim() ||
+        (m?.num_personas && Number(m.num_personas) > 0)
+      )
+    );
+    if (hasMontajeData) return true;
+  }
+  return Boolean(
+    String(parsed?.tipo_montaje || '').trim() ||
+    String(parsed?.equipo_necesario || '').trim() ||
+    String(parsed?.manteleria || '').trim() ||
+    String(parsed?.mesas || '').trim() ||
+    String(parsed?.sillas || '').trim() ||
+    String(parsed?.cristaleria || '').trim() ||
+    String(parsed?.observaciones || '').trim() ||
+    (parsed?.num_personas && Number(parsed.num_personas) > 0)
+  );
+}
+
 async function updateTargetDiaMontaje(
   conn,
   informeId,
-  { diaId, sourceFecha, targetFecha, targetSalon, targetHorario }
+  { diaId, sourceFecha, sourceSalon, targetFecha, targetSalon, targetHorario, targetPax }
 ) {
   const [dias] = await conn.query(
-    'SELECT id, fecha_evento, descripcion_montaje FROM informe_dias_detalle WHERE informe_id = ? ORDER BY fecha_evento ASC, id ASC',
+    `SELECT id,
+            DATE_FORMAT(fecha_evento, '%Y-%m-%d') AS fecha_iso,
+            menu_id,
+            comentario_menu,
+            descripcion_montaje,
+            (SELECT COUNT(*) FROM informe_dia_menu_detalle m WHERE m.dia_id = informe_dias_detalle.id) AS items_count
+     FROM informe_dias_detalle
+     WHERE informe_id = ?
+     ORDER BY fecha_evento ASC, id ASC`,
     [informeId]
   );
 
+  if (!Array.isArray(dias) || dias.length === 0) return null;
+
+  const cleanSourceFecha = sourceFecha ? String(sourceFecha).slice(0, 10) : '';
+  const cleanSourceSalon = sourceSalon ? String(sourceSalon).trim().toLowerCase() : '';
+  const cleanTargetFecha = targetFecha && /^\d{4}-\d{2}-\d{2}$/.test(String(targetFecha).slice(0, 10))
+    ? String(targetFecha).slice(0, 10)
+    : '';
+  const cleanTargetSalon = targetSalon ? String(targetSalon).trim().toLowerCase() : '';
+
   let targetDia = null;
-  if (diaId) {
+  if (diaId !== null && diaId !== undefined && String(diaId).trim() !== '') {
     targetDia = dias.find((d) => Number(d.id) === Number(diaId));
-  } else if (sourceFecha) {
+  }
+  if (!targetDia && cleanSourceFecha && cleanSourceSalon) {
     targetDia = dias.find(
-      (d) => String(d.fecha_evento || '').slice(0, 10) === String(sourceFecha).slice(0, 10)
-    );
-  } else if (targetFecha) {
-    targetDia = dias.find(
-      (d) => String(d.fecha_evento || '').slice(0, 10) === String(targetFecha).slice(0, 10)
+      (d) => d.fecha_iso === cleanSourceFecha && extractDiaSalonNorm(d) === cleanSourceSalon
     );
   }
-  if (!targetDia && dias.length > 0) {
+  if (!targetDia && cleanSourceFecha) {
+    targetDia = dias.find((d) => d.fecha_iso === cleanSourceFecha);
+  }
+  if (!targetDia && cleanSourceSalon) {
+    targetDia = dias.find((d) => extractDiaSalonNorm(d) === cleanSourceSalon);
+  }
+  if (!targetDia) {
     targetDia =
-      (targetFecha
-        ? dias.find(
-            (d) => String(d.fecha_evento || '').slice(0, 10) !== String(targetFecha).slice(0, 10)
-          )
-        : null) || dias[0];
+      dias.find((d) => {
+        const sameDate = cleanTargetFecha ? d.fecha_iso === cleanTargetFecha : false;
+        const sameSalon = cleanTargetSalon ? extractDiaSalonNorm(d) === cleanTargetSalon : false;
+        return !(sameDate && sameSalon);
+      }) || dias[0];
   }
 
-  if (!targetDia) return;
+  if (!targetDia) return null;
 
-  let parsed;
-  try {
-    parsed =
-      typeof targetDia.descripcion_montaje === 'string'
-        ? JSON.parse(targetDia.descripcion_montaje)
-        : targetDia.descripcion_montaje || {};
-  } catch {
-    parsed = {};
+  const newFecha = cleanTargetFecha || targetDia.fecha_iso;
+  const effectiveTargetSalonNorm = cleanTargetSalon || extractDiaSalonNorm(targetDia);
+
+  // Protección contra colisiones en el destino:
+  // - Si otra fila ya tiene menú/montaje en la misma fecha + salón destino -> 409 Conflict
+  // - Si otra fila está vacía (placeholder) en el destino -> eliminarla para no duplicar
+  const collidingRows = dias.filter((d) => {
+    if (Number(d.id) === Number(targetDia.id)) return false;
+    if (d.fecha_iso !== newFecha) return false;
+    const rowSalon = extractDiaSalonNorm(d);
+    if (!effectiveTargetSalonNorm) return true;
+    return !rowSalon || rowSalon === effectiveTargetSalonNorm;
+  });
+
+  for (const col of collidingRows) {
+    if (diaRowHasContent(col)) {
+      throw createHttpError(
+        409,
+        `Ya existe contenido guardado para ${newFecha}${targetSalon ? ` (${targetSalon})` : ''}. Edita o vacía ese día destino antes de reasignar.`
+      );
+    }
+    await conn.query('DELETE FROM informe_dias_detalle WHERE id = ? AND informe_id = ?', [
+      col.id,
+      informeId,
+    ]);
   }
+
+  const parsed = parseDiaMontajeSafe(targetDia.descripcion_montaje);
+  delete parsed._legacyText;
+
+  const safeTargetPax =
+    targetPax !== null && targetPax !== undefined && Number(targetPax) > 0
+      ? String(Math.round(Number(targetPax)))
+      : null;
 
   parsed._v = 2;
   if (targetSalon) parsed.salon = targetSalon;
@@ -370,22 +474,30 @@ async function updateTargetDiaMontaje(
     parsed.montajes.forEach((m) => {
       if (targetSalon) m.salon = targetSalon;
       if (targetHorario) m.horario = targetHorario;
+      if (safeTargetPax) m.num_personas = safeTargetPax;
     });
   } else if (targetSalon) {
     parsed.montajes = [
-      { salon: targetSalon, horario: targetHorario || '', tipo: 'Personalizado' },
+      {
+        salon: targetSalon,
+        horario: targetHorario || '',
+        tipo: 'Personalizado',
+        ...(safeTargetPax ? { num_personas: safeTargetPax } : {}),
+      },
     ];
   }
-
-  const newFecha =
-    targetFecha && /^\d{4}-\d{2}-\d{2}$/.test(targetFecha)
-      ? targetFecha
-      : targetDia.fecha_evento;
 
   await conn.query(
     'UPDATE informe_dias_detalle SET fecha_evento = ?, descripcion_montaje = ? WHERE id = ?',
     [newFecha, JSON.stringify(parsed), targetDia.id]
   );
+
+  return {
+    movedDiaId: targetDia.id,
+    newFecha,
+    targetSalon: parsed.salon || targetSalon || '',
+    totalDias: dias.length,
+  };
 }
 
 export async function fetchInformeWithDias(informeId) {
@@ -1375,7 +1487,17 @@ export async function resolveInformeConflicts(eventId, resolutions = [], current
 
 export async function reassignInformeSlot(
   id,
-  { targetSlotId, targetSalon, targetHorario, targetFecha, sourceFecha, diaId },
+  {
+    targetSlotId,
+    targetSalon,
+    targetHorario,
+    targetFecha,
+    targetPax,
+    sourceFecha,
+    sourceSalon,
+    diaId,
+    updateDayContent = true,
+  },
   userId = null
 ) {
   const cleanSlotId = String(targetSlotId).replace(/^#/, '').trim();
@@ -1385,26 +1507,72 @@ export async function reassignInformeSlot(
     await conn.beginTransaction();
 
     const [infRows] = await conn.query(
-      'SELECT id, id_ocupacion FROM informes_eventos WHERE id = ? OR id_ocupacion = ? OR REPLACE(id_ocupacion, "#", "") = ? LIMIT 1',
-      [id, id, id]
+      `SELECT id, id_ocupacion
+       FROM informes_eventos
+       WHERE (id = ? OR id_ocupacion = ? OR REPLACE(id_ocupacion, '#', '') = ?)
+         AND deleted_at IS NULL
+       ORDER BY (id = ?) DESC, version DESC, id DESC
+       LIMIT 1`,
+      [id, id, id, id]
     );
     if (infRows.length === 0) {
       throw createHttpError(404, 'Informe no encontrado');
     }
 
     const currentInf = infRows[0];
+
+    // Consultar datos reales del slot destino en eventos para mantener PAX/fecha/salón/horario exactos
+    let resolvedSalon = targetSalon || null;
+    let resolvedHorario = targetHorario || null;
+    let resolvedFecha = targetFecha || null;
+    let resolvedPax = targetPax ?? null;
+    try {
+      const [slotRows] = await conn.query(
+        `SELECT nombre_salon,
+                DATE_FORMAT(fecha_evento, '%Y-%m-%d') AS fecha_iso,
+                hora_inicio,
+                hora_fin,
+                COALESCE(slot_pax, pax) AS effective_pax
+         FROM eventos
+         WHERE id = ?
+         LIMIT 1`,
+        [cleanSlotId]
+      );
+      if (slotRows && slotRows.length > 0) {
+        const sr = slotRows[0];
+        if (updateDayContent) {
+          if (!resolvedSalon && sr.nombre_salon) resolvedSalon = sr.nombre_salon;
+          if (!resolvedFecha && sr.fecha_iso) resolvedFecha = sr.fecha_iso;
+          if (!resolvedHorario && sr.hora_inicio) {
+            const hi = String(sr.hora_inicio).slice(0, 5);
+            const hf = sr.hora_fin ? String(sr.hora_fin).slice(0, 5) : '';
+            resolvedHorario = hf ? `${hi} - ${hf}` : hi;
+          }
+          if ((resolvedPax === null || resolvedPax === undefined || Number(resolvedPax) <= 0) && sr.effective_pax) {
+            resolvedPax = Number(sr.effective_pax);
+          }
+        }
+      }
+    } catch {
+      // no crítico si el lookup puntual falla
+    }
+
     await conn.query('UPDATE informes_eventos SET id_ocupacion = ? WHERE id = ?', [
       cleanSlotId,
       currentInf.id,
     ]);
 
-    await updateTargetDiaMontaje(conn, currentInf.id, {
-      diaId,
-      sourceFecha,
-      targetFecha,
-      targetSalon,
-      targetHorario,
-    });
+    const moveResult = updateDayContent
+      ? await updateTargetDiaMontaje(conn, currentInf.id, {
+          diaId,
+          sourceFecha,
+          sourceSalon,
+          targetFecha: resolvedFecha,
+          targetSalon: resolvedSalon,
+          targetHorario: resolvedHorario,
+          targetPax: resolvedPax,
+        })
+      : null;
 
     try {
       await conn.query(
@@ -1413,7 +1581,7 @@ export async function reassignInformeSlot(
           currentInf.id,
           userId,
           'REASIGNAR_SALON',
-          `Informe reasignado a ocupación ${cleanSlotId}${targetSalon ? ` (${targetSalon})` : ''}`,
+          `Día${moveResult?.movedDiaId ? ` #${moveResult.movedDiaId}` : ''} reasignado a ${cleanSlotId}${resolvedFecha ? ` · ${resolvedFecha}` : ''}${resolvedSalon ? ` (${resolvedSalon})` : ''}`,
         ]
       );
     } catch {
@@ -1424,10 +1592,12 @@ export async function reassignInformeSlot(
 
     return {
       informeId: currentInf.id,
+      movedDiaId: moveResult?.movedDiaId || (diaId ? Number(diaId) : null),
       targetSlotId: cleanSlotId,
-      targetSalon,
-      targetHorario,
-      targetFecha,
+      targetSalon: moveResult?.targetSalon || resolvedSalon,
+      targetHorario: resolvedHorario,
+      targetFecha: moveResult?.newFecha || resolvedFecha,
+      targetPax: resolvedPax,
     };
   } catch (error) {
     await conn.rollback();
