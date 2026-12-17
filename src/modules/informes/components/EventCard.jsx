@@ -307,18 +307,16 @@ export default function EventCard({ event, dragHandleProps, highlighted = false,
           </div>
         )}
         {user && ['Admin','Vendedor','FrontOffice'].includes(user.rol) && (
-          <button type="button" onClick={() => navigate(`/informe/pos/${event.Idocupacion}`)} data-tooltip="Nuevo informe" style={{flexShrink:0}}>
+          <button type="button" className="event-action-primary" onClick={() => navigate(`/informe/pos/${event.Idocupacion}`)} data-tooltip="Nuevo informe">
             <IconFileText size={13} /> + Informe
           </button>
         )}
         <button 
           type="button" 
+          className="event-action-icon event-action-eye"
           onClick={handleVerInforme} 
           data-tooltip={event.tiene_informe ? "Ver informe de este día" : "No hay informe creado"} 
           style={{
-            flex: '0 0 30px',
-            justifyContent: 'center',
-            padding: '0.4rem 0',
             background: 'transparent',
             color: event.tiene_informe ? 'var(--primary)' : 'var(--text-muted)',
             borderColor: 'transparent',
@@ -349,14 +347,14 @@ export default function EventCard({ event, dragHandleProps, highlighted = false,
         >
           <IconEye size={13} />
         </button>
-        <button type="button" onClick={() => emitOpenEventChecklist(event.Idocupacion, event)} data-tooltip="Abrir check list del evento" style={{flex:'0 0 32px',justifyContent:'center',padding:'0.4rem 0',background:'var(--primary-bg)',color:'var(--primary)',borderColor:'transparent'}}>
+        <button type="button" className="event-action-icon" onClick={() => emitOpenEventChecklist(event.Idocupacion, event)} data-tooltip="Abrir check list del evento" style={{background:'var(--primary-bg)',color:'var(--primary)',borderColor:'transparent'}}>
           <IconClipboardList size={13} />
         </button>
-        <button type="button" className={`tareas-btn ${tareasCount > 0 ? 'has-tareas' : ''}`} onClick={() => onNavigateToTareas?.(event.Idocupacion)} data-tooltip={tareasCount > 0 ? `${tareasCount} tarea(s) pendiente(s)` : 'Ir a tareas semanales'} style={{flex:'0 0 30px',justifyContent:'center',padding:'0.4rem 0',background:'var(--primary-bg)',color:'var(--primary)',borderColor:'transparent',position:'relative'}}>
+        <button type="button" className={`event-action-icon tareas-btn ${tareasCount > 0 ? 'has-tareas' : ''}`} onClick={() => onNavigateToTareas?.(event.Idocupacion)} data-tooltip={tareasCount > 0 ? `${tareasCount} tarea(s) pendiente(s)` : 'Ir a tareas semanales'} style={{background:'var(--primary-bg)',color:'var(--primary)',borderColor:'transparent',position:'relative'}}>
           <IconCheckSquare size={13} />
           {tareasCount > 0 && <span className="tareas-badge">{tareasCount}</span>}
         </button>
-        <button type="button" className={`notas-btn ${notasOpen ? 'active' : ''} ${displayNotasCount > 0 ? 'has-notas' : ''}`} onClick={() => setNotasOpen(!notasOpen)} data-tooltip={displayNotasCount > 0 ? `${displayNotasCount} nota(s)` : 'Agregar nota'} style={{background:'var(--primary-bg)',color:'var(--primary)',borderColor:notasOpen ? 'var(--primary)' : 'transparent'}}>
+        <button type="button" className={`event-action-icon notas-btn ${notasOpen ? 'active' : ''} ${displayNotasCount > 0 ? 'has-notas' : ''}`} onClick={() => setNotasOpen(!notasOpen)} data-tooltip={displayNotasCount > 0 ? `${displayNotasCount} nota(s)` : 'Agregar nota'} style={{background:'var(--primary-bg)',color:'var(--primary)',borderColor:notasOpen ? 'var(--primary)' : 'transparent'}}>
           <IconMessageCircle size={13} />
           {displayNotasCount > 0 && <span className="notas-badge">{displayNotasCount}</span>}
         </button>

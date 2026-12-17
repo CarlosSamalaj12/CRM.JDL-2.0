@@ -189,3 +189,18 @@ describe('Blindaje 4: Cero GET /api/state desde Informes y SettingsChecklist', (
     assert.match(src, /export\s+function\s+getCachedStateSnapshot\s*\(\)/);
   });
 });
+
+describe('Blindaje 5: Tarjetas Kanban en tablets (sin desborde de icono de mensajes)', () => {
+  it('EventCard.jsx y dashboard-kanban.css unifican event-action-primary/event-action-icon con calibración tablet 769px-1366px', () => {
+    const cardSrc = read('src/modules/informes/components/EventCard.jsx');
+    const cssSrc = read('src/modules/informes/styles/dashboard-kanban.css');
+
+    assert.match(cardSrc, /className="event-action-primary"/);
+    assert.match(cardSrc, /className=\{`event-action-icon notas-btn/);
+    assert.doesNotMatch(cardSrc, /style=\{\{flexShrink:0\}\}/);
+
+    assert.match(cssSrc, /@media \(min-width: 769px\) and \(max-width: 1366px\)/);
+    assert.match(cssSrc, /\.event-actions \.event-action-icon/);
+    assert.match(cssSrc, /flex:\s*0 0 28px;/);
+  });
+});
