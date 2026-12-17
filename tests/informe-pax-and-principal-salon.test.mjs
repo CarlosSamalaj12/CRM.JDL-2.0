@@ -85,12 +85,16 @@ describe('Blindaje Salón Principal por slot exacto (slotsFromEventSeries)', () 
 });
 
 describe('Blindaje de persistencia BD/Backend/Frontend para es_principal', () => {
-  it('migraciones agregan es_principal a eventos y EsPrincipal a tbl_seguimientocotizaciones', () => {
+  it('migraciones agregan es_principal a eventos y EsPrincipal a tbl_seguimientocotizaciones con nombre nuevo en migration_log', () => {
     const mig3 = read('backend/src/db/migrations/03_eventsAndQuotes.js');
     const mig7 = read('backend/src/db/migrations/07_startupSchemaAlignments.js');
+    const migIdx = read('backend/src/db/migrations/index.js');
+    assert.match(mig3, /export async function ensureEventSlotIsPrincipalStructure/);
     assert.match(mig3, /ADD COLUMN es_principal TINYINT\(1\) NOT NULL DEFAULT 0 AFTER salon_principal/);
     assert.match(mig3, /INNER JOIN reserva_salones_fechas r ON r\.id = e\.id/);
     assert.match(mig7, /e\.es_principal AS EsPrincipal/);
+    assert.match(migIdx, /name:\s*'EventSlotIsPrincipal',\s*fn:\s*ensureEventSlotIsPrincipalStructure/);
+    assert.match(migIdx, /'ensureEventSlotIsPrincipalStructure'/);
   });
 
   it('backend escribe y lee es_principal en eventos y expone isPrincipal en reservation y state', () => {

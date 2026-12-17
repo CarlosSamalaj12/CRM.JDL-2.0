@@ -197,19 +197,6 @@ export async function ensureMainSalonStructure() {
     if (!colSet.has('salon_principal')) {
       await conn.query('ALTER TABLE eventos ADD COLUMN salon_principal VARCHAR(200) NULL AFTER nombre_salon');
     }
-    if (!colSet.has('es_principal')) {
-      await conn.query('ALTER TABLE eventos ADD COLUMN es_principal TINYINT(1) NOT NULL DEFAULT 0 AFTER salon_principal');
-      try {
-        await conn.query(`
-          UPDATE eventos e
-          INNER JOIN reserva_salones_fechas r ON r.id = e.id
-          SET e.es_principal = 1
-          WHERE r.is_principal = 1
-        `);
-      } catch {
-        // reserva_salones_fechas puede no existir aún en BD vacía
-      }
-    }
 
     try {
       const [principalSlots] = await conn.query(`
@@ -232,6 +219,62 @@ export async function ensureMainSalonStructure() {
       }
     } catch (alignErr) {
       console.warn('[Migration ensureMainSalonStructure align informes]', alignErr.message);
+    }
+  });
+}
+
+export async function ensureEventSlotIsPrincipalStructure() {
+  await withConnection(async (conn) => {
+    const colSet = await getTableColumns(conn, 'eventos');
+    if (!colSet.has('es_principal')) {
+      await conn.query(
+        'ALTER TABLE eventos ADD COLUMN es_principal TINYINT(1) NOT NULL DEFAULT 0 AFTER salon_principal'
+      );
+    }
+
+    try {
+      await conn.query(`
+        UPDATE eventos e
+        INNER JOIN reserva_salones_fechas r ON r.id = e.id
+        SET e.es_principal = 1
+        WHERE r.is_principal = 1 AND e.es_principal = 0
+      `);
+    } catch {
+      // reserva_salones_fechas puede no existir aún en BD vacía
+    }
+
+    try {
+      await conn.query(`
+        CREATE OR REPLACE VIEW tbl_seguimientocotizaciones AS
+        SELECT
+          e.id AS Idocupacion,
+          e.nombre AS Institucion,
+          e.pax AS Pax,
+          e.pax_compartido AS PaxCompartido,
+          CASE
+            WHEN e.estado = 'Confirmado' THEN 4
+            WHEN e.estado = 'Pre reserva' OR e.estado = 'Pre-reserva' THEN 7
+            WHEN e.estado = 'Mantenimiento' OR e.estado = 'Mantenimiento Realizado' THEN 8
+            ELSE 1
+          END AS Estatuscotizacion,
+          COALESCE(u.nombre, e.id_usuario) AS Vendedor,
+          e.fecha_evento AS FechaEvento,
+          e.fecha_fin_reserva AS FechaSalida,
+          e.hora_inicio AS HoraI,
+          e.hora_fin AS HoraF,
+          CASE WHEN c.tipo_evento IN ('Social','Corporativo','Individual') THEN c.tipo_evento ELSE 'Social' END AS TipoEvento,
+          c.telefono AS Telefono,
+          e.nombre_salon AS Salon,
+          e.salon_principal AS SalonPrincipal,
+          e.es_principal AS EsPrincipal,
+          c.nombre_encargado AS EncargadoEvento,
+          c.codigo AS NoDoc
+        FROM eventos e
+        LEFT JOIN cotizaciones_evento c ON e.id = c.id_evento
+        LEFT JOIN usuarios u ON e.id_usuario = u.id
+      `);
+    } catch (viewErr) {
+      console.warn('[Migration EventSlotIsPrincipal view]', viewErr.message);
     }
   });
 }

@@ -21,6 +21,7 @@ import {
   ensurePaxCompartidoStructure,
   ensureSlotPaxStructure,
   ensureMainSalonStructure,
+  ensureEventSlotIsPrincipalStructure,
   ensureDiscountAuthStructure,
   ensureAdvancesStructure,
   ensureCleanPhantomAndContaminatedQuotes,
@@ -115,6 +116,7 @@ export const MIGRATIONS = [
   { name: 'RecordatoriosFinalizadoColumn', fn: ensureRecordatoriosFinalizadoColumn },
   { name: 'HabitacionCatalogosMediaColumns', fn: ensureHabitacionCatalogosMediaColumns },
   { name: 'SeguimientoCotizacionesView', fn: ensureSeguimientoCotizacionesView },
+  { name: 'EventSlotIsPrincipal', fn: ensureEventSlotIsPrincipalStructure },
 ];
 
 export const CANONICAL_MIGRATIONS = new Set([
@@ -166,6 +168,7 @@ export const CANONICAL_MIGRATIONS = new Set([
   'ensureRecordatoriosFinalizadoColumn',
   'ensureHabitacionCatalogosMediaColumns',
   'ensureSeguimientoCotizacionesView',
+  'ensureEventSlotIsPrincipalStructure',
 ]);
 
 /**
