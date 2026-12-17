@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, createContext, useContext, useMemo } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
 import ErrorBoundary from '../../../components/ErrorBoundary';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSocket } from '../context/SocketContext.jsx';
@@ -54,15 +55,69 @@ export default function ReportsLayout() {
     }
   }, []);
 
-  // Safety net: restaurar scroll del body al montar/desmontar
+  // Safety net: restaurar scroll y limpiar clases huérfanas de modales/Swal en cambios de ruta y desmontaje
   useEffect(() => {
-    document.body.style.overflow = '';
-    document.documentElement.style.overflow = '';
-    return () => {
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
+    const SWAL_LOCK_CLASSES = [
+      'swal2-shown',
+      'swal2-height-auto',
+      'swal2-iosfix',
+      'swal2-no-backdrop',
+      'swal2-toast-shown',
+    ];
+
+    const releaseOrphanedScrollLocks = ({ closeActiveSwal = false } = {}) => {
+      if (closeActiveSwal) {
+        try {
+          if (Swal.isVisible()) {
+            Swal.close();
+          }
+        } catch {
+          // ignore
+        }
+      }
+
+      const hasSwalContainer = Boolean(document.querySelector('.swal2-container'));
+      if (closeActiveSwal || !hasSwalContainer) {
+        SWAL_LOCK_CLASSES.forEach((cls) => {
+          document.body.classList.remove(cls);
+          document.documentElement.classList.remove(cls);
+        });
+        document.body.style.paddingRight = '';
+        document.body.style.top = '';
+      }
+
+      const quoteBackdrop = document.getElementById('quoteBackdrop');
+      const hasOpenQuote = Boolean(quoteBackdrop && !quoteBackdrop.hasAttribute('hidden'));
+      if (!hasOpenQuote) {
+        document.body.classList.remove('quoteModeOpen');
+      }
+
+      const hasBlockingModal = Boolean(
+        document.getElementById('eventChecklistBackdrop') ||
+        document.querySelector('[data-scroll-lock-modal="true"]') ||
+        (!closeActiveSwal && hasSwalContainer)
+      );
+
+      if (!hasBlockingModal) {
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
+      }
     };
-  }, []);
+
+    releaseOrphanedScrollLocks({ closeActiveSwal: true });
+
+    const handlePageShow = () => releaseOrphanedScrollLocks({ closeActiveSwal: false });
+    const handlePopState = () => releaseOrphanedScrollLocks({ closeActiveSwal: true });
+
+    window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('popstate', handlePopState);
+
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('popstate', handlePopState);
+      releaseOrphanedScrollLocks({ closeActiveSwal: false });
+    };
+  }, [location.pathname]);
 
   const canManageCatalog = user && ['Admin', 'FrontOffice', 'Vendedor'].includes(user.rol);
   const isAdmin = user?.rol === 'Admin';

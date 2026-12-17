@@ -359,13 +359,14 @@ export async function writeStateToTables(state, oldStateOpt = null) {
 
       await conn.query(
         `INSERT INTO eventos
-          (id, id_grupo, nombre, nombre_salon, salon_principal, fecha_evento, fecha_inicio_reserva, fecha_fin_reserva, hora_inicio, hora_fin, estado, id_usuario, pax, pax_compartido, slot_pax, notas, cotizacion_json)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          (id, id_grupo, nombre, nombre_salon, salon_principal, es_principal, fecha_evento, fecha_inicio_reserva, fecha_fin_reserva, hora_inicio, hora_fin, estado, id_usuario, pax, pax_compartido, slot_pax, notas, cotizacion_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE
           id_grupo = VALUES(id_grupo),
           nombre = VALUES(nombre),
           nombre_salon = VALUES(nombre_salon),
           salon_principal = VALUES(salon_principal),
+          es_principal = VALUES(es_principal),
           fecha_evento = VALUES(fecha_evento),
           fecha_inicio_reserva = VALUES(fecha_inicio_reserva),
           fecha_fin_reserva = VALUES(fecha_fin_reserva),
@@ -390,6 +391,7 @@ export async function writeStateToTables(state, oldStateOpt = null) {
           str(e?.name).trim() || '(sin nombre)',
           str(e?.salon).trim() || '(sin salon)',
           str(e?.mainSalon).trim() || str(e?.salon).trim() || null,
+          e?.isPrincipal === true || Number(e?.es_principal) === 1 ? 1 : 0,
           asDate(e?.date) || '1970-01-01',
           asDate(e?.eventDateStart || e?.reservationDateStart || e?.seriesDateStart || e?.date) ||
             '1970-01-01',

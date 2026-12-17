@@ -45,13 +45,14 @@ export async function upsertEventSlot(conn, e) {
 
   await conn.query(
     `INSERT INTO eventos
-      (id, id_grupo, nombre, nombre_salon, salon_principal, fecha_evento, fecha_inicio_reserva, fecha_fin_reserva, hora_inicio, hora_fin, estado, id_usuario, pax, pax_compartido, slot_pax, notas, cotizacion_json)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (id, id_grupo, nombre, nombre_salon, salon_principal, es_principal, fecha_evento, fecha_inicio_reserva, fecha_fin_reserva, hora_inicio, hora_fin, estado, id_usuario, pax, pax_compartido, slot_pax, notas, cotizacion_json)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE
       id_grupo = VALUES(id_grupo),
       nombre = VALUES(nombre),
       nombre_salon = VALUES(nombre_salon),
       salon_principal = VALUES(salon_principal),
+      es_principal = VALUES(es_principal),
       fecha_evento = VALUES(fecha_evento),
       fecha_inicio_reserva = VALUES(fecha_inicio_reserva),
       fecha_fin_reserva = VALUES(fecha_fin_reserva),
@@ -76,6 +77,7 @@ export async function upsertEventSlot(conn, e) {
       toStr(e?.name) || '(sin nombre)',
       toStr(e?.salon) || '(sin salon)',
       toStr(e?.mainSalon) || toStr(e?.salon) || null,
+      e?.isPrincipal === true || Number(e?.es_principal) === 1 ? 1 : 0,
       asSafeDate(e?.date),
       asSafeDate(e?.eventDateStart || e?.date),
       asSafeDate(e?.eventDateEnd || e?.endDate || e?.eventDateStart || e?.date),
@@ -143,6 +145,38 @@ export async function createEvent(body = {}) {
 
     for (const slot of expanded) {
       await upsertEventSlot(conn, slot);
+
+      const slotId = toStr(slot?.id);
+      if (slotId) {
+        try {
+          await conn.query(
+            `
+              INSERT INTO reserva_salones_fechas
+                (id, reserva_id, salon, fecha_inicio, fecha_fin, hora_inicio, hora_fin, is_principal)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+              ON DUPLICATE KEY UPDATE
+                salon = VALUES(salon),
+                fecha_inicio = VALUES(fecha_inicio),
+                fecha_fin = VALUES(fecha_fin),
+                hora_inicio = VALUES(hora_inicio),
+                hora_fin = VALUES(hora_fin),
+                is_principal = VALUES(is_principal)
+            `,
+            [
+              slotId,
+              firstBaseId || firstGroupId || slotId,
+              toStr(slot?.salon) || '(sin salon)',
+              asSafeDate(slot?.dateStart || slot?.date),
+              asSafeDate(slot?.dateEnd || slot?.dateStart || slot?.date),
+              asSafeTime(slot?.startTime),
+              asSafeTime(slot?.endTime),
+              slot?.isPrincipal ? 1 : 0,
+            ]
+          );
+        } catch {
+          // table may not exist in older schemas
+        }
+      }
     }
 
     await conn.commit();

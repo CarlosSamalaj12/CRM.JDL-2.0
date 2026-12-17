@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { loadState, saveSettingApi } from '../../../services/stateService.js';
+import { saveSettingApi } from '../../../services/stateService.js';
+import { fetchInformeConfig } from '../services/api.js';
 import { TIEMPOS_COMIDA } from '../constants/tiemposComida.js';
 
 export default function OrdenTiemposEditor({ onSaved, inline = false, onClose }) {
@@ -12,8 +13,8 @@ export default function OrdenTiemposEditor({ onSaved, inline = false, onClose })
 
   const loadOrder = useCallback(async () => {
     try {
-      const state = await loadState();
-      const saved = state?.informe_tiempos_orden;
+      const config = await fetchInformeConfig();
+      const saved = config?.informe_tiempos_orden;
       let loadedOrder = [];
       if (Array.isArray(saved) && saved.length > 0) {
         // Asegurar que todos los tiempos existentes estén presentes

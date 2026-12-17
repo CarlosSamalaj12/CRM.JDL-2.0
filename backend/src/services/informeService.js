@@ -475,18 +475,20 @@ export async function fetchInformeWithDias(informeId) {
 
   try {
     const [seriesSlots] = await pool.query(
-      `SELECT Idocupacion, FechaEvento, Salon, Pax, HoraI, HoraF, NoDoc, SalonPrincipal
+      `SELECT Idocupacion, FechaEvento, Salon, Pax, HoraI, HoraF, NoDoc, SalonPrincipal, EsPrincipal
        FROM tbl_seguimientocotizaciones
        WHERE Idocupacion = ? OR Idocupacion = ? OR REPLACE(Idocupacion, '#', '') = ?
           OR Idocupacion = ? OR Idocupacion LIKE CONCAT(?, '_%')`,
       [currentInf.id_ocupacion, cleanOcupacionId, cleanOcupacionId, baseId, baseId]
     );
 
-    const principalSlot = seriesSlots.find(
-      (s) =>
-        s.SalonPrincipal &&
-        String(s.Salon).trim().toLowerCase() === String(s.SalonPrincipal).trim().toLowerCase()
-    );
+    const principalSlot =
+      seriesSlots.find((s) => Number(s.EsPrincipal || 0) === 1) ||
+      seriesSlots.find(
+        (s) =>
+          s.SalonPrincipal &&
+          String(s.Salon).trim().toLowerCase() === String(s.SalonPrincipal).trim().toLowerCase()
+      );
     if (principalSlot && principalSlot.Pax !== null && principalSlot.Pax !== undefined) {
       currentInf.Pax = principalSlot.Pax;
     }

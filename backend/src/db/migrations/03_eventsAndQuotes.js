@@ -197,6 +197,19 @@ export async function ensureMainSalonStructure() {
     if (!colSet.has('salon_principal')) {
       await conn.query('ALTER TABLE eventos ADD COLUMN salon_principal VARCHAR(200) NULL AFTER nombre_salon');
     }
+    if (!colSet.has('es_principal')) {
+      await conn.query('ALTER TABLE eventos ADD COLUMN es_principal TINYINT(1) NOT NULL DEFAULT 0 AFTER salon_principal');
+      try {
+        await conn.query(`
+          UPDATE eventos e
+          INNER JOIN reserva_salones_fechas r ON r.id = e.id
+          SET e.es_principal = 1
+          WHERE r.is_principal = 1
+        `);
+      } catch {
+        // reserva_salones_fechas puede no existir aún en BD vacía
+      }
+    }
 
     try {
       const [principalSlots] = await conn.query(`

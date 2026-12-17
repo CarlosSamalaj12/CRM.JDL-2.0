@@ -9,7 +9,7 @@ import { IconFileText, IconPlus, IconArrowLeft, IconX, IconHistory, IconRefreshC
 import ReassignSalonModal from '../components/ReassignSalonModal.jsx';
 import SettingsChecklist from '../../settings/SettingsChecklist';
 import OrdenTiemposEditor from '../components/OrdenTiemposEditor.jsx';
-import { loadState as loadCrmState } from '../../../services/stateService.js';
+import { getCachedStateSnapshot } from '../../../services/stateService.js';
 import salonService from '../../../services/salonService.js';
 import ImageLightboxModal from '../components/ImageLightboxModal.jsx';
 import '../styles.css';
@@ -348,8 +348,19 @@ export default function ConstructorInforme() {
 
         let series = Array.isArray(reservationRes?.expandedEvents) ? reservationRes.expandedEvents : [];
         let targetEv = series.find(e => cleanId(e.id) === normId) || series[0] || null;
+        if (series.length === 0 && baseId && baseId !== normId) {
+          try {
+            const baseRes = await fetchEventReservation(baseId);
+            if (Array.isArray(baseRes?.expandedEvents) && baseRes.expandedEvents.length > 0) {
+              series = baseRes.expandedEvents;
+              targetEv = series.find(e => cleanId(e.id) === normId) || series[0] || null;
+            }
+          } catch {
+            // continuar con snapshot en memoria si existe
+          }
+        }
         if (series.length === 0) {
-          const crmState = await loadCrmState();
+          const crmState = getCachedStateSnapshot();
           const allEvts = Array.isArray(crmState?.events) ? crmState.events : [];
           targetEv = allEvts.find(e => {
             const eId = cleanId(e.id || e.Idocupacion);

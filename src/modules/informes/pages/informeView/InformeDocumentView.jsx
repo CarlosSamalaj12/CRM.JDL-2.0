@@ -106,7 +106,7 @@ export default function InformeDocumentView({ cancelEditNota, cancelEditQty, cus
                       <div className="iv-mg-cell">
                         <span className="iv-mg-label">PERSONAS (NO. PAX)</span>
                         <span className="iv-mg-val">
-                          <span className="iv-pax-tag">{informe.Pax || diaPax || '-'} Pax</span>
+                          <span className="iv-pax-tag">{(diaPax && diaPax !== '-') ? diaPax : (informe.Pax || '-')} Pax</span>
                         </span>
                       </div>
                       <div className="iv-mg-cell">

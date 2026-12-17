@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import ReactDOM from 'react-dom';
-import { loadState as loadCrmState } from '../../services/stateService';
+import { getCachedStateSnapshot, getSettingApi } from '../../services/stateService';
 import { toast, modernConfirm } from '../../utils/toast';
 import { APP_EVENT_OPEN_EVENT_CHECKLIST } from '../../utils/appEvents';
 import { isEventSeriesInPast } from '../../utils/eventSeriesInPast';
@@ -116,6 +116,11 @@ export default function SettingsChecklist() {
       }
     } else {
       document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      if (!document.querySelector('.swal2-container')) {
+        document.body.classList.remove('swal2-shown', 'swal2-height-auto', 'swal2-iosfix');
+        document.documentElement.classList.remove('swal2-shown', 'swal2-height-auto', 'swal2-iosfix');
+      }
       if (styleElRef.current && document.head.contains(styleElRef.current)) {
         document.head.removeChild(styleElRef.current);
         styleElRef.current = null;
@@ -227,39 +232,63 @@ export default function SettingsChecklist() {
       const user = authService.getCurrentUser();
       setCurrentUser(user ? { ...user, rol: normalizeRole(user.role) } : null);
 
-      // 1. Obtener plantillas y gracia desde memoria/caché local (0 ms, 0 bytes)
+      // 1. Obtener plantillas, gracia y serie desde snapshot en memoria (0 ms, 0 bytes de red)
       let tpls = templates;
       let graceDays = pastEventEditGraceDays;
       let eventFound = initialEventData || evtData;
+      let hasGraceFromCache = false;
+      let hasEventsFromCache = false;
 
-      try {
-        const cached = await loadCrmState();
-        if (Array.isArray(cached?.checklistTemplates) && cached.checklistTemplates.length > 0) {
+      const cached = getCachedStateSnapshot();
+      if (cached) {
+        if (Array.isArray(cached.checklistTemplates) && cached.checklistTemplates.length > 0) {
           tpls = cached.checklistTemplates;
           setTemplates(tpls);
         }
-        if (cached?.pastEventEditGraceDays !== undefined) {
+        if (cached.pastEventEditGraceDays !== undefined) {
           graceDays = Number(cached.pastEventEditGraceDays || 0);
           setPastEventEditGraceDays(graceDays);
+          hasGraceFromCache = true;
         }
-        if (Array.isArray(cached?.events) && cached.events.length > 0) {
+        if (Array.isArray(cached.events) && cached.events.length > 0) {
           setEvents(cached.events);
+          hasEventsFromCache = true;
           const fromEvents = cached.events.find(x => String(x.id) === String(id) || String(x.Idocupacion || '') === String(id));
           if (fromEvents) {
             eventFound = { ...fromEvents, ...(eventFound || {}) };
           }
         }
-      } catch (_) {}
+      }
 
-      // Si aún no hay plantillas cargadas, pedir solo plantillas (~3.5 KB)
-      if (!Array.isArray(tpls) || tpls.length === 0) {
-        try {
-          const tplsRes = await checklistService.getPlantillas();
-          if (Array.isArray(tplsRes) && tplsRes.length > 0) {
-            tpls = tplsRes;
-            setTemplates(tpls);
-          }
-        } catch (_) {}
+      // Cargar en paralelo solo los recursos atómicos faltantes (nunca GET /api/state)
+      const [tplsRes, graceRes, reservationRes] = await Promise.all([
+        (!Array.isArray(tpls) || tpls.length === 0)
+          ? checklistService.getPlantillas().catch(() => null)
+          : Promise.resolve(null),
+        !hasGraceFromCache
+          ? getSettingApi('pastEventEditGraceDays', 0).catch(() => null)
+          : Promise.resolve(null),
+        !hasEventsFromCache
+          ? api.get('/api/events/' + encodeURIComponent(id) + '/reservation').catch(() => null)
+          : Promise.resolve(null),
+      ]);
+
+      if (Array.isArray(tplsRes) && tplsRes.length > 0) {
+        tpls = tplsRes;
+        setTemplates(tpls);
+      }
+      if (graceRes !== null && graceRes !== undefined) {
+        graceDays = Number(graceRes || 0);
+        setPastEventEditGraceDays(graceDays);
+      }
+      if (Array.isArray(reservationRes?.expandedEvents) && reservationRes.expandedEvents.length > 0) {
+        setEvents(reservationRes.expandedEvents);
+        const fromSeries = reservationRes.expandedEvents.find(
+          x => String(x.id) === String(id) || String(x.Idocupacion || '') === String(id)
+        ) || reservationRes.expandedEvents[0];
+        if (fromSeries) {
+          eventFound = { ...fromSeries, ...(eventFound || {}) };
+        }
       }
 
       // Si aún no tenemos datos del evento o falta título/institución, consultar endpoint puntual del evento (~5 KB)

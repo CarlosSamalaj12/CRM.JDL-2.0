@@ -34,6 +34,7 @@ export function slotsFromEventSeries(series = [], fallbackEvent = null) {
   if (fallbackEvent?.slots?.length) return fallbackEvent.slots;
   const source = series.length ? series : (fallbackEvent ? [fallbackEvent] : []);
   const grouped = new Map();
+  const hasExplicitPrincipal = source.some((item) => item?.isPrincipal === true);
   const explicitMainSalon = source.map((item) => String(item?.mainSalon || '').trim()).find(Boolean) || '';
   const allSalones = Array.from(new Set(source.map((ev) => String(ev?.salon || '').trim()).filter(Boolean)));
   const mainSalon = explicitMainSalon || allSalones[0] || '';
@@ -47,12 +48,16 @@ export function slotsFromEventSeries(series = [], fallbackEvent = null) {
 
   const arr = [];
   for (const ev of sortedSource) {
+    const evIsPrincipal = hasExplicitPrincipal
+      ? ev?.isPrincipal === true
+      : String(ev?.salon || '').trim().toLowerCase() === mainSalon.toLowerCase();
     const key = [
       String(ev.salon || '').trim().toLowerCase(),
       ev.startTime || '',
       ev.endTime || '',
       ev.status || '',
       ev.slotPax ?? ev.pax ?? '',
+      hasExplicitPrincipal ? (evIsPrincipal ? '1' : '0') : '',
     ].join('|');
     const date = String(ev.date || ev.eventDateStart || '').trim().slice(0, 10);
     const bucket = grouped.get(key) || [];
@@ -64,6 +69,7 @@ export function slotsFromEventSeries(series = [], fallbackEvent = null) {
       (date === lastSegment.dateEnd || date === addDaysIso(lastSegment.dateEnd, 1))
     ) {
       if (date > lastSegment.dateEnd) lastSegment.dateEnd = date;
+      if (evIsPrincipal) lastSegment.isPrincipal = true;
     } else {
       const nextSegment = {
         salon: ev.salon || '',
@@ -73,7 +79,7 @@ export function slotsFromEventSeries(series = [], fallbackEvent = null) {
         startTime: ev.startTime || '10:00',
         endTime: ev.endTime || '12:00',
         status: ev.status || 'Reserva sin Cotizacion',
-        isPrincipal: String(ev?.salon || '').trim().toLowerCase() === mainSalon.toLowerCase(),
+        isPrincipal: evIsPrincipal,
       };
       bucket.push(nextSegment);
       grouped.set(key, bucket);

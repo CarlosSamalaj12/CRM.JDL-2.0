@@ -28,7 +28,7 @@ export async function readStateFromTables() {
         'SELECT id, id_empresa, nombre, telefono, correo, direccion FROM encargados_empresa ORDER BY creado_en, id'
       ),
       conn.query(
-        'SELECT id, id_grupo, nombre, nombre_salon, salon_principal, fecha_evento, fecha_inicio_reserva, fecha_fin_reserva, hora_inicio, hora_fin, estado, id_usuario, pax, pax_compartido, slot_pax, notas, cotizacion_json FROM eventos ORDER BY fecha_evento, hora_inicio, id'
+        'SELECT id, id_grupo, nombre, nombre_salon, salon_principal, es_principal, fecha_evento, fecha_inicio_reserva, fecha_fin_reserva, hora_inicio, hora_fin, estado, id_usuario, pax, pax_compartido, slot_pax, notas, cotizacion_json FROM eventos ORDER BY fecha_evento, hora_inicio, id'
       ),
       conn.query(
         'SELECT clave_evento, cambiado_en_iso, id_usuario_actor, nombre_actor, cambio_texto FROM historial_evento ORDER BY id DESC'
@@ -387,6 +387,7 @@ export async function readStateFromTables() {
             name: str(e.nombre),
             salon: str(e.nombre_salon),
             mainSalon: str(e.salon_principal || e.nombre_salon || ''),
+            isPrincipal: Number(e.es_principal || 0) === 1,
             date: toIsoDate(e.fecha_evento),
             eventDateStart: toIsoDate(e.fecha_inicio_reserva) || toIsoDate(e.fecha_evento),
             eventDateEnd:

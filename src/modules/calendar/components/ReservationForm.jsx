@@ -462,7 +462,7 @@ export default function ReservationForm() {
         initializedIdRef.current = id;
         const series = getSeriesForEvent(events, id);
         const seriesSlots = slotsFromEventSeries(series, existingEvent);
-        const firstSlot = seriesSlots[0] || {};
+        const loadedPrincipalSlot = seriesSlots.find(s => s.isPrincipal === true) || seriesSlots[0] || {};
         const firstDate = series.reduce((min, ev) => {
           const date = String(ev.date || '');
           return date && (!min || date < min) ? date : min;
@@ -475,7 +475,7 @@ export default function ReservationForm() {
         const isShared = !isPrincipal && (existingEvent.paxCompartido === true || existingEvent.paxCompartido === 1 || existingEvent.pax_compartido === 1);
         const paxModeValue = isPrincipal ? 'principal' : (isShared ? true : (existingEvent.paxCompartido === false || existingEvent.pax_compartido === 0 ? false : null));
         const totalPaxFromSlots = isPrincipal
-          ? (seriesSlots.find(s => s.isPrincipal === true)?.pax || seriesSlots.find(s => s.salon === existingEvent.mainSalon)?.pax || existingEvent.pax || '')
+          ? (loadedPrincipalSlot?.pax || seriesSlots.find(s => s.salon === existingEvent.mainSalon)?.pax || existingEvent.pax || '')
           : (isShared
             ? (seriesSlots.find(s => Number(s.pax) > 0)?.pax || existingEvent.pax || '')
             : seriesSlots.reduce((acc, slot) => acc + Math.max(0, Number(slot?.pax || 0)), 0));
@@ -483,12 +483,12 @@ export default function ReservationForm() {
         const loadedFData = {
           groupId: existingEvent.groupId || '',
           name: existingEvent.name || '',
-          salon: firstSlot.salon || existingEvent.salon || '',
+          salon: loadedPrincipalSlot.salon || existingEvent.mainSalon || existingEvent.salon || '',
           status: existingEvent.status || 'Reserva sin Cotizacion',
           date: firstDate || existingEvent.eventDateStart || existingEvent.date || getDefaultDate(),
           endDate: lastDate || existingEvent.eventDateEnd || existingEvent.date || getDefaultDate(),
-          startTime: firstSlot.startTime || existingEvent.startTime || '10:00',
-          endTime: firstSlot.endTime || existingEvent.endTime || '12:00',
+          startTime: loadedPrincipalSlot.startTime || existingEvent.startTime || '10:00',
+          endTime: loadedPrincipalSlot.endTime || existingEvent.endTime || '12:00',
           pax: totalPaxFromSlots || existingEvent.pax || '',
           paxCompartido: paxModeValue,
           notes: existingEvent.notes || '',
@@ -1138,12 +1138,16 @@ export default function ReservationForm() {
         return finalSlots.map((s, i) => i === 0 ? { ...s, isPrincipal: true } : { ...s, isPrincipal: false });
       })();
       const principalSlot = cleanedSlots.find((s) => s.isPrincipal === true) || cleanedSlots[0];
+      const isPrincipalPaxMode = formData.paxCompartido === 'principal' || formData.paxCompartido === 2;
+      const resolvedPax = isPrincipalPaxMode
+        ? (Number(principalSlot?.pax || formData.pax || 0) || null)
+        : (formData.pax ? parseInt(formData.pax, 10) : null);
       const eventData = {
         ...formData,
         status: finalStatus,
         id: id || undefined,
         groupId: existingEvent?.groupId || undefined,
-        pax: formData.pax ? parseInt(formData.pax) : null,
+        pax: resolvedPax,
         paxCompartido: (formData.paxCompartido === 'principal' || formData.paxCompartido === 2)
           ? 'principal'
           : formData.paxCompartido,

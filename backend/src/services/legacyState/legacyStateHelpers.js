@@ -239,6 +239,7 @@ export function isEventUnchanged(e, oldEvent) {
   if (String(e.name || '').trim() !== String(oldEvent.name || '').trim()) return false;
   if (String(e.salon || '').trim() !== String(oldEvent.salon || '').trim()) return false;
   if (String(e.mainSalon || '').trim() !== String(oldEvent.mainSalon || '').trim()) return false;
+  if (Boolean(e.isPrincipal) !== Boolean(oldEvent.isPrincipal)) return false;
   if (String(e.date || '').slice(0, 10) !== String(oldEvent.date || '').slice(0, 10)) return false;
   if (
     String(e.eventDateStart || '').slice(0, 10) !==

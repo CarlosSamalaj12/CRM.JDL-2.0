@@ -39,7 +39,8 @@ export default function ImageLightboxModal({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevOverflow && prevOverflow !== 'hidden' ? prevOverflow : '';
+      document.documentElement.style.overflow = '';
     };
   }, [isOpen]);
 
@@ -118,6 +119,7 @@ export default function ImageLightboxModal({
     <div
       ref={containerRef}
       className="crm-image-lightbox no-print"
+      data-scroll-lock-modal="true"
       style={{
         position: 'fixed',
         inset: 0,

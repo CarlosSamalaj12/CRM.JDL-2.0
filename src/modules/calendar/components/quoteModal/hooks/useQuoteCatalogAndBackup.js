@@ -1,8 +1,16 @@
 import { emptyServiceDraft, escapeHtml, todayISO, uid } from '../../quoteModal/quoteModalUtils';
 import { loadState as loadCrmState, saveServiceApi } from '../../../../../services/stateService';
 import { saveDraft } from '../../../../../hooks/useAutoSave';
+import Swal from 'sweetalert2';
 import toast from 'react-hot-toast';
 import { useCallback, useMemo } from 'react';
+
+const bindSwalCloseButtons = (popup) => {
+  if (!popup) return;
+  popup.querySelectorAll('[data-swal-close="1"]').forEach((btn) => {
+    btn.addEventListener('click', () => Swal.close());
+  });
+};
 
 export default function useQuoteCatalogAndBackup({ availableServiceDates, catalogServices, event, localSwal, quickTemplates, quote, restoreJsonText, selectedCatalogService, serviceDraft, serviceSearch, setCatalogServices, setCompanySearchQuery, setQuote, setRestoreJsonText, setSelectedCatalogService, setServiceDraft, setServiceSearch, setShowCreateServiceModal, setShowJsonBackupModal }) {
   const buildJsonBackupPayload = useCallback((sourceQuote) => ({
@@ -247,7 +255,7 @@ export default function useQuoteCatalogAndBackup({ availableServiceDates, catalo
         html: `
           <div class="qtemplate-modal-wrapper is-warning">
             <div class="qtemplate-accent-bar is-amber"></div>
-            <button type="button" class="qtemplate-close-btn" aria-label="Cerrar modal" onclick="Swal.close()">
+            <button type="button" class="qtemplate-close-btn" aria-label="Cerrar modal" data-swal-close="1">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -273,7 +281,7 @@ export default function useQuoteCatalogAndBackup({ availableServiceDates, catalo
                 Por favor, elige una plantilla rápida del menú desplegable antes de hacer clic en <strong>Aplicar plantilla</strong>.
               </p>
               <div class="qtemplate-actions">
-                <button type="button" class="qtemplate-btn-confirm is-amber" onclick="Swal.close()">
+                <button type="button" class="qtemplate-btn-confirm is-amber" data-swal-close="1">
                   <span>Entendido</span>
                 </button>
               </div>
@@ -281,7 +289,8 @@ export default function useQuoteCatalogAndBackup({ availableServiceDates, catalo
           </div>
         `,
         showConfirmButton: false,
-        customClass: { popup: 'qtemplate-applied-popup' }
+        customClass: { popup: 'qtemplate-applied-popup' },
+        didOpen: bindSwalCloseButtons
       });
       return;
     }
@@ -294,7 +303,7 @@ export default function useQuoteCatalogAndBackup({ availableServiceDates, catalo
         html: `
           <div class="qtemplate-modal-wrapper is-warning">
             <div class="qtemplate-accent-bar is-amber"></div>
-            <button type="button" class="qtemplate-close-btn" aria-label="Cerrar modal" onclick="Swal.close()">
+            <button type="button" class="qtemplate-close-btn" aria-label="Cerrar modal" data-swal-close="1">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -320,7 +329,7 @@ export default function useQuoteCatalogAndBackup({ availableServiceDates, catalo
                 La plantilla seleccionada (<strong>${escapeHtml(template?.name || 'Plantilla')}</strong>) no contiene servicios configurados para cargar al carrito.
               </p>
               <div class="qtemplate-actions">
-                <button type="button" class="qtemplate-btn-confirm is-amber" onclick="Swal.close()">
+                <button type="button" class="qtemplate-btn-confirm is-amber" data-swal-close="1">
                   <span>Entendido</span>
                 </button>
               </div>
@@ -328,7 +337,8 @@ export default function useQuoteCatalogAndBackup({ availableServiceDates, catalo
           </div>
         `,
         showConfirmButton: false,
-        customClass: { popup: 'qtemplate-applied-popup' }
+        customClass: { popup: 'qtemplate-applied-popup' },
+        didOpen: bindSwalCloseButtons
       });
       return;
     }
@@ -386,7 +396,7 @@ export default function useQuoteCatalogAndBackup({ availableServiceDates, catalo
       html: `
         <div class="qtemplate-modal-wrapper">
           <div class="qtemplate-accent-bar"></div>
-          <button type="button" class="qtemplate-close-btn" aria-label="Cerrar modal" onclick="Swal.close()">
+          <button type="button" class="qtemplate-close-btn" aria-label="Cerrar modal" data-swal-close="1">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -463,7 +473,7 @@ export default function useQuoteCatalogAndBackup({ availableServiceDates, catalo
             </div>
 
             <div class="qtemplate-actions">
-              <button type="button" class="qtemplate-btn-confirm" onclick="Swal.close()">
+              <button type="button" class="qtemplate-btn-confirm" data-swal-close="1">
                 <span>Continuar cotizando</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="5" y1="12" x2="19" y2="12"/>
@@ -493,7 +503,8 @@ export default function useQuoteCatalogAndBackup({ availableServiceDates, catalo
       showConfirmButton: false,
       timer: 4000,
       timerProgressBar: false,
-      customClass: { popup: 'qtemplate-applied-popup' }
+      customClass: { popup: 'qtemplate-applied-popup' },
+      didOpen: bindSwalCloseButtons
     });
   };
 

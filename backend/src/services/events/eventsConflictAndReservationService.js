@@ -399,7 +399,7 @@ export async function getEventReservation(id) {
   const baseId = stripSlotSuffix(rawId);
 
   const [eventRows] = await pool.query(
-    `SELECT id, id_grupo, nombre, nombre_salon, salon_principal,
+    `SELECT id, id_grupo, nombre, nombre_salon, salon_principal, es_principal,
             DATE_FORMAT(fecha_evento, '%Y-%m-%d') AS fecha_evento,
             DATE_FORMAT(fecha_inicio_reserva, '%Y-%m-%d') AS fecha_inicio_reserva,
             DATE_FORMAT(fecha_fin_reserva, '%Y-%m-%d') AS fecha_fin_reserva,
@@ -420,7 +420,7 @@ export async function getEventReservation(id) {
   if (groupIds.length > 0 && !groupIds.includes(baseId)) {
     const gid = groupIds[0];
     const [moreRows] = await pool.query(
-      `SELECT id, id_grupo, nombre, nombre_salon, salon_principal,
+      `SELECT id, id_grupo, nombre, nombre_salon, salon_principal, es_principal,
               DATE_FORMAT(fecha_evento, '%Y-%m-%d') AS fecha_evento,
               DATE_FORMAT(fecha_inicio_reserva, '%Y-%m-%d') AS fecha_inicio_reserva,
               DATE_FORMAT(fecha_fin_reserva, '%Y-%m-%d') AS fecha_fin_reserva,
@@ -484,6 +484,22 @@ export async function getEventReservation(id) {
     }
   }
 
+  const principalIdsFromTable = new Set();
+  const hasExplicitPrincipalCol = allRows.some((r) => Number(r.es_principal || 0) === 1);
+  if (!hasExplicitPrincipalCol) {
+    try {
+      const [principalRows] = await pool.query(
+        `SELECT id FROM reserva_salones_fechas WHERE (reserva_id = ? OR reserva_id = ?) AND is_principal = 1`,
+        [baseId, groupIds[0] || baseId]
+      );
+      for (const pr of principalRows || []) {
+        if (pr?.id) principalIdsFromTable.add(toStr(pr.id));
+      }
+    } catch {
+      // table may not exist in older schemas
+    }
+  }
+
   const salonesSet = Array.from(new Set(allRows.map((r) => toStr(r.nombre_salon)).filter(Boolean)));
   const normalizedEvents = allRows.map((e) => {
     let quote = null;
@@ -520,6 +536,7 @@ export async function getEventReservation(id) {
       name: toStr(e.nombre),
       salon: toStr(e.nombre_salon),
       mainSalon: toStr(e.salon_principal || e.nombre_salon || ''),
+      isPrincipal: Number(e.es_principal || 0) === 1 || principalIdsFromTable.has(toStr(e.id)),
       salones: salonesSet,
       date: toIsoDate(e.fecha_evento),
       eventDateStart: toIsoDate(e.fecha_inicio_reserva) || toIsoDate(e.fecha_evento),

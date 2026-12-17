@@ -70,8 +70,8 @@ function expandEventSlots(eventData, existingEvent = null, { includeQuote = fals
 
   const principalSlot = slots.find((slot) => slot?.isPrincipal === true);
   const mainSalon = String(
-    eventData?.mainSalon
-      || principalSlot?.salon
+    principalSlot?.salon
+      || eventData?.mainSalon
       || existingEvent?.mainSalon
       || salones[0]
       || slots[0]?.salon

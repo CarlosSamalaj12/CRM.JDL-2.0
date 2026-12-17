@@ -3,8 +3,9 @@ import {
   getEquipos, createEquipo, updateEquipo, deleteEquipo,
   getSillas, createSilla, updateSilla, deleteSilla,
   getMesas, createMesa, updateMesa, deleteMesa,
+  fetchInformeConfig,
 } from '../services/api.js';
-import { loadState, saveSettingApi } from '../../../services/stateService.js';
+import { saveSettingApi } from '../../../services/stateService.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { IconPlus, IconTrash, IconSettings, IconSearch, IconX } from '../components/Icons.jsx';
 import { useDataSyncMulti } from '../../../hooks/useDataSync.js';
@@ -180,8 +181,8 @@ export default function Configuracion() {
 
   const loadTiposMontaje = async () => {
     try {
-      const state = await loadState();
-      const saved = state?.informe_tipos_montaje;
+      const config = await fetchInformeConfig();
+      const saved = config?.informe_tipos_montaje;
       if (Array.isArray(saved) && saved.length > 0) {
         setTiposMontaje(saved);
       } else {

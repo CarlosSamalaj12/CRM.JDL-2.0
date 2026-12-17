@@ -85,6 +85,7 @@ export async function ensureSeguimientoCotizacionesView() {
           c.telefono AS Telefono,
           e.nombre_salon AS Salon,
           e.salon_principal AS SalonPrincipal,
+          e.es_principal AS EsPrincipal,
           c.nombre_encargado AS EncargadoEvento,
           c.codigo AS NoDoc
         FROM eventos e

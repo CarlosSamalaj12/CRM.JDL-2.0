@@ -23,6 +23,14 @@ let activeLoadPromise = null;
 const CACHE_TTL_MS = 90_000;  // 90 segundos máximo de vida del caché en memoria
 const API_BASE_URL = import.meta.env.VITE_API_URL || window.location.origin;
 
+/**
+ * Devuelve el último estado en memoria de forma síncrona (0 ms, 0 bytes de red).
+ * Útil para leer caché existente sin disparar una descarga monolítica de GET /api/state.
+ */
+export function getCachedStateSnapshot() {
+  return cachedState;
+}
+
 export async function loadState({ cacheBust = false } = {}) {
   const now = Date.now();
   const cacheExpired = (now - cacheTimestamp) > CACHE_TTL_MS;

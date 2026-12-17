@@ -47,8 +47,16 @@ export function AuthProvider({ children }) {
 
   const syncSession = useCallback(() => {
     const next = getSessionSnapshot();
-    setToken(next.token);
-    setUser(next.user);
+    setToken(prev => (prev === next.token ? prev : next.token));
+    setUser(prev => {
+      if (prev === next.user) return prev;
+      try {
+        if (JSON.stringify(prev) === JSON.stringify(next.user)) return prev;
+      } catch {
+        // fallback to replacing object
+      }
+      return next.user;
+    });
     setLoading(false);
   }, []);
 
@@ -63,16 +71,18 @@ export function AuthProvider({ children }) {
     };
   }, [syncSession]);
 
+  const activeUserKey = user?.id || user?.email || user?.username || null;
+
   useEffect(() => {
-    if (user && token) {
-      // Registrar e inicializar Web Push nativo para PWA
+    if (activeUserKey && token) {
+      // Registrar e inicializar Web Push nativo para PWA (deduplicado en webPushService)
       import('../../../services/webPushService.js').then(({ requestNotificationPermissionAndSubscribe }) => {
         requestNotificationPermissionAndSubscribe();
       }).catch(err => {
         console.warn('[WebPush] Error inicializando en AuthContext:', err.message);
       });
     }
-  }, [user, token]);
+  }, [activeUserKey, token]);
 
   const login = async () => {
     throw new Error('Use el login principal del EMS para acceder a Informes.');

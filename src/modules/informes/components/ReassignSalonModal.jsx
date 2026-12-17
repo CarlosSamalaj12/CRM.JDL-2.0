@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { loadState as loadCrmState } from '../../../services/stateService';
+import { getCachedStateSnapshot } from '../../../services/stateService';
 import { fetchEventReservation, reassignInformeSlot } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import {
@@ -54,9 +54,18 @@ export default function ReassignSalonModal({
         if (Array.isArray(res?.expandedEvents) && res.expandedEvents.length > 0) {
           return res.expandedEvents;
         }
-      } catch (_) { /* Fallback a estado completo si falla el endpoint puntual */ }
+      } catch (_) { /* Intentar con baseId o caché local en memoria */ }
 
-      const state = await loadCrmState();
+      if (baseId && baseId !== normId) {
+        try {
+          const baseRes = await fetchEventReservation(baseId);
+          if (Array.isArray(baseRes?.expandedEvents) && baseRes.expandedEvents.length > 0) {
+            return baseRes.expandedEvents;
+          }
+        } catch (_) { /* Fallback a snapshot en memoria sin pedir /api/state */ }
+      }
+
+      const state = getCachedStateSnapshot();
       const allEvts = Array.isArray(state?.events) ? state.events : [];
       const targetEv = allEvts.find(e => {
         const eId = cleanId(e.id || e.Idocupacion);
